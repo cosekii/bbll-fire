@@ -4,36 +4,38 @@
 
 # 火幕 BBLL Fire
 
-专为 Amazon Fire TV 适配的第三方哔哩哔哩客户端，非 BBLL、哔哩哔哩或 Amazon 官方版本
+在 Fire TV、Android TV、Google TV、安卓电视和盒子上看哔哩哔哩<br>
+免费开源的第三方客户端，用遥控器操作，支持弹幕和手机投屏
 
 作者：[@cosekii](https://github.com/cosekii)
 
 ![Android](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Fire%20TV%20%7C%20Android%20TV-00BFEF)
+![Platform](https://img.shields.io/badge/Platform-Fire%20TV%20%7C%20Android%20TV%20%7C%20Google%20TV-00BFEF)
 [![License](https://img.shields.io/badge/License-MITNC--1.0-red)](LICENSE)
 
-[下载安装](#下载安装) · [功能特色](#功能特色) · [界面预览](#界面预览) · [自行构建](#自行构建)
+[下载安装](#下载安装) · [功能特色](#功能特色) · [界面预览](#界面预览) · [兼容性](#兼容性) · [常见问题](#常见问题)
+
+![操作演示：浏览热门、切到番剧、打开剧集详情](docs/screenshots/demo.gif)
 
 </div>
 
 > [!IMPORTANT]
-> 本项目最初用于学习与研究。中国大陆地区的智能电视用户建议使用 [云视听小电视](https://app.bilibili.com/)。
+> 火幕是非官方版本，与 BBLL、哔哩哔哩和 Amazon 没有隶属关系，最初用于学习与研究。中国大陆地区的智能电视用户建议使用 [云视听小电视](https://app.bilibili.com/)。
 
 火幕基于 [BBLLTV](https://github.com/leowang-evo/BBLLTV) 修改。BBLLTV 基于 [BBLL](https://github.com/xiaye13579/BBLL) 进行功能重建与电视适配，延续其大屏使用方式，并持续改进焦点导航、播放菜单、列表刷新和设置界面。
 
 本项目可直接从源码构建，正常编译不依赖原 APK 或原 DEX。它是功能重建工程，并非原作者原始源码的逐字还原，也不是哔哩哔哩官方客户端。
 
-## Fire TV 版说明
+## 和 BBLLTV 有什么不同
 
-火幕由 [@cosekii](https://github.com/cosekii) 维护，专门为 Fire TV 适配。测试设备是一台 Android 11 的 Fire TV（型号代码 AFTKRT），其他设备的情况见[兼容性](#兼容性)。
-
-相对 BBLLTV 的主要改动：
+火幕由 [@cosekii](https://github.com/cosekii) 维护，优先适配 Fire TV，也照顾其他安卓电视和盒子。主要改动：
 
 - 修复海外 CDN 拒绝请求导致的“请求错误”（HTTP 403/567）。
 - 分段并行下载视频，改善 4K 播放的流畅度。
 - 手机投屏：支持 DLNA 投屏和分享链接，由电视用自己的登录账号取流播放。
 - 直播断流后自动重连，主播未开播时给出提示。
 - 重新设计的电视界面：顶部导航、更大的封面和新的播放控制区，并新增“外观设置”，可调整界面风格、背景通透度、文字粗细、选中效果、强调色、封面圆角和动画。
+- 界面按屏幕分辨率缩放，在 720p、1080p 和 4K 电视上布局一致。
 - 减少首次打开番剧、影视和直播页时的卡顿。内存低于约 1.3 GB 的设备默认关闭模糊背景，可在“外观设置”里打开。
 
 **投屏没有配对验证。** 同一个 Wi-Fi 下的任何人都能控制播放，请只在信任的家庭网络里使用。
@@ -52,7 +54,7 @@
 
 ```sh
 adb connect <电视的 IP>
-adb install -r huomu-bbll-fire-0.3.1.apk
+adb install -r huomu-bbll-fire-0.3.2.apk
 ```
 
 **其他安卓电视、盒子、手机和平板：** 把 APK 传到设备上，允许对应的安装来源后打开。
@@ -78,31 +80,29 @@ adb install -r huomu-bbll-fire-0.3.1.apk
 
 ## 界面预览
 
-### 首页与遥控器导航
+### 首页
 
-[![首页与遥控器导航](docs/screenshots/home.png)](docs/screenshots/home.png)
+[![首页](docs/screenshots/home.png)](docs/screenshots/home.png)
 
 ### 浏览与播放
 
-| 播放控制区 | 搜索 |
+| 播放控制区 | 剧集详情 |
 | --- | --- |
-| [![播放控制区](docs/screenshots/player.png)](docs/screenshots/player.png) | [![搜索](docs/screenshots/search.png)](docs/screenshots/search.png) |
+| [![播放控制区](docs/screenshots/player.png)](docs/screenshots/player.png) | [![剧集详情](docs/screenshots/series-detail.png)](docs/screenshots/series-detail.png) |
 
-| 分区 | 直播 |
+| 番剧 | 直播 |
 | --- | --- |
-| [![分区](docs/screenshots/category.png)](docs/screenshots/category.png) | [![直播](docs/screenshots/live.png)](docs/screenshots/live.png) |
+| [![番剧](docs/screenshots/series.png)](docs/screenshots/series.png) | [![直播](docs/screenshots/live.png)](docs/screenshots/live.png) |
 
-### 设置
-
-| 外观设置 | 播放设置 |
+| 搜索 | 外观设置 |
 | --- | --- |
-| [![外观设置](docs/screenshots/settings-appearance.png)](docs/screenshots/settings-appearance.png) | [![播放设置](docs/screenshots/settings-play.png)](docs/screenshots/settings-play.png) |
+| [![搜索](docs/screenshots/search.png)](docs/screenshots/search.png) | [![外观设置](docs/screenshots/settings-appearance.png)](docs/screenshots/settings-appearance.png) |
 
-| 弹幕设置 | 关于应用 |
+| 播放设置 | 弹幕设置 |
 | --- | --- |
-| [![弹幕设置](docs/screenshots/settings-danmaku.png)](docs/screenshots/settings-danmaku.png) | [![关于应用](docs/screenshots/about.png)](docs/screenshots/about.png) |
+| [![播放设置](docs/screenshots/settings-play.png)](docs/screenshots/settings-play.png) | [![弹幕设置](docs/screenshots/settings-danmaku.png)](docs/screenshots/settings-danmaku.png) |
 
-点击图片可查看大图。截图来自 Fire TV 上的火幕 0.3.0，账号头像和“继续观看”记录已覆盖。内容及可用选项可能随版本、账号和平台接口变化。
+点击图片可查看大图。截图和演示来自安卓模拟器上未登录的火幕 0.3.2，内容会随时间、账号和平台接口变化。
 
 ## 遥控器操作
 
@@ -120,15 +120,26 @@ adb install -r huomu-bbll-fire-0.3.1.apk
 
 | 设备 | 能否使用 |
 | --- | --- |
-| Fire TV（Fire OS 5 及以上） | 可以安装。已在一台 Android 11 的 Fire TV（AFTKRT）上测试，其他型号未测。 |
+| Fire TV（Fire OS 5 及以上） | 可以安装。日常使用和完整测试都在一台 Android 11 的 Fire TV（AFTKRT）上，其他型号未测。 |
 | Fire TV（Vega OS） | 不能。Vega OS 不是安卓，装不了 APK。较新的 Fire TV Stick 用的是这个系统，例如 Fire TV Stick 4K Select。 |
-| Android TV、Google TV、安卓电视和盒子 | 系统为 Android 5.0 及以上时应该可以安装，未测试。 |
+| Android TV、Google TV、安卓电视和盒子 | 系统为 Android 5.0 及以上时应该可以使用。只在模拟器上测过，见下表，没有真机结果。 |
 | 安卓手机和平板 | 应该可以安装，但界面固定横屏，按遥控器操作设计，未测试。 |
 | Apple TV、iPhone、三星 Tizen、LG webOS | 不能。 |
 
+模拟器测试结果（未登录，arm64）：
+
+| 系统 | 屏幕 | 内存 | 浏览和设置 | 播放和弹幕 |
+| --- | --- | --- | --- | --- |
+| Google TV 14 | 1080p、4K | 2 GB | 正常 | 正常 |
+| Android 9 | 1080p、1366×768 | 1.5 GB | 正常 | 正常 |
+| Android 7.1 | 1080p | 1 GB | 正常 | 正常 |
+| Android 5.0 | 720p | 1 GB | 正常 | 未能验证：这个模拟器的 AAC 解码器没有输出，系统自带的播放器也放不出声音 |
+
+模拟器测不出各家电视的硬件解码、HDR、杜比和遥控器差异。如果你在其他设备上用过，欢迎到 [Issues](https://github.com/cosekii/bbll-fire/issues) 告诉我型号和结果。
+
 - 在 **设置 > 我的 Fire TV > 关于** 可以查看系统。版本写着 Fire OS 就可以安装，写着 Vega OS 则不行。
 - 火幕没有运行时，由手机唤醒并投屏的功能依赖 Fire TV 的系统服务。其他设备需要先打开火幕再投屏。
-- 最低系统要求是 Android 5.0（API 21）。静态检查没有发现低版本缺少的系统接口，但没有在低版本或低内存的真机上运行过。
+- 最低系统要求是 Android 5.0（API 21）。静态检查没有发现低版本缺少的系统接口。
 - APK 包含 `armeabi-v7a`、`arm64-v8a`、`x86` 和 `x86_64` 原生库。
 - 日常使用不需要 Root。
 
@@ -137,6 +148,10 @@ adb install -r huomu-bbll-fire-0.3.1.apk
 **为什么会员内容或高画质无法播放？**
 
 火幕使用当前账号可获得的播放权限，不额外解锁会员、付费或地区受限内容。高分辨率、HDR、杜比和特定音轨还需要设备支持对应的解码及输出能力。
+
+**分区页提示“请求暂时受限（-352）”怎么办？**
+
+这是平台对未登录请求的限制，扫码登录后通常可以恢复。
 
 **出现“受到神秘力量干扰，请稍后再试”或请求受限怎么办？**
 

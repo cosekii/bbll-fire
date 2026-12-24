@@ -1,56 +1,72 @@
 {
-  "readme_gallery_count": 9,
-  "capture_method": "Actual application UI on a Fire TV; personal areas were painted over in the saved image. Published files are flattened PNGs.",
+  "readme_gallery_count": 10,
+  "capture_method": "Actual application UI on signed-out Android emulators; no account data on screen.",
   "images": [
     {
+      "file": "demo.gif",
+      "source_version": "0.3.2",
+      "emulator": "Google TV 14",
+      "sha256": "dd71101d4f7871e886d3eaaf25c692de564923b6cfd8d3acd8869e6ca422c578",
+      "width": 800,
+      "height": 450,
+      "redactions": [],
+      "privacy_reviewed": true
+    },
+    {
       "file": "home.png",
-      "source_version": "0.3.0",
-      "sha256": "b31c51b14a3cddfe681b337f52a2cca36e00ef294b7753197ffa2cb39e47bbb7",
+      "source_version": "0.3.2",
+      "emulator": "Android 9",
+      "sha256": "716289b7a4dad73525ec959bc0aeceb4ab83ea75902da67f55ae2b85b296328e",
       "width": 1920,
       "height": 1080,
-      "redactions": [
-        "account_avatar",
-        "continue_watching"
-      ],
+      "redactions": [],
       "privacy_reviewed": true
     },
     {
       "file": "live.png",
-      "source_version": "0.3.0",
-      "sha256": "734159cbabcbb623928fc140baa3a28e2520fb61f9445b11c2d9c26063a32864",
+      "source_version": "0.3.2",
+      "emulator": "Android 9",
+      "sha256": "9b9e7bfbc2ed1e73a0145f076c07e3dd92a9d3c023aecee2aa35d3df15d1bcba",
       "width": 1920,
       "height": 1080,
-      "redactions": [
-        "account_avatar"
-      ],
-      "privacy_reviewed": true
-    },
-    {
-      "file": "category.png",
-      "source_version": "0.3.0",
-      "sha256": "beb0911f7ce6f69a2428d6d39acfc1326e442ba771b6905283d8a26e8c2c613b",
-      "width": 1920,
-      "height": 1080,
-      "redactions": [
-        "account_avatar"
-      ],
-      "privacy_reviewed": true
-    },
-    {
-      "file": "search.png",
-      "source_version": "0.3.0",
-      "sha256": "9a60b21d5deefe894e5077f77d55adda4ca4c72bc28cbd0fa88d1a8983300a4f",
-      "width": 1920,
-      "height": 1080,
-      "redactions": [
-        "account_avatar"
-      ],
+      "redactions": [],
       "privacy_reviewed": true
     },
     {
       "file": "player.png",
-      "source_version": "0.3.0",
-      "sha256": "a43bef8f160605740d0531220ee14177d742cbc3f3e43860c7159a03d40ae369",
+      "source_version": "0.3.2",
+      "emulator": "Android 9",
+      "sha256": "5937c93bf0e901be6437727a485f7e6b34a7f48d9f716b37ada6157dd9332244",
+      "width": 1920,
+      "height": 1080,
+      "redactions": [],
+      "privacy_reviewed": true
+    },
+    {
+      "file": "search.png",
+      "source_version": "0.3.2",
+      "emulator": "Android 9",
+      "sha256": "6599865878442071b498c8fa120dafe3cbe09dd5138eab9f4cfcfab8ef2ab43d",
+      "width": 1920,
+      "height": 1080,
+      "redactions": [],
+      "privacy_reviewed": true
+    },
+    {
+      "file": "series-detail.png",
+      "source_version": "0.3.2",
+      "emulator": "Google TV 14",
+      "sha256": "f3a05645cf44899035f8f30c0de3f9df80f3cc4c1af4e7621f926efcff8e06e0",
+      "width": 1920,
+      "height": 1080,
+      "redactions": [],
+      "privacy_reviewed": true
+    },
+    {
+      "file": "series.png",
+      "source_version": "0.3.2",
+      "emulator": "Google TV 14",
+      "sha256": "7d554d5ae565fc7a7a4b853aeec6d58ee763ebaed1031c884367f575bb4fcf4b",
       "width": 1920,
       "height": 1080,
       "redactions": [],
@@ -58,17 +74,9 @@
     },
     {
       "file": "settings-appearance.png",
-      "source_version": "0.3.0",
-      "sha256": "ffbe1d0bc551e24aff1ec5591f3cfbbbbddccc48254aafe196cf97719cc1769b",
-      "width": 1920,
-      "height": 1080,
-      "redactions": [],
-      "privacy_reviewed": true
-    },
-    {
-      "file": "settings-play.png",
-      "source_version": "0.3.0",
-      "sha256": "a01a4bf79040b0db8df9a3b5661ba6d3c7b3b4721d60d6ceccd3856e138787ed",
+      "source_version": "0.3.2",
+      "emulator": "Android 9",
+      "sha256": "2f28f70b79798694fb589b2696d42d77f62fa5b5d15f8522ddf3ee6b6e0f6394",
       "width": 1920,
       "height": 1080,
       "redactions": [],
@@ -76,17 +84,19 @@
     },
     {
       "file": "settings-danmaku.png",
-      "source_version": "0.3.0",
-      "sha256": "1cdbd4e0677865fc95af4ca833b2f480f25fdc438e0146dab59e7552d1e4a937",
+      "source_version": "0.3.2",
+      "emulator": "Android 9",
+      "sha256": "9a518b06d921a607b15fff03ab2da5c5b8dcafb088250c97adfba6dcb1fea28d",
       "width": 1920,
       "height": 1080,
       "redactions": [],
       "privacy_reviewed": true
     },
     {
-      "file": "about.png",
-      "source_version": "0.3.0",
-      "sha256": "bfdae116c322dc8c737c890fad7a7ac889e4d14b3373407cf543124c6bbaf2e3",
+      "file": "settings-play.png",
+      "source_version": "0.3.2",
+      "emulator": "Android 9",
+      "sha256": "6fcb8ef4188b4aaae284676d8f7edc286ba61a0a953fd5abbfab178e8376f728",
       "width": 1920,
       "height": 1080,
       "redactions": [],
