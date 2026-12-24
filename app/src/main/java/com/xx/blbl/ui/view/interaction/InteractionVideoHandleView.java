@@ -131,6 +131,7 @@ public final class InteractionVideoHandleView extends FrameLayout implements Vie
         AppCompatButton button = new AppCompatButton(getContext());
         button.setText(choice.getOption());
         button.setBackgroundResource(R.drawable.button_common);
+        button.setTextColor(androidx.appcompat.content.res.AppCompatResources.getColorStateList(getContext(), R.color.tv_text));
         button.setTag(choice);
         button.setOnClickListener(this);
         return button;

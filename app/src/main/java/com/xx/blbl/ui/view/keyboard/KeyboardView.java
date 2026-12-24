@@ -11,7 +11,6 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
 
 import com.xx.blbl.R;
 
@@ -30,7 +29,7 @@ public final class KeyboardView extends LinearLayout
     }
 
     private static final String[] T9_LABELS = {
-        "\n0/1", "2\nABC", "3\nDEF", "4\nGHI", "5\nJKL", "6\nMNO", "7\nPQRS", "8\nTUV", "9\nWXYZ"
+        "0/1", "2\nABC", "3\nDEF", "4\nGHI", "5\nJKL", "6\nMNO", "7\nPQRS", "8\nTUV", "9\nWXYZ"
     };
     private final OvershootInterpolator focusInterpolator = new OvershootInterpolator();
     private KeySelectListener listener;
@@ -164,10 +163,8 @@ public final class KeyboardView extends LinearLayout
                             });
             }
         }
-        alphabetButton.setTextColor(
-                ContextCompat.getColor(getContext(), t9 ? R.color.white : R.color.colorAccent));
-        t9Button.setTextColor(
-                ContextCompat.getColor(getContext(), t9 ? R.color.colorAccent : R.color.white));
+        alphabetButton.setSelected(!t9);
+        t9Button.setSelected(t9);
         if (persist)
             getContext()
                     .getSharedPreferences("BLBL", 0)

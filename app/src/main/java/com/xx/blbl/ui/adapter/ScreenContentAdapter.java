@@ -834,7 +834,8 @@ public final class ScreenContentAdapter extends Adapter {
                                     Context context5 = flexboxLayout.getContext();
                                     Intrinsics.checkNotNullExpressionValue(
                                             context5, "getContext(...)");
-                                    textView.setTextColor(UiSupport.textColor(context5));
+                                    textView.setTextColor(androidx.appcompat.content.res.AppCompatResources.getColorStateList(
+                                            context5, R.color.tv_text));
                                     textView.setTextSize(0, resources.getDimension(R.dimen.px27));
                                     FlexboxLayout.LayoutParams layoutParams =
                                             new FlexboxLayout.LayoutParams(

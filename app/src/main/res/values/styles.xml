@@ -1624,7 +1624,15 @@
         <item name="tabBarNormal">@color/divideColorPink</item>
         <item name="thirdBackgroundColor">@color/thirdBackgroundColorClassic</item>
     </style>
-    <style name="DarkTheme" parent="@style/Theme.Blbl" />
+    <style name="DarkTheme" parent="@style/Theme.Blbl.Ambient" />
+    <style name="Theme.Blbl.Ambient" parent="@style/Theme.Blbl">
+        <item name="android:windowBackground">@color/tv_base</item>
+        <item name="backgroundColor">@android:color/transparent</item>
+        <item name="thirdBackgroundColor">@android:color/transparent</item>
+        <item name="buttonBackgroundColor">#2EFFFFFF</item>
+        <item name="dividerColor">#1FFFFFFF</item>
+        <item name="tvBase">@color/tv_base</item>
+    </style>
     <style name="BlackTheme" parent="@style/Theme.Blbl">
         <item name="backgroundColor">@color/black</item>
         <item name="thirdBackgroundColor">@color/black</item>
@@ -1641,6 +1649,7 @@
         <item name="android:windowAnimationStyle">@style/Animation.AppCompat.Dialog</item>
         <item name="android:windowFullscreen">false</item>
         <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.35</item>
         <item name="windowActionModeOverlay">true</item>
     </style>
     <style name="ExoMediaButton">
@@ -1936,7 +1945,7 @@
         <item name="android:layout_marginStart">@dimen/abc_dropdownitem_text_padding_left</item>
     </style>
     <style name="SearchPageTabText" parent="@android:style/TextAppearance.Widget.TabWidget">
-        <item name="android:textSize">@dimen/px32</item>
+        <item name="android:textSize">29px</item>
         <item name="android:textStyle">bold</item>
         <item name="android:background">@android:color/transparent</item>
     </style>
@@ -2202,6 +2211,15 @@
         <item name="windowNoTitle">true</item>
     </style>
     <style name="Theme.Blbl" parent="@style/Theme.AppCompat.NoActionBar">
+        <item name="android:fontFamily">@font/tv_text</item>
+        <item name="fontFamily">@font/tv_text</item>
+        <item name="android:textViewStyle">@style/TvText</item>
+        <item name="alertDialogTheme">@style/TvAlert</item>
+        <item name="tvFocus">#FFFFFF</item>
+        <item name="tvOnFocus">#000000</item>
+        <item name="tvGlass">#21FFFFFF</item>
+        <item name="tvGlassStrong">#38FFFFFF</item>
+        <item name="tvBase">?backgroundColor</item>
         <item name="android:textColorPrimary">@color/textColor</item>
         <item name="android:textColorSecondary">@color/subTextColor</item>
         <item name="android:windowAnimationStyle">@style/WindowAnimationTransition</item>
@@ -2209,8 +2227,8 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="backgroundColor">@color/systemBackgroundColor</item>
         <item name="buttonBackgroundColor">@color/divideColor</item>
-        <item name="colorAccent">@color/colorAccent</item>
-        <item name="colorControlHighlight">@color/colorAccent2</item>
+        <item name="colorAccent">@color/tv_accent</item>
+        <item name="colorControlHighlight">#38FFFFFF</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorOnSecondary">@color/black</item>
         <item name="colorPrimary">@color/purple_500</item>
@@ -2426,11 +2444,20 @@
         <item name="editTextStyle">@style/Widget.MaterialComponents.TimePicker.Display.TextInputEditText</item>
     </style>
     <style name="TopPageTabText" parent="@android:style/TextAppearance.Widget.TabWidget">
-        <item name="android:textSize">@dimen/px40</item>
+        <item name="android:textSize">29px</item>
         <item name="android:textStyle">bold</item>
         <item name="android:background">@android:color/transparent</item>
     </style>
     <style name="WhiteTheme" parent="@style/Theme.AppCompat.Light.NoActionBar">
+        <item name="android:fontFamily">@font/tv_text</item>
+        <item name="fontFamily">@font/tv_text</item>
+        <item name="android:textViewStyle">@style/TvText</item>
+        <item name="alertDialogTheme">@style/TvAlert</item>
+        <item name="tvFocus">#1C1C1E</item>
+        <item name="tvOnFocus">#FFFFFF</item>
+        <item name="tvGlass">#14000000</item>
+        <item name="tvGlassStrong">#29000000</item>
+        <item name="tvBase">?backgroundColor</item>
         <item name="android:textColorPrimary">@color/textColorLight</item>
         <item name="android:textColorSecondary">@color/subTextColorLight</item>
         <item name="android:windowAnimationStyle">@style/WindowAnimationTransition</item>

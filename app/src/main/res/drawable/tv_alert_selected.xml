@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind the selected row; its white text cannot react to it. A layer, because a list undoes the padding of an inset. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="18px" android:right="18px"><shape><solid android:color="#4DFFFFFF" /><corners android:radius="22px" /></shape></item>
+</layer-list>

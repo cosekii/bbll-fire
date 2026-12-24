@@ -3,7 +3,6 @@ package com.xx.blbl.ui.view;
 import android.content.Context;
 import android.text.TextUtils;
 import android.util.AttributeSet;
-import android.util.TypedValue;
 import android.view.View;
 import android.widget.FrameLayout;
 
@@ -17,10 +16,12 @@ import com.xx.blbl.R;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Six recovered navigation tabs, with explicit navigation/account responsibilities. */
+/** The top bar: six tabs, where home has one item for each of its pages, then account and settings. */
 public final class TabBarView extends FrameLayout implements View.OnClickListener {
     public interface OnTabClick {
         void onTabSelected(int position);
+
+        void onHomePage(int page);
     }
 
     public interface ActionListener {
@@ -30,9 +31,9 @@ public final class TabBarView extends FrameLayout implements View.OnClickListene
         void onAccount(boolean signedIn);
     }
 
-    private final List<AppCompatImageView> tabs = new ArrayList<>();
+    private final List<View> tabs = new ArrayList<>(), homePages = new ArrayList<>();
     private final AppCompatImageView settings, avatar;
-    private final TypedValue selectedColor = new TypedValue(), normalColor = new TypedValue();
+    private int selected, homePage;
     private OnTabClick onTabClick;
     private ActionListener actionListener;
     private boolean signedIn;
@@ -45,8 +46,6 @@ public final class TabBarView extends FrameLayout implements View.OnClickListene
     public TabBarView(Context context, AttributeSet attributes) {
         super(context, attributes);
         View.inflate(context, R.layout.view_tab_bar, this);
-        context.getTheme().resolveAttribute(R.attr.tabBarSelected, selectedColor, true);
-        context.getTheme().resolveAttribute(R.attr.tabBarNormal, normalColor, true);
         for (int id :
                 new int[] {
                     R.id.button_home,
@@ -56,8 +55,19 @@ public final class TabBarView extends FrameLayout implements View.OnClickListene
                     R.id.button_me,
                     R.id.button_search
                 }) {
-            AppCompatImageView button = findViewById(id);
+            View button = findViewById(id);
             tabs.add(button);
+            button.setOnClickListener(this);
+        }
+        for (int id :
+                new int[] {
+                    R.id.button_home,
+                    R.id.button_home_hot,
+                    R.id.button_home_series,
+                    R.id.button_home_movie
+                }) {
+            View button = findViewById(id);
+            homePages.add(button);
             button.setOnClickListener(this);
         }
         settings = findViewById(R.id.button_setting);
@@ -73,15 +83,29 @@ public final class TabBarView extends FrameLayout implements View.OnClickListene
      * home/category/dynamic/live/me/search.
      */
     public void a(int position) {
-        for (int index = 0; index < tabs.size(); index++) b(tabs.get(index), index == position);
+        selected = position;
+        showSelection();
     }
 
-    public void b(View view, boolean selected) {
-        if (view instanceof AppCompatImageView) {
-            ((AppCompatImageView) view)
-                    .setColorFilter((selected ? selectedColor : normalColor).data);
-            view.setSelected(selected);
-        }
+    /** The home page on screen, or the one that home will open with. */
+    public void setHomePage(int page) {
+        homePage = page;
+        showSelection();
+    }
+
+    private View selectedItem() {
+        return selected == 0 ? homePages.get(homePage) : tabs.get(selected);
+    }
+
+    private void showSelection() {
+        for (View tab : tabs) tab.setSelected(false);
+        for (View page : homePages) page.setSelected(false);
+        selectedItem().setSelected(true);
+    }
+
+    /** Coming from the content, focus lands on the current tab and not on the nearest one. */
+    public boolean focusSelected() {
+        return isShown() && selectedItem().requestFocusFromTouch();
     }
 
     /** Refresh the latest host-supplied account/avatar snapshot. */
@@ -116,8 +140,10 @@ public final class TabBarView extends FrameLayout implements View.OnClickListene
 
     @Override
     public void onClick(View view) {
-        int position = tabs.indexOf(view);
-        if (position >= 0) {
+        int page = homePages.indexOf(view), position = tabs.indexOf(view);
+        if (page >= 0) {
+            if (onTabClick != null) onTabClick.onHomePage(page);
+        } else if (position >= 0) {
             a(position);
             if (onTabClick != null) onTabClick.onTabSelected(position);
         } else if (view == settings && actionListener != null) actionListener.onSettings();

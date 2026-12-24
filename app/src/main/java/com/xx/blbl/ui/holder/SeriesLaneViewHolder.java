@@ -37,6 +37,8 @@ public final class SeriesLaneViewHolder extends ViewHolder implements View.OnCli
         recyclerView.getContext();
         recyclerView.setLayoutManager(new GridLayoutManager(view.getContext(), 6));
         recyclerView.setAdapter(fVar);
+        recyclerView.setItemAnimator(null);
+        recyclerView.getRecycledViewPool().setMaxRecycledViews(0, 12);
         appCompatTextView.setOnClickListener(this);
         viewFindViewById.setOnClickListener(this);
     }

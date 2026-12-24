@@ -70,13 +70,11 @@ public final class VideoInteractionCallback implements NetResultCallback {
                     Context context = appCompatImageView.getContext();
                     kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(
                             context, "getContext(...)");
-                    appCompatImageView.setColorFilter(VideoActionPresenter.primary(context));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView, false);
                 } else {
                     jVar.f592N = true;
                     AppCompatImageView appCompatImageView2 = jVar.f586G;
-                    appCompatImageView2.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    appCompatImageView2.getContext(), R.color.pink));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView2, true);
                 }
                 break;
             case 1:
@@ -90,12 +88,10 @@ public final class VideoInteractionCallback implements NetResultCallback {
                     Context context2 = appCompatImageView3.getContext();
                     kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(
                             context2, "getContext(...)");
-                    appCompatImageView3.setColorFilter(VideoActionPresenter.primary(context2));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView3, false);
                 } else {
                     jVar2.f591L = true;
-                    jVar2.f602z.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    jVar2.f593a.getContext(), R.color.pink));
+                    com.xx.blbl.platform.UiSupport.tint(jVar2.f602z, true);
                 }
                 break;
             case 2:
@@ -109,15 +105,13 @@ public final class VideoInteractionCallback implements NetResultCallback {
                                     baseResponse3 != null ? baseResponse3.getMessage() : null));
                 } else if (!jVar3.M) {
                     jVar3.M = true;
-                    appCompatImageView4.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    appCompatImageView4.getContext(), R.color.pink));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView4, true);
                 } else {
                     jVar3.M = false;
                     Context context3 = jVar3.f602z.getContext();
                     kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(
                             context3, "getContext(...)");
-                    appCompatImageView4.setColorFilter(VideoActionPresenter.primary(context3));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView4, false);
                 }
                 break;
             default:
@@ -131,15 +125,13 @@ public final class VideoInteractionCallback implements NetResultCallback {
                                     baseResponse4 != null ? baseResponse4.getMessage() : null));
                 } else if (!jVar4.f591L) {
                     jVar4.f591L = true;
-                    appCompatImageView5.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    appCompatImageView5.getContext(), R.color.pink));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView5, true);
                 } else {
                     jVar4.f591L = false;
                     Context context4 = appCompatImageView5.getContext();
                     kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(
                             context4, "getContext(...)");
-                    appCompatImageView5.setColorFilter(VideoActionPresenter.primary(context4));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView5, false);
                 }
                 break;
         }

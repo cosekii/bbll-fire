@@ -1,12 +1,12 @@
 package com.xx.blbl.ui;
 
-import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.animation.AnimationUtils;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.view.WindowCompat;
@@ -32,7 +32,9 @@ import com.xx.blbl.network.response.FavoriteFoldersWrapper;
 import com.xx.blbl.platform.CacheMaintenance;
 import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.dialog.AccountDialog;
+import com.xx.blbl.ui.home.HomeFragment;
 import com.xx.blbl.ui.playback.CastPlayback;
+import com.xx.blbl.ui.playback.PlaybackFragment;
 import com.xx.blbl.ui.screen.ScreenEvents;
 import com.xx.blbl.ui.view.TabBarView;
 
@@ -53,7 +55,6 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
     public static final int f9460b0 = 0;
     public boolean f9463P, f9464Q, f9465R = true;
     public TabBarView tabBar;
-    public View divider;
     public final ArrayList<Fragment> tabScreens = new ArrayList<>();
     public int selectedTab;
     public long lastBackPressAt;
@@ -111,6 +112,8 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
     @Override
     public void onCreate(Bundle state) {
         setTheme(theme());
+        com.xx.blbl.platform.Look.apply(this);
+        com.xx.blbl.platform.CellStash.start(this);
         // The recovered UI uses canonical upstream Fragment state. On its first
         // upgrade, retain account preferences but discard the old R8 class state.
         if (preferences().getInt("source_ui_schema", 0) != 3) {
@@ -120,10 +123,17 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         super.onCreate(state);
         setContentView(R.layout.activity_main);
         this.tabBar = findViewById(R.id.myTabView);
-        this.divider = findViewById(R.id.divide);
-        ((AppCompatImageView) findViewById(R.id.mainBackgroundImage))
-                .setVisibility(preferences().getInt("theme", 1) == 3 ? View.VISIBLE : View.GONE);
-        this.tabBar.setOnTabClick(this::selectTab);
+        setUpBackground(findViewById(R.id.mainBackgroundImage));
+        this.tabBar.setOnTabClick(
+                new TabBarView.OnTabClick() {
+                    public void onTabSelected(int position) {
+                        selectTab(position);
+                    }
+
+                    public void onHomePage(int page) {
+                        selectHomePage(page);
+                    }
+                });
         this.tabBar.setActionListener(
                 new TabBarView.ActionListener() {
                     public void onSettings() {
@@ -147,7 +157,10 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         }
         this.selectedTab = selected;
         selectTab(selected);
-        if (state == null) playShared(getIntent());
+        if (state == null) {
+            playShared(getIntent());
+            this.tabBar.post(this.tabBar::focusSelected);
+        }
         fragments()
                 .addOnBackStackChangedListener(
                         () -> {
@@ -179,6 +192,46 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         changes.addAction(android.content.Intent.ACTION_DREAMING_STARTED);
         changes.addAction(android.content.Intent.ACTION_DREAMING_STOPPED);
         registerReceiver(screen, changes);
+    }
+
+    private final com.xx.blbl.ui.view.Backdrop backdrop = new com.xx.blbl.ui.view.Backdrop(this);
+
+    /** A dialog takes the window focus. A playing video stays visible behind it. */
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        boolean video = false;
+        for (Fragment screen : fragments().getFragments())
+            video |= screen instanceof PlaybackFragment && screen.isVisible();
+        backdrop.show(!focused && !video && !stopped);
+    }
+
+    /** Classics has its own picture, the default dark theme follows the focused cover. */
+    private void setUpBackground(AppCompatImageView image) {
+        boolean ambient = theme() == R.style.DarkTheme;
+        image.setVisibility(ambient || theme() == R.style.ClassicsTheme ? View.VISIBLE : View.GONE);
+        if (!ambient) {
+            // Decoding it takes 35 ms, so only the theme that shows it does.
+            if (image.getVisibility() == View.VISIBLE) image.setBackgroundResource(R.mipmap.background_image);
+            return;
+        }
+        image.getViewTreeObserver()
+                .addOnGlobalFocusChangeListener(
+                        new com.xx.blbl.ui.view.AmbientBackground(image));
+        // Nothing of it can be seen behind a video.
+        fragments().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentStarted(FragmentManager manager, Fragment screen) {
+                        if (screen instanceof PlaybackFragment) image.setVisibility(View.GONE);
+                    }
+
+                    @Override
+                    public void onFragmentStopped(FragmentManager manager, Fragment screen) {
+                        if (screen instanceof PlaybackFragment) image.setVisibility(View.VISIBLE);
+                    }
+                },
+                false);
     }
 
     @Override
@@ -271,6 +324,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
     protected void onDestroy() {
         unregisterReceiver(screen);
         closeCastReceiver();
+        com.xx.blbl.platform.CellStash.stop(this);
         super.onDestroy();
     }
 
@@ -331,7 +385,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         return super.dispatchKeyEvent(event);
     }
 
-    /** At the end of a list the nearest view below is a sidebar button; only LEFT may go there. */
+    /** The nearest view may be in the top bar; only UP may go there, and to the current tab. */
     private boolean leavesContent(int direction) {
         View focused = findViewById(R.id.container).findFocus();
         if (focused == null) return false;
@@ -344,7 +398,10 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         if (keyCode == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_DOWN)
             ScreenEvents.post("keyMenuPress");
         if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) return leavesContent(View.FOCUS_DOWN);
-        if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return leavesContent(View.FOCUS_UP);
+        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return leavesContent(View.FOCUS_LEFT);
+        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return leavesContent(View.FOCUS_RIGHT);
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP)
+            return leavesContent(View.FOCUS_UP) && tabBar.focusSelected();
         return super.onKeyDown(keyCode, event);
     }
 
@@ -500,11 +557,26 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         ScreenEvents.post("clickTab" + index);
     }
 
+    /** Choosing the page on screen again reloads it, as choosing any other tab again does. */
+    private void selectHomePage(int page) {
+        HomeFragment home = (HomeFragment) this.tabScreens.get(0);
+        if (this.selectedTab == 0 && home != null && home.currentPage() == page) {
+            ScreenEvents.post("clickTopTab" + page);
+            return;
+        }
+        if (home == null) {
+            home = (HomeFragment) fragment(TABS[0]);
+            this.tabScreens.set(0, home);
+        }
+        home.showPage(page);
+        this.tabBar.setHomePage(page);
+        if (this.selectedTab != 0) selectTab(0);
+    }
+
     public void showTabBar(boolean show) {
         int visibility = show ? View.VISIBLE : View.GONE;
         if (this.tabBar.getVisibility() == visibility) return;
         this.tabBar.setVisibility(visibility);
-        this.divider.setVisibility(visibility);
         this.tabBar.startAnimation(
                 AnimationUtils.loadAnimation(
                         this, show ? R.anim.slide_in_to_left : R.anim.slide_out_to_left));
@@ -572,6 +644,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
             selectTab(0);
             return;
         }
+        if (!this.tabBar.hasFocus() && this.tabBar.focusSelected()) return;
         long now = System.currentTimeMillis();
         if (now - this.lastBackPressAt <= 2000) finish();
         else {

@@ -193,8 +193,22 @@ public class MyPlayerControlView extends PlayerControlView {
             if (target.getId() != R.id.text_title)
                 com.xx.blbl.platform.TvMotion.focus(target, focused);
             android.widget.TextView caption = findViewById(R.id.tv_player_action_text);
-            if (focused && caption != null && target.getContentDescription() != null)
+            if (focused && caption != null && target.getContentDescription() != null) {
                 caption.setText(target.getContentDescription());
+                if (target != textTitle) centreUnder(caption, target);
+            }
+        });
+    }
+
+    private void centreUnder(TextView caption, View target) {
+        caption.post(() -> {
+            android.graphics.Rect at = new android.graphics.Rect(0, 0, target.getWidth(), 0);
+            offsetDescendantRectToMyCoords(target, at);
+            View row = (View) caption.getParent();
+            android.graphics.Rect edge = new android.graphics.Rect();
+            offsetDescendantRectToMyCoords(row, edge);
+            caption.setTranslationX(
+                    Math.max(0, at.centerX() - edge.left - caption.getWidth() / 2f));
         });
     }
 

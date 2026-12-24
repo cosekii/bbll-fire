@@ -100,7 +100,7 @@ final class SearchPageSupport {
 
     /** Asks, then drops one term from the recent searches. */
     void confirmForget(String term) {
-        new android.app.AlertDialog.Builder(owner.requireContext())
+        new androidx.appcompat.app.AlertDialog.Builder(owner.requireContext())
                 .setTitle("删除搜索记录「" + term + "」？")
                 .setNegativeButton("取消", null)
                 .setPositiveButton(

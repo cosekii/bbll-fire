@@ -1,0 +1,17 @@
+HSPLcom/xx/blbl/**->**(**)**
+HSPLandroidx/recyclerview/**->**(**)**
+HSPLandroidx/constraintlayout/**->**(**)**
+HSPLandroidx/appcompat/**->**(**)**
+HSPLandroidx/fragment/**->**(**)**
+HSPLandroidx/viewpager/**->**(**)**
+HSPLandroidx/core/**->**(**)**
+HSPLandroidx/lifecycle/**->**(**)**
+HSPLcom/bumptech/glide/**->**(**)**
+HSPLcom/kuaishou/akdanmaku/**->**(**)**
+HSPLandroidx/media3/**->**(**)**
+HSPLokhttp3/**->**(**)**
+HSPLokio/**->**(**)**
+Lcom/xx/blbl/**;
+Landroidx/recyclerview/**;
+Landroidx/constraintlayout/**;
+Lcom/bumptech/glide/**;

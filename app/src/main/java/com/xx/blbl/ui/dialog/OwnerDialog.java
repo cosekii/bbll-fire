@@ -6,7 +6,6 @@ import android.widget.*;
 
 import androidx.appcompat.app.AppCompatDialog;
 import androidx.appcompat.widget.*;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.*;
 
 import com.xx.blbl.platform.Toasts;
@@ -43,6 +42,7 @@ public final class OwnerDialog extends AppCompatDialog {
 
     public OwnerDialog(Context context) {
         super(context, R.style.DialogTheme);
+        com.xx.blbl.platform.Look.apply(getContext());
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_owner_detail, null);
         setContentView(root);
@@ -86,12 +86,12 @@ public final class OwnerDialog extends AppCompatDialog {
                 relation != null && relation == 6
                         ? R.string.follow_as_friend
                         : follows ? R.string.followed : R.string.follow);
-        int color =
-                ContextCompat.getColor(
-                        dialog.getContext(), follows ? R.color.grey : R.color.colorAccent);
+        android.content.res.ColorStateList color =
+                androidx.appcompat.content.res.AppCompatResources.getColorStateList(
+                        dialog.getContext(), follows ? R.color.tv_text_sub : R.color.tv_text);
         dialog.f12054G.setTextColor(color);
         dialog.f12069z.setImageResource(follows ? R.drawable.icon_check : R.drawable.icon_plus);
-        dialog.f12069z.setColorFilter(color);
+        dialog.f12069z.setImageTintList(color);
         dialog.f12062P = follows ? 1 : 0;
     }
 

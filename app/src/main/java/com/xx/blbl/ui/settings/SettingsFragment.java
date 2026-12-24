@@ -11,6 +11,7 @@ import com.xx.blbl.R;
 import com.xx.blbl.model.SettingModel;
 import com.xx.blbl.network.NetworkManager;
 import com.xx.blbl.platform.CacheMaintenance;
+import com.xx.blbl.platform.RecyclerFocus;
 import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.adapter.DividerDecoration;
 import com.xx.blbl.ui.adapter.ScreenContentAdapter;
@@ -29,6 +30,7 @@ public final class SettingsFragment extends BaseScreenFragment implements View.O
     public LinearLayoutCompat f9544K0;
     public LinearLayoutCompat f9545L0;
     public LinearLayoutCompat M0;
+    private View buttonCategoryAppearance;
     public RecyclerView f9546N0;
     public LinearLayoutCompat O0;
     public ScreenContentAdapter f9547P0;
@@ -327,10 +329,33 @@ public final class SettingsFragment extends BaseScreenFragment implements View.O
         } catch (Exception e) {
             e.printStackTrace();
         }
+        buttonCategoryAppearance = view.findViewById(R.id.button_setting_appearance);
+        buttonCategoryAppearance.setOnClickListener(this);
+        int changedRow = AppearanceSettings.changedRow(this);
+        if (changedRow >= 0) {
+            showAppearance();
+            RecyclerFocus.request(f9546N0, changedRow);
+        }
+    }
+
+    private void showAppearance() {
+        for (View category : new View[] {f9543I0, J0, f9544K0, f9545L0, M0})
+            category.setSelected(false);
+        buttonCategoryAppearance.setSelected(true);
+        O0.setVisibility(View.GONE);
+        f9546N0.setVisibility(View.VISIBLE);
+        f9548Q0 = AppearanceSettings.CATEGORY;
+        f9547P0.b(AppearanceSettings.rows(this));
+        f9547P0.f10357c = (com.xx.blbl.ui.adapter.ItemClickCallback) (row, position) -> AppearanceSettings.click(this, row, position);
     }
 
     @Override
     public final void onClick(View view) {
+        if (view == buttonCategoryAppearance) {
+            showAppearance();
+            return;
+        }
+        buttonCategoryAppearance.setSelected(false);
         LinearLayoutCompat linearLayoutCompat = this.f9543I0;
         if (linearLayoutCompat == null) {
             kotlin.jvm.internal.Intrinsics.throwUninitializedPropertyAccessException(

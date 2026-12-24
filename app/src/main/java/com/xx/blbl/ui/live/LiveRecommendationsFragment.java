@@ -28,9 +28,11 @@ public final class LiveRecommendationsFragment extends BaseScreenFragment {
     @Override
     public void bindScreen(View view) {
         f12100G0 = view.findViewById(R.id.recyclerView);
+        f12100G0.setPadding(0, 0, 0, f12100G0.getPaddingBottom());
         f12100G0.setLayoutManager(new LinearLayoutManager(view.getContext()));
         f12101H0 = new LiveLaneAdapter();
         f12100G0.setAdapter(f12101H0);
+        f12100G0.setItemAnimator(null);
         refresh();
     }
 
@@ -58,8 +60,7 @@ public final class LiveRecommendationsFragment extends BaseScreenFragment {
                                         && result.getData() != null
                                         && f12101H0 != null) {
                                     showContent();
-                                    f12101H0.f10848a = result.getData();
-                                    f12101H0.notifyDataSetChanged();
+                                    f12101H0.show(result.getData());
                                 } else showEmptyState();
                             }
                         });

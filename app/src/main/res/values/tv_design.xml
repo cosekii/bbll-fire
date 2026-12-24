@@ -1,7 +1,16 @@
 <resources>
- <dimen name="tv_nav_width">132px</dimen><dimen name="tv_panel_width">560px</dimen>
- <color name="tv_panel">#F2161C29</color><color name="tv_muted">#ACB7CC</color>
- <style name="TvHomeTab" parent="TopPageTabText"><item name="android:textSize">32px</item><item name="android:textStyle">normal</item></style>
+<dimen name="tv_bar_height">128px</dimen>
+<dimen name="tv_panel_width">560px</dimen>
+ <color name="tv_panel">#F01C1C1F</color><color name="tv_muted">#B8B8BE</color>
+ <color name="tv_base">#0B0B0D</color><color name="tv_accent">#F5F5F7</color>
  <string name="tv_play_from_start">从头播放</string>
  <string name="tv_resumed_position">已从上次观看位置继续播放</string>
+ <!-- Overlays, see Look. -->
+ <style name="LookSystemFont" parent=""><item name="android:fontFamily">sans-serif</item><item name="fontFamily">sans-serif</item></style>
+ <style name="LookAccentPink" parent=""><item name="colorAccent">#FF7BA5</item><item name="android:colorAccent">#FF7BA5</item></style>
+ <style name="LookAccentBlue" parent=""><item name="colorAccent">#64B5FF</item><item name="android:colorAccent">#64B5FF</item></style>
+ <style name="LookAccentPurple" parent=""><item name="colorAccent">#BFA3FF</item><item name="android:colorAccent">#BFA3FF</item></style>
+ <style name="TvBarItem" parent=""><item name="android:layout_width">wrap_content</item><item name="android:layout_height">match_parent</item><item name="android:gravity">center</item><item name="android:paddingStart">30px</item><item name="android:paddingEnd">30px</item><item name="android:focusable">true</item><item name="android:clickable">true</item><item name="android:background">@drawable/tv_nav_background</item><item name="android:textSize">29px</item><item name="android:textColor">@color/tv_tab</item></style>
+ <!-- The bundled font has tall line metrics; extra padding would push text off centre. -->
+ <style name="TvText" parent="@android:style/Widget.TextView"><item name="android:includeFontPadding">false</item></style>
 </resources>

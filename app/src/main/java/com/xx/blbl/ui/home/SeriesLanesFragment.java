@@ -34,7 +34,7 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
 
     @Override
     public void renderCachedData(Object value) {
-        if (value instanceof List && O0 != null) O0.replaceItems((List) value);
+        if (value instanceof List && O0 != null) O0.replaceItems(SeriesLaneAdapter.rows((List) value));
     }
 
     @Override
@@ -81,10 +81,10 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
                                                 && !module.getItems().isEmpty()) valid.add(module);
                                     showContent();
                                     if (page == 1) {
-                                        O0.replaceItems(valid);
+                                        O0.replaceItems(SeriesLaneAdapter.rows(valid));
                                         setHasMore(true);
                                         cacheData(valid);
-                                    } else O0.appendItems(valid);
+                                    } else O0.appendItems(SeriesLaneAdapter.rows(valid));
                                     if (modules.size() < f9606Q0) setHasMore(false);
                                 },
                                 error -> {
@@ -134,11 +134,24 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
                                     LaneInfoModel lane = new LaneInfoModel();
                                     lane.setTimelineDay(timeline);
                                     if (O0.items.size() >= 1) {
-                                        O0.items.add(1, lane);
-                                        O0.notifyItemInserted(1);
+                                        // Below all rows of the first lane.
+                                        int at = 1;
+                                        while (at < O0.items.size()
+                                                && android.text.TextUtils.isEmpty(
+                                                        ((LaneInfoModel) O0.items.get(at)).getTitle()))
+                                            at++;
+                                        O0.items.add(at, lane);
+                                        O0.notifyItemInserted(at);
                                     }
                                 },
                                 error -> {}));
+    }
+
+    /** The lanes bring the page margin themselves, so that they scroll to the screen edge. */
+    @Override
+    public void bindScreen(android.view.View view) {
+        super.bindScreen(view);
+        recyclerView.setPadding(0, 0, 0, recyclerView.getPaddingBottom());
     }
 
     @Override

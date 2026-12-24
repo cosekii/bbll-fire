@@ -29,6 +29,8 @@ public final class LiveRoomLaneViewHolder extends ViewHolder {
         view.getContext();
         recyclerView.setLayoutManager(new WrapContentGirdLayoutManager(view.getContext(), 4));
         recyclerView.setAdapter(aVar);
+        recyclerView.setItemAnimator(null);
+        recyclerView.getRecycledViewPool().setMaxRecycledViews(0, 12);
     }
 
     public final void bind(String str, List list) {
@@ -38,7 +40,7 @@ public final class LiveRoomLaneViewHolder extends ViewHolder {
             appCompatTextView.setVisibility(8);
             recyclerView.setVisibility(8);
         } else {
-            appCompatTextView.setVisibility(0);
+            appCompatTextView.setVisibility(str == null ? 8 : 0);
             recyclerView.setVisibility(0);
             appCompatTextView.setText(str);
             this.f14522c.replaceItems(list);

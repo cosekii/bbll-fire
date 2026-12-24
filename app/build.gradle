@@ -60,6 +60,8 @@ android {
         }
     }
     androidResources {
+        // Stored, so that the system maps the font instead of unpacking 8 MB of it.
+        noCompress 'otf'
         additionalParameters += ['--stable-ids', layout.buildDirectory.file('generated/standalone-stable-ids.txt').get().asFile.absolutePath]
     }
     sourceSets {

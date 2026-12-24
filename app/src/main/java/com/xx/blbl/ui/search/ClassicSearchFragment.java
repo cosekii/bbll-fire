@@ -259,16 +259,8 @@ public final class ClassicSearchFragment extends BaseScreenFragment
             chip.setTag(term);
             chip.setFocusable(true);
             chip.setClickable(true);
-            TypedValue color = new TypedValue();
-            if (contextOrNull()
-                    .getTheme()
-                    .resolveAttribute(android.R.attr.textColorPrimary, color, true)) {
-                if (color.resourceId != 0)
-                    chip.setTextColor(
-                            androidx.core.content.ContextCompat.getColorStateList(
-                                    contextOrNull(), color.resourceId));
-                else chip.setTextColor(color.data);
-            }
+            chip.setTextColor(androidx.appcompat.content.res.AppCompatResources.getColorStateList(
+                    contextOrNull(), R.color.tv_text));
             chip.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.px30));
             chip.setLayoutParams(
                     new FlexboxLayout.LayoutParams(

@@ -64,9 +64,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                                 "iconCollection");
                         throw null;
                     }
-                    appCompatImageView.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    fVar.getContext(), R.color.textColor));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView, false);
                     AppCompatTextView appCompatTextView = fVar.f12050y;
                     if (appCompatTextView != null) {
                         appCompatTextView.setText(fVar.getContext().getString(R.string.collection));
@@ -84,9 +82,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                             "iconCollection");
                     throw null;
                 }
-                appCompatImageView2.setColorFilter(
-                        androidx.core.content.ContextCompat.getColor(
-                                fVar.getContext(), R.color.pink));
+                com.xx.blbl.platform.UiSupport.tint(appCompatImageView2, true);
                 AppCompatTextView appCompatTextView2 = fVar.f12050y;
                 if (appCompatTextView2 != null) {
                     appCompatTextView2.setText(fVar.getContext().getString(R.string.collection_));
@@ -115,9 +111,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                                 "iconCollection");
                         throw null;
                     }
-                    appCompatImageView3.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    fVar.getContext(), R.color.textColor));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView3, false);
                     AppCompatTextView appCompatTextView3 = fVar.f12050y;
                     if (appCompatTextView3 != null) {
                         appCompatTextView3.setText(
@@ -136,9 +130,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                             "iconCollection");
                     throw null;
                 }
-                appCompatImageView4.setColorFilter(
-                        androidx.core.content.ContextCompat.getColor(
-                                fVar.getContext(), R.color.pink));
+                com.xx.blbl.platform.UiSupport.tint(appCompatImageView4, true);
                 AppCompatTextView appCompatTextView4 = fVar.f12050y;
                 if (appCompatTextView4 != null) {
                     appCompatTextView4.setText(fVar.getContext().getString(R.string.collection_));
@@ -165,9 +157,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                             "iconCoin");
                     throw null;
                 }
-                appCompatImageView5.setColorFilter(
-                        androidx.core.content.ContextCompat.getColor(
-                                fVar.getContext(), R.color.pink));
+                com.xx.blbl.platform.UiSupport.tint(appCompatImageView5, true);
                 AppCompatTextView appCompatTextView5 = fVar.f12049x;
                 if (appCompatTextView5 == null) {
                     kotlin.jvm.internal.Intrinsics.throwUninitializedPropertyAccessException(
@@ -182,9 +172,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                             "iconLike");
                     throw null;
                 }
-                appCompatImageView6.setColorFilter(
-                        androidx.core.content.ContextCompat.getColor(
-                                fVar.getContext(), R.color.pink));
+                com.xx.blbl.platform.UiSupport.tint(appCompatImageView6, true);
                 AppCompatTextView appCompatTextView6 = fVar.f12048w;
                 if (appCompatTextView6 != null) {
                     appCompatTextView6.setText(fVar.getContext().getString(R.string.liked_));
@@ -215,9 +203,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                                     .throwUninitializedPropertyAccessException("iconLike");
                             throw null;
                         }
-                        appCompatImageView7.setColorFilter(
-                                androidx.core.content.ContextCompat.getColor(
-                                        fVar.getContext(), R.color.pink));
+                        com.xx.blbl.platform.UiSupport.tint(appCompatImageView7, true);
                         AppCompatTextView appCompatTextView7 = fVar.f12048w;
                         if (appCompatTextView7 == null) {
                             kotlin.jvm.internal.Intrinsics
@@ -234,9 +220,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                                     .throwUninitializedPropertyAccessException("iconCoin");
                             throw null;
                         }
-                        appCompatImageView8.setColorFilter(
-                                androidx.core.content.ContextCompat.getColor(
-                                        fVar.getContext(), R.color.pink));
+                        com.xx.blbl.platform.UiSupport.tint(appCompatImageView8, true);
                         AppCompatTextView appCompatTextView8 = fVar.f12049x;
                         if (appCompatTextView8 == null) {
                             kotlin.jvm.internal.Intrinsics
@@ -254,9 +238,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                                     .throwUninitializedPropertyAccessException("iconCollection");
                             throw null;
                         }
-                        appCompatImageView9.setColorFilter(
-                                androidx.core.content.ContextCompat.getColor(
-                                        fVar.getContext(), R.color.pink));
+                        com.xx.blbl.platform.UiSupport.tint(appCompatImageView9, true);
                         AppCompatTextView appCompatTextView9 = fVar.f12050y;
                         if (appCompatTextView9 != null) {
                             appCompatTextView9.setText(

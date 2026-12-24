@@ -61,6 +61,7 @@ public final class CommentsPanel extends AppCompatDialog {
 
     public CommentsPanel(Context context, long aid) {
         super(context, R.style.DialogTheme);
+        com.xx.blbl.platform.Look.apply(getContext());
         this.aid = aid;
     }
 
@@ -81,11 +82,13 @@ public final class CommentsPanel extends AppCompatDialog {
         super.onCreate(state);
         LinearLayout panel = new LinearLayout(getContext());
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundColor(0xE610141E);
-        panel.setPadding(px(28), px(28), px(28), 0);
+        panel.setBackgroundResource(R.drawable.tv_panel_bg);
+        panel.setPadding(px(18), px(18), px(18), 0);
+        panel.setClipToOutline(true);
         header = text(32, Color.WHITE);
         header.setFocusable(true);
-        header.setBackgroundResource(R.drawable.tv_settings_row);
+        header.setTextColor(androidx.appcompat.content.res.AppCompatResources.getColorStateList(getContext(), R.color.tv_on_dark));
+        header.setBackgroundResource(R.drawable.tv_setting_row);
         header.setPadding(px(24), px(16), px(24), px(16));
         header.setOnClickListener(view -> {
             if (root != null) closeReplies();
@@ -100,11 +103,15 @@ public final class CommentsPanel extends AppCompatDialog {
         list.setLayoutManager(new LinearLayoutManager(getContext()));
         list.setAdapter(rows);
         list.setItemAnimator(null);
+        list.setPadding(0, 0, 0, px(18));
+        list.setClipToPadding(false);
         LongPress.onRows(list, this::like);
         panel.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(panel);
         Window window = getWindow();
+        window.setBackgroundDrawableResource(android.R.color.transparent);
         window.setLayout(px(760), -1);
+        window.getDecorView().setPadding(0, px(40), px(40), px(40));
         window.setGravity(Gravity.END);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         header.requestFocus();
@@ -281,9 +288,9 @@ public final class CommentsPanel extends AppCompatDialog {
         @Override
         public Row onCreateViewHolder(ViewGroup parent, int type) {
             LinearLayout row = new LinearLayout(getContext());
-            row.setPadding(px(20), px(18), px(20), px(18));
+            row.setPadding(px(24), px(18), px(24), px(18));
             row.setFocusable(true);
-            row.setBackgroundResource(R.drawable.tv_settings_row);
+            row.setBackgroundResource(R.drawable.tv_setting_row);
             RecyclerView.LayoutParams bounds = new RecyclerView.LayoutParams(-1, -2);
             bounds.topMargin = px(14);
             row.setLayoutParams(bounds);
@@ -292,9 +299,15 @@ public final class CommentsPanel extends AppCompatDialog {
             LinearLayout column = new LinearLayout(getContext());
             column.setOrientation(LinearLayout.VERTICAL);
             column.setPadding(px(18), 0, 0, 0);
-            TextView name = text(24, 0xFFBDA4FA);
+            TextView name = text(24, Color.WHITE);
             TextView message = text(29, Color.WHITE);
-            TextView numbers = text(23, 0xFF9AA5BD);
+            TextView numbers = text(23, Color.WHITE);
+            for (TextView part : new TextView[] {name, message, numbers}) {
+                part.setDuplicateParentStateEnabled(true);
+                part.setTextColor(androidx.appcompat.content.res.AppCompatResources.getColorStateList(getContext(),
+                        part == message ? R.color.tv_on_dark : R.color.tv_on_dark_sub));
+            }
+            column.setDuplicateParentStateEnabled(true);
             message.setPadding(0, px(8), 0, px(8));
             column.addView(name);
             column.addView(message);

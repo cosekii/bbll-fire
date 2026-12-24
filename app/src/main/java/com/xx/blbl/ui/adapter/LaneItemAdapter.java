@@ -61,13 +61,28 @@ public final class LaneItemAdapter extends Adapter {
         }
     }
 
+    private static final int FIRST = 12, STEP = 6;
+    private final android.os.Handler main =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+
+    /** Two lines at once and the others one line per frame, because every card is laid out. */
     public void a(List list) {
-        ArrayList arrayList = this.f10345b;
-        int size = arrayList.size();
-        arrayList.clear();
-        notifyItemRangeRemoved(0, size);
-        arrayList.addAll(list);
-        notifyItemRangeChanged(0, list.size());
+        main.removeCallbacksAndMessages(null);
+        this.f10345b.clear();
+        this.f10345b.addAll(list.subList(0, Math.min(FIRST, list.size())));
+        notifyDataSetChanged();
+        appendRest(list);
+    }
+
+    private void appendRest(List list) {
+        int from = this.f10345b.size();
+        if (from >= list.size()) return;
+        main.postDelayed(() -> {
+            int to = Math.min(from + STEP, list.size());
+            this.f10345b.addAll(list.subList(from, to));
+            notifyItemRangeInserted(from, to - from);
+            appendRest(list);
+        }, 32);
     }
 
     @Override

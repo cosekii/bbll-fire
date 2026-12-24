@@ -57,7 +57,6 @@ public final class VideoCardViewHolder extends ViewHolder {
             appCompatTextView.setMinLines(1);
         }
         constraintLayout.setOnFocusChangeListener((target, focused) -> {
-            com.xx.blbl.platform.TvMotion.focus(target, focused);
             if (focused && bVar != null)
                 bVar.onFocusChange(target, getBindingAdapterPosition(), true);
         });

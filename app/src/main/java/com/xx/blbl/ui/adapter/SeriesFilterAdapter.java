@@ -1,6 +1,5 @@
 package com.xx.blbl.ui.adapter;
 
-import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -63,9 +62,7 @@ public final class SeriesFilterAdapter extends Adapter {
                 Intrinsics.checkNotNull(options3);
                 appCompatTextView.setText(
                         options3.get(allSeriesFilterModel.getCurrentSelect()).getTitle());
-                TypedValue typedValue = holder.f15026c;
-                appCompatImageView.setColorFilter(typedValue.data);
-                appCompatTextView.setTextColor(typedValue.data);
+                tint(holder, true);
                 return;
             }
         }
@@ -83,9 +80,16 @@ public final class SeriesFilterAdapter extends Adapter {
                 appCompatTextView.setText(options5.get(0).getTitle());
             }
         }
-        TypedValue typedValue2 = holder.d;
-        appCompatTextView.setTextColor(typedValue2.data);
-        appCompatImageView.setColorFilter(typedValue2.data);
+        tint(holder, false);
+    }
+
+    /** A filter that is set reads brighter than one left at its default. */
+    private static void tint(SeriesFilterViewHolder holder, boolean set) {
+        android.content.res.ColorStateList colors =
+                androidx.appcompat.content.res.AppCompatResources.getColorStateList(
+                        holder.itemView.getContext(), set ? R.color.tv_text : R.color.tv_text_sub);
+        holder.f15025b.setTextColor(colors);
+        holder.f15024a.setImageTintList(colors);
     }
 
     @Override

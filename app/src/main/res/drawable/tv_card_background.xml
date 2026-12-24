@@ -1,4 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cover grows on focus, see TvMotion; a card has no box of its own. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
- <item android:state_focused="true"><shape><solid android:color="?subBackgroundColor"/><stroke android:width="3px" android:color="?colorAccent"/><corners android:radius="18px"/></shape></item>
- <item android:state_pressed="true"><shape><solid android:color="?fourthBackgroundColor"/><corners android:radius="18px"/></shape></item>
- <item><shape><solid android:color="@android:color/transparent"/><corners android:radius="18px"/></shape></item></selector>
+    <item android:state_focused="false" android:state_pressed="true"><shape><solid android:color="?tvGlass" /><corners android:radius="22px" /></shape></item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

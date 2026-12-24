@@ -1,5 +1,7 @@
 package com.xx.blbl.platform;
 
+import com.xx.blbl.R;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,7 +19,10 @@ public final class UiSupport {
     public static View inflate(
             ViewGroup parent, String parameter, int layout, ViewGroup root, boolean attach) {
         kotlin.jvm.internal.Intrinsics.checkNotNullParameter(parent, parameter);
-        return LayoutInflater.from(parent.getContext()).inflate(layout, root, attach);
+        View ready = attach ? null : CellStash.take(parent.getContext(), layout);
+        return ready != null
+                ? ready
+                : LayoutInflater.from(parent.getContext()).inflate(layout, root, attach);
     }
 
     public static StringBuilder k(String value) {
@@ -50,6 +55,17 @@ public final class UiSupport {
         android.util.TypedValue value = new android.util.TypedValue();
         context.getTheme().resolveAttribute(android.R.attr.textColorPrimary, value, true);
         return value.data;
+    }
+
+    /** Pink for an action already taken, otherwise the text colour that follows focus. */
+    public static void tint(android.widget.ImageView view, boolean active) {
+        view.setImageTintList(
+                active
+                        ? android.content.res.ColorStateList.valueOf(
+                                androidx.core.content.ContextCompat.getColor(
+                                        view.getContext(), R.color.pink))
+                        : androidx.appcompat.content.res.AppCompatResources.getColorStateList(
+                                view.getContext(), R.color.tv_text));
     }
 
     public static void toast(android.content.Context context, String message) {

@@ -35,6 +35,8 @@ public final class TimelineLaneViewHolder extends ViewHolder {
         recyclerView.getContext();
         recyclerView.setLayoutManager(new GridLayoutManager(view.getContext(), 6));
         recyclerView.setAdapter(fVar);
+        recyclerView.setItemAnimator(null);
+        recyclerView.getRecycledViewPool().setMaxRecycledViews(0, 12);
         radioGroup.setOnCheckedChangeListener(
                 new RadioGroup.OnCheckedChangeListener() {
                     @Override

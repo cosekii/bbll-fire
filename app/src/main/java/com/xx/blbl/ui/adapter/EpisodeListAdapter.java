@@ -149,21 +149,32 @@ public final class EpisodeListAdapter extends Adapter {
                                 viewGroup, "parent", R.layout.cell_episode_list, viewGroup, false);
                 int i7 = EpisodeChoiceViewHolder.d;
                 Intrinsics.checkNotNull(viewE);
-                return UiSupport.episodeHolder(viewE, (ItemRouterT) cVar);
+                return marqueeOnFocus(UiSupport.episodeHolder(viewE, (ItemRouterT) cVar));
             case 1:
                 View viewE2 =
                         UiSupport.inflate(
                                 viewGroup, "parent", R.layout.cell_episode_list, viewGroup, false);
                 int i8 = EpisodeChoiceViewHolder.d;
                 Intrinsics.checkNotNull(viewE2);
-                return UiSupport.episodeHolder(viewE2, (ItemRouterL) cVar);
+                return marqueeOnFocus(UiSupport.episodeHolder(viewE2, (ItemRouterL) cVar));
             default:
                 View viewE3 =
                         UiSupport.inflate(
                                 viewGroup, "parent", R.layout.cell_episode_list, viewGroup, false);
                 int i9 = EpisodeChoiceViewHolder.d;
                 Intrinsics.checkNotNull(viewE3);
-                return UiSupport.episodeHolder(viewE3, (ItemRouterT) cVar);
+                return marqueeOnFocus(UiSupport.episodeHolder(viewE3, (ItemRouterT) cVar));
         }
+    }
+
+    private static ViewHolder marqueeOnFocus(EpisodeChoiceViewHolder holder) {
+        View.OnFocusChangeListener select = holder.f14384c.getOnFocusChangeListener();
+        holder.f14384c.setOnFocusChangeListener((view, focused) -> {
+            // Deselect first: TextView only stops a marquee while it is still in marquee mode.
+            select.onFocusChange(view, focused);
+            holder.f14383b.setEllipsize(
+                    focused ? TextUtils.TruncateAt.MARQUEE : TextUtils.TruncateAt.END);
+        });
+        return holder;
     }
 }

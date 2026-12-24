@@ -25,6 +25,30 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class SeriesLaneAdapter extends PagedListAdapter {
+    public static final int COLUMNS = 6;
+
+    /** One row per line of cards: a lane as one row would create all its cards at once. */
+    public static List<LaneInfoModel> rows(List<LaneInfoModel> lanes) {
+        List<LaneInfoModel> rows = new ArrayList<>();
+        for (LaneInfoModel lane : lanes) {
+            List<LaneItemModel> items = lane.getItems();
+            if (items == null || items.size() <= COLUMNS) {
+                rows.add(lane);
+                continue;
+            }
+            for (int from = 0; from < items.size(); from += COLUMNS) {
+                LaneInfoModel row = new LaneInfoModel();
+                row.setTitle(from == 0 ? lane.getTitle() : "");
+                if (from == 0) row.setHeaders(lane.getHeaders());
+                row.setStyle(lane.getStyle());
+                row.setItems(new ArrayList<>(
+                        items.subList(from, Math.min(from + COLUMNS, items.size()))));
+                rows.add(row);
+            }
+        }
+        return rows;
+    }
+
     @Override
     public final ViewHolder createItemHolder(ViewGroup parent, int i4) {
         Intrinsics.checkNotNullParameter(parent, "parent");
@@ -37,8 +61,8 @@ public final class SeriesLaneAdapter extends PagedListAdapter {
             return new TimelineLaneViewHolder(viewInflate);
         }
         View viewInflate2 =
-                LayoutInflater.from(parent.getContext())
-                        .inflate(R.layout.cell_lane_scrollable, parent, false);
+                com.xx.blbl.platform.UiSupport.inflate(
+                        parent, "parent", R.layout.cell_lane_scrollable, parent, false);
         int i8 = SeriesLaneViewHolder.f14401f;
         Intrinsics.checkNotNull(viewInflate2);
         return new SeriesLaneViewHolder(viewInflate2);
@@ -62,6 +86,9 @@ public final class SeriesLaneAdapter extends PagedListAdapter {
             Intrinsics.checkNotNull(objC);
             LaneInfoModel laneInfoModel = (LaneInfoModel) objC;
             fVar.f14403b.setText(laneInfoModel.getTitle());
+            fVar.f14403b.setVisibility(
+                    android.text.TextUtils.isEmpty(laneInfoModel.getTitle()) ? View.GONE : View.VISIBLE);
+            fVar.e = -1;
             List<LaneItemModel> items = laneInfoModel.getItems();
             if (items != null) {
                 Intrinsics.areEqual(laneInfoModel.getStyle(), "follow");

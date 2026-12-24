@@ -34,6 +34,7 @@ public final class AccountDialog extends AppCompatDialog {
 
     public AccountDialog(Context context) {
         super(context, R.style.DialogTheme);
+        com.xx.blbl.platform.Look.apply(getContext());
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_user_info, null);
         f12077f = root.findViewById(R.id.image_avatar);

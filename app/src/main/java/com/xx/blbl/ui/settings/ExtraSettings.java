@@ -1,9 +1,10 @@
 package com.xx.blbl.ui.settings;
 
-import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import androidx.appcompat.app.AlertDialog;
 
 import com.xx.blbl.AppController;
 import com.xx.blbl.cast.CastReceiver;
@@ -90,9 +91,12 @@ public final class ExtraSettings {
         EditText field = new EditText(page.requireContext());
         field.setSingleLine();
         field.setText(CastReceiver.deviceName(page.requireContext()));
+        FrameLayout inset = new FrameLayout(page.requireContext());
+        inset.setPadding(40, 16, 40, 0);
+        inset.addView(field);
         new AlertDialog.Builder(page.requireContext())
                 .setTitle("投屏设备名称（留空恢复默认）")
-                .setView(field)
+                .setView(inset)
                 .setNegativeButton("取消", null)
                 .setPositiveButton(
                         "确定",

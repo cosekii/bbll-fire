@@ -317,7 +317,11 @@ public final class PlaybackFragment extends Fragment
         f9701t0 = view.findViewById(R.id.text_clock);
         f9702u0 = view.findViewById(R.id.bottom_progress_bar);
         View closeRelated = view.findViewById(R.id.button_close_related);
-        if (closeRelated != null) closeRelated.setOnClickListener(v -> l0(false));
+        if (closeRelated != null) {
+            closeRelated.setBackground(
+                    com.xx.blbl.ui.view.exoplayer.MyPlayerSettingView.roundButton(requireContext()));
+            closeRelated.setOnClickListener(v -> l0(false));
+        }
         this.coordinator.loadPreferences();
         this.playerView.setPremiumMember(this.appState.premiumMember);
         this.playerView.getAppController().setDisableRelatedKey(this.appState.simpleRemoteKeys);
@@ -1175,6 +1179,7 @@ public final class PlaybackFragment extends Fragment
         boolean resume = this.player != null && this.player.getPlayWhenReady();
         if (this.player != null) this.player.pause();
         AppCompatDialog dialog = new AppCompatDialog(requireContext(), R.style.DialogTheme);
+        com.xx.blbl.platform.Look.apply(dialog.getContext());
         RecyclerFocus.catchUpIn(dialog);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         // By resource: inflating it without a parent drops the size set on its root.
@@ -1182,6 +1187,7 @@ public final class PlaybackFragment extends Fragment
         TextView title = dialog.findViewById(R.id.top_title);
         title.setText(state.d == null ? state.video.getTitle() : state.d.getTitle());
         RecyclerView recycler = dialog.findViewById(R.id.recyclerView);
+        ((View) recycler.getParent()).setClipToOutline(true);
         recycler.setLayoutManager(
                 new GridLayoutManager(requireContext(), groups.size() > 1 ? 1 : 2));
         resumeAfterDialog(dialog, resume);

@@ -52,6 +52,8 @@ public final class UserSpaceFragment extends BaseScreenFragment {
                         if (hostActivity() != null) hostActivity().onBackPressed();
                     });
         f9517H0 = view.findViewById(R.id.recyclerView);
+        f9517H0.setPadding(60, 0, 60, 60);
+        f9517H0.setClipToPadding(false);
         J0 = new WrapContentGirdLayoutManager(requireContext(), 4);
         J0.setSpanSizeLookup(
                 new GridLayoutManager.SpanSizeLookup() {

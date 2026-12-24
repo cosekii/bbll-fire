@@ -29,14 +29,14 @@ public final class ImageLoader {
     private static final ViewOutlineProvider COVER_OUTLINE = new ViewOutlineProvider() {
         @Override public void getOutline(View view, Outline outline) {
             outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
-                    view.getResources().getDimension(R.dimen.px15));
+                    Look.radius);
         }
     };
 
     private static void prepareCover(ImageView view) {
         view.setScaleType(ImageView.ScaleType.CENTER_CROP);
         view.setOutlineProvider(COVER_OUTLINE);
-        view.setClipToOutline(true);
+        view.setClipToOutline(!(view.getParent() instanceof com.xx.blbl.ui.view.CoverView));
     }
 
     private static String https(String value) {

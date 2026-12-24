@@ -32,6 +32,7 @@ public final class VideoActionsDialog extends AppCompatDialog
 
     public VideoActionsDialog(Context context) {
         super(context, R.style.DialogTheme);
+        com.xx.blbl.platform.Look.apply(getContext());
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_action, null);
         setContentView(root);

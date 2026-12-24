@@ -113,6 +113,7 @@
     <string name="common_google_play_services_wear_update_text">New version of Google Play services needed. It will update itself shortly.</string>
     <string name="common_open_on_phone">Open on phone</string>
     <string name="common_setting">通用设置</string>
+    <string name="appearance_setting">外观设置</string>
     <string name="confirm">确认</string>
     <string name="continuation_play">连续播放视频</string>
     <string name="continue_watch">继续观看</string>

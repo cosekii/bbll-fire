@@ -121,24 +121,26 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
         recyclerView.setBackgroundResource(R.drawable.tv_panel_bg);
         recyclerView.setItemAnimator(null);
         recyclerView.setClipToPadding(false);
-        recyclerView.setPadding(0, 0, 0, (int) getResources().getDimension(R.dimen.px20));
-        back.setBackgroundResource(R.drawable.tv_player_button);
-        iconBack.setColorFilter(android.graphics.Color.WHITE);
+        recyclerView.setPadding(0, 0, 0, 18);
+        back.setBackground(roundButton(context));
+        iconBack.setImageTintList(androidx.appcompat.content.res.AppCompatResources.getColorStateList(context, R.color.tv_on_dark));
         recyclerView.setNextFocusLeftId(R.id.view_button);
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
         recyclerView.setAdapter(mainAdapter);
-        addView(
-                recyclerView,
+        recyclerView.setClipToOutline(true);
+        LayoutParams panel =
                 new LayoutParams(
                         (int) getResources().getDimension(R.dimen.tv_panel_width),
-                        ViewGroup.LayoutParams.MATCH_PARENT));
+                        ViewGroup.LayoutParams.MATCH_PARENT);
+        panel.setMargins(0, 40, 40, 40);
+        addView(recyclerView, panel);
         mainSettingList.add(row(R.string.setting, "", 0, 1));
         mainSettingList.add(
                 row(R.string.video_quality, "1080P", R.drawable.icon_video_play_count, 0));
-        mainSettingList.add(row(R.string.playSpeed, "1.0x", R.drawable.icon_setting, 0));
+        mainSettingList.add(row(R.string.playSpeed, "1.0x", R.drawable.icon_fast_forward, 0));
         mainSettingList.add(row(R.string.subtitle, "不可用", R.drawable.icon_subtitles, 0));
         mainSettingList.add(row(R.string.video_codec, "—", R.drawable.icon_setting, 0));
-        mainSettingList.add(row(R.string.audioTrack, "192kbps", R.drawable.icon_setting, 0));
+        mainSettingList.add(row(R.string.audioTrack, "192kbps", R.drawable.player_icon_setting, 0));
         mainSettingList.add(
                 row(
                         R.string.screen_ratio,
@@ -167,6 +169,27 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
         setDmAllowTop(prefs.getBoolean("dmAllowTop", false));
         setDmAllowBottom(prefs.getBoolean("dmAllowBottom", false));
         render(mainPage());
+    }
+
+    /** A close button straight on the picture: panel material, since clear glass vanishes on white. */
+    public static android.graphics.drawable.Drawable roundButton(Context context) {
+        android.graphics.drawable.StateListDrawable button =
+                new android.graphics.drawable.StateListDrawable();
+        button.addState(
+                new int[] {android.R.attr.state_focused},
+                androidx.core.content.ContextCompat.getDrawable(context, R.drawable.tv_player_button));
+        button.addState(
+                new int[0],
+                androidx.core.content.ContextCompat.getDrawable(context, R.drawable.tv_panel_bg));
+        return button;
+    }
+
+    /** The clock sits where the panel opens. */
+    @Override
+    protected void onVisibilityChanged(View changed, int visibility) {
+        super.onVisibilityChanged(changed, visibility);
+        View clock = changed == this ? getRootView().findViewById(R.id.text_clock) : null;
+        if (clock != null) clock.setAlpha(visibility == VISIBLE ? 0f : 1f);
     }
 
     private PlayerSettingModel row(int title, String value, int icon, int type) {

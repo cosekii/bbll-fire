@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The focus shape, the text on it, translucent surfaces, and the opaque page colour. -->
+    <attr name="tvFocus" format="color" />
+    <attr name="tvOnFocus" format="color" />
+    <attr name="tvGlass" format="color" />
+    <attr name="tvGlassStrong" format="color" />
+    <attr name="tvBase" format="color|reference" />
     <attr name="SharedValue" format="integer" />
     <attr name="SharedValueId" format="reference" />
     <attr name="actionBarDivider" format="reference" />

@@ -22,6 +22,7 @@ public final class VideoInfoDialog extends AppCompatDialog {
 
     public VideoInfoDialog(Context context) {
         super(context, R.style.DialogTheme);
+        com.xx.blbl.platform.Look.apply(getContext());
         f12024f = 2;
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_video_info, null);

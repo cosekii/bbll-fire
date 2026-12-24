@@ -80,9 +80,7 @@ public final class VideoActionCallback implements NetResultCallback {
                                 "iconCoin");
                         throw null;
                     }
-                    appCompatImageView.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    fVar.getContext(), R.color.textColor));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView, false);
                     AppCompatTextView appCompatTextView = fVar.f12049x;
                     if (appCompatTextView != null) {
                         appCompatTextView.setText(fVar.getContext().getString(R.string.give_coin));
@@ -100,9 +98,7 @@ public final class VideoActionCallback implements NetResultCallback {
                             "iconCoin");
                     throw null;
                 }
-                appCompatImageView2.setColorFilter(
-                        androidx.core.content.ContextCompat.getColor(
-                                fVar.getContext(), R.color.pink));
+                com.xx.blbl.platform.UiSupport.tint(appCompatImageView2, true);
                 AppCompatTextView appCompatTextView2 = fVar.f12049x;
                 if (appCompatTextView2 != null) {
                     appCompatTextView2.setText(fVar.getContext().getString(R.string.give_coin_));
@@ -125,9 +121,7 @@ public final class VideoActionCallback implements NetResultCallback {
                                 "iconLike");
                         throw null;
                     }
-                    appCompatImageView3.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    fVar2.getContext(), R.color.textColor));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView3, false);
                     AppCompatTextView appCompatTextView3 = fVar2.f12048w;
                     if (appCompatTextView3 != null) {
                         appCompatTextView3.setText(fVar2.getContext().getString(R.string.like));
@@ -145,9 +139,7 @@ public final class VideoActionCallback implements NetResultCallback {
                             "iconLike");
                     throw null;
                 }
-                appCompatImageView4.setColorFilter(
-                        androidx.core.content.ContextCompat.getColor(
-                                fVar2.getContext(), R.color.pink));
+                com.xx.blbl.platform.UiSupport.tint(appCompatImageView4, true);
                 AppCompatTextView appCompatTextView4 = fVar2.f12048w;
                 if (appCompatTextView4 != null) {
                     appCompatTextView4.setText(fVar2.getContext().getString(R.string.liked_));
@@ -175,9 +167,7 @@ public final class VideoActionCallback implements NetResultCallback {
                                 "iconCollection");
                         throw null;
                     }
-                    appCompatImageView5.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    fVar3.getContext(), R.color.textColor));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView5, false);
                     AppCompatTextView appCompatTextView5 = fVar3.f12050y;
                     if (appCompatTextView5 != null) {
                         appCompatTextView5.setText(
@@ -196,9 +186,7 @@ public final class VideoActionCallback implements NetResultCallback {
                             "iconCollection");
                     throw null;
                 }
-                appCompatImageView6.setColorFilter(
-                        androidx.core.content.ContextCompat.getColor(
-                                fVar3.getContext(), R.color.pink));
+                com.xx.blbl.platform.UiSupport.tint(appCompatImageView6, true);
                 AppCompatTextView appCompatTextView6 = fVar3.f12050y;
                 if (appCompatTextView6 != null) {
                     appCompatTextView6.setText(fVar3.getContext().getString(R.string.collection_));
@@ -236,9 +224,7 @@ public final class VideoActionCallback implements NetResultCallback {
                                 "iconLike");
                         throw null;
                     }
-                    appCompatImageView7.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    fVar4.getContext(), R.color.textColor));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView7, false);
                     AppCompatTextView appCompatTextView7 = fVar4.f12048w;
                     if (appCompatTextView7 != null) {
                         appCompatTextView7.setText(fVar4.getContext().getString(R.string.like));
@@ -256,9 +242,7 @@ public final class VideoActionCallback implements NetResultCallback {
                             "iconLike");
                     throw null;
                 }
-                appCompatImageView8.setColorFilter(
-                        androidx.core.content.ContextCompat.getColor(
-                                fVar4.getContext(), R.color.pink));
+                com.xx.blbl.platform.UiSupport.tint(appCompatImageView8, true);
                 AppCompatTextView appCompatTextView8 = fVar4.f12048w;
                 if (appCompatTextView8 != null) {
                     appCompatTextView8.setText(fVar4.getContext().getString(R.string.liked_));

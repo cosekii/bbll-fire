@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -29,6 +28,7 @@ public final class TvSettingsDialog extends AppCompatDialog {
 
     private TvSettingsDialog(Builder config) {
         super(config.context, R.style.DialogTheme);
+        com.xx.blbl.platform.Look.apply(getContext());
         this.config = config;
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
     }
@@ -42,26 +42,31 @@ public final class TvSettingsDialog extends AppCompatDialog {
         return view;
     }
 
+    /** Text on a row that turns white with focus. */
+    static void onFocus(TextView view, int colors) {
+        view.setDuplicateParentStateEnabled(!view.isFocusable());
+        view.setTextColor(androidx.appcompat.content.res.AppCompatResources.getColorStateList(view.getContext(), colors));
+    }
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         Window window = getWindow();
         if (window == null) return;
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-        window.setDimAmount(.62f);
+        window.setDimAmount(.35f);
         LinearLayout panel = new LinearLayout(getContext());
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(30, 24, 30, 24);
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(Color.rgb(24, 32, 47));
-        background.setCornerRadius(22);
-        background.setStroke(1, Color.rgb(63, 76, 98));
-        panel.setBackground(background);
-        TextView title = text(config.title, 34, Color.rgb(242, 244, 250));
-        panel.addView(title, new LinearLayout.LayoutParams(-1, 58));
+        panel.setPadding(18, 18, 18, 18);
+        panel.setBackgroundResource(R.drawable.dialog_background);
+        TextView title = text(config.title, 34, Color.WHITE);
+        title.setPadding(24, 0, 24, 0);
+        panel.addView(title, new LinearLayout.LayoutParams(-1, 68));
         if (config.items != null) {
-            panel.addView(text("方向键选择 · 确认保存 · 返回取消", 22, Color.rgb(160, 174, 196)),
-                    new LinearLayout.LayoutParams(-1, 42));
+            TextView hint = text("方向键选择 · 确认保存 · 返回取消", 23, 0xFFC7C7CC);
+            hint.setPadding(24, 0, 24, 0);
+            hint.setGravity(Gravity.TOP);
+            panel.addView(hint, new LinearLayout.LayoutParams(-1, 50));
             choices = new RecyclerView(getContext());
             choices.setFocusable(false);
             choices.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
@@ -76,23 +81,23 @@ public final class TvSettingsDialog extends AppCompatDialog {
             panel.addView(choices, new LinearLayout.LayoutParams(-1,
                     Math.min(Math.min(540, available), config.items.length * 82)));
         } else if (config.message != null) {
-            TextView message = text(config.message, 26, Color.rgb(184, 195, 213));
-            message.setPadding(0, 12, 0, 24);
+            TextView message = text(config.message, 26, 0xFFD1D1D6);
+            message.setPadding(24, 12, 24, 24);
             panel.addView(message, new LinearLayout.LayoutParams(-1, -2));
         }
         TextView close = text(config.positiveText == null ? "返回" : config.positiveText,
-                26, Color.rgb(222, 213, 250));
+                26, Color.WHITE);
         close.setGravity(Gravity.CENTER);
         close.setFocusable(true);
+        onFocus(close, R.color.tv_on_dark);
         close.setClickable(true);
         close.setBackgroundResource(R.drawable.tv_setting_row);
         close.setOnClickListener(v -> {
             if (config.positive != null) config.positive.onClick(this, DialogInterface.BUTTON_POSITIVE);
             dismiss();
         });
-        LinearLayout.LayoutParams button = new LinearLayout.LayoutParams(180, 68);
-        button.gravity = Gravity.END;
-        button.topMargin = 16;
+        LinearLayout.LayoutParams button = new LinearLayout.LayoutParams(-1, 82);
+        button.topMargin = 8;
         panel.addView(close, button);
         firstFocus = close;
         setContentView(panel);
@@ -144,17 +149,19 @@ public final class TvSettingsDialog extends AppCompatDialog {
             row.setClickable(true);
             row.setBackgroundResource(R.drawable.tv_setting_row);
             row.setLayoutParams(new RecyclerView.LayoutParams(-1, 82));
-            TextView label = text("", 28, Color.rgb(242, 244, 250));
+            TextView label = text("", 29, Color.WHITE);
             label.setId(R.id.text_view_primary);
             row.addView(label, new LinearLayout.LayoutParams(0, -1, 1));
-            TextView mark = text("", 26, Color.rgb(189, 164, 250));
+            TextView mark = text("", 26, Color.WHITE);
             mark.setGravity(Gravity.CENTER);
+            onFocus(label, R.color.tv_on_dark);
+            onFocus(mark, R.color.tv_on_dark);
             row.addView(mark, new LinearLayout.LayoutParams(46, -1));
             return new Choice(row, label, mark);
         }
         @Override public void onBindViewHolder(Choice holder, int position) {
             holder.label.setText(config.items[position]);
-            holder.mark.setText(position == selected ? "●" : "○");
+            holder.mark.setText(position == selected ? "✓" : "");
             holder.itemView.setSelected(position == selected);
         }
         @Override public int getItemCount() { return config.items.length; }

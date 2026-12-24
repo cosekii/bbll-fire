@@ -19,6 +19,7 @@ import com.xx.blbl.network.NetResultCallback;
 import com.xx.blbl.network.NetworkManager;
 import com.xx.blbl.network.response.*;
 import com.xx.blbl.state.AppState;
+import com.xx.blbl.ui.adapter.CellPrefill;
 import com.xx.blbl.ui.adapter.DynamicFeedAdapter;
 import com.xx.blbl.ui.adapter.DynamicVideoFeedAdapter;
 import com.xx.blbl.ui.adapter.ItemClickCallback;
@@ -197,6 +198,7 @@ public final class DynamicFragment extends TabScreenFragment {
         f9616G0.setLayoutManager(f9620L0);
         f9617H0.setAdapter(J0);
         f9617H0.setLayoutManager(f9619K0);
+        CellPrefill.start(f9617H0);
         f9618I0.d =
                 (ItemClickCallback)
                         (cell, position) -> {

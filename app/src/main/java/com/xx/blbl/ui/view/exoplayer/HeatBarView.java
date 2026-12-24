@@ -31,7 +31,7 @@ public final class HeatBarView extends View {
 
     public HeatBarView(Context context, AttributeSet attributes) {
         super(context, attributes);
-        paint.setColor(0x80BDA4FA);
+        paint.setColor(0x73FFFFFF);
     }
 
     public void setLevels(float[] levels) {

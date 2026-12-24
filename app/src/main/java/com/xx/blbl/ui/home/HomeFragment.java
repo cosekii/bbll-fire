@@ -5,7 +5,6 @@ import android.view.View;
 import androidx.fragment.app.FragmentManager;
 import androidx.viewpager.widget.ViewPager;
 
-import com.google.android.material.tabs.TabLayout;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.CategoryModel;
@@ -16,10 +15,24 @@ import java.util.ArrayList;
 
 public final class HomeFragment extends TabScreenFragment
         implements com.xx.blbl.ui.MainActivity.BackHandler {
-    public TabLayout f9661G0;
     public ViewPager f9662H0;
     public TabPagerAdapter f9663I0;
-    public final int J0 = -1;
+    private int requestedPage = -1;
+
+    public int currentPage() {
+        return f9662H0 == null ? requestedPage : f9662H0.getCurrentItem();
+    }
+
+    /** Before the view exists, this is the page it opens with. */
+    public void showPage(int page) {
+        requestedPage = page;
+        if (f9662H0 != null) f9662H0.setCurrentItem(page);
+    }
+
+    private void showInBar(int page) {
+        if (getActivity() instanceof com.xx.blbl.ui.MainActivity)
+            ((com.xx.blbl.ui.MainActivity) getActivity()).tabBar.setHomePage(page);
+    }
 
     @Override
     public final int layoutResource() {
@@ -29,7 +42,6 @@ public final class HomeFragment extends TabScreenFragment
     @Override
     public final void bindScreen(View view) {
         bindResume(view);
-        this.f9661G0 = (TabLayout) view.findViewById(R.id.tabLayout);
         this.f9662H0 = (ViewPager) view.findViewById(R.id.viewPager);
         FragmentManager qI = childFragments();
         kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(
@@ -45,10 +57,6 @@ public final class HomeFragment extends TabScreenFragment
         int i4 = 1;
         if (viewPager2 != null) {
             viewPager2.setOffscreenPageLimit(1);
-        }
-        TabLayout tabLayout = this.f9661G0;
-        if (tabLayout != null) {
-            tabLayout.setupWithViewPager(this.f9662H0);
         }
         ArrayList arrayList = new ArrayList();
         String strN = stringResource(R.string.recommend);
@@ -81,24 +89,21 @@ public final class HomeFragment extends TabScreenFragment
         } catch (Exception e) {
             e.printStackTrace();
         }
-        int i7 = this.J0;
+        int i7 = this.requestedPage;
         if (i7 != -1) {
             i4 = i7;
         }
         ViewPager viewPager3 = this.f9662H0;
         if (viewPager3 != null) {
             viewPager3.setCurrentItem(i4);
-        }
-        TabLayout tabLayout2 = this.f9661G0;
-        if (tabLayout2 != null) {
-            tabLayout2.addOnTabSelectedListener(new HomeTabListener(0));
-            // TabLayout's rounded state background owns focus; suppress the platform's
-            // additional rectangular focus overlay on each internal tab view.
-            for (int index = 0; index < tabLayout2.getTabCount(); index++) {
-                View tab = tabLayout2.getTabAt(index).view;
-                if (android.os.Build.VERSION.SDK_INT >= 26)
-                    tab.setDefaultFocusHighlightEnabled(false);
-            }
+            viewPager3.addOnPageChangeListener(
+                    new ViewPager.SimpleOnPageChangeListener() {
+                        @Override
+                        public void onPageSelected(int page) {
+                            showInBar(page);
+                        }
+                    });
+            showInBar(i4);
         }
     }
 
@@ -124,7 +129,7 @@ public final class HomeFragment extends TabScreenFragment
         if (video != null) {
             ((android.widget.TextView) resumeCard.findViewById(R.id.tv_resume_title)).setText(video.getTitle());
             String position = com.xx.blbl.platform.DisplayFormat.h(video.getProgress() / 1000);
-            ((android.widget.TextView) resumeCard.findViewById(R.id.tv_resume_label)).setText("继续观看 · " + position);
+            ((android.widget.TextView) resumeCard.findViewById(R.id.tv_resume_label)).setText("继续观看  " + position);
             resumeCard.setContentDescription("继续观看：" + video.getTitle() + "，已播放 " + position);
         }
     }
@@ -133,12 +138,10 @@ public final class HomeFragment extends TabScreenFragment
             new java.util.IdentityHashMap<>();
 
     @Override public boolean handleBack() {
-        if (f9661G0 == null) return false;
-        TabLayout.Tab tab = f9661G0.getTabAt(f9661G0.getSelectedTabPosition());
-        if (tab == null || tab.view.hasFocus()) return false;
         // Leave the content area before exit confirmation. Moving focus first also
         // invalidates asynchronous card-focus restoration while the grid returns up.
-        tab.view.requestFocusFromTouch();
+        com.xx.blbl.ui.view.TabBarView bar = ((com.xx.blbl.ui.MainActivity) requireActivity()).tabBar;
+        if (bar.hasFocus() || !bar.focusSelected()) return false;
         savedGridScroll.clear();
         for (androidx.fragment.app.Fragment child : childFragments().getFragments())
             if (child.isResumed() && child.getView() != null && child.getView().isShown()
@@ -175,8 +178,8 @@ public final class HomeFragment extends TabScreenFragment
                     if (!returnToResume && list.listAdapter != null) list.listAdapter.restoreFocus();
                     android.os.Parcelable scroll = savedGridScroll.remove(child);
                     if (scroll != null && list.recyclerView != null && list.listLayout != null) {
-                        // Hiding the side rail resizes the hidden grid. Restore its anchor after
-                        // the rail and focused card have been restored, using the original offset.
+                        // Hiding the top bar resizes the hidden grid. Restore its anchor after
+                        // the bar and focused card have been restored, using the original offset.
                         list.recyclerView.stopScroll();
                         if (list.listAdapter != null) list.listAdapter.restoreViewportState(scroll, list.listLayout);
                         else list.listLayout.onRestoreInstanceState(scroll);
@@ -204,7 +207,6 @@ public final class HomeFragment extends TabScreenFragment
         resumeLaunched = false;
         savedGridScroll.clear();
         super.releaseScreenView();
-        this.f9661G0 = null;
         this.f9663I0 = null;
         this.f9662H0 = null;
     }

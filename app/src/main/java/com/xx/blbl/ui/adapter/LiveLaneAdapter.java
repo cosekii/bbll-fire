@@ -1,84 +1,72 @@
 package com.xx.blbl.ui.adapter;
 
-import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.recyclerview.widget.RecyclerView.Adapter;
-import androidx.recyclerview.widget.RecyclerView.ViewHolder;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.xx.blbl.R;
-import com.xx.blbl.model.live.LiveRoomItem;
 import com.xx.blbl.model.live.LiveRoomModule;
 import com.xx.blbl.model.live.LiveRoomWrapper;
 import com.xx.blbl.network.response.LiveListWrapper;
 import com.xx.blbl.platform.UiSupport;
 import com.xx.blbl.ui.holder.LiveRoomLaneViewHolder;
 
-import kotlin.jvm.internal.Intrinsics;
-
+import java.util.ArrayList;
 import java.util.List;
 
-public final class LiveLaneAdapter extends Adapter {
-    public LiveListWrapper f10848a;
+/** One row per line of rooms: a lane as one row would create all its rooms at once. */
+public final class LiveLaneAdapter extends RecyclerView.Adapter<LiveRoomLaneViewHolder> {
+    private static final int COLUMNS = 4;
 
-    public LiveLaneAdapter() {
-        super();
+    private static final class Row {
+        /** Null for the lines after the first; {@link #hot} instead of the text of the first lane. */
+        String title;
+        boolean hot;
+        List<?> rooms;
     }
 
-    @Override
-    public final int getItemCount() {
-        LiveListWrapper liveListWrapper = this.f10848a;
-        if (liveListWrapper == null) {
-            return 0;
-        }
-        List<LiveRoomItem> recommend_room_list = liveListWrapper.getRecommend_room_list();
-        int i4 = recommend_room_list != null ? !recommend_room_list.isEmpty() ? 1 : 0 : 0;
-        List<LiveRoomWrapper> room_list = liveListWrapper.getRoom_list();
-        return room_list != null ? room_list.size() + i4 : i4;
+    private final List<Row> rows = new ArrayList<>();
+
+    public void show(LiveListWrapper data) {
+        rows.clear();
+        add(null, true, data.getRecommend_room_list());
+        if (data.getRoom_list() != null)
+            for (LiveRoomWrapper lane : data.getRoom_list()) {
+                LiveRoomModule module = lane.getModule_info();
+                add(module == null ? null : module.getTitle(), false, lane.getList());
+            }
+        notifyDataSetChanged();
     }
 
-    @Override
-    public final void onBindViewHolder(ViewHolder holder, int i4) {
-        List<LiveRoomWrapper> room_list;
-        int i7;
-        LiveListWrapper liveListWrapper;
-        List<LiveRoomItem> recommend_room_list;
-        Intrinsics.checkNotNullParameter(holder, "holder");
-        if (holder instanceof LiveRoomLaneViewHolder) {
-            if (i4 == 0
-                    && (liveListWrapper = this.f10848a) != null
-                    && (recommend_room_list = liveListWrapper.getRecommend_room_list()) != null
-                    && (!recommend_room_list.isEmpty())) {
-                String string = holder.itemView.getContext().getString(R.string.hot_live);
-                Intrinsics.checkNotNullExpressionValue(string, "getString(...)");
-                LiveListWrapper liveListWrapper2 = this.f10848a;
-                Intrinsics.checkNotNull(liveListWrapper2);
-                List<LiveRoomItem> recommend_room_list2 = liveListWrapper2.getRecommend_room_list();
-                Intrinsics.checkNotNull(recommend_room_list2);
-                ((LiveRoomLaneViewHolder) holder).bind(string, recommend_room_list2);
-            }
-            LiveListWrapper liveListWrapper3 = this.f10848a;
-            if (liveListWrapper3 == null
-                    || (room_list = liveListWrapper3.getRoom_list()) == null
-                    || (i7 = i4 - 1) < 0
-                    || i7 >= room_list.size()) {
-                return;
-            }
-            LiveRoomLaneViewHolder cVar = (LiveRoomLaneViewHolder) holder;
-            LiveRoomModule module_info = room_list.get(i7).getModule_info();
-            cVar.bind(
-                    String.valueOf(module_info != null ? module_info.getTitle() : null),
-                    room_list.get(i7).getList());
+    private void add(String title, boolean hot, List<?> rooms) {
+        if (rooms == null) return;
+        for (int from = 0; from < rooms.size(); from += COLUMNS) {
+            Row row = new Row();
+            row.title = from == 0 ? title : null;
+            row.hot = hot && from == 0;
+            row.rooms = rooms.subList(from, Math.min(from + COLUMNS, rooms.size()));
+            rows.add(row);
         }
     }
 
     @Override
-    public final ViewHolder onCreateViewHolder(ViewGroup viewGroup, int i4) {
-        View viewE =
-                UiSupport.inflate(
-                        viewGroup, "parent", R.layout.cell_lane_scrollable, viewGroup, false);
-        int i7 = LiveRoomLaneViewHolder.d;
-        Intrinsics.checkNotNull(viewE);
-        return new LiveRoomLaneViewHolder(viewE);
+    public int getItemCount() {
+        return rows.size();
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull LiveRoomLaneViewHolder holder, int position) {
+        Row row = rows.get(position);
+        holder.bind(
+                row.hot ? holder.itemView.getContext().getString(R.string.hot_live) : row.title,
+                row.rooms);
+    }
+
+    @NonNull
+    @Override
+    public LiveRoomLaneViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+        return new LiveRoomLaneViewHolder(
+                UiSupport.inflate(parent, "parent", R.layout.cell_lane_scrollable, parent, false));
     }
 }

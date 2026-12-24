@@ -59,13 +59,11 @@ public final class VideoCollectionCallback implements NetResultCallback {
                     Context context = appCompatImageView.getContext();
                     kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(
                             context, "getContext(...)");
-                    appCompatImageView.setColorFilter(VideoActionPresenter.primary(context));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView, false);
                 } else {
                     jVar.M = true;
                     AppCompatImageView appCompatImageView2 = jVar.f587H;
-                    appCompatImageView2.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    appCompatImageView2.getContext(), R.color.pink));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView2, true);
                 }
                 break;
             case 1:
@@ -80,15 +78,13 @@ public final class VideoCollectionCallback implements NetResultCallback {
                                     baseResponse2 != null ? baseResponse2.getMessage() : null));
                 } else if (!jVar.M) {
                     jVar.M = true;
-                    appCompatImageView3.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    appCompatImageView3.getContext(), R.color.pink));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView3, true);
                 } else {
                     jVar.M = false;
                     Context context2 = appCompatImageView3.getContext();
                     kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(
                             context2, "getContext(...)");
-                    appCompatImageView3.setColorFilter(VideoActionPresenter.primary(context2));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView3, false);
                 }
                 break;
             default:
@@ -97,14 +93,10 @@ public final class VideoCollectionCallback implements NetResultCallback {
                 AppCompatImageView appCompatImageView4 = jVar.f586G;
                 if (baseResponse3 != null && baseResponse3.getCode() == 0) {
                     jVar.f592N = true;
-                    appCompatImageView4.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    appCompatImageView4.getContext(), R.color.pink));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView4, true);
                     jVar.f591L = true;
                     AppCompatImageView appCompatImageView5 = jVar.f602z;
-                    appCompatImageView5.setColorFilter(
-                            androidx.core.content.ContextCompat.getColor(
-                                    appCompatImageView5.getContext(), R.color.pink));
+                    com.xx.blbl.platform.UiSupport.tint(appCompatImageView5, true);
                 } else {
                     VideoActionPresenter.toast(
                             appCompatImageView4.getContext(),

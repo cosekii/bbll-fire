@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge android:layout_width="match_parent" android:layout_height="match_parent"
   xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.recyclerview.widget.RecyclerView android:id="@id/recyclerView" android:layout_width="match_parent" android:layout_height="match_parent" />
-    <androidx.appcompat.widget.AppCompatImageView android:id="@id/button_back_1" android:background="@drawable/tv_back_background" android:padding="@dimen/px35" android:focusable="true" android:clickable="true" android:layout_width="@dimen/px100" android:layout_height="@dimen/px100" android:layout_marginLeft="@dimen/px30" android:layout_marginTop="@dimen/px30" android:layout_marginStart="@dimen/px30" app:srcCompat="@drawable/icon_back" app:tint="?android:textColorPrimary" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/recyclerView" android:background="?tvBase" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/button_back_1" android:background="@drawable/tv_back_background" android:padding="@dimen/px35" android:focusable="true" android:clickable="true" android:layout_width="@dimen/px100" android:layout_height="@dimen/px100" android:layout_marginTop="@dimen/px30" android:layout_marginStart="@dimen/px30" app:srcCompat="@drawable/icon_back" app:tint="@color/tv_text" />
 </merge>

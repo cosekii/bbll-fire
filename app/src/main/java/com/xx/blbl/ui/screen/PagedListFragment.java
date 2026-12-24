@@ -1,8 +1,8 @@
 package com.xx.blbl.ui.screen;
 
-import android.app.AlertDialog;
 import android.view.View;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -18,6 +18,7 @@ import com.xx.blbl.network.response.BaseBaseResponse;
 import com.xx.blbl.platform.LongPress;
 import com.xx.blbl.platform.RecyclerFocus;
 import com.xx.blbl.platform.RequestMessages;
+import com.xx.blbl.ui.adapter.CellPrefill;
 import com.xx.blbl.ui.adapter.PagedListAdapter;
 import com.xx.blbl.ui.view.WrapContentGirdLayoutManager;
 
@@ -93,12 +94,14 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
         }
         if (this.recyclerView != null) {
             this.recyclerView.setLayoutManager(this.listLayout);
+            // Fading a row in draws it into a layer of its own, up to 100 ms of GPU time.
+            this.recyclerView.setItemAnimator(null);
             if (this instanceof com.xx.blbl.ui.home.RecommendedVideosFragment
                     || this instanceof com.xx.blbl.ui.home.PopularVideosFragment) {
-                this.recyclerView.setItemAnimator(null);
                 this.recyclerView.setItemViewCacheSize(8);
                 this.recyclerView.setHasFixedSize(true);
             }
+            if (this.listLayout instanceof GridLayoutManager) CellPrefill.start(this.recyclerView);
             LongPress.onRows(this.recyclerView, this::confirmRemoval);
             this.recyclerView.addOnScrollListener(
                     new RecyclerView.OnScrollListener() {
