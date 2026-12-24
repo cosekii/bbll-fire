@@ -80,7 +80,12 @@ public final class HistoryFragment extends PagedListFragment<HistoryVideoModel> 
                                             response == null ? null : response.getData();
                                     ArrayList<HistoryVideoModel> items =
                                             data == null ? null : data.getList();
-                                    if (items == null) return;
+                                    if (items == null || items.isEmpty()) {
+                                        setHasMore(false);
+                                        if (page == 1) showEmptyState();
+                                        return;
+                                    }
+                                    f9650S0 = items.get(items.size() - 1).getView_at();
                                     ArrayList<HistoryVideoModel> videos = new ArrayList<>();
                                     for (HistoryVideoModel item : items)
                                         if (item.getCovers() == null) videos.add(item);
@@ -93,8 +98,10 @@ public final class HistoryFragment extends PagedListFragment<HistoryVideoModel> 
                                             scrollToTop();
                                         } else O0.appendItems(videos);
                                         if (items.size() < f9649R0) setHasMore(false);
-                                        f9650S0 = items.get(items.size() - 1).getView_at();
-                                    } else if (items.isEmpty()) setHasMore(false);
+                                    } else if (items.size() < f9649R0) {
+                                        setHasMore(false);
+                                        if (page == 1) showEmptyState();
+                                    } else loadPage(++this.pageNumber); // only articles here
                                 },
                                 error -> {
                                     this.loadingPage = false;

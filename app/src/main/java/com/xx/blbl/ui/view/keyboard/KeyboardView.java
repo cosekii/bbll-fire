@@ -176,8 +176,11 @@ public final class KeyboardView extends LinearLayout
     private void expandT9(View root, int index) {
         expandedKey = root;
         TextView key = root.findViewById(R.id.button_key);
+        key.setTag(index);
         View choices = root.findViewById(R.id.view_select);
-        key.setVisibility(GONE);
+        // The key stays as the plate behind the choices.
+        key.setText("");
+        key.setFocusable(false);
         choices.setVisibility(VISIBLE);
         String[] labels = KeyboardInput.t9Keys(index);
         int[] ids = {
@@ -217,8 +220,9 @@ public final class KeyboardView extends LinearLayout
 
     private void collapseT9(View root) {
         root.findViewById(R.id.view_select).setVisibility(GONE);
-        View key = root.findViewById(R.id.button_key);
-        key.setVisibility(VISIBLE);
+        TextView key = root.findViewById(R.id.button_key);
+        key.setText(T9_LABELS[(int) key.getTag()]);
+        key.setFocusable(true);
         key.requestFocus();
         expandedKey = null;
     }

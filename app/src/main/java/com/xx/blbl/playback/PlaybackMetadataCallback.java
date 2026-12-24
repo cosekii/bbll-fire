@@ -44,6 +44,7 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
         if (active == null || !active.q()) return;
         switch (this.f12255a) {
             case 0:
+                active.liveChatLost(liveGeneration, liveRoom);
                 break;
             default:
                 if (active.retryStart(th)) break;
@@ -112,6 +113,8 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
                                     dm ->
                                             eVar.liveDanmakuListener.onDm(
                                                     dm, liveGeneration, liveRoom));
+                            webSocketEchoBuild.setOnLost(
+                                    () -> owner.liveChatLost(liveGeneration, liveRoom));
                         }
                         break;
                     }

@@ -93,6 +93,7 @@ public final class QrLoginFragment extends BaseScreenFragment {
         mainHandler.removeCallbacks(poll);
         final int generation = ++requestGeneration;
         J0 = "";
+        result(null);
         if (qrProgress != null) qrProgress.setVisibility(View.VISIBLE);
         f9720G0.getValue()
                 .getQRLoginInfo(
@@ -118,6 +119,8 @@ public final class QrLoginFragment extends BaseScreenFragment {
                                             ScanQrModel data =
                                                     response == null ? null : response.getData();
                                             if (data == null) {
+                                                if (qrProgress != null)
+                                                    qrProgress.setVisibility(View.GONE);
                                                 result(
                                                         response == null
                                                                 ? null
@@ -158,15 +161,21 @@ public final class QrLoginFragment extends BaseScreenFragment {
                     } catch (com.google.zxing.WriterException failure) {
                         runOnMain(
                                 () -> {
-                                    if (generation == requestGeneration)
-                                        result(failure.getMessage());
+                                    if (generation != requestGeneration) return;
+                                    result(failure.getMessage());
+                                    if (qrProgress != null) qrProgress.setVisibility(View.GONE);
                                 });
                     }
                 });
     }
 
     private void checkResult(boolean manual) {
-        if (!isAttachedToHost() || this.screenView == null || TextUtils.isEmpty(J0)) return;
+        if (!isAttachedToHost() || this.screenView == null) return;
+        if (TextUtils.isEmpty(J0)) {
+            // No code to check: the request for one failed.
+            if (manual) requestQr();
+            return;
+        }
         final int generation = requestGeneration;
         f9720G0.getValue()
                 .checkSignInResult(

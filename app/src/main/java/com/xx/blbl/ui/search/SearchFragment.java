@@ -240,7 +240,7 @@ public final class SearchFragment extends TabScreenFragment
         if (term.equals(getString(R.string.search))) term = "";
         term += character;
         if (f9583G0 != null) f9583G0.setText(term);
-        if (term.length() > 1) searches.suggest(term);
+        if (!term.isEmpty()) searches.suggest(term);
     }
 
     @Override
@@ -251,8 +251,10 @@ public final class SearchFragment extends TabScreenFragment
                         : KeyboardInput.trimKey(f9583G0.getText().toString());
         if (!term.isEmpty()) term = term.substring(0, term.length() - 1);
         if (f9583G0 != null) f9583G0.setText(term);
-        if (term.length() <= 1) searches.cancelSuggestions();
-        if (term.isEmpty()) k0();
+        if (term.isEmpty()) {
+            searches.cancelSuggestions();
+            k0();
+        } else searches.suggest(term);
     }
 
     @Override

@@ -8,6 +8,9 @@ import org.json.JSONObject;
 
 /** A single resumable item per account; independent of network history availability. */
 public final class ContinueWatching {
+    /** A shorter look is not worth resuming. */
+    private static final long MIN_PROGRESS_MS = 30_000;
+
     private ContinueWatching() {}
     private static SharedPreferences prefs() {
         return AppController.instance().getSharedPreferences("continue_watching", Context.MODE_PRIVATE);
@@ -19,7 +22,7 @@ public final class ContinueWatching {
                     || (video.getSid() > 0 && video.getEpid() > 0));
     }
     public static void save(VideoModel video, long positionMs, long durationMs) {
-        if (!valid(video) || positionMs < 3000) return;
+        if (!valid(video) || positionMs < MIN_PROGRESS_MS) return;
         if (durationMs > 0 && positionMs >= durationMs - 5000) {
             VideoModel previous = load();
             if (previous != null && previous.getAid() == video.getAid()
@@ -45,7 +48,7 @@ public final class ContinueWatching {
             video.setBvid(value.getString("bvid")); video.setTitle(value.getString("title"));
             video.setPic(value.optString("pic")); video.setDuration(value.optLong("duration"));
             video.setProgress(value.getLong("progress"));
-            return valid(video) && video.getProgress() >= 3000 ? video : null;
+            return valid(video) && video.getProgress() >= MIN_PROGRESS_MS ? video : null;
         } catch (Exception ignored) { return null; }
     }
 }

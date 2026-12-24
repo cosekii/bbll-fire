@@ -354,10 +354,15 @@ public final class WebSocketEchoContractTest {
         failed.onMessage(
                 failedSocket,
                 ByteString.of(frame("{\"code\":0}".getBytes(StandardCharsets.UTF_8), 1)));
+        int[] lost = {0};
+        failed.setOnLost(() -> lost[0]++);
         failed.onFailure(failedSocket, new java.io.IOException("fixture"), null);
         same(true, failedScheduler.tasks.get(0).cancelled);
         same(1, failed.errors.size());
+        same(1, lost[0]);
         failed.release();
+        failed.onClosed(failedSocket, 1000, "");
+        same(1, lost[0]);
     }
 
     public static void main(String[] args) throws Throwable {

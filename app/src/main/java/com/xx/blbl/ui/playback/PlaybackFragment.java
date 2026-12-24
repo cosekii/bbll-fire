@@ -94,12 +94,13 @@ public final class PlaybackFragment extends Fragment
     public final AppState appState = AppController.state();
     public final Handler playbackHandler = new Handler(Looper.getMainLooper());
     public final Runnable progressTicker = this::tick;
-    private boolean alignStart, destroyed, terminalHandled, resumeWhenShown, started, pendingPlayback;
+    private boolean alignStart, destroyed, terminalHandled, resumeWhenShown, started, pendingPlayback, pausedByHome;
     private long heatCid;
     private int playingTicks;
     private float[] heatTimes;
     private boolean playbackEverStarted;
     private long liveChatGeneration;
+    private com.xx.blbl.playback.RemoteSession remoteSession;
     private List<DanmakuItemData> pendingDmData;
     private boolean pendingDmReset;
     private boolean verificationRequired;
@@ -462,6 +463,8 @@ public final class PlaybackFragment extends Fragment
         this.player.addListener(this.playerListener);
         this.player.addAnalyticsListener(new com.xx.blbl.playback.PlaybackDiagnostics());
         this.playerView.setPlayer(this.player);
+        remoteSession = new com.xx.blbl.playback.RemoteSession(requireContext(), this.player,
+                () -> this.coordinator.playNext(true), this::previous);
     }
 
     /**
@@ -1405,6 +1408,15 @@ public final class PlaybackFragment extends Fragment
                         video.getAid(), new PlaybackMetadataCallback(this.coordinator, video, 0));
     }
 
+    /** Called on any thread. A closed or replaced chat has another generation. */
+    public void liveChatLost(long generation, long room) {
+        this.playbackHandler.postDelayed(
+                () -> {
+                    if (acceptsLiveChat(generation, room)) requestLiveChat();
+                },
+                5000);
+    }
+
     private boolean canPlay() {
         return q() && started && !isHidden() && this.playerView != null;
     }
@@ -1440,7 +1452,15 @@ public final class PlaybackFragment extends Fragment
     @Override
     public void onResume() {
         super.onResume();
+        if (pausedByHome && this.player != null) this.player.play();
+        pausedByHome = false;
         presentPlaybackVerification();
+    }
+
+    @Override
+    public void onPause() {
+        pausedByHome = remoteSession != null && remoteSession.justPaused();
+        super.onPause();
     }
 
     @Override
@@ -1483,7 +1503,7 @@ public final class PlaybackFragment extends Fragment
         if (this.player != null) {
             boolean ended = this.player.getPlaybackState() == Player.STATE_ENDED;
             this.coordinator.f12289d0 = ended ? 0 : this.player.getCurrentPosition();
-            resumeWhenShown = this.player.getPlayWhenReady() && !ended;
+            resumeWhenShown = (this.player.getPlayWhenReady() || pausedByHome) && !ended;
         }
         releasePlayer();
     }
@@ -1502,6 +1522,8 @@ public final class PlaybackFragment extends Fragment
             f9696I0 = null;
         }
         if (this.player != null) {
+            remoteSession.release();
+            remoteSession = null;
             this.player.removeListener(this.playerListener);
             if (this.playerView != null) this.playerView.setPlayer(null);
             this.player.release();

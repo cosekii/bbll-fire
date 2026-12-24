@@ -30,6 +30,7 @@ public final class RelationshipListFragment extends PagedListFragment<UserInfoMo
         if (page == 1) {
             if (owner.f9713R0 != null) owner.f9713R0.replaceItems(list);
             owner.setHasMore(list.size() >= 50);
+            if (list.isEmpty()) owner.showEmptyState();
         } else if (list.isEmpty()) owner.setHasMore(false);
         else if (owner.f9713R0 != null) owner.f9713R0.appendItems(list);
     }
@@ -59,6 +60,7 @@ public final class RelationshipListFragment extends PagedListFragment<UserInfoMo
 
     @Override
     public void loadPage(int page) {
+        this.loadingPage = true;
         if (page == 1) setLoading(true);
         if (f9712Q0 == 1)
             O0.getValue().getFollower(f9711P0, page, new RelationshipListCallback(this, page, 0));

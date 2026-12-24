@@ -73,6 +73,7 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
                                             data == null ? null : data.getModules();
                                     if (modules == null || modules.isEmpty()) {
                                         setHasMore(false);
+                                        if (page == 1 && O0.items.isEmpty()) showEmptyState();
                                         return;
                                     }
                                     ArrayList<LaneInfoModel> valid = new ArrayList<>();

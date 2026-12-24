@@ -145,7 +145,7 @@ public final class ClassicSearchFragment extends BaseScreenFragment
                         @Override
                         public void onTextChanged(
                                 CharSequence text, int start, int before, int count) {
-                            if (text.length() > 1) searches.suggest(text.toString());
+                            if (text.length() > 0) searches.suggest(text.toString());
                             else {
                                 searches.cancelSuggestions();
                                 if (f9561H0 != null) f9561H0.setVisibility(View.GONE);

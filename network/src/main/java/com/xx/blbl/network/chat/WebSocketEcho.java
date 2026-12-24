@@ -72,6 +72,7 @@ public class WebSocketEcho extends WebSocketListener implements AutoCloseable {
     private final Runnable heartBeatRunnable = this::sendHeartbeat;
     private ScheduledTask heartBeatTask;
     private volatile DmListener onDmListener;
+    private volatile Runnable onLost;
     private volatile WebSocket wSocket;
     private volatile boolean released;
     private String token = "";
@@ -279,11 +280,18 @@ public class WebSocketEcho extends WebSocketListener implements AutoCloseable {
     public void onFailure(WebSocket socket, Throwable failure, Response response) {
         cancelHeartbeat();
         onProtocolError(failure);
+        reportLost();
     }
 
     @Override
     public void onClosed(WebSocket socket, int code, String reason) {
         cancelHeartbeat();
+        reportLost();
+    }
+
+    private void reportLost() {
+        Runnable listener = onLost;
+        if (!released && listener != null) listener.run();
     }
 
     protected void onProtocolError(Throwable failure) {
@@ -299,6 +307,11 @@ public class WebSocketEcho extends WebSocketListener implements AutoCloseable {
 
     public void setOnDmListener(DmListener listener) {
         onDmListener = listener;
+    }
+
+    /** Runs on the transport thread when the connection ends without release(). */
+    public void setOnLost(Runnable listener) {
+        onLost = listener;
     }
 
     public synchronized void release() {

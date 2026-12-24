@@ -22,6 +22,8 @@ public final class RelationshipListCallback
         f9709b.runOnMain(
                 () -> {
                     if (!f9709b.isAttachedToHost()) return;
+                    f9709b.loadingPage = false;
+                    f9709b.pageNumber = Math.max(1, f9710c - 1);
                     if (f9710c == 1)
                         f9709b.showError(failure == null ? null : failure.getMessage());
                     f9709b.setLoading(false);
@@ -33,10 +35,17 @@ public final class RelationshipListCallback
         f9709b.runOnMain(
                 () -> {
                     if (!f9709b.isAttachedToHost()) return;
+                    f9709b.loadingPage = false;
                     f9709b.setLoading(false);
+                    if (response == null || response.getData() == null) {
+                        // Bilibili shows other people's lists only in part, or not at all.
+                        f9709b.setHasMore(false);
+                        if (f9710c == 1)
+                            f9709b.showError(response == null ? null : response.getMessage());
+                        return;
+                    }
                     f9709b.showContent();
-                    RelationshipListFragment.q0(
-                            f9709b, f9710c, response == null ? null : response.getData());
+                    RelationshipListFragment.q0(f9709b, f9710c, response.getData());
                 });
     }
 }
