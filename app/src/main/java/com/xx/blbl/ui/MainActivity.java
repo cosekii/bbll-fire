@@ -1,5 +1,6 @@
 package com.xx.blbl.ui;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -107,6 +108,22 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
             default:
                 return R.style.DarkTheme;
         }
+    }
+
+    /**
+     * Boxes report any density for the same picture: 160, 213, 240 or 320 at 1080p. Comments and dp
+     * sizes follow it, so it is always the one of a 960 dp wide TV.
+     */
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        android.graphics.Point size = new android.graphics.Point();
+        ((android.view.WindowManager) base.getSystemService(Context.WINDOW_SERVICE))
+                .getDefaultDisplay().getRealSize(size);
+        android.content.res.Configuration change = new android.content.res.Configuration();
+        change.fontScale = 0;
+        change.densityDpi = Math.max(size.x, size.y) / 6;
+        applyOverrideConfiguration(change);
     }
 
     @Override

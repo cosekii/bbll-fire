@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true"><inset android:insetLeft="15px" android:insetRight="15px" android:insetTop="15px" android:insetBottom="15px"><shape><solid android:color="?tvFocus" /><corners android:radius="100px" /></shape></inset></item>
-    <item android:state_pressed="true"><inset android:insetLeft="15px" android:insetRight="15px" android:insetTop="15px" android:insetBottom="15px"><shape><solid android:color="?tvGlassStrong" /><corners android:radius="100px" /></shape></inset></item>
-    <item><inset android:insetLeft="15px" android:insetRight="15px" android:insetTop="15px" android:insetBottom="15px"><shape><solid android:color="?tvGlass" /><stroke android:width="1px" android:color="?tvGlass" /><corners android:radius="100px" /></shape></inset></item>
+    <item android:state_focused="true"><inset android:insetLeft="@dimen/px15" android:insetRight="@dimen/px15" android:insetTop="@dimen/px15" android:insetBottom="@dimen/px15"><shape><solid android:color="?tvFocus" /><corners android:radius="@dimen/px100" /></shape></inset></item>
+    <item android:state_pressed="true"><inset android:insetLeft="@dimen/px15" android:insetRight="@dimen/px15" android:insetTop="@dimen/px15" android:insetBottom="@dimen/px15"><shape><solid android:color="?tvGlassStrong" /><corners android:radius="@dimen/px100" /></shape></inset></item>
+    <item><inset android:insetLeft="@dimen/px15" android:insetRight="@dimen/px15" android:insetTop="@dimen/px15" android:insetBottom="@dimen/px15"><shape><solid android:color="?tvGlass" /><stroke android:width="1px" android:color="?tvGlass" /><corners android:radius="@dimen/px100" /></shape></inset></item>
 </selector>

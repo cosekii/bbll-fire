@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.settings;
 
+import com.xx.blbl.platform.Look;
 import android.content.SharedPreferences;
 import android.view.View;
 import android.widget.EditText;
@@ -92,7 +93,7 @@ public final class ExtraSettings {
         field.setSingleLine();
         field.setText(CastReceiver.deviceName(page.requireContext()));
         FrameLayout inset = new FrameLayout(page.requireContext());
-        inset.setPadding(40, 16, 40, 0);
+        inset.setPadding(Look.px(40), Look.px(16), Look.px(40), 0);
         inset.addView(field);
         new AlertDialog.Builder(page.requireContext())
                 .setTitle("投屏设备名称（留空恢复默认）")

@@ -21,7 +21,7 @@
         <item name="buttonBarNeutralButtonStyle">@style/TvAlertButton</item>
     </style>
     <style name="TvAlertTitle" parent="@android:style/TextAppearance">
-        <item name="android:textSize">34px</item>
+        <item name="android:textSize">@dimen/px34</item>
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
@@ -29,11 +29,11 @@
     <style name="TvAlertButton" parent="@style/Widget.AppCompat.Button.Borderless">
         <item name="android:background">@drawable/tv_setting_row</item>
         <item name="android:textColor">@color/tv_on_dark</item>
-        <item name="android:textSize">26px</item>
+        <item name="android:textSize">@dimen/px26</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:minHeight">72px</item>
-        <item name="android:minWidth">140px</item>
-        <item name="android:paddingLeft">32px</item>
-        <item name="android:paddingRight">32px</item>
+        <item name="android:minHeight">@dimen/px72</item>
+        <item name="android:minWidth">@dimen/px140</item>
+        <item name="android:paddingLeft">@dimen/px32</item>
+        <item name="android:paddingRight">@dimen/px32</item>
     </style>
 </resources>

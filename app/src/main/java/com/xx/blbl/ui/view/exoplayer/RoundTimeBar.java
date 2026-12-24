@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.view.exoplayer;
 
+import com.xx.blbl.platform.Look;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
@@ -71,12 +72,12 @@ public final class RoundTimeBar extends DefaultTimeBar {
 
     @Override
     public void onDraw(Canvas canvas) {
-        float half = (isFocused() ? FOCUSED_HEIGHT : HEIGHT) / 2f, middle = getHeight() / 2f;
+        float half = Look.px(isFocused() ? FOCUSED_HEIGHT : HEIGHT) / 2f, middle = getHeight() / 2f;
         float played = x(scrub >= 0 ? scrub : position);
         bar(canvas, getWidth(), middle, half, 0x40FFFFFF);
         bar(canvas, x(buffered), middle, half, 0x59FFFFFF);
         bar(canvas, played, middle, half, playedColor);
-        float knob = isFocused() ? FOCUSED_KNOB : KNOB;
+        float knob = Look.px(isFocused() ? FOCUSED_KNOB : KNOB);
         paint.setColor(Color.WHITE);
         canvas.drawCircle(
                 Math.max(knob, Math.min(played, getWidth() - knob)), middle, knob, paint);

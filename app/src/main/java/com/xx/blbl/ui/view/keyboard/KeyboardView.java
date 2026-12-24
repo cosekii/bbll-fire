@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.view.keyboard;
 
+import com.xx.blbl.platform.Look;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
@@ -64,7 +65,7 @@ public final class KeyboardView extends LinearLayout
         grid = new LinearLayout(getContext());
         grid.setOrientation(VERTICAL);
         grid.setClipChildren(false);
-        grid.setElevation(20f);
+        grid.setElevation(Look.px(20));
         addView(grid, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f));
         addView(footer);
         alphabetButton = findViewById(R.id.button_qwe);
@@ -137,7 +138,7 @@ public final class KeyboardView extends LinearLayout
             LinearLayout.LayoutParams rowParams =
                     new LinearLayout.LayoutParams(
                             LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, 1f);
-            rowParams.setMargins(0, t9 ? 15 : 10, 0, 0);
+            rowParams.setMargins(0, Look.px(t9 ? 15 : 10), 0, 0);
             grid.addView(line, rowParams);
             for (int column = 0; column < columns; column++) {
                 final int index = row * columns + column;
@@ -149,7 +150,7 @@ public final class KeyboardView extends LinearLayout
                 LinearLayout.LayoutParams params =
                         new LinearLayout.LayoutParams(
                                 LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, 1f);
-                params.setMargins(t9 ? 10 : 5, 0, t9 ? 10 : 5, 0);
+                params.setMargins(Look.px(t9 ? 10 : 5), 0, Look.px(t9 ? 10 : 5), 0);
                 line.addView(keyRoot, params);
                 animateFocus(key);
                 if (t9) {

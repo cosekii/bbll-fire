@@ -9,6 +9,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import androidx.core.content.res.ResourcesCompat;
+
 import com.xx.blbl.R;
 
 import java.util.ArrayDeque;
@@ -43,6 +45,8 @@ public final class CellStash {
 
     /** Call once the activity has its theme; main thread only, like the other two. */
     public static void start(Activity activity) {
+        // AndroidX sets up its fonts without a lock; on Android 5 and 6 the thread would crash it.
+        ResourcesCompat.getFont(activity, R.font.tv_text);
         current = new CellStash(activity);
     }
 

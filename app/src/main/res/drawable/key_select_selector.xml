@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true"><shape><solid android:color="?tvFocus" /><corners android:radius="18px" /></shape></item>
-    <item android:state_pressed="true"><shape><solid android:color="?tvGlassStrong" /><corners android:radius="18px" /></shape></item>
+    <item android:state_focused="true"><shape><solid android:color="?tvFocus" /><corners android:radius="@dimen/px18" /></shape></item>
+    <item android:state_pressed="true"><shape><solid android:color="?tvGlassStrong" /><corners android:radius="@dimen/px18" /></shape></item>
     <item android:drawable="@android:color/transparent" />
 </selector>

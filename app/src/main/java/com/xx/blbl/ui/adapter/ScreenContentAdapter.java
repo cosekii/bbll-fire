@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.adapter;
 
+import com.xx.blbl.platform.Look;
 import android.content.Context;
 import android.content.res.Resources;
 import android.text.TextUtils;
@@ -841,9 +842,9 @@ public final class ScreenContentAdapter extends Adapter {
                                             new FlexboxLayout.LayoutParams(
                                                     ViewGroup.LayoutParams.WRAP_CONTENT,
                                                     ViewGroup.LayoutParams.WRAP_CONTENT);
-                                    layoutParams.setMargins(0, 0, 20, 15);
+                                    layoutParams.setMargins(0, 0, Look.px(20), Look.px(15));
                                     textView.setLayoutParams(layoutParams);
-                                    textView.setPadding(20, 10, 20, 10);
+                                    textView.setPadding(Look.px(20), Look.px(10), Look.px(20), Look.px(10));
                                 }
                                 textView.setBackgroundResource(R.drawable.button_common);
                                 textView.setOnClickListener(new SharedClickListener(tagModel, i8));

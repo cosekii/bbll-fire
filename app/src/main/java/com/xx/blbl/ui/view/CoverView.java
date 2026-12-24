@@ -28,7 +28,7 @@ public final class CoverView extends ConstraintLayout {
         super(context, attributes);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setColor(Color.WHITE);
-        stroke.setStrokeWidth(10);
+        stroke.setStrokeWidth(Look.px(10));
         setClipToOutline(true);
         setOutlineProvider(new ViewOutlineProvider() {
             @Override
@@ -59,7 +59,7 @@ public final class CoverView extends ConstraintLayout {
         if (now == focused) return;
         focused = now;
         float scale = focused && Look.focus != Look.OUTLINE ? SCALE : 1f;
-        float lift = focused && Look.focus == Look.SHADOW ? 28f : 0f;
+        float lift = focused && Look.focus == Look.SHADOW ? Look.px(28) : 0f;
         ViewGroup card = (ViewGroup) getParent();
         card.setTranslationZ(focused ? 1f : 0f);
         // The shadow falls on the page, not on the title.

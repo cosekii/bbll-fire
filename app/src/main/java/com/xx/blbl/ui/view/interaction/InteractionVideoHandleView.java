@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.view.interaction;
 
+import com.xx.blbl.platform.Look;
 import android.content.Context;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -48,9 +49,9 @@ public final class InteractionVideoHandleView extends FrameLayout implements Vie
         variableText = new AppCompatTextView(context);
         FrameLayout.LayoutParams params =
                 new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        params.setMargins(20, 20, 20, 20);
+        params.setMargins(Look.px(20), Look.px(20), Look.px(20), Look.px(20));
         variableText.setLayoutParams(params);
-        variableText.setPadding(20, 20, 20, 20);
+        variableText.setPadding(Look.px(20), Look.px(20), Look.px(20), Look.px(20));
         variableText.setBackgroundResource(R.drawable.transparent_black_bg);
         variableText.setTypeface(null, 1);
     }
@@ -104,7 +105,7 @@ public final class InteractionVideoHandleView extends FrameLayout implements Vie
             } else {
                 LinearLayout row = new LinearLayout(getContext());
                 row.setOrientation(LinearLayout.HORIZONTAL);
-                row.setPadding(20, 10, 20, 30);
+                row.setPadding(Look.px(20), Look.px(10), Look.px(20), Look.px(30));
                 FrameLayout.LayoutParams params =
                         new FrameLayout.LayoutParams(
                                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
@@ -117,8 +118,8 @@ public final class InteractionVideoHandleView extends FrameLayout implements Vie
                     LinearLayout.LayoutParams buttonParams =
                             new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
                     buttonParams.gravity = Gravity.CENTER;
-                    buttonParams.setMarginStart(5);
-                    buttonParams.setMarginEnd(5);
+                    buttonParams.setMarginStart(Look.px(5));
+                    buttonParams.setMarginEnd(Look.px(5));
                     row.addView(button, buttonParams);
                 }
                 if (row.getChildCount() > 0) row.post(() -> row.getChildAt(0).requestFocus());

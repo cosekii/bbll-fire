@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.settings;
 
+import com.xx.blbl.platform.Look;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.Color;
@@ -36,7 +37,7 @@ public final class TvSettingsDialog extends AppCompatDialog {
     private TextView text(CharSequence value, int size, int color) {
         TextView view = new TextView(getContext());
         view.setText(value);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Look.px(size));
         view.setTextColor(color);
         view.setGravity(Gravity.CENTER_VERTICAL);
         return view;
@@ -57,16 +58,16 @@ public final class TvSettingsDialog extends AppCompatDialog {
         window.setDimAmount(.35f);
         LinearLayout panel = new LinearLayout(getContext());
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(18, 18, 18, 18);
+        panel.setPadding(Look.px(18), Look.px(18), Look.px(18), Look.px(18));
         panel.setBackgroundResource(R.drawable.dialog_background);
         TextView title = text(config.title, 34, Color.WHITE);
-        title.setPadding(24, 0, 24, 0);
-        panel.addView(title, new LinearLayout.LayoutParams(-1, 68));
+        title.setPadding(Look.px(24), 0, Look.px(24), 0);
+        panel.addView(title, new LinearLayout.LayoutParams(-1, Look.px(68)));
         if (config.items != null) {
             TextView hint = text("方向键选择 · 确认保存 · 返回取消", 23, 0xFFC7C7CC);
-            hint.setPadding(24, 0, 24, 0);
+            hint.setPadding(Look.px(24), 0, Look.px(24), 0);
             hint.setGravity(Gravity.TOP);
-            panel.addView(hint, new LinearLayout.LayoutParams(-1, 50));
+            panel.addView(hint, new LinearLayout.LayoutParams(-1, Look.px(50)));
             choices = new RecyclerView(getContext());
             choices.setFocusable(false);
             choices.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
@@ -77,12 +78,12 @@ public final class TvSettingsDialog extends AppCompatDialog {
             for (int i = 0; i < config.items.length; i++)
                 if (sameChoice(config.items[i], config.current)) { selected = i; break; }
             choices.setAdapter(new Choices());
-            int available = getContext().getResources().getDisplayMetrics().heightPixels - 240;
+            int available = getContext().getResources().getDisplayMetrics().heightPixels - Look.px(240);
             panel.addView(choices, new LinearLayout.LayoutParams(-1,
-                    Math.min(Math.min(540, available), config.items.length * 82)));
+                    Math.min(Math.min(Look.px(540), available), config.items.length * Look.px(82))));
         } else if (config.message != null) {
             TextView message = text(config.message, 26, 0xFFD1D1D6);
-            message.setPadding(24, 12, 24, 24);
+            message.setPadding(Look.px(24), Look.px(12), Look.px(24), Look.px(24));
             panel.addView(message, new LinearLayout.LayoutParams(-1, -2));
         }
         TextView close = text(config.positiveText == null ? "返回" : config.positiveText,
@@ -96,12 +97,12 @@ public final class TvSettingsDialog extends AppCompatDialog {
             if (config.positive != null) config.positive.onClick(this, DialogInterface.BUTTON_POSITIVE);
             dismiss();
         });
-        LinearLayout.LayoutParams button = new LinearLayout.LayoutParams(-1, 82);
-        button.topMargin = 8;
+        LinearLayout.LayoutParams button = new LinearLayout.LayoutParams(-1, Look.px(82));
+        button.topMargin = Look.px(8);
         panel.addView(close, button);
         firstFocus = close;
         setContentView(panel);
-        int width = Math.min(880, getContext().getResources().getDisplayMetrics().widthPixels - 96);
+        int width = Math.min(Look.px(880), getContext().getResources().getDisplayMetrics().widthPixels - Look.px(96));
         window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
         setCanceledOnTouchOutside(true);
         setOnDismissListener(dialog -> {
@@ -144,11 +145,11 @@ public final class TvSettingsDialog extends AppCompatDialog {
         @Override public Choice onCreateViewHolder(ViewGroup parent, int type) {
             LinearLayout row = new LinearLayout(getContext());
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(24, 0, 24, 0);
+            row.setPadding(Look.px(24), 0, Look.px(24), 0);
             row.setFocusable(true);
             row.setClickable(true);
             row.setBackgroundResource(R.drawable.tv_setting_row);
-            row.setLayoutParams(new RecyclerView.LayoutParams(-1, 82));
+            row.setLayoutParams(new RecyclerView.LayoutParams(-1, Look.px(82)));
             TextView label = text("", 29, Color.WHITE);
             label.setId(R.id.text_view_primary);
             row.addView(label, new LinearLayout.LayoutParams(0, -1, 1));
@@ -156,7 +157,7 @@ public final class TvSettingsDialog extends AppCompatDialog {
             mark.setGravity(Gravity.CENTER);
             onFocus(label, R.color.tv_on_dark);
             onFocus(mark, R.color.tv_on_dark);
-            row.addView(mark, new LinearLayout.LayoutParams(46, -1));
+            row.addView(mark, new LinearLayout.LayoutParams(Look.px(46), -1));
             return new Choice(row, label, mark);
         }
         @Override public void onBindViewHolder(Choice holder, int position) {

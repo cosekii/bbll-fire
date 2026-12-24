@@ -1,6 +1,6 @@
 <resources>
-<dimen name="tv_bar_height">128px</dimen>
-<dimen name="tv_panel_width">560px</dimen>
+<dimen name="tv_bar_height">@dimen/px128</dimen>
+<dimen name="tv_panel_width">@dimen/px560</dimen>
  <color name="tv_panel">#F01C1C1F</color><color name="tv_muted">#B8B8BE</color>
  <color name="tv_base">#0B0B0D</color><color name="tv_accent">#F5F5F7</color>
  <string name="tv_play_from_start">从头播放</string>
@@ -10,7 +10,7 @@
  <style name="LookAccentPink" parent=""><item name="colorAccent">#FF7BA5</item><item name="android:colorAccent">#FF7BA5</item></style>
  <style name="LookAccentBlue" parent=""><item name="colorAccent">#64B5FF</item><item name="android:colorAccent">#64B5FF</item></style>
  <style name="LookAccentPurple" parent=""><item name="colorAccent">#BFA3FF</item><item name="android:colorAccent">#BFA3FF</item></style>
- <style name="TvBarItem" parent=""><item name="android:layout_width">wrap_content</item><item name="android:layout_height">match_parent</item><item name="android:gravity">center</item><item name="android:paddingStart">30px</item><item name="android:paddingEnd">30px</item><item name="android:focusable">true</item><item name="android:clickable">true</item><item name="android:background">@drawable/tv_nav_background</item><item name="android:textSize">29px</item><item name="android:textColor">@color/tv_tab</item></style>
+ <style name="TvBarItem" parent=""><item name="android:layout_width">wrap_content</item><item name="android:layout_height">match_parent</item><item name="android:gravity">center</item><item name="android:paddingStart">@dimen/px30</item><item name="android:paddingEnd">@dimen/px30</item><item name="android:focusable">true</item><item name="android:clickable">true</item><item name="android:background">@drawable/tv_nav_background</item><item name="android:textSize">@dimen/px29</item><item name="android:textColor">@color/tv_tab</item></style>
  <!-- The bundled font has tall line metrics; extra padding would push text off centre. -->
  <style name="TvText" parent="@android:style/Widget.TextView"><item name="android:includeFontPadding">false</item></style>
 </resources>

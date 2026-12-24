@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.view;
 
+import com.xx.blbl.platform.Look;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
@@ -54,7 +55,7 @@ public final class FadingRecyclerView extends RecyclerView {
         for (int i = 0; i < getChildCount(); i++) {
             View row = getChildAt(i);
             if (row.getTop() < 0 && row.getBottom() > 0)
-                return Math.min(LENGTH, Math.min(-row.getTop(), row.getBottom()));
+                return Math.min(Look.px(LENGTH), Math.min(-row.getTop(), row.getBottom()));
         }
         return 0;
     }

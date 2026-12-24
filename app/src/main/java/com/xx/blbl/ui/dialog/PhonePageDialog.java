@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.dialog;
 
+import com.xx.blbl.platform.Look;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.ImageView;
@@ -36,15 +37,15 @@ public final class PhonePageDialog {
         }
         TextView help = new TextView(activity);
         help.setGravity(Gravity.CENTER);
-        help.setTextSize(TypedValue.COMPLEX_UNIT_PX, 26);
+        help.setTextSize(TypedValue.COMPLEX_UNIT_PX, Look.px(26));
         help.setTextColor(0xFFD1D1D6);
-        help.setLineSpacing(8, 1);
-        help.setPadding(0, 28, 0, 0);
+        help.setLineSpacing(Look.px(8), 1);
+        help.setPadding(0, Look.px(28), 0, 0);
         help.setText("手机连同一个 Wi-Fi，扫码后可以打字搜索、投视频、换画质\n" + address);
         LinearLayout panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.CENTER_HORIZONTAL);
-        panel.setPadding(40, 32, 40, 8);
+        panel.setPadding(Look.px(40), Look.px(32), Look.px(40), Look.px(8));
         int size = activity.getResources().getDisplayMetrics().heightPixels * 2 / 5;
         panel.addView(code, new LinearLayout.LayoutParams(size, size));
         panel.addView(help);

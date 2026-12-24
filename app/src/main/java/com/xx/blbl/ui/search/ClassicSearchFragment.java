@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.search;
 
+import com.xx.blbl.platform.Look;
 import android.content.Context;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -266,7 +267,7 @@ public final class ClassicSearchFragment extends BaseScreenFragment
                     new FlexboxLayout.LayoutParams(
                             ViewGroup.LayoutParams.WRAP_CONTENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT));
-            chip.setPadding(20, 10, 20, 10);
+            chip.setPadding(Look.px(20), Look.px(10), Look.px(20), Look.px(10));
             chip.setBackgroundResource(R.drawable.cell_background);
             chip.setOnClickListener(this::select);
             chip.setOnLongClickListener(

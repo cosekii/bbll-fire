@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.view.exoplayer;
 
+import com.xx.blbl.platform.Look;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.content.Context;
@@ -121,7 +122,7 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
         recyclerView.setBackgroundResource(R.drawable.tv_panel_bg);
         recyclerView.setItemAnimator(null);
         recyclerView.setClipToPadding(false);
-        recyclerView.setPadding(0, 0, 0, 18);
+        recyclerView.setPadding(0, 0, 0, Look.px(18));
         back.setBackground(roundButton(context));
         iconBack.setImageTintList(androidx.appcompat.content.res.AppCompatResources.getColorStateList(context, R.color.tv_on_dark));
         recyclerView.setNextFocusLeftId(R.id.view_button);
@@ -132,7 +133,7 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
                 new LayoutParams(
                         (int) getResources().getDimension(R.dimen.tv_panel_width),
                         ViewGroup.LayoutParams.MATCH_PARENT);
-        panel.setMargins(0, 40, 40, 40);
+        panel.setMargins(0, Look.px(40), Look.px(40), Look.px(40));
         addView(recyclerView, panel);
         mainSettingList.add(row(R.string.setting, "", 0, 1));
         mainSettingList.add(

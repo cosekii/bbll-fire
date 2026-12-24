@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.adapter;
 
+import com.xx.blbl.platform.Look;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -116,6 +117,10 @@ public final class UserSpaceAdapter extends Adapter {
         View viewInflate2 =
                 LayoutInflater.from(parent.getContext())
                         .inflate(R.layout.cell_user_space_top, parent, false);
+        // The header reaches past the side padding of the list.
+        ViewGroup.MarginLayoutParams margins =
+                (ViewGroup.MarginLayoutParams) viewInflate2.getLayoutParams();
+        margins.setMargins(-Look.px(60), margins.topMargin, -Look.px(60), margins.bottomMargin);
         int i8 = UserHeaderViewHolder.f353x;
         Intrinsics.checkNotNull(viewInflate2);
         Intrinsics.checkNotNullParameter(onFocusListener, "onFocusListener");

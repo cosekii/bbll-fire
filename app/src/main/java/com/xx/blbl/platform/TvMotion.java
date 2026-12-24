@@ -14,7 +14,7 @@ public final class TvMotion {
   return systemScale > 0 && systemScale < 1 ? (long) (ms / systemScale) : ms;
  }
  public static void focus(View view, boolean focused) {
-  float scale = focused && Look.focus != Look.OUTLINE ? Math.min(1.08f, 1f + 24f / Math.max(1, view.getWidth())) : 1f; // a wide pill grows as many px as a card
+  float scale = focused && Look.focus != Look.OUTLINE ? Math.min(1.08f, 1f + (float) Look.px(24) / Math.max(1, view.getWidth())) : 1f; // a wide pill grows as many px as a card
   view.animate().cancel();
   view.animate().scaleX(scale).scaleY(scale).setDuration(duration(260))
    .setInterpolator(SETTLE).start();

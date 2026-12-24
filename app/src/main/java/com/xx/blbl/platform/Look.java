@@ -21,7 +21,14 @@ public final class Look {
     public static int background, focus, radius = RADII[0];
     public static boolean reduceMotion;
 
+    private static float scale = 1;
+
     private Look() {}
+
+    /** A length of the 1920-wide design on this screen, by the same table as the px dimens. */
+    public static int px(int length) {
+        return Math.round(length * scale);
+    }
 
     public static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences("BLBL", 0);
@@ -35,7 +42,8 @@ public final class Look {
             prefs.edit().putInt(BACKGROUND, NO_ARTWORK).apply();
         background = prefs.getInt(BACKGROUND, 0);
         focus = prefs.getInt(FOCUS, SHADOW);
-        radius = RADII[choice(prefs, RADIUS, RADII.length)];
+        scale = context.getResources().getDimension(R.dimen.px1000) / 1000;
+        radius = px(RADII[choice(prefs, RADIUS, RADII.length)]);
         reduceMotion = prefs.getInt(REDUCE_MOTION, 0) != 0;
         TvMotion.systemScale = android.provider.Settings.Global.getFloat(
                 context.getContentResolver(),
