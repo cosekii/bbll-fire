@@ -1,5 +1,8 @@
 package com.xx.blbl.playback;
 
+import com.xx.blbl.model.live.LiveRoomModel;
+import com.xx.blbl.model.series.EpisodeProgressModel;
+import com.xx.blbl.model.series.EpisodesDetailModel;
 import android.content.Context;
 import android.text.TextUtils;
 
@@ -76,6 +79,8 @@ public final class PlaybackCoordinator {
     public long f12289d0;
     public List e;
     public int f12290e0;
+    /** Start where the account stopped; resumeAnyPart: in the part it stopped in. */
+    public boolean resume, resumeAnyPart;
     public List f12291f;
     public boolean f12292f0;
     public boolean f12293g0;
@@ -96,7 +101,7 @@ public final class PlaybackCoordinator {
     public String f12307u0;
     private List<DashMediaModel> videoTracks;
     public long f12309v0;
-    public ArrayList audioTracks;
+    public ArrayList<DashMediaModel> audioTracks;
     public WebSocketEcho liveChat;
     public List subtitleLines;
     public PlayInfoModel playInfo;
@@ -142,7 +147,84 @@ public final class PlaybackCoordinator {
         }
     }
 
+    /** The stream answer knows the position in this part only. */
+    private void resumeLastPosition(PlayInfoModel info) {
+        if (!resume || this.video == null) return;
+        resume = false;
+        if (info.lastPlayCid == this.video.getCid() && info.lastPlayTime > 0
+                && info.lastPlayTime < info.durationMs - 10_000) this.f12289d0 = info.lastPlayTime;
+    }
+
+    /** A link to a whole series goes on with the last watched episode, or starts at the first. */
+    EpisodeModel resumeEpisode(EpisodesDetailModel series, EpisodeModel chosen) {
+        if (!resume || this.video == null) return chosen;
+        resume = false;
+        List<EpisodeModel> episodes = series.getEpisodes();
+        boolean anyEpisode = this.video.getEpid() == 0;
+        if (anyEpisode) chosen = episodes.get(0);
+        EpisodeProgressModel last =
+                series.getUser_status() == null ? null : series.getUser_status().getProgress();
+        for (int i = 0; last != null && i < episodes.size(); i++) {
+            EpisodeModel episode = episodes.get(i);
+            if (episode.getId() != last.getLast_ep_id()) continue;
+            long position = last.getLast_time() * 1000;
+            // Bilibili reports a finished episode as -1.
+            boolean finished = position < 0
+                    || episode.durationMs > 0 && position > episode.durationMs - 10_000;
+            if (anyEpisode)
+                chosen = finished && i + 1 < episodes.size() ? episodes.get(i + 1) : episode;
+            if (chosen == episode && !finished) this.f12289d0 = position;
+        }
+        // Without it the account would not learn which episode is playing.
+        this.video.setEpid(chosen.getId());
+        return chosen;
+    }
+
+    /** Bilibili gives out addresses for rooms that are off air too, and those never load. */
+    private void loadLive(VideoModel room) {
+        network().getLiveRoom(room.getAid(), new NetResultCallback<BaseResponse<LiveRoomModel>>() {
+            @Override
+            public void onFailure(Throwable error) {
+                play();
+            }
+
+            @Override
+            public void onResponse(BaseResponse<LiveRoomModel> response) {
+                LiveRoomModel info = response == null ? null : response.getData();
+                PlaybackFragment player =
+                        (PlaybackFragment) PlaybackCoordinator.this.fragmentReference.get();
+                if (info != null && TextUtils.isEmpty(room.getTitle())) room.setTitle(info.title);
+                if (info == null || info.status == 1) play();
+                else if (video == room && player != null && player.q())
+                    player.showLiveOffAir();
+            }
+
+            private void play() {
+                if (video == room)
+                    network().getLiveUrl(room.getAid(), f12270N.getCode(),
+                            new PlayerMetadataCallback(PlaybackCoordinator.this, 0));
+            }
+        });
+    }
+
+    void resumeLastPart(long cid) {
+        // Episodes of a series can share one video id, so the last part may be another episode.
+        if (this.f12278V != 0) return;
+        if (!resumeAnyPart || this.video == null) return;
+        resumeAnyPart = false;
+        if (cid == this.video.getCid()) return;
+        for (VideoPvModel part : videoParts())
+            if (part.getCid() == cid) {
+                playEpisode(part);
+                resume = true;
+                PlaybackFragment player = (PlaybackFragment) this.fragmentReference.get();
+                if (player != null) player.toast("接着放上次看的分 P");
+                return;
+            }
+    }
+
     public final void onPlayInfo(PlayInfoModel playInfoModel) {
+        resumeLastPosition(playInfoModel);
         FlacInfoModel flac;
         DashMediaModel audio;
         DolbyModel dolby;
@@ -151,6 +233,12 @@ public final class PlaybackCoordinator {
         DashInfoModel dash = playInfoModel.getDash();
         this.videoTracks = dash != null ? dash.getVideo() : null;
         if (this.videoTracks != null) {
+            StringBuilder offered = new StringBuilder();
+            for (DashMediaModel track : this.videoTracks)
+                if (track != null)
+                    offered.append(' ').append(track.getId()).append(':').append(track.getCodecs());
+            com.xx.blbl.network.PlaybackLog.print(
+                    "returned quality=" + playInfoModel.getQuality() + " tracks=" + offered);
             ArrayList<DashMediaModel> selected = new ArrayList<>();
             for (DashMediaModel track : this.videoTracks) {
                 if (track != null && track.getId() == playInfoModel.getQuality())
@@ -233,6 +321,44 @@ public final class PlaybackCoordinator {
         }
     }
 
+    public static boolean decodes8K() {
+        try {
+            for (String mime : new String[] {"video/hevc", "video/av01"})
+                for (androidx.media3.exoplayer.mediacodec.MediaCodecInfo decoder :
+                        androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfos(
+                                mime, false, false))
+                    if (decoder.isVideoSizeAndRateSupportedV21(7680, 4320, 30)) return true;
+        } catch (androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException broken) {
+            android.util.Log.w("BBLLPlayback", "Decoders unknown", broken);
+        }
+        return false;
+    }
+
+    /** The saved quality or, until one is chosen, the best this TV can show. */
+    public static int defaultResolution(android.content.Context context) {
+        int saved = AppController.instance().getSharedPreferences("BLBL", 0)
+                .getInt("defaultResolution", 0);
+        if (saved != 0 && (saved != 127 || decodes8K())) return saved;
+        if (android.os.Build.VERSION.SDK_INT < 24) return VideoQuality.Q4K.getCode();
+        android.view.Display.HdrCapabilities hdr =
+                ((android.view.WindowManager)
+                                context.getSystemService(android.content.Context.WINDOW_SERVICE))
+                        .getDefaultDisplay()
+                        .getHdrCapabilities();
+        List<Integer> types = new ArrayList<>();
+        if (hdr != null) for (int type : hdr.getSupportedHdrTypes()) types.add(type);
+        try {
+            if (types.contains(android.view.Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION)
+                    && !androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfos(
+                                    androidx.media3.common.MimeTypes.VIDEO_DOLBY_VISION, false, false)
+                            .isEmpty()) return VideoQuality.Dolby.getCode();
+        } catch (androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException broken) {
+            android.util.Log.w("BBLLPlayback", "No Dolby Vision", broken);
+        }
+        return types.contains(android.view.Display.HdrCapabilities.HDR_TYPE_HDR10)
+                ? VideoQuality.HDR.getCode() : VideoQuality.Q4K.getCode();
+    }
+
     public final void loadPreferences() {
         android.content.SharedPreferences preferences =
                 AppController.instance().getSharedPreferences("BLBL", 0);
@@ -260,13 +386,13 @@ public final class PlaybackCoordinator {
                 this.requestedVideoCodec = videoCodecEnum;
             }
         }
-        int i4 = preferences.getInt("defaultResolution", 80);
+        int i4 = defaultResolution(this.context);
         for (VideoQuality videoQuality : VideoQuality.values()) {
             if (videoQuality.getCode() == i4) {
                 this.f12268K = videoQuality;
             }
         }
-        int i7 = preferences.getInt("defaultAudioTrack", 30280);
+        int i7 = preferences.getInt("defaultAudioTrack", 30250);
         for (AudioQuality audioQuality : AudioQuality.values()) {
             if (audioQuality.getCode() == i7) {
                 this.f12269L = audioQuality;
@@ -276,66 +402,41 @@ public final class PlaybackCoordinator {
         this.f12305s0 = (dVar.displayWidth / 1920.0f) * preferences.getInt("subtitleTextSize", 45);
     }
 
+    private static final AudioQuality[] BEST_AUDIO = {
+        AudioQuality.DolbyAtoms, AudioQuality.Lossless, AudioQuality.Q192K, AudioQuality.Q132K,
+        AudioQuality.Q64K
+    };
+
+    /** The chosen track or, when this video lacks it, the best it has. Track ids are not ranked. */
     public final String selectedAudioUrl() {
-        ArrayList<DashMediaModel> arrayList = this.audioTracks;
-        if (arrayList == null || arrayList.isEmpty()) {
-            return null;
+        if (audioTracks == null) return null;
+        List<AudioQuality> order = new ArrayList<>(java.util.Arrays.asList(BEST_AUDIO));
+        order.add(0, f12288c0);
+        if (f12271O != 1f) {
+            // Dolby goes to the TV undecoded, so the player cannot change its speed.
+            order.removeAll(java.util.Collections.singleton(AudioQuality.DolbyAtoms));
+            order.add(AudioQuality.DolbyAtoms);
         }
-        VideoCodecEnum videoCodecEnum = this.playingVideoCodec;
-        VideoCodecEnum videoCodecEnum2 = VideoCodecEnum.HEVCDolbyVision;
-        WeakReference weakReference = this.fragmentReference;
-        if (videoCodecEnum == videoCodecEnum2 || videoCodecEnum == VideoCodecEnum.HVC1) {
-            for (DashMediaModel dashMediaModel : arrayList) {
-                int id = dashMediaModel.getId();
-                AudioQuality audioQuality = AudioQuality.DolbyAtoms;
-                if (id == audioQuality.getCode() && !dashMediaModel.playableURLs().isEmpty()) {
-                    PlaybackFragment uVar = (PlaybackFragment) weakReference.get();
-                    if (uVar != null) {
-                        uVar.d0(audioQuality);
-                    }
-                    this.f12269L = audioQuality;
-                    return dashMediaModel.playableURLs().get(0);
-                }
+        for (AudioQuality quality : order)
+            for (DashMediaModel track : audioTracks) {
+                if (track == null || track.getId() != quality.getCode()
+                        || track.playableURLs().isEmpty()) continue;
+                f12288c0 = quality;
+                PlaybackFragment fragment = (PlaybackFragment) fragmentReference.get();
+                if (fragment != null) fragment.d0(quality);
+                return track.playableURLs().get(0);
             }
-        }
-        for (DashMediaModel dashMediaModel2 : arrayList) {
-            if (dashMediaModel2.getId() == this.f12288c0.getCode()
-                    && !dashMediaModel2.playableURLs().isEmpty()) {
-                PlaybackFragment uVar2 = (PlaybackFragment) weakReference.get();
-                if (uVar2 != null) {
-                    uVar2.d0(this.f12288c0);
-                }
-                return dashMediaModel2.playableURLs().get(0);
-            }
-        }
-        Iterator it = arrayList.iterator();
-        if (!it.hasNext()) {
-            throw new NoSuchElementException();
-        }
-        Object next = it.next();
-        if (it.hasNext()) {
-            int id2 = ((DashMediaModel) next).getId();
-            do {
-                Object next2 = it.next();
-                int id3 = ((DashMediaModel) next2).getId();
-                if (id2 < id3) {
-                    next = next2;
-                    id2 = id3;
-                }
-            } while (it.hasNext());
-        }
-        DashMediaModel dashMediaModel3 = (DashMediaModel) next;
-        for (AudioQuality audioQuality2 : AudioQuality.values()) {
-            if (audioQuality2.getCode() == dashMediaModel3.getId()) {
-                this.f12288c0 = audioQuality2;
-                this.f12269L = audioQuality2;
-                PlaybackFragment uVar3 = (PlaybackFragment) weakReference.get();
-                if (uVar3 != null) {
-                    uVar3.d0(this.f12288c0);
-                }
-            }
-        }
-        return dashMediaModel3.playableURLs().get(0);
+        return null;
+    }
+
+    /** Applies a speed; true when the audio track has to change with it. */
+    public final boolean speedChangesAudio(float speed) {
+        f12271O = speed;
+        if (audioTracks == null) return false;
+        AudioQuality playing = f12288c0;
+        f12288c0 = f12269L;
+        selectedAudioUrl();
+        return f12288c0 != playing;
     }
 
     public final NetworkManager network() {
@@ -401,7 +502,7 @@ public final class PlaybackCoordinator {
                     @Override
                     public void onFailure(Throwable error) {
                         PlaybackFragment player = currentPlayer();
-                        if (player != null)
+                        if (player != null && !player.retryStart(error))
                             player.showPlaybackRequestError(
                                     player.n(R.string.playback_request_failed));
                     }
@@ -452,7 +553,8 @@ public final class PlaybackCoordinator {
         playingVideoCodec = null;
         if (videoTracks == null || videoTracks.isEmpty()) return "";
         String url;
-        if (f12268K == VideoQuality.Dolby) {
+        // The chosen quality stays "Dolby" on videos without it; the tracks tell what is there.
+        if (videoTracks.get(0) != null && videoTracks.get(0).getId() == VideoQuality.Dolby.getCode()) {
             url = selectVideoUrl(VideoCodecEnum.HEVCDolbyVision);
             if (!url.isEmpty()) return url;
             url = selectVideoUrl(VideoCodecEnum.HVC1);
@@ -471,7 +573,9 @@ public final class PlaybackCoordinator {
         for (DashMediaModel track : videoTracks) {
             if (track == null) continue;
             VideoCodecEnum codec = videoCodec(track);
-            if (requested != null && codec != requested) continue;
+            // Bilibili now labels ordinary HEVC tracks hvc1 instead of hev1.
+            boolean sameHevc = requested == VideoCodecEnum.HEVC && codec == VideoCodecEnum.HVC1;
+            if (requested != null && codec != requested && !sameHevc) continue;
             String url = playableVideoUrl(track);
             if (!url.isEmpty()) {
                 playingVideoCodec = codec;
@@ -479,6 +583,30 @@ public final class PlaybackCoordinator {
             }
         }
         return "";
+    }
+
+    /** All CDN addresses the server returned for the same file, without the P2P nodes. */
+    public List<String> mirrors(String url) {
+        List<String> urls = new ArrayList<>();
+        for (List<DashMediaModel> tracks : java.util.Arrays.asList(videoTracks, audioTracks)) {
+            if (tracks == null) continue;
+            for (DashMediaModel track : tracks)
+                if (track != null && track.playableURLs().contains(url))
+                    urls.addAll(track.playableURLs());
+        }
+        if (videoSegments != null)
+            for (Object item : videoSegments) {
+                VideoSegmentModel segment = (VideoSegmentModel) item;
+                if (!url.equals(segment.getUrl())) continue;
+                urls.add(url);
+                if (segment.getBackup_url() != null) urls.addAll(segment.getBackup_url());
+            }
+        for (java.util.Iterator<String> all = urls.iterator(); all.hasNext(); ) {
+            String mirror = all.next();
+            if (TextUtils.isEmpty(mirror)
+                    || com.xx.blbl.recovery.DomainSupport.deprioritized(mirror)) all.remove();
+        }
+        return urls.isEmpty() ? java.util.Collections.singletonList(url) : urls;
     }
 
     private static String playableVideoUrl(DashMediaModel track) {
@@ -600,13 +728,7 @@ public final class PlaybackCoordinator {
                     "playUgc", String.valueOf(videoModel9 != null ? videoModel9.getTitle() : null));
         } else {
             VideoModel videoModel10 = this.video;
-            if (videoModel10 != null) {
-                network()
-                        .getLiveUrl(
-                                videoModel10.getAid(),
-                                this.f12270N.getCode(),
-                                new PlayerMetadataCallback(this, 0));
-            }
+            if (videoModel10 != null) loadLive(videoModel10);
             VideoModel videoModel11 = this.video;
             android.util.Log.d(
                     "playLive",
@@ -658,8 +780,28 @@ public final class PlaybackCoordinator {
         if (this.d == null) return Collections.emptyList();
         List<UgcSectionModel> sections = this.d.getSections();
         if (sections == null || sections.isEmpty()) return Collections.emptyList();
-        List<UgcEpisodeModel> episodes = sections.get(0).getEpisodes();
-        return episodes == null ? Collections.emptyList() : episodes;
+        List<UgcEpisodeModel> episodes = new ArrayList<>();
+        for (UgcSectionModel section : sections)
+            if (section.getEpisodes() != null) episodes.addAll(section.getEpisodes());
+        return episodes;
+    }
+
+    /** Everything the picker offers, by title: the parts of this video, then each section. */
+    public java.util.LinkedHashMap<String, List<?>> episodeGroups(String partsTitle) {
+        java.util.LinkedHashMap<String, List<?>> groups = new java.util.LinkedHashMap<>();
+        List<?> first = episodeChoices();
+        if (first.isEmpty()) return groups;
+        if (!(first.get(0) instanceof UgcEpisodeModel)) groups.put(partsTitle, first);
+        if (this.f12278V != 0 || this.d == null || this.d.getSections() == null) return groups;
+        for (UgcSectionModel section : this.d.getSections()) {
+            if (section.getEpisodes() == null || section.getEpisodes().isEmpty()) continue;
+            String title = section.getTitle();
+            if (TextUtils.isEmpty(title) || this.d.getSections().size() == 1)
+                title = this.d.getTitle();
+            while (groups.containsKey(title)) title += " ";
+            groups.put(title, section.getEpisodes());
+        }
+        return groups;
     }
 
     public List<?> episodeChoices() {
@@ -733,6 +875,8 @@ public final class PlaybackCoordinator {
     }
 
     public final void playNext(boolean manual) {
+        PlaybackFragment screen = (PlaybackFragment) this.fragmentReference.get();
+        if (screen != null && com.xx.blbl.ui.playback.CastPlayback.playQueued(screen.h())) return;
         int continuation = this.settings.continuationMode;
         if (!manual && continuation == ContinuationPlayEnum.Disable.getOrder()) {
             l();

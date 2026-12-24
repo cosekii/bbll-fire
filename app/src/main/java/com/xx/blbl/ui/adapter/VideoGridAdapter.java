@@ -296,7 +296,7 @@ public final class VideoGridAdapter extends PagedListAdapter {
                     Object objC3 = itemAt(i4);
                     Intrinsics.checkNotNull(objC3);
                     SearchItemModel searchItemModel = (SearchItemModel) objC3;
-                    jVar.f14420w.setText(searchItemModel.getDuration());
+                    jVar.f14420w.setText(DisplayFormat.duration(searchItemModel.getDuration()));
                     boolean zIsEmpty = TextUtils.isEmpty(searchItemModel.getAuthor());
                     AppCompatTextView appCompatTextView2 = jVar.d;
                     if (!zIsEmpty) {

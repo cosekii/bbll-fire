@@ -4,6 +4,7 @@ import android.text.TextUtils;
 import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.model.user.UserSpaceInfo;
 import com.xx.blbl.network.NetResultCallback;
 import com.xx.blbl.network.response.BaseBaseResponse;
@@ -21,7 +22,7 @@ public final class UserHeaderCallback<T> implements NetResultCallback<T> {
     }
 
     private void toast(String message) {
-        Toast.makeText(f351b.f354a.getContext(), message, Toast.LENGTH_SHORT).show();
+        Toasts.makeText(f351b.f354a.getContext(), message, Toast.LENGTH_SHORT).show();
     }
 
     @Override

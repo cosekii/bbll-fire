@@ -338,6 +338,36 @@ public final class NetworkManager {
         this.netService.collection(vVar.build()).enqueue(new ResponseCallback<>(callback));
     }
 
+    /** Posts name/value pairs plus the csrf token; {@code request[0]} is the API path. */
+    public final void postForm(String[] request, NetResultCallback<BaseBaseResponse> callback) {
+        FormBody.Builder form = new FormBody.Builder();
+        for (int i = 1; i < request.length; i += 2) form.add(request[i], request[i + 1]);
+        String csrf = "";
+        for (Cookie cookie : this.cookiePersistor.loadAll())
+            if ("bili_jct".equals(cookie.name())) csrf = cookie.value();
+        if (csrf.isEmpty()) {
+            callback.onFailure(new Throwable("No cookies"));
+            return;
+        }
+        form.add("csrf", csrf);
+        this.netService.postForm(request[0], form.build()).enqueue(new ResponseCallback<>(callback));
+    }
+
+    /** Comments of a video or, with a root, the replies to that comment. Order 1 is by likes. */
+    public final void comments(
+            long aid, long root, int order, int page,
+            NetResultCallback<BaseResponse<com.xx.blbl.model.interaction.CommentPage>> callback) {
+        java.util.Map<String, String> query = new java.util.HashMap<>();
+        query.put("type", "1");
+        query.put("oid", String.valueOf(aid));
+        query.put("pn", String.valueOf(page));
+        query.put("ps", "20");
+        if (root == 0) query.put("sort", String.valueOf(order));
+        else query.put("root", String.valueOf(root));
+        this.netService.comments(root == 0 ? "x/v2/reply" : "x/v2/reply/reply", query)
+                .enqueue(new ResponseCallback<>(callback));
+    }
+
     public final void followSeries(
             long j7, final NetResultCallback<Base2Response<FollowSeriesResult>> callback) {
         Intrinsics.checkNotNullParameter(callback, "callback");
@@ -686,6 +716,12 @@ public final class NetworkManager {
                 .getLiveList(
                         "https://api.live.bilibili.com/xlive/web-interface/v1/index/getList", "web")
                 .enqueue(new ResponseCallback<>(callback));
+    }
+
+    public final void getLiveRoom(
+            long room,
+            NetResultCallback<BaseResponse<com.xx.blbl.model.live.LiveRoomModel>> callback) {
+        this.netService.getLiveRoom(room).enqueue(new ResponseCallback<>(callback));
     }
 
     public final void getLiveUrl(

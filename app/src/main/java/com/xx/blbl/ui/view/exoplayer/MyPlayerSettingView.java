@@ -15,9 +15,11 @@ import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.R;
 import com.xx.blbl.model.common.PlayerSettingModel;
 import com.xx.blbl.model.dm.DmScreenArea;
+import com.xx.blbl.model.live.LiveQuality;
 import com.xx.blbl.model.player.VideoCodecEnum;
 import com.xx.blbl.model.subtitle.SubtitleInfoModel;
 import com.xx.blbl.model.video.quality.AudioQuality;
@@ -176,7 +178,48 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
         return row;
     }
 
+    /** Set while a live room plays: it has its own qualities and no speed, codec or tracks. */
+    private OnVideoSettingChangeListener live;
+    private LiveQuality currentLiveQuality = LiveQuality.HighDefinition;
+    private final PlayerSettingModel liveQualityRow =
+            row(
+                    R.string.video_quality,
+                    currentLiveQuality.getShowName(),
+                    R.drawable.icon_video_play_count,
+                    0);
+
+    public void setLive(OnVideoSettingChangeListener listener) {
+        live = listener;
+    }
+
+    public void showLiveQuality() {
+        List<LiveQuality> values = Arrays.asList(LiveQuality.values());
+        choices(
+                R.string.video_quality,
+                values,
+                currentLiveQuality,
+                LiveQuality::getShowName,
+                index -> {
+                    currentLiveQuality = values.get(index);
+                    liveQualityRow.setShowValue(currentLiveQuality.getShowName());
+                    if (live != null) live.onLiveQualityChange(index);
+                });
+    }
+
     private MenuPage mainPage() {
+        if (live != null)
+            return new MenuPage(
+                    Arrays.asList(
+                            mainSettingList.get(0),
+                            liveQualityRow,
+                            mainSettingList.get(6),
+                            mainSettingList.get(7)),
+                    (view, position) -> {
+                        if (position == 1) showLiveQuality();
+                        else if (position == 2) showScreenRatio();
+                        else if (position == 3) showDmSetting();
+                    },
+                    1);
         return new MenuPage(
                 mainSettingList,
                 (view, position) -> {
@@ -239,14 +282,14 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
             ChoiceLabel<T> label,
             IndexChoice choose) {
         if (values == null || values.isEmpty()) {
-            Toast.makeText(getContext(), "当前视频没有可选项目", Toast.LENGTH_SHORT).show();
+            Toasts.makeText(getContext(), "当前视频没有可选项目", Toast.LENGTH_SHORT).show();
             return;
         }
         List<PlayerSettingModel> rows = new ArrayList<>();
         rows.add(row(title, "", 0, 1));
         if (title == R.string.video_quality
                 && premiumMember
-                && getContext().getSharedPreferences("BLBL", 0).getInt("defaultResolution", 80)
+                && getContext().getSharedPreferences("BLBL", 0).getInt("defaultResolution", 120)
                         == 80)
             rows.get(0).setShowValue(getContext().getString(R.string.more_quality_tip));
         for (T value : values) {

@@ -1,37 +1,50 @@
 <div align="center">
 
-<img src="app/src/main/res/mipmap-nodpi/ic_launcher_tv.png" width="320" alt="BBLLTV" />
+<img src="app/src/main/res/mipmap-nodpi/ic_launcher_tv.png" width="320" alt="火幕 BBLL Fire" />
 
-# BBLLTV
+# 火幕 BBLL Fire
 
-面向 Android TV 的第三方哔哩哔哩客户端
+专为 Amazon Fire TV 适配的第三方哔哩哔哩客户端，非 BBLL、哔哩哔哩或 Amazon 官方版本
 
-为遥控器操作、流畅播放和大屏浏览持续优化。
+作者：[@cosekii](https://github.com/cosekii)
 
 ![Android](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Android%20TV-00BFEF)
 [![License](https://img.shields.io/badge/License-MITNC--1.0-red)](LICENSE)
 
-[下载安装](#下载安装) · [功能特色](#功能特色) · [界面预览](#界面预览) · [自行构建](#自行构建) · [反馈问题](https://github.com/leowang-evo/BBLLTV/issues)
+[下载安装](#下载安装) · [功能特色](#功能特色) · [界面预览](#界面预览) · [自行构建](#自行构建)
 
 </div>
 
 > [!IMPORTANT]
 > 本项目最初用于学习与研究。中国大陆地区的智能电视用户建议使用 [云视听小电视](https://app.bilibili.com/)。
 
-BBLLTV 基于 [BBLL](https://github.com/xiaye13579/BBLL) 进行功能重建与电视适配，延续其大屏使用方式，并持续改进焦点导航、播放菜单、列表刷新和设置界面。
+火幕基于 [BBLLTV](https://github.com/leowang-evo/BBLLTV) 修改。BBLLTV 基于 [BBLL](https://github.com/xiaye13579/BBLL) 进行功能重建与电视适配，延续其大屏使用方式，并持续改进焦点导航、播放菜单、列表刷新和设置界面。
 
 本项目可直接从源码构建，正常编译不依赖原 APK 或原 DEX。它是功能重建工程，并非原作者原始源码的逐字还原，也不是哔哩哔哩官方客户端。
 
+## Fire TV 版说明
+
+火幕由 [@cosekii](https://github.com/cosekii) 维护，只针对 Fire TV 适配和测试。测试设备是一台 Android 11 的 Fire TV（型号代码 AFTKRT），其他 Fire TV 和其他品牌的电视没有测过。
+
+相对 BBLLTV 的主要改动：
+
+- 修复海外 CDN 拒绝请求导致的“请求错误”（HTTP 403/567）。
+- 分段并行下载视频，改善 4K 播放的流畅度。
+- 手机投屏：支持 DLNA 投屏和分享链接，由电视用自己的登录账号取流播放。
+- 直播断流后自动重连，主播未开播时给出提示。
+
+**投屏没有配对验证。** 同一个 Wi-Fi 下的任何人都能控制播放，请只在信任的家庭网络里使用。
+
 ## 下载安装
 
-从 [GitHub Releases](https://github.com/leowang-evo/BBLLTV/releases) 下载 APK、源码归档和校验文件，也可以按下文自行构建。
+火幕还没有公开的下载地址，请先按下文自行构建。
 
 1. 将 APK 下载并传输到电视或安卓电视盒子。
 2. 在设备上允许对应安装来源，打开 APK 完成安装。
-3. 启动 **BBLLTV**；需要使用动态、收藏、历史等账号功能时，按应用提示扫码登录。
+3. 启动 **火幕**；需要使用动态、收藏、历史等账号功能时，按应用提示扫码登录。
 
-应用内更新源尚未配置，后续更新请查看 Releases。覆盖安装需要保持相同包名与签名；自行编译的安装包与下载包是否兼容，取决于所用的构建及签名配置。
+应用内更新源尚未配置。覆盖安装需要保持相同包名与签名；自行编译的安装包与下载包是否兼容，取决于所用的构建及签名配置。
 
 ## 功能特色
 
@@ -100,7 +113,7 @@ BBLLTV 基于 [BBLL](https://github.com/xiaye13579/BBLL) 进行功能重建与�
 
 **为什么会员内容或高画质无法播放？**
 
-BBLLTV 使用当前账号可获得的播放权限，不额外解锁会员、付费或地区受限内容。高分辨率、HDR、杜比和特定音轨还需要设备支持对应的解码及输出能力。
+火幕使用当前账号可获得的播放权限，不额外解锁会员、付费或地区受限内容。高分辨率、HDR、杜比和特定音轨还需要设备支持对应的解码及输出能力。
 
 **出现“受到神秘力量干扰，请稍后再试”或请求受限怎么办？**
 
@@ -137,11 +150,11 @@ python3 tools/run_gradle.py :app:assembleBenchmark
 
 输出：`app/build/outputs/apk/benchmark/app-benchmark.apk`。该构建关闭调试，使用本机调试签名；若存在此前的本地验证密钥则沿用。它不等同于正式发布签名。
 
-默认包名为 `com.damon.bblab.standalone`。仓库不包含签名私钥，首次构建会使用本机自动生成的调试密钥；已有本地验证密钥时可继续沿用，密钥不会被提交。正式分发需要自行配置并妥善保管发布密钥。构建参数、验证包覆盖安装、源码结构和测试命令见[开发文档](docs/DEVELOPMENT.md)。
+默认包名为 `io.github.cosekii.bbllfire`。仓库不包含签名私钥，首次构建会使用本机自动生成的调试密钥；已有本地验证密钥时可继续沿用，密钥不会被提交。正式分发需要自行配置并妥善保管发布密钥。构建参数、验证包覆盖安装、源码结构和测试命令见[开发文档](docs/DEVELOPMENT.md)。
 
 ## 反馈问题
 
-欢迎通过 [Issues](https://github.com/leowang-evo/BBLLTV/issues) 提交问题或建议。反馈时尽量提供：
+请不要把火幕的问题提交到 BBLLTV。反馈时尽量提供：
 
 - 应用版本、设备型号和 Android 版本。
 - 进入问题页面的步骤、预期行为和实际结果。
@@ -152,6 +165,7 @@ python3 tools/run_gradle.py :app:assembleBenchmark
 
 ## 致谢
 
+- [leowang-evo/BBLLTV](https://github.com/leowang-evo/BBLLTV)：火幕的直接上游。
 - [xiaye13579/BBLL](https://github.com/xiaye13579/BBLL)：本项目的功能重建来源，感谢原作者的大屏界面与操作设计。
 - AndroidX、Media3、AkDanmaku、Glide、OkHttp、Retrofit、RxJava、ZXing、PersistentCookieJar、ASimpleCache 等项目：提供播放器、界面、网络、弹幕与缓存组件。具体版本见[应用依赖](app/build.gradle)、[网络依赖](network/build.gradle)和[数据模型依赖](domain/build.gradle)。
 - 提供设备测试、复现步骤和使用反馈的用户。
@@ -162,6 +176,6 @@ BBLLTV 有权按本条款授权的内容采用 [MIT + NO CLAUDE License（MITNC-
 
 本项目包含基于 BBLL 恢复或重新实现的业务代码。涉及 BBLL 权利的部分仍受其适用授权约束。
 
-第三方依赖及上游源码遵循各自许可证。ASimpleCache 的来源和许可记录见 [provenance.json](vendor/asimplecache/provenance.json) 与 [LICENSE](vendor/asimplecache/LICENSE)。图标原图及生成记录见[品牌资源说明](docs/BRANDING-144.md)。
+第三方依赖及上游源码遵循各自许可证。ASimpleCache 的来源和许可记录见 [provenance.json](vendor/asimplecache/provenance.json) 与 [LICENSE](vendor/asimplecache/LICENSE)。火幕的图标和横幅由 [huomu_icon.py](docs/branding/huomu_icon.py) 生成。
 
-BBLLTV 与哔哩哔哩及 BBLL 原作者没有官方隶属关系。视频、账号及互动数据来自哔哩哔哩，使用时请遵守平台规则与内容授权。
+火幕与哔哩哔哩、Amazon、BBLL 原作者及 BBLLTV 作者没有官方隶属关系。视频、账号及互动数据来自哔哩哔哩，使用时请遵守平台规则与内容授权。

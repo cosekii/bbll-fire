@@ -58,6 +58,7 @@ public final class PlaybackDetailsCallback implements NetResultCallback {
         if (active == null || !active.q()) return;
         switch (this.f12258a) {
             case 1:
+                if (active.retryStart(th)) break;
                 PlaybackCoordinator eVar = this.f12259b;
                 PlaybackFragment uVar = (PlaybackFragment) eVar.fragmentReference.get();
                 if (uVar != null) {
@@ -141,6 +142,9 @@ public final class PlaybackDetailsCallback implements NetResultCallback {
             case 3:
                 BaseResponse baseResponse2 = (BaseResponse) obj;
                 PlaybackCoordinator eVar4 = this.f12259b;
+                if (baseResponse2 != null && baseResponse2.getData() != null)
+                    eVar4.resumeLastPart(
+                            ((PlayerInfoDataWrapper) baseResponse2.getData()).lastPlayCid);
                 if (baseResponse2 == null
                         || (playerInfoDataWrapper2 =
                                         (PlayerInfoDataWrapper) baseResponse2.getData())
@@ -261,6 +265,11 @@ public final class PlaybackDetailsCallback implements NetResultCallback {
                         VideoModel videoModel2 = eVar5.video;
                         if (videoModel2 != null) {
                             videoModel2.setOwner(view.getOwner());
+                            // A video from a phone starts with nothing but its number.
+                            if (TextUtils.isEmpty(videoModel2.getTitle()))
+                                videoModel2.setTitle(view.getTitle());
+                            if (TextUtils.isEmpty(videoModel2.getPic()))
+                                videoModel2.setPic(view.getPic());
                         }
                         VideoModel videoModel3 = eVar5.video;
                         if (videoModel3 != null) {

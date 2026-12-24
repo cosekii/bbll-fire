@@ -7,6 +7,7 @@ import android.widget.Toast;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.user.UserInfoModel;
@@ -82,7 +83,7 @@ public final class DynamicFragment extends TabScreenFragment {
         T0 = false;
         setLoading(false);
         if (getContext() != null)
-            Toast.makeText(
+            Toasts.makeText(
                             requireContext(),
                             String.valueOf(error == null ? null : error.getMessage()),
                             Toast.LENGTH_SHORT)

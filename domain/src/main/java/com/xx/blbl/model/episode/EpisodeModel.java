@@ -8,6 +8,9 @@ import com.google.gson.annotations.SerializedName;
 
 /* JADX INFO: loaded from: classes.dex */
 public final class EpisodeModel implements Serializable {
+    @SerializedName("duration")
+    public long durationMs;
+
 
     @SerializedName("aid")
     private long aid;

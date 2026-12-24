@@ -2,6 +2,7 @@ package com.xx.blbl.ui.settings;
 
 import android.content.DialogInterface;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.dm.DmScreenArea;
@@ -269,7 +270,7 @@ public final /* synthetic */ class PreferenceChoiceHandler
                         && kVar15.hostActivity() != null
                         && (mainActivityH = kVar15.hostActivity()) != null
                         && !mainActivityH.isFinishing()) {
-                    android.widget.Toast.makeText(
+                    Toasts.makeText(
                                     kVar15.requireHostActivity(),
                                     kVar15.stringResource(R.string.change_resolution_need_vip),
                                     android.widget.Toast.LENGTH_SHORT)

@@ -1625,6 +1625,15 @@
         <item name="thirdBackgroundColor">@color/thirdBackgroundColorClassic</item>
     </style>
     <style name="DarkTheme" parent="@style/Theme.Blbl" />
+    <style name="BlackTheme" parent="@style/Theme.Blbl">
+        <item name="backgroundColor">@color/black</item>
+        <item name="thirdBackgroundColor">@color/black</item>
+        <item name="subBackgroundColor">#141414</item>
+        <item name="fourthBackgroundColor">#2A2A2A</item>
+        <item name="tabBarHighlight">#2A2A2A</item>
+        <item name="buttonBackgroundColor">#1F1F1F</item>
+        <item name="dividerColor">#1F1F1F</item>
+    </style>
     <style name="DialogTheme" parent="@style/Theme.Blbl">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
@@ -2214,7 +2223,7 @@
         <item name="tabBarHighlight">@color/fourthBackgroundColor</item>
         <item name="tabBarNormal">@color/tab_normal</item>
         <item name="tabBarSelected">@color/white</item>
-        <item name="thirdBackgroundColor">@color/backgroundColor</item>
+        <item name="thirdBackgroundColor">@color/systemBackgroundColor</item>
     </style>
     <style name="Theme.Blbl.NoActionBar" parent="@style/Theme.Blbl">
         <item name="windowActionBar">false</item>

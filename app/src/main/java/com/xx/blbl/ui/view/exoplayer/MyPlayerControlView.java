@@ -6,11 +6,8 @@ import android.util.AttributeSet;
 import android.util.Xml;
 import android.view.ContextThemeWrapper;
 import android.view.KeyEvent;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import androidx.media3.common.C;
@@ -18,20 +15,15 @@ import androidx.media3.common.Player;
 import androidx.media3.common.Timeline;
 import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.ui.PlayerControlView;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.xx.blbl.R;
-import com.xx.blbl.model.live.LiveQuality;
-import com.xx.blbl.platform.RecyclerFocus;
 
 import org.xmlpull.v1.XmlPullParser;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
-/** Published Media3 controls plus the app's remote navigation, actions and live-quality choices. */
+/** Published Media3 controls plus the app's remote navigation and actions. */
 public class MyPlayerControlView extends PlayerControlView {
     public interface VisibilityListener extends PlayerControlView.VisibilityListener {}
 
@@ -41,13 +33,10 @@ public class MyPlayerControlView extends PlayerControlView {
     private final ImageView playPauseButton, dmSwitchButton, repeatButton;
     private final TextView textTitle, textSubTitle;
     private final DefaultTimeBar timeBar;
-    private final LiveQualitySelectionAdapter liveQualityAdapter =
-            new LiveQualitySelectionAdapter(this);
     private final MyPlayerControlViewLayoutManager appLayoutManager;
     private OnVideoSettingChangeListener videoSettings;
     private OnDmEnableChangeImpl dmEnableChange;
     private OnMenuShowImpl menuShow;
-    private PopupWindow settingsWindow;
     private Runnable pendingKeyFocus;
     private boolean showMultiWindowTimeBar, disableRelatedKey;
     private final PlayerFocusNavigator focusNavigator = new PlayerFocusNavigator(this);
@@ -153,6 +142,7 @@ public class MyPlayerControlView extends PlayerControlView {
         bindAction(R.id.button_up_info, 1);
         bindAction(R.id.button_more, 2);
         bindAction(R.id.button_related, 3);
+        bindAction(R.id.button_comments, 6);
         bindAction(R.id.button_close, 4);
         bindAction(R.id.button_restart, 5);
         bindAction(R.id.text_title, -1);
@@ -170,12 +160,7 @@ public class MyPlayerControlView extends PlayerControlView {
                                     ? R.drawable.icon_loop_one_play
                                     : R.drawable.icon_order_all_play);
                 });
-        bind(
-                R.id.button_live_settings,
-                view -> {
-                    appLayoutManager.removeHideCallbacks();
-                    displaySettingsWindow(liveQualityAdapter);
-                });
+        bindFocusHint(findViewById(R.id.button_live_settings));
         bindFocusHint(findViewById(R.id.button_subtitle));
     }
 
@@ -356,23 +341,6 @@ public class MyPlayerControlView extends PlayerControlView {
         updateProgress();
     }
 
-    public void displaySettingsWindow(RecyclerView.Adapter<?> adapter) {
-        if (settingsWindow != null) settingsWindow.dismiss();
-        RecyclerView menu = new RecyclerView(getContext());
-        menu.setLayoutManager(new LinearLayoutManager(getContext()));
-        menu.setAdapter(adapter);
-        menu.setBackgroundColor(0xff202020);
-        settingsWindow =
-                new PopupWindow(
-                        menu,
-                        (int) getResources().getDimension(R.dimen.px650),
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        true);
-        settingsWindow.setOnDismissListener(appLayoutManager::resetHideCallbacks);
-        settingsWindow.showAsDropDown(findViewById(R.id.button_live_settings));
-        RecyclerFocus.request(menu, 0);
-    }
-
     public void addVisibilityListener(VisibilityListener listener) {
         visibilityListeners.add(listener);
         super.addVisibilityListener(listener);
@@ -405,7 +373,6 @@ public class MyPlayerControlView extends PlayerControlView {
         videoSettings = null;
         dmEnableChange = null;
         menuShow = null;
-        if (settingsWindow != null) settingsWindow.dismiss();
     }
 
     public void dmEnableButtonChange(boolean enabled) {
@@ -508,6 +475,7 @@ public class MyPlayerControlView extends PlayerControlView {
 
     public void showHideActionButton(boolean show) {
         visible(R.id.button_more, show);
+        visible(R.id.button_comments, show);
     }
 
     public void showHideDmSwitchButton(boolean show) {
@@ -551,53 +519,5 @@ public class MyPlayerControlView extends PlayerControlView {
 
     public MyPlayerControlViewLayoutManager getAppLayoutManager() {
         return appLayoutManager;
-    }
-
-    public static final class LiveQualitySelectionAdapter
-            extends RecyclerView.Adapter<SubSettingViewHolder> {
-        private final MyPlayerControlView owner;
-        private final List<LiveQuality> qualities =
-                Arrays.asList(
-                        LiveQuality.Fluent,
-                        LiveQuality.StandardDefinition,
-                        LiveQuality.HighDefinition);
-        private int checkPosition = 2;
-
-        public LiveQualitySelectionAdapter(MyPlayerControlView owner) {
-            this.owner = owner;
-        }
-
-        @Override
-        public int getItemCount() {
-            return qualities.size();
-        }
-
-        @Override
-        public SubSettingViewHolder onCreateViewHolder(ViewGroup parent, int type) {
-            return new SubSettingViewHolder(
-                    LayoutInflater.from(parent.getContext()).inflate(0x7f0d0050, parent, false));
-        }
-
-        @Override
-        public void onBindViewHolder(SubSettingViewHolder holder, int position) {
-            holder.textView.setText(qualities.get(position).getShowName());
-            holder.checkView.setVisibility(
-                    position == checkPosition ? View.VISIBLE : View.INVISIBLE);
-            holder.itemView.setOnClickListener(
-                    view -> {
-                        int selected = holder.getBindingAdapterPosition();
-                        if (selected == RecyclerView.NO_POSITION) return;
-                        checkPosition = selected;
-                        notifyDataSetChanged();
-                        if (owner.videoSettings != null)
-                            owner.videoSettings.onLiveQualityChange(selected);
-                    });
-        }
-
-        public void select(LiveQuality quality) {
-            int index = qualities.indexOf(quality);
-            if (index >= 0) checkPosition = index;
-            notifyDataSetChanged();
-        }
     }
 }

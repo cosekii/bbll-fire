@@ -3,6 +3,7 @@ package com.xx.blbl.ui.dialog;
 import android.view.View;
 import android.widget.Toast;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.model.user.CheckRelationModel;
 import com.xx.blbl.model.video.VideoModel;
 import com.xx.blbl.network.NetResultCallback;
@@ -22,7 +23,7 @@ public final class OwnerVideosCallback implements NetResultCallback {
 
     public void onFailure(Throwable t) {
         if (f12052a == 0) return;
-        Toast.makeText(
+        Toasts.makeText(
                         f12053b.getContext(),
                         t == null ? "" : String.valueOf(t.getMessage()),
                         Toast.LENGTH_SHORT)

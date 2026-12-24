@@ -98,6 +98,26 @@ final class SearchPageSupport {
                 });
     }
 
+    /** Asks, then drops one term from the recent searches. */
+    void confirmForget(String term) {
+        new android.app.AlertDialog.Builder(owner.requireContext())
+                .setTitle("删除搜索记录「" + term + "」？")
+                .setNegativeButton("取消", null)
+                .setPositiveButton(
+                        "删除",
+                        (dialog, which) -> {
+                            history.remove(term);
+                            saveHistory();
+                            ui.historyChanged();
+                        })
+                .show();
+    }
+
+    private void saveHistory() {
+        ArrayList<String> snapshot = new ArrayList<>(history);
+        owner.runIo(() -> owner.applicationState().cache.b("recentSearch", snapshot));
+    }
+
     void suggest(String term) {
         final int generation = ++suggestionRequest;
         final int viewLifetime = lifetime;
@@ -180,12 +200,7 @@ final class SearchPageSupport {
                                             for (String old : history) length += old.length();
                                             if (length > 90) history.remove(0);
                                             history.add(keyword);
-                                            ArrayList<String> snapshot = new ArrayList<>(history);
-                                            owner.runIo(
-                                                    () ->
-                                                            owner.applicationState()
-                                                                    .cache
-                                                                    .b("recentSearch", snapshot));
+                                            saveHistory();
                                             SearchAllResponseData data =
                                                     response == null ? null : response.getData();
                                             if (data != null) ui.results(keyword, data);

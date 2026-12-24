@@ -53,6 +53,6 @@ public final class UiSupport {
     }
 
     public static void toast(android.content.Context context, String message) {
-        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show();
+        Toasts.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show();
     }
 }

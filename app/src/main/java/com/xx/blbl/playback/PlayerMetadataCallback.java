@@ -99,6 +99,7 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
     public void onFailure(Throwable th) {
         PlaybackFragment active = (PlaybackFragment) this.f12261b.fragmentReference.get();
         if (active == null || !active.q() || !currentPageRequest()) return;
+        if ((f12260a == 0 || f12260a == 4) && active.retryStart(th)) return;
         if (f12260a == 4 && requestedCid <= 0) {
             active.showPlaybackRequestError(RequestMessages.error(active.requireContext(), th));
             return;
@@ -271,6 +272,11 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
                     eVar4.f12287c = list;
                     // Search and dynamic feeds omit cid. Resolve it from the page list before
                     // requesting a stream, while preserving a selected/history page's cid.
+                    int part = eVar4.f12290e0;
+                    eVar4.f12290e0 = 0;
+                    if (eVar4.video != null && eVar4.video.getCid() <= 0
+                            && part > 0 && part < list.size())
+                        eVar4.video.setCid(list.get(part).getCid());
                     if (eVar4.video != null && eVar4.video.getCid() <= 0)
                         for (VideoPvModel entry : list) {
                             long cid = entry.getCid();

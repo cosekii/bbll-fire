@@ -17,8 +17,10 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
+import com.xx.blbl.cast.CastReceiver;
 import com.xx.blbl.model.favorite.FavoriteFolderModel;
 import com.xx.blbl.model.user.LevelInfoModel;
 import com.xx.blbl.model.user.UserDetailInfoModel;
@@ -30,6 +32,7 @@ import com.xx.blbl.network.response.FavoriteFoldersWrapper;
 import com.xx.blbl.platform.CacheMaintenance;
 import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.dialog.AccountDialog;
+import com.xx.blbl.ui.playback.CastPlayback;
 import com.xx.blbl.ui.screen.ScreenEvents;
 import com.xx.blbl.ui.view.TabBarView;
 
@@ -54,6 +57,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
     public final ArrayList<Fragment> tabScreens = new ArrayList<>();
     public int selectedTab;
     public long lastBackPressAt;
+    private CastReceiver castReceiver;
     private boolean accountRefreshing, accountOpenPending;
     public final Lazy<NetworkManager> f9471X = LazyKt.lazy(AppController::network);
     public final Lazy<AppState> f9472Y = LazyKt.lazy(AppController::state);
@@ -97,6 +101,8 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
                 return R.style.PurpleTheme;
             case 7:
                 return R.style.RedTheme;
+            case 8:
+                return R.style.BlackTheme;
             default:
                 return R.style.DarkTheme;
         }
@@ -141,6 +147,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         }
         this.selectedTab = selected;
         selectTab(selected);
+        if (state == null) playShared(getIntent());
         fragments()
                 .addOnBackStackChangedListener(
                         () -> {
@@ -167,17 +174,134 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         }
         refreshUser();
         CacheMaintenance.enforceLimit(this);
+        android.content.IntentFilter changes =
+                new android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_ON);
+        changes.addAction(android.content.Intent.ACTION_DREAMING_STARTED);
+        changes.addAction(android.content.Intent.ACTION_DREAMING_STOPPED);
+        registerReceiver(screen, changes);
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        playShared(intent);
+    }
+
+    /** Plays the link that a phone sent through Fire TV's DIAL server, see whisperplay.xml. */
+    private void playShared(android.content.Intent intent) {
+        String text = intent.getStringExtra("com.amazon.extra.DIAL_PARAM");
+        if (android.text.TextUtils.isEmpty(text)) return;
+        CastPlayback player = new CastPlayback(this);
+        new Thread(() -> {
+            com.xx.blbl.cast.CastRequest request = CastReceiver.shared(text);
+            runOnUiThread(() -> {
+                if (request == null) player.castUnsupported();
+                else player.castPlay(request);
+            });
+        }, "dial-share").start();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        stopped = false;
         ScreenEvents.register(this);
+        startCastReceiver();
+        Runnable waiting = onWake;
+        onWake = null;
+        if (waiting != null) getWindow().getDecorView().post(waiting);
+    }
+
+    private Runnable onWake;
+
+    /**
+     * Lights the screen up and runs the action once this screen is back.
+     * shortcut: Fire TV's screensaver stays until back is pressed, as it ignores wake locks and
+     * notifications; leaving it needs the permission to draw over other apps, if the user grants it.
+     */
+    public void wake(Runnable action) {
+        onWake = action;
+        power().newWakeLock(
+                        android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK
+                                | android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                        "bbll:cast")
+                .acquire(5_000);
+        // Another app may be in front; the video must not start when this one is opened much later.
+        getWindow().getDecorView().postDelayed(
+                () -> {
+                    if (onWake == action) onWake = null;
+                    closeHiddenCastReceiver();
+                },
+                120_000);
+    }
+
+    private void closeCastReceiver() {
+        if (castReceiver != null) castReceiver.close();
+        castReceiver = null;
+    }
+
+    private android.os.PowerManager power() {
+        return (android.os.PowerManager) getSystemService(POWER_SERVICE);
+    }
+
+    private boolean stopped;
+    private volatile boolean dreaming;
+
+    public boolean inScreensaver() {
+        return dreaming;
+    }
+
+    /** Phones can still send a video while the screen is off or shows the screensaver. */
+    private void closeHiddenCastReceiver() {
+        // The screen counts as interactive during the screensaver.
+        if (stopped && !dreaming && power().isInteractive()) closeCastReceiver();
+    }
+
+    /** After the screensaver another app may come to the front instead of this one. */
+    private final android.content.BroadcastReceiver screen = new android.content.BroadcastReceiver() {
+        @Override
+        public void onReceive(android.content.Context context, android.content.Intent intent) {
+            dreaming = android.content.Intent.ACTION_DREAMING_STARTED.equals(intent.getAction());
+            getWindow().getDecorView()
+                    .postDelayed(MainActivity.this::closeHiddenCastReceiver, 5_000);
+        }
+    };
+
+    @Override
+    protected void onDestroy() {
+        unregisterReceiver(screen);
+        closeCastReceiver();
+        super.onDestroy();
+    }
+
+    public CastReceiver castReceiver() {
+        return castReceiver;
+    }
+
+    private void startCastReceiver() {
+        if (castReceiver == null) castReceiver = CastReceiver.start(this, new CastPlayback(this));
+    }
+
+    /** Applies a changed switch or device name. */
+    public void restartCastReceiver() {
+        if (castReceiver != null) castReceiver.close();
+        castReceiver = null;
+        // The goodbye of the old one must reach phones before the new one announces itself.
+        getWindow().getDecorView().postDelayed(
+                () -> {
+                    if (getLifecycle().getCurrentState()
+                            .isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))
+                        startCastReceiver();
+                },
+                700);
     }
 
     @Override
     protected void onStop() {
         ScreenEvents.unregister(this);
+        stopped = true;
+        // The screensaver's broadcast may come a moment later.
+        getWindow().getDecorView().postDelayed(this::closeHiddenCastReceiver, 1_000);
         super.onStop();
     }
 
@@ -201,9 +325,26 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
     }
 
     @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN)
+            com.xx.blbl.platform.RecyclerFocus.catchUp(getCurrentFocus());
+        return super.dispatchKeyEvent(event);
+    }
+
+    /** At the end of a list the nearest view below is a sidebar button; only LEFT may go there. */
+    private boolean leavesContent(int direction) {
+        View focused = findViewById(R.id.container).findFocus();
+        if (focused == null) return false;
+        View next = focused.focusSearch(direction);
+        return next != null && tabBar.findViewById(next.getId()) == next;
+    }
+
+    @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_DOWN)
             ScreenEvents.post("keyMenuPress");
+        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) return leavesContent(View.FOCUS_DOWN);
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return leavesContent(View.FOCUS_UP);
         return super.onKeyDown(keyCode, event);
     }
 
@@ -247,7 +388,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
                             public void onFailure(Throwable error) {
                                 finishAccountRefresh(false);
                                 if (canUpdateAccount())
-                                    Toast.makeText(
+                                    Toasts.makeText(
                                                     MainActivity.this,
                                                     String.valueOf(
                                                             error == null
@@ -383,7 +524,11 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
                         .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE);
         for (Fragment current : fragments().getFragments())
             if (current.isVisible()) {
-                if (current.getView() != null) current.getView().clearFocus();
+                View root = current.getView();
+                if (root != null) {
+                    root.setTag(R.id.container, root.findFocus());
+                    root.clearFocus();
+                }
                 transaction.hide(current);
             }
         transaction.add(R.id.container, target, tag).addToBackStack(tag).commit();
@@ -414,7 +559,10 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
             for (int index = remaining.size() - 1; index >= 0; index--) {
                 View view = remaining.get(index).getView();
                 if (remaining.get(index).isVisible() && view != null) {
-                    view.requestFocus();
+                    View previous = (View) view.getTag(R.id.container);
+                    if (previous == null
+                            || !previous.isAttachedToWindow()
+                            || !previous.requestFocus()) view.requestFocus();
                     break;
                 }
             }
@@ -428,7 +576,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         if (now - this.lastBackPressAt <= 2000) finish();
         else {
             this.lastBackPressAt = now;
-            Toast.makeText(this, R.string.app_exit, Toast.LENGTH_SHORT).show();
+            Toasts.makeText(this, R.string.app_exit, Toast.LENGTH_SHORT).show();
         }
     }
 }

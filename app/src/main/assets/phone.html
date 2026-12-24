@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="电视遥控">
+<title>电视遥控</title>
+<style>
+:root{color-scheme:light dark;--line:#8886;--soft:#8882;--accent:#c2255c}
+*{box-sizing:border-box}
+body{font:17px/1.5 -apple-system,system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));touch-action:manipulation}
+h1{font-size:1.15rem;margin:.75rem 0 0;overflow-wrap:anywhere}
+h2{font-size:1rem;margin:1.75rem 0 .5rem}
+p{margin:.25rem 0}
+.quiet{opacity:.75;font-size:.9rem}
+#cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:.6rem;background:var(--soft)}
+button,select,input,textarea{font:inherit;color:inherit;min-height:2.9rem;border-radius:.6rem;border:1px solid var(--line);background:var(--soft);padding:.5rem .7rem}
+button:active{opacity:.5}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+input,textarea,select{width:100%}
+input[type=range]{padding:0;accent-color:var(--accent)}
+.row{display:flex;gap:.5rem;margin-top:.5rem}
+.row>*{flex:1;min-width:0}
+.times{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.pad button{min-height:3.6rem}
+ol{list-style:none;padding:0;margin:0}
+li{display:flex;gap:.5rem;margin-top:.5rem}
+li button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#result{position:sticky;bottom:0;min-height:1.5rem;background:Canvas;padding:.5rem 0}
+[hidden]{display:none!important}
+</style>
+<p class="quiet" id="tv">正在连接电视…</p>
+<section id="now" hidden>
+<img id="cover" alt="">
+<h1 id="title"></h1>
+<p class="quiet" id="owner"></p>
+<div id="timeline">
+<input type="range" id="seek" min="0" step="1000" aria-label="播放进度">
+<div class="times"><span id="at"></span><span id="length"></span></div>
+</div>
+<div class="row">
+<button data-send="previous">上集</button>
+<button data-send="skip -10000" aria-label="后退 10 秒">−10</button>
+<button class="main" id="toggle">暂停</button>
+<button data-send="skip 10000" aria-label="前进 10 秒">+10</button>
+<button data-send="next">下个</button>
+</div>
+<div class="row">
+<label>画质<select id="quality"></select></label>
+<label>倍速<select id="speed"><option>0.5<option>0.75<option>1<option>1.25<option>1.5<option>2</select></label>
+</div>
+<div class="row">
+<button id="danmaku"></button>
+<button data-send="stop">停止</button>
+<button id="here">手机上看</button>
+</div>
+</section>
+<label>电视音量<input type="range" id="volume" min="0" max="100"></label>
+
+<h2>投视频</h2>
+<form id="share">
+<textarea id="link" rows="2" aria-label="B 站链接、分享文字或 BV 号" placeholder="在 B 站点分享 → 复制链接，粘贴到这里"></textarea>
+<div class="row"><button class="main" value="/share">马上播放</button><button value="/queue">加入队列</button></div>
+</form>
+<ol id="queue"></ol>
+
+<h2>遥控器</h2>
+<div class="pad">
+<button data-send="key BACK">返回</button><button data-send="key DPAD_UP" aria-label="上">▲</button><button data-send="key MENU">菜单</button>
+<button data-send="key DPAD_LEFT" aria-label="左">◀</button><button class="main" data-send="key DPAD_CENTER">确定</button><button data-send="key DPAD_RIGHT" aria-label="右">▶</button>
+<span></span><button data-send="key DPAD_DOWN" aria-label="下">▼</button><span></span>
+</div>
+<form id="type" class="row">
+<input id="text" autocomplete="off" enterkeyhint="search" aria-label="在电视上搜索" placeholder="在电视上搜索">
+<button style="flex:0 0 5rem">发送</button>
+</form>
+<p id="result" role="status"></p>
+<script>
+const $ = id => document.getElementById(id);
+let tv = {}, read = 0, dragging = false, queueShown = '';
+const clock = ms => {
+  const s = Math.floor(ms / 1000), two = n => String(n).padStart(2, '0');
+  return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+};
+const playing = () => tv.state === 'PLAYING';
+const position = () => Math.min(tv.duration || 0, tv.position + (playing() ? (Date.now() - read) * tv.speed : 0));
+async function post(path, body) {
+  try {
+    const answer = await fetch(path, {method: 'POST', body});
+    $('result').textContent = await answer.text();
+    refresh();
+    return answer.ok;
+  } catch { offline(); }
+}
+const send = command => post('/remote', command);
+function offline() {
+  $('tv').textContent = '连不上电视。请确认电视上开着火幕，手机和电视在同一个 Wi-Fi';
+  $('now').hidden = true;
+}
+// Leaves a control alone while the finger or the picker is on it.
+const set = (field, value) => { if (document.activeElement !== field) field.value = value; };
+function draw() {
+  $('tv').textContent = tv.name + (tv.title ? '' : ' · 没有在播放');
+  $('now').hidden = !tv.title;
+  set($('volume'), tv.volume);
+  if (JSON.stringify(tv.queue) !== queueShown) {
+    queueShown = JSON.stringify(tv.queue);
+    $('queue').replaceChildren(...tv.queue.map((title, index) => {
+      const row = document.createElement('li'), play = document.createElement('button'), drop = document.createElement('button');
+      play.textContent = `${index + 1}. ${title}`;
+      play.onclick = () => send('jump ' + index);
+      drop.textContent = '移除';
+      drop.onclick = () => send('drop ' + index);
+      row.append(play, drop);
+      return row;
+    }));
+  }
+  if (!tv.title) return;
+  $('title').textContent = tv.title;
+  $('owner').textContent = tv.owner || '';
+  const cover = (tv.cover || '').replace(/^http:/, 'https:').replace(/^\/\//, 'https://');
+  $('cover').hidden = !cover;
+  if (cover && $('cover').getAttribute('src') !== cover) $('cover').src = cover;
+  $('toggle').textContent = playing() || tv.state === 'TRANSITIONING' ? '暂停' : '播放';
+  $('danmaku').textContent = tv.danmaku ? '弹幕：开' : '弹幕：关';
+  $('timeline').hidden = tv.live || !tv.duration;
+  $('here').hidden = !tv.bvid;
+  if (tv.qualities.join() !== [...$('quality').options].map(o => o.text).join())
+    $('quality').replaceChildren(...tv.qualities.map((name, index) => new Option(name, index)));
+  set($('quality'), tv.qualities.indexOf(tv.quality));
+  set($('speed'), String(tv.speed));
+  tick();
+}
+function tick() {
+  if (!tv.duration || dragging) return;
+  $('seek').max = tv.duration;
+  $('seek').value = position();
+  $('at').textContent = clock(position());
+  $('length').textContent = clock(tv.duration);
+}
+async function refresh() {
+  try {
+    tv = await (await fetch('/state')).json();
+    read = Date.now();
+    draw();
+  } catch { offline(); }
+}
+document.addEventListener('click', event => {
+  const command = event.target.dataset && event.target.dataset.send;
+  if (command) send(command);
+});
+$('toggle').onclick = () => send($('toggle').textContent === '暂停' ? 'pause' : 'play');
+$('danmaku').onclick = () => send('danmaku');
+$('seek').oninput = () => { dragging = true; $('at').textContent = clock(+$('seek').value); };
+$('seek').onchange = async () => { await send('seek ' + $('seek').value); dragging = false; };
+$('volume').onchange = () => { send('volume ' + $('volume').value); $('volume').blur(); };
+for (const name of ['quality', 'speed']) $(name).onchange = () => { send(name + ' ' + $(name).value); $(name).blur(); };
+$('here').onclick = () => {
+  send('pause');
+  location.href = `https://www.bilibili.com/video/${tv.bvid}?t=${Math.floor(position() / 1000)}`;
+};
+$('share').onsubmit = async event => {
+  event.preventDefault();
+  if ($('link').value.trim() && await post((event.submitter || {}).value || '/share', $('link').value)) $('link').value = '';
+};
+$('type').onsubmit = async event => {
+  event.preventDefault();
+  if ($('text').value.trim() && await post('/type', $('text').value)) $('text').value = '';
+};
+setInterval(tick, 500);
+setInterval(() => document.hidden || refresh(), 2000);
+document.addEventListener('visibilitychange', () => document.hidden || refresh());
+refresh();
+</script>
+</html>

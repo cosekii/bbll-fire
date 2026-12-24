@@ -8,6 +8,10 @@ import com.google.gson.annotations.SerializedName;
 
 /* JADX INFO: loaded from: classes.dex */
 public final class HistoryVideoModel implements Serializable {
+    /** Favourites only: the resource and its kind, 2 being a video. */
+    public long id;
+
+    public int type;
 
     @SerializedName("cnt_info")
     private FolderStatModel cnt_info;

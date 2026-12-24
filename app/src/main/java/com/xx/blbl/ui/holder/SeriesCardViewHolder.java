@@ -62,7 +62,7 @@ public final class SeriesCardViewHolder extends ViewHolder {
         }
         BadgeInfoModel badge_info = laneItemModel.getBadge_info();
         AppCompatTextView appCompatTextView2 = this.d;
-        if (badge_info == null) {
+        if (badge_info == null || TextUtils.isEmpty(badge_info.getText())) {
             appCompatTextView2.setVisibility(8);
             return;
         }

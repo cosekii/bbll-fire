@@ -66,7 +66,7 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
                                     this.loadingPage = false;
                                     if (response != null && response.getData() != null)
                                         f9607R0 = response.getData().getNext_cursor();
-                                    if (f9608S0 == 1) loadTimeline();
+                                    if (f9608S0 == 1 && page == 1) loadTimeline();
                                     GetLaneWrapper data =
                                             response == null ? null : response.getData();
                                     List<LaneInfoModel> modules =
@@ -81,8 +81,8 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
                                                 && !module.getItems().isEmpty()) valid.add(module);
                                     showContent();
                                     if (page == 1) {
-                                        setHasMore(true);
                                         O0.replaceItems(valid);
+                                        setHasMore(true);
                                         cacheData(valid);
                                     } else O0.appendItems(valid);
                                     if (modules.size() < f9606Q0) setHasMore(false);

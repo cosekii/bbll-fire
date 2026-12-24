@@ -159,15 +159,11 @@ public final class ScreenContentAdapter extends Adapter {
                 searchCategoryItem4.setType(SearchType.LiveRoom);
                 arrayList.add(searchCategoryItem4);
             }
-            SearchAllCount bili_user = pageinfo.getBili_user();
-            if (bili_user != null && bili_user.getNumResults() > 0) {
-                SearchCategoryItem searchCategoryItem5 = new SearchCategoryItem();
-                String string5 = context.getString(R.string.user);
-                Intrinsics.checkNotNullExpressionValue(string5, "getString(...)");
-                searchCategoryItem5.setShowText(string5);
-                searchCategoryItem5.setType(SearchType.User);
-                arrayList.add(searchCategoryItem5);
-            }
+            // The combined search counts 0 users even when the user search finds hundreds.
+            SearchCategoryItem users = new SearchCategoryItem();
+            users.setShowText(context.getString(R.string.user));
+            users.setType(SearchType.User);
+            arrayList.add(users);
             notifyItemRangeChanged(0, arrayList.size());
         }
     }

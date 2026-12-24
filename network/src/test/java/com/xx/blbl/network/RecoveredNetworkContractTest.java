@@ -141,7 +141,7 @@ public final class RecoveredNetworkContractTest {
             equal(true, request.url().isHttps());
             methods++;
         }
-        equal(69, methods);
+        equal(72, methods);
         Request relation = service.checkUserRelation("42").request();
         equal("GET", relation.method());
         equal("https://api.bilibili.com/x/relation?fid=42", relation.url().toString());
@@ -209,6 +209,10 @@ public final class RecoveredNetworkContractTest {
             }
         }
         equal(null, PgcPlayResponse.decode(null, gson));
+        equal(-10403, PgcPlayResponse.decode(gson.fromJson(
+                "{\"code\":0,\"message\":\"success\",\"result\":{\"play_check\":"
+                        + "{\"limit_play_reason\":\"AREA_LIMIT\"}}}",
+                com.google.gson.JsonObject.class), gson).getCode());
     }
 
     private static void playbackResponses() {

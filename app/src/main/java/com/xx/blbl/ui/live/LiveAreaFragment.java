@@ -3,6 +3,7 @@ package com.xx.blbl.ui.live;
 import android.os.Bundle;
 import android.view.View;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.model.live.LiveRoomItem;
 import com.xx.blbl.network.*;
@@ -87,7 +88,7 @@ public final class LiveAreaFragment extends PagedListFragment<LiveRoomItem> {
                                 if (page == 1) showError(message);
                                 else {
                                     setHasMore(false);
-                                    android.widget.Toast.makeText(requireContext(), message,
+                                    Toasts.makeText(requireContext(), message,
                                             android.widget.Toast.LENGTH_SHORT).show();
                                 }
                             }
@@ -121,7 +122,8 @@ public final class LiveAreaFragment extends PagedListFragment<LiveRoomItem> {
                                     if (page == 1) {
                                         O0.replaceItems(list);
                                         if (LiveAreaFragment.this.recyclerView != null)
-                                            LiveAreaFragment.this.recyclerView.requestFocus();
+                                            com.xx.blbl.platform.RecyclerFocus.request(
+                                                    LiveAreaFragment.this.recyclerView, 0);
                                     } else O0.appendItems(list);
                                 }
                             }

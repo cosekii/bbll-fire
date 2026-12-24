@@ -79,6 +79,11 @@ public final class ImageLoader {
         return request(normalized, false);
     }
 
+    /** A comment picture, no larger than the screen. */
+    public static GlideUrl pictureRequest(String url) {
+        return request(https(url) + "@1920w_1080h.webp", false);
+    }
+
     public static void loadAvatar(String url, ImageView imageView) {
         loadAvatar(url, imageView, false);
     }

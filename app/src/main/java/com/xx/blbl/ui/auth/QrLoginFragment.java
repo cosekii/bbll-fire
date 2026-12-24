@@ -133,21 +133,22 @@ public final class QrLoginFragment extends BaseScreenFragment {
                         });
     }
 
+    public static Bitmap qrCode(String text) throws com.google.zxing.WriterException {
+        Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
+        hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
+        BitMatrix bits = new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 500, 500, hints);
+        int[] pixels = new int[250000];
+        for (int y = 0; y < 500; y++)
+            for (int x = 0; x < 500; x++)
+                pixels[y * 500 + x] = bits.get(x, y) ? Color.BLACK : Color.WHITE;
+        return Bitmap.createBitmap(pixels, 500, 500, Bitmap.Config.ARGB_8888);
+    }
+
     private void renderQr(String url, int generation) {
         runIo(
                 () -> {
                     try {
-                        Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
-                        hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
-                        BitMatrix bits =
-                                new QRCodeWriter()
-                                        .encode(url, BarcodeFormat.QR_CODE, 500, 500, hints);
-                        int[] pixels = new int[250000];
-                        for (int y = 0; y < 500; y++)
-                            for (int x = 0; x < 500; x++)
-                                pixels[y * 500 + x] = bits.get(x, y) ? Color.BLACK : Color.WHITE;
-                        Bitmap bitmap =
-                                Bitmap.createBitmap(pixels, 500, 500, Bitmap.Config.ARGB_8888);
+                        Bitmap bitmap = qrCode(url);
                         runOnMain(
                                 () -> {
                                     if (generation != requestGeneration || f9721H0 == null) return;

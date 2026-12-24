@@ -6,6 +6,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.favorite.FavoriteFolderModel;
@@ -29,7 +30,7 @@ public final class VideoActionPresenter {
     }
 
     public static void toast(Context context, String text) {
-        Toast.makeText(context, text, Toast.LENGTH_SHORT).show();
+        Toasts.makeText(context, text, Toast.LENGTH_SHORT).show();
     }
 
     public static void coin(Context context, VideoModel video, NetResultCallback callback) {

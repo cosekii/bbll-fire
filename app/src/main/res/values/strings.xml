@@ -21,8 +21,8 @@
     <string name="abc_searchview_description_voice">Voice search</string>
     <string name="abc_toolbar_collapse_description">Collapse</string>
     <string name="about_app">关于应用</string>
-    <string name="about_name">BBLLTV</string>
-    <string name="about_desc">面向 Android TV 的第三方哔哩哔哩客户端，围绕遥控器操作、流畅播放和大屏体验持续优化。\n\n基于 BBLL 进行功能重建与电视适配，感谢原作者的工作。视频、账号与互动数据来自哔哩哔哩。\n\n<b>原项目 · BBLL</b>\nhttps://github.com/xiaye13579/BBLL\n\n<b>新项目 · BBLLTV</b>\nhttps://github.com/leowang-evo/BBLLTV\n\n本版本未启用设备信息或崩溃日志上传。</string>
+    <string name="about_name">火幕 BBLL Fire</string>
+    <string name="about_desc">专为 Amazon Fire TV 适配的第三方哔哩哔哩客户端，非 BBLL、哔哩哔哩或 Amazon 官方版本。\n\n<b>作者 · cosekii</b>\nhttps://github.com/cosekii\n\n基于 BBLLTV 修改，BBLLTV 由 BBLL 重建而来，感谢两位原作者。视频、账号与互动数据来自哔哩哔哩。\n\n<b>原项目 · BBLL</b>\nhttps://github.com/xiaye13579/BBLL\n\n<b>上游项目 · BBLLTV</b>\nhttps://github.com/leowang-evo/BBLLTV\n\n本版本未启用设备信息或崩溃日志上传。</string>
     <string name="accept">接受</string>
     <string name="account">账号</string>
     <string name="after_play">播放完成后</string>
@@ -32,7 +32,7 @@
     <string name="androidx_startup">androidx.startup</string>
     <string name="animation">番剧</string>
     <string name="app_exit">再按一次返回退出应用</string>
-    <string name="app_name">BBLLTV</string>
+    <string name="app_name">火幕</string>
     <string name="appbar_scrolling_view_behavior">com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior</string>
     <string name="appcenter_distribute_dialog_actioned_on_disabled_toast">Distribute was disabled</string>
     <string name="appcenter_distribute_download_progress_number_format">%1$d MB of %2$d MB</string>
@@ -96,7 +96,6 @@
     <string name="coin_number_">硬币数：%.1f</string>
     <string name="collection">收藏</string>
     <string name="collection_">已收藏</string>
-    <string name="com.google.firebase.crashlytics.mapping_file_id">3cf5e1e7ccc4442a8d9b5156672bcfbd</string>
     <string name="common_google_play_services_enable_button">Enable</string>
     <string name="common_google_play_services_enable_text">"%1$s won't work unless you enable Google Play services."</string>
     <string name="common_google_play_services_enable_title">Enable Google Play services</string>
@@ -123,7 +122,6 @@
     <string name="default_play_speed">默认播放速度</string>
     <string name="default_start_page">默认启动页面</string>
     <string name="default_video_quality">默认画质</string>
-    <string name="default_web_client_id">1039448112102-5m5nc2l43es9v5fapmd3u6o2p2jj46lm.apps.googleusercontent.com</string>
     <string name="device_info">设备信息</string>
     <string name="dm">弹幕</string>
     <string name="dm_">%s条弹幕</string>
@@ -238,15 +236,10 @@
     <string name="fullscreen_app">以全屏模式运行</string>
     <string name="fullscreen_app_tip">全屏模式(下次启动生效)</string>
     <string name="game">游戏</string>
-    <string name="gcm_defaultSenderId">1039448112102</string>
     <string name="give_coin">投币</string>
     <string name="give_coin_">已投币</string>
     <string name="give_coin_number">默认投币数</string>
     <string name="give_coin_number_tip">投币按钮投币数，不含三连</string>
-    <string name="google_api_key">AIzaSyAwQPirTQ10-ESGXv3--9g6Fg6-TVbsRww</string>
-    <string name="google_app_id">1:1039448112102:android:77673da614e266f6e07427</string>
-    <string name="google_crash_reporting_api_key">AIzaSyAwQPirTQ10-ESGXv3--9g6Fg6-TVbsRww</string>
-    <string name="google_storage_bucket">bbll-6d577.appspot.com</string>
     <string name="has_update">发现新版本</string>
     <string name="history">历史</string>
     <string name="home">首页</string>
@@ -372,7 +365,6 @@
     <string name="play_setting">播放设置</string>
     <string name="positive_sequence">正序</string>
     <string name="previous_ep">上一集</string>
-    <string name="project_id">bbll-6d577</string>
     <string name="pub_to_">更新到%s</string>
     <string name="publish_at">发布于：%s</string>
     <string name="qwe_keyboard">全键盘</string>
@@ -427,8 +419,8 @@
     <string name="up_info">UP主信息</string>
     <string name="use_blbl_scan">请在我的页面中点击右上角扫描按钮</string>
     <string name="user">用户</string>
-    <string name="user_agree">本应用仅供学习交流使用，禁止用于其他用途，请在安装后的24小时内将本应用从设备中卸载并且把apk安装文件删除。</string>
-    <string name="user_agree_title">若要继续使用该应用需接受以下协议</string>
+    <string name="user_agree">火幕是非官方的第三方客户端，与哔哩哔哩、Amazon 和 BBLL 没有隶属关系，仅供个人学习交流。视频内容和账号数据来自哔哩哔哩，请遵守平台规则。</string>
+    <string name="user_agree_title">使用前请知悉</string>
     <string name="video">视频</string>
     <string name="video_">Video：%s</string>
     <string name="video_codec">视频编码</string>
@@ -444,9 +436,13 @@
     <string name="wednesday">周三</string>
     <string name="zone">分区</string>
     <string name="playback_verification_title">哔哩哔哩要求验证</string>
-    <string name="playback_verification_message">此视频暂时无法在 BBLL 播放。可以前往哔哩哔哩打开视频，并按页面提示操作。</string>
+    <string name="playback_verification_message">此视频暂时无法在火幕播放。可以前往哔哩哔哩打开视频，并按页面提示操作。</string>
     <string name="playback_open_bilibili">在哔哩哔哩打开</string>
     <string name="playback_back_to_list">返回列表</string>
+    <string name="playback_reconnecting">网络断开，正在重连…</string>
+    <string name="live_off_air">主播没在直播</string>
+    <string name="live_reconnecting">直播中断，正在重连…</string>
+    <string name="live_stopped">直播已中断，可能已经下播</string>
     <string name="playback_try_again">重试</string>
     <string name="playback_no_browser">此设备上没有能打开哔哩哔哩网页的应用</string>
     <string name="playback_request_failed">暂时无法获取视频播放地址，请稍后重试</string>

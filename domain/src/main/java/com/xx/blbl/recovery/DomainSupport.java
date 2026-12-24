@@ -15,7 +15,7 @@ public final class DomainSupport {
     public static String appendList(StringBuilder b, List<?> value, char suffix) {
         return b.append(value).append(suffix).toString();
     }
-    private static boolean deprioritized(String url) {
+    public static boolean deprioritized(String url) {
         kotlin.jvm.internal.Intrinsics.checkNotNull(url);
         return url.contains("szbdyd.com") || url.contains("mcdn.bilivideo.");
     }

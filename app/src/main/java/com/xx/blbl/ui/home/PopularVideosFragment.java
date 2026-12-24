@@ -2,6 +2,7 @@ package com.xx.blbl.ui.home;
 
 import android.widget.Toast;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.model.video.VideoModel;
 import com.xx.blbl.network.NetworkManager;
@@ -92,7 +93,7 @@ public final class PopularVideosFragment extends PagedListFragment<VideoModel> {
                                     if (page == 1 && O0.items.isEmpty()) showNetworkError();
                                     setLoading(false);
                                     if (getContext() != null)
-                                        Toast.makeText(
+                                        Toasts.makeText(
                                                         requireContext(),
                                                         String.valueOf(
                                                                 error == null

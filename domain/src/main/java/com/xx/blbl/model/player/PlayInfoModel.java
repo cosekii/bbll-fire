@@ -14,6 +14,29 @@ public final class PlayInfoModel implements Serializable {
     @SerializedName("accept_quality")
     private ArrayList<Integer> accept_quality;
 
+    /** Opening and ending of a series episode. */
+    public static final class Clip implements Serializable {
+        public double start, end;
+        public String clipType;
+    }
+
+    @SerializedName("clip_info_list")
+    private ArrayList<Clip> clips;
+
+    public ArrayList<Clip> getClips() {
+        return clips;
+    }
+
+    /** Where this account stopped, on any device; milliseconds. */
+    @SerializedName("last_play_time")
+    public long lastPlayTime;
+
+    @SerializedName("last_play_cid")
+    public long lastPlayCid;
+
+    @SerializedName("timelength")
+    public long durationMs;
+
     @SerializedName("dash")
     private DashInfoModel dash;
 

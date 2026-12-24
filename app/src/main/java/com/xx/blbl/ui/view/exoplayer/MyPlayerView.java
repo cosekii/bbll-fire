@@ -56,6 +56,7 @@ public class MyPlayerView extends FrameLayout {
     private final TypeFilter typeFilter = new TypeFilter();
     private final DanmakuConfig danmakuConfig = new DanmakuConfig();
     private DanmakuPlayer danmakuPlayer;
+    private final List<DanmakuItemData> dmData = new java.util.ArrayList<>();
     private Player player;
     private boolean useController = true, controllerAutoShow, doubleTapEnabled = true;
     private boolean consumeBackKeyUp;
@@ -181,6 +182,11 @@ public class MyPlayerView extends FrameLayout {
                         settingView.showHide(true);
                         settingView.showSubtitles();
                     });
+        controller.findViewById(R.id.button_live_settings).setOnClickListener(
+                view -> {
+                    settingView.showHide(true);
+                    settingView.showLiveQuality();
+                });
         controller.addVisibilityListener(
                 (MyPlayerControlView.VisibilityListener)
                         visibility -> {
@@ -201,8 +207,7 @@ public class MyPlayerView extends FrameLayout {
                     }
 
                     public void onDmEnableChange(boolean enabled) {
-                        danmakuConfig.setVisibility(enabled);
-                        danmakuConfig.updateVisibility();
+                        if (danmakuConfig.getVisibility() != enabled) switchDm();
                         controller.dmEnableButtonChange(enabled);
                         persistInt("dmSwitch", enabled ? 1 : 0);
                         applyConfig();
@@ -302,7 +307,23 @@ public class MyPlayerView extends FrameLayout {
     }
 
     public void initDmPlayer() {
-        if (danmakuPlayer != null) danmakuPlayer.release();
+        dmData.clear();
+        createDmPlayer();
+    }
+
+    private void switchDm() {
+        createDmPlayer();
+        if (danmakuPlayer == null || player == null) return;
+        danmakuPlayer.updateData(dmData);
+        seekDmTo(player.getCurrentPosition());
+        if (player.isPlaying()) startDm();
+    }
+
+    /** No engine while danmaku is off: a hidden one still computes every frame. */
+    private void createDmPlayer() {
+        releaseDmPlayer();
+        setupDmConfig();
+        if (!danmakuConfig.getVisibility()) return;
         SimpleRenderer plain = new PremiumDanmakuRenderer();
         Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.icon_video_up);
         TypedDanmakuRenderer renderer = new TypedDanmakuRenderer(plain);
@@ -311,7 +332,27 @@ public class MyPlayerView extends FrameLayout {
                     DanmakuItemData.DANMAKU_STYLE_ICON_UP, new UpIconRenderer(icon));
         danmakuPlayer = new DanmakuPlayer(renderer, new DataSource());
         danmakuPlayer.bindView(danmakuView);
-        setupDmConfig();
+        if (player != null) danmakuPlayer.updatePlaySpeed(player.getPlaybackParameters().speed);
+        applyConfig();
+    }
+
+    /** AkDanmaku 1.0.3 leaves both of its threads, and their bitmaps, behind on release. */
+    private void releaseDmPlayer() {
+        if (danmakuPlayer == null) return;
+        danmakuPlayer.release();
+        try {
+            // Its action thread waits here for a draw that never comes after release.
+            java.lang.reflect.Field draw = DanmakuPlayer.class.getDeclaredField("drawSemaphore");
+            draw.setAccessible(true);
+            ((java.util.concurrent.Semaphore) draw.get(danmakuPlayer)).release();
+        } catch (ReflectiveOperationException e) {
+            com.xx.blbl.network.PlaybackLog.print("danmaku thread left running: " + e);
+        }
+        danmakuPlayer.getEngine$library_release().getContext$library_release()
+                .getCacheManager().requestRelease();
+        danmakuPlayer = null;
+        danmakuView.setDanmakuPlayer(null);
+        danmakuView.invalidate();
     }
 
     public void addOneDm(DanmakuItemData data) {
@@ -319,6 +360,8 @@ public class MyPlayerView extends FrameLayout {
     }
 
     public void updateDmData(List<DanmakuItemData> data) {
+        data = com.xx.blbl.playback.DanmakuBridge.thin(data);
+        dmData.addAll(data);
         if (danmakuPlayer != null) danmakuPlayer.updateData(data);
     }
 
@@ -358,6 +401,12 @@ public class MyPlayerView extends FrameLayout {
         return player;
     }
 
+    /** Null hides the curve. */
+    public void setHeat(float[] seconds, long durationMs) {
+        ((HeatBarView) controller.findViewById(R.id.heat_bar))
+                .setLevels(HeatBarView.levels(seconds, durationMs));
+    }
+
     public void play() {
         if (player != null) player.play();
     }
@@ -388,9 +437,7 @@ public class MyPlayerView extends FrameLayout {
         controller.setPlayer(null);
         videoView.setPlayer(null);
         player = null;
-        if (danmakuPlayer != null) danmakuPlayer.release();
-        danmakuPlayer = null;
-        danmakuView.setDanmakuPlayer(null);
+        releaseDmPlayer();
         removeAllViews();
     }
 
@@ -668,8 +715,11 @@ public class MyPlayerView extends FrameLayout {
         settingView.setOnPlayerSettingChange(listener);
     }
 
+    private OnVideoSettingChangeListener videoSettings;
+
     public void setOnVideoSettingChangeListener(OnVideoSettingChangeListener listener) {
         controller.setOnVideoSettingChangeListener(listener);
+        videoSettings = listener;
     }
 
     public void setPremiumMember(boolean premium) {
@@ -695,6 +745,10 @@ public class MyPlayerView extends FrameLayout {
 
     public void setAudiosSelect(List<? extends AudioQuality> qualities) {
         settingView.setAudioQualities(qualities);
+    }
+
+    public MyPlayerSettingView settings() {
+        return settingView;
     }
 
     public void setQualities(List<? extends VideoQuality> qualities) {
@@ -747,6 +801,7 @@ public class MyPlayerView extends FrameLayout {
 
     public void showHideLiveSettingButton(boolean show) {
         controller.showHideLiveSettingButton(show);
+        settingView.setLive(show ? videoSettings : null);
     }
 
     public void showHideNextPrevious(boolean show) {

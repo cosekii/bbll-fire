@@ -7,6 +7,7 @@ import android.widget.Toast;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.recyclerview.widget.*;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.R;
 import com.xx.blbl.model.series.UgcEpisodeModel;
 import com.xx.blbl.model.video.VideoModel;
@@ -50,7 +51,7 @@ public final class UgcEpisodesLaneViewHolder extends RecyclerView.ViewHolder {
         if (index < 0 || index >= f610c.f11904a.size()) return;
         UgcEpisodeModel episode = (UgcEpisodeModel) f610c.f11904a.get(index);
         if (f611f != null && Objects.equals(f611f.getBvid(), episode.getBvid())) {
-            Toast.makeText(view.getContext(), R.string.series_already_open, Toast.LENGTH_SHORT)
+            Toasts.makeText(view.getContext(), R.string.series_already_open, Toast.LENGTH_SHORT)
                     .show();
             return;
         }

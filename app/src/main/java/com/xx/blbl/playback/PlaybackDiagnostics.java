@@ -45,7 +45,21 @@ public final class PlaybackDiagnostics implements AnalyticsListener {
     public void onVideoInputFormatChanged(
             EventTime time, Format format, DecoderReuseEvaluation evaluation) {
         PlaybackLog.print("video format codecs=" + format.codecs + " " + format.width + "x"
-                + format.height + " fps=" + format.frameRate);
+                + format.height + " fps=" + format.frameRate + " mime=" + format.sampleMimeType
+                + " color=" + format.colorInfo);
+    }
+
+    @Override
+    public void onAudioInputFormatChanged(
+            EventTime time, Format format, DecoderReuseEvaluation evaluation) {
+        PlaybackLog.print("audio format codecs=" + format.codecs + " mime=" + format.sampleMimeType
+                + " " + format.sampleRate + "Hz channels=" + format.channelCount);
+    }
+
+    @Override
+    public void onAudioDecoderInitialized(
+            EventTime time, String decoder, long initializedMs, long durationMs) {
+        PlaybackLog.print("audio decoder=" + decoder);
     }
 
     @Override

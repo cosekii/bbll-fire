@@ -44,6 +44,13 @@ public final class FollowedSeriesFragment extends PagedListFragment<SeriesModel>
     }
 
     @Override
+    protected String[] removalRequest(SeriesModel item) {
+        return new String[] {
+            "pgc/web/follow/del", "season_id", String.valueOf(item.getSeason_id())
+        };
+    }
+
+    @Override
     public PagedListAdapter createAdapter() {
         return O0 = new CatalogAdapter(0);
     }

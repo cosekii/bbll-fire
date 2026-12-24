@@ -15,8 +15,11 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
+import com.xx.blbl.platform.LongPress;
+import com.xx.blbl.ui.dialog.PhonePageDialog;
 import com.xx.blbl.model.search.HotWordModel;
 import com.xx.blbl.model.search.SearchAllResponseData;
 import com.xx.blbl.model.search.SearchVideoOrder;
@@ -87,7 +90,8 @@ public final class SearchFragment extends TabScreenFragment
 
     public static void j0(SearchFragment owner) {
         List<HotWordModel> words = new ArrayList<>();
-        for (String term : owner.f9594V0) {
+        for (int index = owner.f9594V0.size() - 1; index >= 0; index--) {
+            String term = owner.f9594V0.get(index);
             HotWordModel word = new HotWordModel();
             word.setKeyword(term);
             word.setShow_name(term);
@@ -116,6 +120,12 @@ public final class SearchFragment extends TabScreenFragment
         if (f9585I0 != null) {
             f9585I0.setLayoutManager(new LinearLayoutManager(view.getContext()));
             f9585I0.setAdapter(f9586K0);
+            LongPress.onRows(
+                    f9585I0,
+                    position -> {
+                        searches.confirmForget(f9594V0.get(f9594V0.size() - 1 - position));
+                        return true;
+                    });
         }
         if (J0 != null) {
             J0.setLayoutManager(new LinearLayoutManager(view.getContext()));
@@ -123,6 +133,8 @@ public final class SearchFragment extends TabScreenFragment
         }
         f9586K0.f10991c = f9595W0;
         f9587L0.f10991c = f9595W0;
+        view.findViewById(R.id.button_phone_input)
+                .setOnClickListener(button -> PhonePageDialog.show(hostActivity()));
         M0 = view.findViewById(R.id.view_search_result);
         f9588N0 = view.findViewById(R.id.tab_search_result);
         O0 = view.findViewById(R.id.view_pager_result);
@@ -210,7 +222,7 @@ public final class SearchFragment extends TabScreenFragment
     public void o0() {
         if (TextUtils.isEmpty(f9593U0)) {
             if (contextOrNull() != null)
-                Toast.makeText(contextOrNull(), R.string.empty_keyword, Toast.LENGTH_SHORT).show();
+                Toasts.makeText(contextOrNull(), R.string.empty_keyword, Toast.LENGTH_SHORT).show();
             return;
         }
         searches.search(f9593U0);

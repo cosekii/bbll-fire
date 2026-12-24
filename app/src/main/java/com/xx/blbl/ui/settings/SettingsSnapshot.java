@@ -67,10 +67,10 @@ final class SettingsSnapshot {
                 prefs.getInt("theme", 1));
         set(page.f9549R0, 6, bool(prefs.getBoolean("fullscreenEnable", true)));
         for (VideoQuality item : VideoQuality.values())
-            if (item.getCode() == prefs.getInt("defaultResolution", 80))
+            if (item.getCode() == com.xx.blbl.playback.PlaybackCoordinator.defaultResolution(view.getContext()))
                 set(page.f9550S0, 0, item.getShowName());
         for (AudioQuality item : AudioQuality.values())
-            if (item.getCode() == prefs.getInt("defaultAudioTrack", 30280))
+            if (item.getCode() == prefs.getInt("defaultAudioTrack", 30250))
                 set(page.f9550S0, 1, item.getShowName());
         set(page.f9550S0, 2, String.valueOf(prefs.getFloat("defaultPlaySpeed", 1.0f)));
         for (ContinuationPlayEnum item : ContinuationPlayEnum.values())
@@ -104,6 +104,7 @@ final class SettingsSnapshot {
         int weight = prefs.getInt("dmFilterWeight", 12);
         set(page.T0, 7, weight < 12 ? String.valueOf(weight) : "关");
         set(page.T0, 8, bool(prefs.getBoolean("allowVipColorfulDm", false)));
+        ExtraSettings.append(page);
         page.f9551U0.clear();
         page.f9551U0.add(
                 new SettingModel(

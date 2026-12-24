@@ -106,6 +106,9 @@ public final class PreferenceRowHandler implements ItemClickCallback {
                             kVar6.setItems(strArr2, new PreferenceChoiceHandler(kVar, strArr2, 4));
                             kVar6.show();
                             break;
+                        default:
+                            ExtraSettings.clickCommon(kVar, view, i4);
+                            break;
                     }
                 }
                 break;

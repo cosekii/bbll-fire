@@ -52,6 +52,14 @@ public final class DisplayFormat {
         return minutes >= 1 ? minutes + "分前" : "刚刚";
     }
 
+    /** Search sends "3:8" and "355:26"; other pages show 03:08 and 05:55:26. */
+    public static String duration(String clock) {
+        if (clock == null || !clock.matches("\\d{1,6}(:\\d{1,2}){1,2}")) return clock;
+        long seconds = 0;
+        for (String part : clock.split(":")) seconds = seconds * 60 + Long.parseLong(part);
+        return h(seconds);
+    }
+
     public static String h(long seconds) {
         if (seconds <= 0) return "00:00";
         long hours = seconds / 3600L, minutes = seconds % 3600L / 60L, remainder = seconds % 60L;

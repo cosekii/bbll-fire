@@ -13,6 +13,7 @@ import com.kuaishou.akdanmaku.data.DanmakuItem;
 import com.kuaishou.akdanmaku.data.DanmakuItemData;
 import com.kuaishou.akdanmaku.render.SimpleRenderer;
 import com.kuaishou.akdanmaku.ui.DanmakuDisplayer;
+import com.kuaishou.akdanmaku.utils.Size;
 
 /** BBLL's rank-one pink/blue outline, layered onto the published renderer API. */
 class PremiumDanmakuRenderer extends SimpleRenderer {
@@ -27,6 +28,16 @@ class PremiumDanmakuRenderer extends SimpleRenderer {
         border.setColor(Color.WHITE);
         border.setStyle(Paint.Style.STROKE);
         border.setStrokeWidth(6f);
+    }
+
+    /**
+     * Widths go up in steps of 32 px. The GPU cache reuses a texture only for the same size, and on
+     * a 4K TV it may keep about 400 MB of odd sizes, more than the system lets the app use.
+     */
+    @Override
+    public Size measure(DanmakuItem item, DanmakuDisplayer displayer, DanmakuConfig config) {
+        Size size = super.measure(item, displayer, config);
+        return new Size((size.getWidth() + 31) / 32 * 32, size.getHeight());
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.xx.blbl.ui.user;
 
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
+import com.xx.blbl.model.video.HistoryModel;
 import com.xx.blbl.model.video.HistoryVideoModel;
 import com.xx.blbl.network.NetworkManager;
 import com.xx.blbl.network.response.BaseResponse;
@@ -39,6 +40,15 @@ public final class HistoryFragment extends PagedListFragment<HistoryVideoModel> 
     public void reloadContent() {
         if (f9648Q0.getValue().signedIn) refresh();
         else if (hostActivity() != null) hostActivity().showLogin();
+    }
+
+    @Override
+    protected String[] removalRequest(HistoryVideoModel item) {
+        HistoryModel history = item.getHistory();
+        if (history == null) return null;
+        // Episodes are filed under their season (kid), everything else under its own id.
+        long id = "pgc".equals(history.getBusiness()) ? item.getKid() : history.getOid();
+        return new String[] {"x/v2/history/delete", "kid", history.getBusiness() + "_" + id};
     }
 
     @Override

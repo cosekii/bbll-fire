@@ -46,6 +46,7 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
             case 0:
                 break;
             default:
+                if (active.retryStart(th)) break;
                 PlaybackCoordinator eVar = this.f12256b;
                 Context context = eVar.context;
                 if (context instanceof MainActivity) {
@@ -150,6 +151,8 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
                         && (title = episodesDetailModel3.getTitle()) != null
                         && (videoModel = eVar2.video) != null) {
                     videoModel.setTitle(title);
+                    if (TextUtils.isEmpty(videoModel.getPic()))
+                        videoModel.setPic(episodesDetailModel3.getCover());
                 }
                 if (base2Response != null
                         && (episodesDetailModel2 = (EpisodesDetailModel) base2Response.getResult())
@@ -159,11 +162,17 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
                     eVar2.e = episodes;
                     EpisodeModel episodeModel = episodes.get(episodes.size() - 1);
                     VideoModel videoModel3 = this.f12257c;
-                    if (TextUtils.isEmpty(videoModel3.getBvid()) && videoModel3.getAid() == 0) {
+                    if ((TextUtils.isEmpty(videoModel3.getBvid()) && videoModel3.getAid() == 0)
+                            || videoModel3.getCid() == 0) {
                         int i4 = eVar2.f12290e0;
                         if (i4 > 0 && i4 < episodes.size()) {
                             episodeModel = episodes.get(eVar2.f12290e0);
                         }
+                        for (EpisodeModel episode : episodes)
+                            if (videoModel3.getEpid() != 0 && episode.getId() == videoModel3.getEpid())
+                                episodeModel = episode;
+                        episodeModel = eVar2.resumeEpisode(
+                                (EpisodesDetailModel) base2Response.getResult(), episodeModel);
                         VideoModel videoModel4 = eVar2.video;
                         if (videoModel4 != null) {
                             videoModel4.setBvid(episodeModel.getBvid());

@@ -31,6 +31,17 @@ public final class PgcPlayResponse {
                 if (info.has("message") && !info.get("message").isJsonNull())
                     response.setMessage(info.get("message").getAsString());
             }
+        } else if (response.getCode() == 0 && result != null) {
+            JsonObject check = object(result, "play_check");
+            String reason = check == null || !check.has("limit_play_reason")
+                    || check.get("limit_play_reason").isJsonNull()
+                    ? "" : check.get("limit_play_reason").getAsString();
+            // The envelope says success even when the title may not be played.
+            if (!reason.isEmpty()) {
+                response.setCode(-10403);
+                response.setMessage("AREA_LIMIT".equals(reason)
+                        ? "抱歉，您所在地区不可观看" : "哔哩哔哩限制播放：" + reason);
+            }
         }
         return response;
     }

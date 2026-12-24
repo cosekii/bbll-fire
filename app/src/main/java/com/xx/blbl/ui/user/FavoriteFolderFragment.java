@@ -10,6 +10,7 @@ import com.xx.blbl.model.video.HistoryVideoModel;
 import com.xx.blbl.network.NetworkManager;
 import com.xx.blbl.network.response.BaseResponse;
 import com.xx.blbl.network.response.FavoriteFolderDetailWrapper;
+import com.xx.blbl.platform.RecyclerFocus;
 import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.adapter.HistoryVideoAdapter;
 import com.xx.blbl.ui.adapter.PagedListAdapter;
@@ -44,6 +45,15 @@ public final class FavoriteFolderFragment extends PagedListFragment<HistoryVideo
     public void bindScreen(View view) {
         super.bindScreen(view);
         setScreenTitle(T0);
+    }
+
+    @Override
+    protected String[] removalRequest(HistoryVideoModel item) {
+        return new String[] {
+            "x/v3/fav/resource/batch-del",
+            "resources", item.id + ":" + item.type,
+            "media_id", String.valueOf(f9639S0)
+        };
     }
 
     @Override
@@ -82,7 +92,7 @@ public final class FavoriteFolderFragment extends PagedListFragment<HistoryVideo
                                         setHasMore(true);
                                         O0.replaceItems(videos);
                                         if (this.recyclerView != null)
-                                            this.recyclerView.requestFocus();
+                                            RecyclerFocus.request(this.recyclerView, 0);
                                         String cover = "";
                                         for (HistoryVideoModel video : videos)
                                             if (!TextUtils.isEmpty(video.getCover())) {

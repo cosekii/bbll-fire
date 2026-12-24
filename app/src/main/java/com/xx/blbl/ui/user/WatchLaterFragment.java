@@ -40,6 +40,11 @@ public final class WatchLaterFragment extends PagedListFragment<VideoModel> {
     }
 
     @Override
+    protected String[] removalRequest(VideoModel item) {
+        return new String[] {"x/v2/history/toview/del", "aid", String.valueOf(item.getAid())};
+    }
+
+    @Override
     public PagedListAdapter createAdapter() {
         return O0 = new VideoGridAdapter(0);
     }

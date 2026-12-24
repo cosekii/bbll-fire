@@ -5,6 +5,7 @@ import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.search.SearchItemModel;
@@ -112,7 +113,7 @@ public final class SearchResultsViewHolder extends RecyclerView.ViewHolder {
         String message = RequestMessages.error(itemView.getContext(), error);
         if (adapter.items.isEmpty()) showStatus(message, true);
         else
-            android.widget.Toast.makeText(
+            Toasts.makeText(
                             itemView.getContext(), message, android.widget.Toast.LENGTH_SHORT)
                     .show();
     }

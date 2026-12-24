@@ -29,6 +29,9 @@ public final class YouTubeOverlay extends ConstraintLayout {
     public DoubleTapListener f9795Q;
     public int f9796R;
     public int f9797S;
+    private static final int SEEK_DELAY_MS = 420;
+    private final Runnable commitSeek = this::commitSeek;
+    private long seekTarget = -1;
 
     public YouTubeOverlay(Context context, AttributeSet attributeSet) {
         super(context, attributeSet);
@@ -248,18 +251,7 @@ public final class YouTubeOverlay extends ConstraintLayout {
                         M.c(f7, f8);
                         return kotlin.Unit.INSTANCE;
                     });
-            Player g7 = this.f9794P;
-            if (g7 != null) {
-                secondsView.setCurrentProgressStr(
-                        PlayerUiLogic.formatSeconds(
-                                (g7.getCurrentPosition() / ((long) 1000)) + ((long) this.f9796R)));
-            }
-            secondsView.setSeconds(secondsView.getSeconds() + this.f9796R);
-            Player g8 = this.f9794P;
-            o(
-                    g8 != null
-                            ? Long.valueOf(g8.getCurrentPosition() - ((long) (this.f9796R * 1000)))
-                            : null);
+            seekBy(-this.f9796R);
         } else if (kotlin.jvm.internal.Intrinsics.areEqual(boolShouldForward, Boolean.TRUE)) {
             if (!secondsView.f9825a0) {
                 m(true);
@@ -271,18 +263,7 @@ public final class YouTubeOverlay extends ConstraintLayout {
                         M.c(f7, f8);
                         return kotlin.Unit.INSTANCE;
                     });
-            Player g9 = this.f9794P;
-            if (g9 != null) {
-                secondsView.setCurrentProgressStr(
-                        PlayerUiLogic.formatSeconds(
-                                (g9.getCurrentPosition() / ((long) 1000)) + ((long) this.f9796R)));
-            }
-            secondsView.setSeconds(secondsView.getSeconds() + this.f9796R);
-            Player g10 = this.f9794P;
-            o(
-                    g10 != null
-                            ? Long.valueOf(g10.getCurrentPosition() + ((long) (this.f9796R * 1000)))
-                            : null);
+            seekBy(this.f9796R);
         }
         Player g11 = this.f9794P;
         kotlin.jvm.internal.Intrinsics.checkNotNull(g11);
@@ -291,41 +272,25 @@ public final class YouTubeOverlay extends ConstraintLayout {
         progressBar.setMax(iL);
         Player g12 = this.f9794P;
         kotlin.jvm.internal.Intrinsics.checkNotNull(g12);
-        progressBar.setProgress((int) g12.getCurrentPosition());
+        progressBar.setProgress((int) (seekTarget >= 0 ? seekTarget : g12.getCurrentPosition()));
     }
 
-    public final void o(Long l7) {
-        if (l7 == null) {
-            return;
-        }
-        if (l7.longValue() <= 0) {
-            Player g3 = this.f9794P;
-            if (g3 != null) {
-                g3.seekTo(0L);
-                return;
-            }
-            return;
-        }
-        Player g7 = this.f9794P;
-        if (g7 != null) {
-            long jL = g7.getDuration();
-            if (jL >= 0 && l7.longValue() >= jL) {
-                Player g8 = this.f9794P;
-                if (g8 != null) {
-                    g8.seekTo(jL);
-                    return;
-                }
-                return;
-            }
-        }
-        View myPlayerView = this.f9793O;
-        if (myPlayerView != null) {
-            if (this.f9795Q != null) this.f9795Q.keepInDoubleTapMode();
-        }
-        Player g9 = this.f9794P;
-        if (g9 != null) {
-            g9.seekTo(l7.longValue());
-        }
+    /** Adds up quick presses and seeks once, so each press does not restart buffering. */
+    private void seekBy(int seconds) {
+        long from = seekTarget >= 0 ? seekTarget : this.f9794P.getCurrentPosition();
+        long duration = this.f9794P.getDuration();
+        seekTarget = Math.max(0, from + seconds * 1000L);
+        if (duration >= 0) seekTarget = Math.min(seekTarget, duration);
+        this.f9791L.setCurrentProgressStr(PlayerUiLogic.formatSeconds(seekTarget / 1000));
+        this.f9791L.setSeconds(this.f9791L.getSeconds() + this.f9796R);
+        if (this.f9795Q != null) this.f9795Q.keepInDoubleTapMode();
+        removeCallbacks(commitSeek);
+        postDelayed(commitSeek, SEEK_DELAY_MS);
+    }
+
+    private void commitSeek() {
+        if (this.f9794P != null && seekTarget >= 0) this.f9794P.seekTo(seekTarget);
+        seekTarget = -1;
     }
 
     public final void setArcSize$app_appRelease(float f7) {
@@ -333,6 +298,8 @@ public final class YouTubeOverlay extends ConstraintLayout {
     }
 
     public void setPlayer(Player player) {
+        removeCallbacks(commitSeek);
+        seekTarget = -1;
         this.f9794P = player;
     }
 

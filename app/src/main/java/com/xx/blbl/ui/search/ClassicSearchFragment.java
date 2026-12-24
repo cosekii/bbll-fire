@@ -26,6 +26,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.flexbox.FlexboxLayout;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.search.HotWordModel;
@@ -235,7 +236,7 @@ public final class ClassicSearchFragment extends BaseScreenFragment
         String keyword = J0 == null || J0.getText() == null ? "" : J0.getText().toString();
         if (TextUtils.isEmpty(keyword)) {
             if (contextOrNull() != null)
-                Toast.makeText(contextOrNull(), R.string.empty_keyword, Toast.LENGTH_SHORT).show();
+                Toasts.makeText(contextOrNull(), R.string.empty_keyword, Toast.LENGTH_SHORT).show();
             return;
         }
         f9575Z0 = keyword;
@@ -249,6 +250,7 @@ public final class ClassicSearchFragment extends BaseScreenFragment
     private void renderHistory() {
         if (M0 != null) M0.setVisibility(f9576a1.isEmpty() ? View.GONE : View.VISIBLE);
         if (f9565N0 == null || contextOrNull() == null) return;
+        f9565N0.setVisibility(f9576a1.isEmpty() ? View.GONE : View.VISIBLE);
         f9565N0.removeAllViews();
         for (int index = f9576a1.size() - 1; index >= 0; index--) {
             String term = f9576a1.get(index);
@@ -275,6 +277,11 @@ public final class ClassicSearchFragment extends BaseScreenFragment
             chip.setPadding(20, 10, 20, 10);
             chip.setBackgroundResource(R.drawable.cell_background);
             chip.setOnClickListener(this::select);
+            chip.setOnLongClickListener(
+                    view -> {
+                        searches.confirmForget(term);
+                        return true;
+                    });
             f9565N0.addView(chip);
         }
     }

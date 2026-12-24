@@ -16,6 +16,37 @@ public final class RecyclerFocus {
 
     private RecyclerFocus() {}
 
+    /**
+     * Call before a direction key moves the focus. A held key moves it faster than the list scrolls
+     * smoothly; the focused card then lies outside the list, the next layout removes it, and the
+     * focus falls to the first button of the window.
+     */
+    public static void catchUp(View focused) {
+        boolean behind = false;
+        for (android.view.ViewParent parent = focused == null ? null : focused.getParent();
+                parent != null;
+                parent = parent.getParent()) {
+            if (!(parent instanceof RecyclerView)) continue;
+            RecyclerView list = (RecyclerView) parent;
+            if (list.getScrollState() != RecyclerView.SCROLL_STATE_SETTLING) continue;
+            list.stopScroll();
+            behind = true;
+        }
+        if (behind)
+            focused.requestRectangleOnScreen(
+                    new android.graphics.Rect(0, 0, focused.getWidth(), focused.getHeight()), true);
+    }
+
+    /** {@link #catchUp} for the lists of a dialog, which has its own window. */
+    public static void catchUpIn(android.app.Dialog dialog) {
+        dialog.setOnKeyListener(
+                (source, key, event) -> {
+                    if (event.getAction() == android.view.KeyEvent.ACTION_DOWN)
+                        catchUp(dialog.getCurrentFocus());
+                    return false;
+                });
+    }
+
     public static void request(RecyclerView recycler, int position) {
         cancel(recycler);
         RecyclerView.Adapter<?> adapter = recycler.getAdapter();

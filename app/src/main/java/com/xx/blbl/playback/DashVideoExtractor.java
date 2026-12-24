@@ -6,12 +6,14 @@ import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.DataReader;
 import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
 import androidx.media3.common.util.ParsableByteArray;
 import androidx.media3.common.util.Util;
 import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.extractor.Extractor;
 import androidx.media3.extractor.ExtractorOutput;
 import androidx.media3.extractor.ExtractorsFactory;
+import androidx.media3.extractor.FlacStreamMetadata;
 import androidx.media3.extractor.SeekMap;
 import androidx.media3.extractor.TrackOutput;
 import androidx.media3.extractor.mp4.FragmentedMp4Extractor;
@@ -22,7 +24,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-/** Applies a leading empty edit followed by an open-ended video edit (BBLLTV issue #2). */
+/** Applies a leading empty edit followed by an open-ended video edit (BBLLTV issue #2); repairs FLAC formats. */
 public final class DashVideoExtractor extends FragmentedMp4Extractor {
     public static final ExtractorsFactory FACTORY =
             new ExtractorsFactory() {
@@ -90,7 +92,7 @@ public final class DashVideoExtractor extends FragmentedMp4Extractor {
             @Override
             public TrackOutput track(int id, int type) {
                 TrackOutput original = output.track(id, type);
-                return type == C.TRACK_TYPE_VIDEO ? new VideoOutput(original) : original;
+                return new CorrectedOutput(original);
             }
 
             @Override
@@ -105,16 +107,35 @@ public final class DashVideoExtractor extends FragmentedMp4Extractor {
         });
     }
 
-    private final class VideoOutput implements TrackOutput {
+    /**
+     * The MP4 sample entry has 16 bits for the sample rate, so Hi-Res audio arrives as 0 Hz and
+     * with input buffers too small for its frames. The FLAC header has the real values.
+     */
+    static Format withFlacInfo(Format format) {
+        if (!MimeTypes.AUDIO_FLAC.equals(format.sampleMimeType)
+                || format.initializationData.isEmpty()) return format;
+        byte[] header = format.initializationData.get(0);
+        int start = 8; // "fLaC" and the header of the STREAMINFO block
+        if (header.length < start + 34) return format;
+        FlacStreamMetadata info = new FlacStreamMetadata(header, start);
+        int raw = info.maxBlockSizeSamples * info.channels * (info.bitsPerSample + 7) / 8 + 1024;
+        return format.buildUpon()
+                .setSampleRate(info.sampleRate)
+                .setChannelCount(info.channels)
+                .setMaxInputSize(Math.max(raw, info.maxFrameSize))
+                .build();
+    }
+
+    private final class CorrectedOutput implements TrackOutput {
         private final TrackOutput output;
 
-        private VideoOutput(TrackOutput output) {
+        private CorrectedOutput(TrackOutput output) {
             this.output = output;
         }
 
         @Override
         public void format(Format format) {
-            output.format(format);
+            output.format(withFlacInfo(format));
         }
 
         @Override

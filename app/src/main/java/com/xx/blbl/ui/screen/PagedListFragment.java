@@ -1,14 +1,27 @@
 package com.xx.blbl.ui.screen;
 
+import android.app.AlertDialog;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.R;
+import com.xx.blbl.AppController;
+import com.xx.blbl.model.video.VideoModel;
+import com.xx.blbl.network.ApiFailure;
+import com.xx.blbl.network.NetResultCallback;
+import com.xx.blbl.network.response.BaseBaseResponse;
+import com.xx.blbl.platform.LongPress;
+import com.xx.blbl.platform.RecyclerFocus;
+import com.xx.blbl.platform.RequestMessages;
 import com.xx.blbl.ui.adapter.PagedListAdapter;
 import com.xx.blbl.ui.view.WrapContentGirdLayoutManager;
+
+import java.util.ArrayList;
 
 /** Original paginated list application behavior using public RecyclerView APIs. */
 public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
@@ -86,6 +99,7 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
                 this.recyclerView.setItemViewCacheSize(8);
                 this.recyclerView.setHasFixedSize(true);
             }
+            LongPress.onRows(this.recyclerView, this::confirmRemoval);
             this.recyclerView.addOnScrollListener(
                     new RecyclerView.OnScrollListener() {
                         @Override
@@ -103,6 +117,76 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
                     });
         }
         refresh();
+    }
+
+    /** Path and form fields that remove this item from the user's own list, or null if they can't. */
+    protected String[] removalRequest(MODEL item) {
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private boolean confirmRemoval(int position) {
+        Object item = listAdapter == null ? null : listAdapter.itemAt(position);
+        String[] request = item == null ? null : removalRequest((MODEL) item);
+        if (request == null) return false;
+        new AlertDialog.Builder(requireContext())
+                .setTitle("从列表移除这一条？")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("移除", (dialog, which) -> remove(item, request))
+                .show();
+        return true;
+    }
+
+    // shortcut: later pages shift by one, so the next page skips one item until a refresh;
+    // reload the loaded pages here if people delete many in one go.
+    private void remove(Object item, String[] request) {
+        final View requestingView = screenView;
+        AppController.network()
+                .postForm(
+                        request,
+                        new NetResultCallback<BaseBaseResponse>() {
+                            @Override
+                            public void onResponse(BaseBaseResponse response) {
+                                finish(ApiFailure.fromResponse(response));
+                            }
+
+                            @Override
+                            public void onFailure(Throwable error) {
+                                finish(error);
+                            }
+
+                            private void finish(Throwable error) {
+                                runOnMain(
+                                        () -> {
+                                            if (!isAdded() || screenView != requestingView) return;
+                                            if (error == null) dropItem(item);
+                                            Toasts.makeText(
+                                                            requireContext(),
+                                                            error == null
+                                                                    ? "已移除"
+                                                                    : RequestMessages.error(
+                                                                            requireContext(),
+                                                                            error),
+                                                            Toast.LENGTH_SHORT)
+                                                    .show();
+                                        });
+                            }
+                        });
+    }
+
+    private void dropItem(Object item) {
+        int position = listAdapter == null ? -1 : listAdapter.items.indexOf(item);
+        if (position < 0) return;
+        ArrayList<Object> left = new ArrayList<>(listAdapter.items);
+        left.remove(position);
+        if (item instanceof VideoModel) listAdapter.replaceItems(left);
+        else {
+            listAdapter.items.remove(position);
+            listAdapter.notifyItemRemoved(position);
+        }
+        cacheData(left);
+        if (left.isEmpty()) showEmptyState();
+        else RecyclerFocus.request(recyclerView, Math.min(position, left.size() - 1));
     }
 
     public abstract PagedListAdapter createAdapter();

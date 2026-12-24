@@ -320,6 +320,7 @@ public final class PlaybackPreferenceHandler implements NetResultCallback, ItemC
                         kVar19.show();
                         return;
                     default:
+                        ExtraSettings.clickPlayer(kVar2, view, i4);
                         return;
                 }
         }

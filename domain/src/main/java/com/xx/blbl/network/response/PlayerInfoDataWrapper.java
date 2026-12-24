@@ -8,6 +8,11 @@ import com.google.gson.annotations.SerializedName;
 /* JADX INFO: loaded from: classes.dex */
 public final class PlayerInfoDataWrapper implements Serializable {
 
+    /** The part this account last played, on any device. */
+    @SerializedName("last_play_cid")
+    public long lastPlayCid;
+
+
     @SerializedName("interaction")
     private InteractionInfo interaction;
 

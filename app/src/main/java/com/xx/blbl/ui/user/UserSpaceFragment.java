@@ -6,6 +6,7 @@ import android.view.View;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.video.VideoModel;
@@ -121,7 +122,7 @@ public final class UserSpaceFragment extends BaseScreenFragment {
                                     f9524R0 = false;
                                     setLoading(false);
                                     if (getContext() != null)
-                                        android.widget.Toast.makeText(
+                                        Toasts.makeText(
                                                         requireContext(),
                                                         String.valueOf(
                                                                 error == null

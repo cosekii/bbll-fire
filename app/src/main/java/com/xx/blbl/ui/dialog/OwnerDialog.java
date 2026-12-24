@@ -9,6 +9,7 @@ import androidx.appcompat.widget.*;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.*;
 
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.user.OwnerModel;
@@ -54,6 +55,7 @@ public final class OwnerDialog extends AppCompatDialog {
         root.findViewById(R.id.button_follow).setOnClickListener(v -> follow());
         f12067x = new DynamicFeedAdapter(1);
         f12063f.setAdapter(f12067x);
+        com.xx.blbl.platform.RecyclerFocus.catchUpIn(this);
         f12064p = new GridLayoutManager(context, 3);
         f12063f.setLayoutManager(f12064p);
         f12063f.addOnScrollListener(
@@ -101,7 +103,7 @@ public final class OwnerDialog extends AppCompatDialog {
                         f12062P == 1 ? 2 : 1,
                         new NetResultCallback<BaseBaseResponse>() {
                             public void onFailure(Throwable t) {
-                                Toast.makeText(
+                                Toasts.makeText(
                                                 getContext(),
                                                 t == null ? "" : String.valueOf(t.getMessage()),
                                                 Toast.LENGTH_SHORT)
@@ -112,7 +114,7 @@ public final class OwnerDialog extends AppCompatDialog {
                                 if (r != null && r.getCode() == 0)
                                     i(OwnerDialog.this, f12062P == 1 ? 0 : 2);
                                 else if (r != null)
-                                    Toast.makeText(getContext(), r.getMessage(), Toast.LENGTH_SHORT)
+                                    Toasts.makeText(getContext(), r.getMessage(), Toast.LENGTH_SHORT)
                                             .show();
                             }
                         });

@@ -10,6 +10,7 @@ import com.xx.blbl.model.favorite.FolderDetailModel;
 import com.xx.blbl.model.interaction.InteractionModel;
 import com.xx.blbl.model.live.LiveAreaCategoryParent;
 import com.xx.blbl.model.live.LivePlayUrlDataModel;
+import com.xx.blbl.model.live.LiveRoomModel;
 import com.xx.blbl.model.player.PlayInfoModel;
 import com.xx.blbl.model.player.WatchingTotalNumberModel;
 import com.xx.blbl.model.proto.Dm;
@@ -175,6 +176,9 @@ public interface ApiService {
             @Query("area_id") long j8,
             @Query("page") int i4);
 
+    @GET("https://api.live.bilibili.com/room/v1/Room/get_info")
+    Call<BaseResponse<LiveRoomModel>> getLiveRoom(@Query("room_id") long room);
+
     @GET("https://api.live.bilibili.com/xlive/web-room/v1/index/getDanmuInfo")
     Call<BaseResponse<ChatRoomWrapper>> getLiveChatRoomUrlWithWbi(
             @QueryMap Map<String, String> map);
@@ -223,7 +227,7 @@ public interface ApiService {
 
     @GET("x/web-interface/archive/related")
     Call<BaseResponse<List<VideoModel>>> getRelated(
-            @Query("avid") Long l7, @Query("bvid") String str);
+            @Query("aid") Long l7, @Query("bvid") String str);
 
     @GET
     Call<Base2Response<SearchSuggestWrapper>> getSearchSuggest(
@@ -278,7 +282,7 @@ public interface ApiService {
 
     @GET("x/web-interface/view/detail")
     Call<BaseResponse<VideoDetailModel>> getVideoDetail(
-            @Query("avid") Long l7, @Query("bvid") String str);
+            @Query("aid") Long l7, @Query("bvid") String str);
 
     @GET("pgc/view/web/season")
     Call<Base2Response<EpisodesDetailModel>> getVideoEpisodes(
@@ -303,14 +307,14 @@ public interface ApiService {
 
     @GET("x/player/pagelist")
     Call<BaseResponse<List<VideoPvModel>>> getVideoPv(
-            @Query("avid") Long l7, @Query("bvid") String str);
+            @Query("aid") Long l7, @Query("bvid") String str);
 
     @GET("x/web-interface/zone")
     Call<BaseResponse<ZoneModel>> getZoneInfo();
 
     @POST("x/web-interface/coin/add")
     Call<BaseResponse<GiveCoinResultModel>> giveCoin(
-            @Query("avid") Long l7,
+            @Query("aid") Long l7,
             @Query("bvid") String str,
             @Query("multiply") int i4,
             @Query("select_like") int i7,
@@ -321,14 +325,14 @@ public interface ApiService {
 
     @GET("x/web-interface/archive/coins")
     Call<BaseResponse<CheckGiveCoinModel>> hasGiveCoin(
-            @Query("avid") Long l7, @Query("bvid") String str);
+            @Query("aid") Long l7, @Query("bvid") String str);
 
     @GET("x/web-interface/archive/has/like")
-    Call<BaseResponse<Integer>> hasLike(@Query("avid") Long l7, @Query("bvid") String str);
+    Call<BaseResponse<Integer>> hasLike(@Query("aid") Long l7, @Query("bvid") String str);
 
     @POST("x/web-interface/archive/like")
     Call<BaseResponse<Integer>> like(
-            @Query("avid") Long l7,
+            @Query("aid") Long l7,
             @Query("bvid") String str,
             @Query("like") int i4,
             @Query("csrf") String str2);
@@ -370,12 +374,19 @@ public interface ApiService {
 
     @POST("x/web-interface/archive/like/triple")
     Call<BaseResponse<TripleActionResultModel>> tripleAction(
-            @Query("avid") Long l7, @Query("bvid") String str, @Query("csrf") String str2);
+            @Query("aid") Long l7, @Query("bvid") String str, @Query("csrf") String str2);
+
+    @GET
+    Call<BaseResponse<com.xx.blbl.model.interaction.CommentPage>> comments(
+            @Url String path, @QueryMap Map<String, String> query);
+
+    @POST
+    Call<BaseBaseResponse> postForm(@Url String path, @Body RequestBody form);
 
     @POST("x/relation/modify")
     Call<BaseBaseResponse> userRelationModify(@Body RequestBody c8);
 
     @GET("x/player/online/total")
     Call<BaseResponse<WatchingTotalNumberModel>> watchingTotalNumber(
-            @Query("avid") Long l7, @Query("bvid") String str, @Query("cid") long j7);
+            @Query("aid") Long l7, @Query("bvid") String str, @Query("cid") long j7);
 }

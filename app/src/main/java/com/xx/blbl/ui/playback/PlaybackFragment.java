@@ -19,11 +19,14 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.fragment.app.Fragment;
 import androidx.media3.common.*;
 import androidx.media3.datasource.*;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.SeekParameters;
 import androidx.media3.exoplayer.source.*;
 import androidx.recyclerview.widget.*;
 
 import com.kuaishou.akdanmaku.data.DanmakuItemData;
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.ContinuationPlayEnum;
@@ -43,6 +46,7 @@ import com.xx.blbl.platform.ImageLoader;
 import com.xx.blbl.platform.RecyclerFocus;
 import com.xx.blbl.playback.DanmakuSegmentCallback;
 import com.xx.blbl.playback.DashVideoExtractor;
+import com.xx.blbl.playback.ParallelRangeDataSource;
 import com.xx.blbl.playback.PlaybackCoordinator;
 import com.xx.blbl.playback.PlaybackMetadataCallback;
 import com.xx.blbl.playback.PlayerMetadataCallback;
@@ -59,6 +63,8 @@ import com.xx.blbl.ui.dialog.VideoInfoDialog;
 import com.xx.blbl.ui.screen.ScreenEvents;
 import com.xx.blbl.ui.view.exoplayer.*;
 import com.xx.blbl.ui.view.exoplayer.DebugTextViewHelper;
+import com.xx.blbl.ui.settings.ExtraSettings;
+import com.xx.blbl.ui.view.exoplayer.HeatBarView;
 import com.xx.blbl.ui.view.exoplayer.MyPlayerView;
 import com.xx.blbl.ui.view.exoplayer.OnPlayerSettingChange;
 import com.xx.blbl.ui.view.exoplayer.OnVideoSettingChangeListener;
@@ -88,8 +94,11 @@ public final class PlaybackFragment extends Fragment
     public final AppState appState = AppController.state();
     public final Handler playbackHandler = new Handler(Looper.getMainLooper());
     public final Runnable progressTicker = this::tick;
-    private boolean destroyed, terminalHandled, resumeWhenShown, started, pendingPlayback;
-    private boolean playbackEverStarted, manualAudioSelection;
+    private boolean alignStart, destroyed, terminalHandled, resumeWhenShown, started, pendingPlayback;
+    private long heatCid;
+    private int playingTicks;
+    private float[] heatTimes;
+    private boolean playbackEverStarted;
     private long liveChatGeneration;
     private List<DanmakuItemData> pendingDmData;
     private boolean pendingDmReset;
@@ -107,15 +116,21 @@ public final class PlaybackFragment extends Fragment
                         PlaybackFragment.this.playerView.seekDmTo(
                                 PlaybackFragment.this.player.getCurrentPosition());
                     } else PlaybackFragment.this.playerView.pauseDm();
-                    if (f9701t0 != null) f9701t0.setVisibility(playing ? View.GONE : View.VISIBLE);
+                    showClock(!playing);
                     c0(playing ? 3 : 2);
                 }
 
                 @Override
                 public void onPlaybackStateChanged(int state) {
-                    if (state == Player.STATE_READY) terminalHandled = false;
+                    if (state == Player.STATE_READY) {
+                        terminalHandled = false;
+                        liveTries = 0;
+                        if (reconnecting) j0(null);
+                        reconnecting = false;
+                    }
                     if (state == Player.STATE_ENDED && !terminalHandled) {
                         terminalHandled = true;
+                        if (rejoinLive()) return;
                         if (f9705x0 == null || f9705x0.getVisibility() != View.VISIBLE)
                             PlaybackFragment.this.coordinator.playNext(false);
                         if (PlaybackFragment.this.coordinator.f12306t0 && f9693F0 != null)
@@ -124,13 +139,24 @@ public final class PlaybackFragment extends Fragment
                 }
 
                 @Override
+                public void onTracksChanged(Tracks tracks) {
+                    if (!alignStart || tracks.isEmpty()) return;
+                    alignStart = false;
+                    // The first seek came before the keyframe index, so it could not use it.
+                    player.seekTo(player.getCurrentPosition());
+                }
+
+                @Override
                 public void onPlayerError(PlaybackException error) {
-                    j0(error.getMessage());
+                    recover(error);
                 }
 
                 @Override
                 public void onPlaybackParametersChanged(PlaybackParameters parameters) {
-                    PlaybackFragment.this.coordinator.f12271O = parameters.speed;
+                    if (!coordinator.speedChangesAudio(parameters.speed)) return;
+                    // A reused audio output keeps timing Dolby by the previous speed.
+                    suspendPlayer();
+                    restoreVisibleSource();
                 }
 
                 @Override
@@ -138,6 +164,69 @@ public final class PlaybackFragment extends Fragment
                     if (f9693F0 != null) f9693F0.setVideoViewport(size.width, size.height);
                 }
             };
+
+    private boolean reconnecting;
+    private long addressRenewedAt = -60_000;
+    private final Runnable reconnect = () -> {
+        if (this.player != null && this.player.getPlayerError() != null) this.player.prepare();
+    };
+
+    /** Goes on from the same position once the network is back or the address is renewed. */
+    private void recover(PlaybackException error) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+                || error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT) {
+            reconnecting = true;
+            j0(n(R.string.playback_reconnecting));
+            this.playbackHandler.removeCallbacks(reconnect);
+            this.playbackHandler.postDelayed(reconnect, 3000);
+        } else if (this.coordinator.f12278V == 2) {
+            rejoinLive();
+        } else if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                && now - addressRenewedAt > 60_000) {
+            // Bilibili's media addresses expire, for example during a long pause.
+            addressRenewedAt = now;
+            this.coordinator.f12289d0 = this.player.getCurrentPosition();
+            this.coordinator.loadCurrentMedia();
+        } else j0(error.getMessage());
+    }
+
+    private final Runnable restart = () -> {
+        if (q()) this.coordinator.loadVideoDetails();
+    };
+
+    private int liveTries;
+
+    /** A live stream stops when its server or the streamer reconnects. Tries for two minutes. */
+    private boolean rejoinLive() {
+        if (this.coordinator.f12278V != 2) return false;
+        boolean again = liveTries < 12;
+        reconnecting = true;
+        j0(n(again ? R.string.live_reconnecting : R.string.live_stopped));
+        this.playbackHandler.removeCallbacks(restart);
+        if (again) this.playbackHandler.postDelayed(restart, liveTries++ == 0 ? 0 : 10_000);
+        return again;
+    }
+
+    /** A room also reads as off air while its streamer reconnects, so one that was playing is asked again. */
+    public void showLiveOffAir() {
+        showPlaybackRequestError(n(R.string.live_off_air));
+        if (liveTries == 0 || liveTries >= 12) return;
+        liveTries++;
+        this.playbackHandler.removeCallbacks(restart);
+        this.playbackHandler.postDelayed(restart, 10_000);
+    }
+
+    /** Asks again until the network is back. Other failures would only repeat. */
+    public boolean retryStart(Throwable failure) {
+        if (!(failure instanceof java.net.SocketException
+                || failure instanceof java.net.UnknownHostException
+                || failure instanceof java.io.InterruptedIOException)) return false;
+        showPlaybackRequestError(n(R.string.playback_reconnecting));
+        this.playbackHandler.removeCallbacks(restart);
+        this.playbackHandler.postDelayed(restart, 3000);
+        return true;
+    }
 
     public MainActivity h() {
         return getActivity() instanceof MainActivity ? (MainActivity) getActivity() : null;
@@ -185,6 +274,9 @@ public final class PlaybackFragment extends Fragment
             if (list instanceof List) state.f12273Q = (List) list;
             if (state.video != null && state.video.getProgress() != 0)
                 state.f12289d0 = state.video.getProgress();
+            state.resume = arguments.getBoolean("resume", state.f12289d0 == 0);
+            state.resumeAnyPart = arguments.getBoolean("anyPart",
+                    state.resume && state.video != null && state.video.getCid() == 0);
         }
         state.context = getContext();
         state.f12268K = this.appState.signedIn ? VideoQuality.Q1080P : VideoQuality.Q720P;
@@ -273,7 +365,7 @@ public final class PlaybackFragment extends Fragment
                                         this.coordinator.f12292f0 && visibility != View.VISIBLE
                                                 ? View.VISIBLE
                                                 : View.GONE);
-                            if (f9701t0 != null) f9701t0.setVisibility(visibility);
+                            showClock(visibility == View.VISIBLE);
                         });
         f9706y0.f10351b =
                 (clicked, position) -> {
@@ -317,11 +409,15 @@ public final class PlaybackFragment extends Fragment
         if (this.playerView != null) this.playerView.showHideSettingView(false);
     }
 
-    private void toast(String message) {
-        if (getContext() != null) Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+    public void toast(String message) {
+        if (getContext() != null) Toasts.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
     }
 
     public DefaultDataSource.Factory X() {
+        return new DefaultDataSource.Factory(requireContext(), http());
+    }
+
+    private DefaultHttpDataSource.Factory http() {
         boolean live = this.coordinator.f12278V == 2;
         Map<String, String> headers = new HashMap<>();
         headers.put("Origin", live ? "https://live.bilibili.com/" : "https://www.bilibili.com/");
@@ -337,12 +433,10 @@ public final class PlaybackFragment extends Fragment
         com.xx.blbl.network.PlaybackLog.print("cdn request headers=" + headers
                 + " cookie=" + (java.net.CookieHandler.getDefault() == null ? "none" : "handler")
                 + " ua=" + AppController.network().getCurrentUA());
-        DefaultHttpDataSource.Factory http =
-                new DefaultHttpDataSource.Factory()
-                        .setUserAgent(AppController.network().getCurrentUA())
-                        .setAllowCrossProtocolRedirects(true)
-                        .setDefaultRequestProperties(headers);
-        return new DefaultDataSource.Factory(requireContext(), http);
+        return new DefaultHttpDataSource.Factory()
+                .setUserAgent(AppController.network().getCurrentUA())
+                .setAllowCrossProtocolRedirects(true)
+                .setDefaultRequestProperties(headers);
     }
 
     private void ensurePlayer() {
@@ -350,20 +444,55 @@ public final class PlaybackFragment extends Fragment
         this.player =
                 new ExoPlayer.Builder(requireContext())
                         .setMediaSourceFactory(new DefaultMediaSourceFactory(X()))
+                        .setLoadControl(loadControl())
+                        .setSeekParameters(NEAR_KEYFRAME)
                         .build();
         this.player.addListener(this.playerListener);
         this.player.addAnalyticsListener(new com.xx.blbl.playback.PlaybackDiagnostics());
         this.playerView.setPlayer(this.player);
     }
 
+    /**
+     * A seek may land on a keyframe up to 2.5 s away: the TV takes 0.35 s to decode each second of
+     * 4K60 in between. The range is under the 5 s step, so a step always moves.
+     */
+    private static final SeekParameters NEAR_KEYFRAME = new SeekParameters(2_500_000, 2_500_000);
+
+    /**
+     * Up to five minutes ahead within 1/32 of the TV's memory. With 128 MB of buffer, Android
+     * killed the app during 4K on a TV with 1.7 GB.
+     */
+    private DefaultLoadControl loadControl() {
+        android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
+        ((android.app.ActivityManager)
+                        requireContext().getSystemService(android.content.Context.ACTIVITY_SERVICE))
+                .getMemoryInfo(memory);
+        int bytes = (int) Math.min(128L << 20,
+                Math.min(memory.totalMem / 32, Runtime.getRuntime().maxMemory() / 3));
+        return new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(300_000, 300_000, 1_000, 2_000)
+                .setTargetBufferBytes(bytes)
+                .setPrioritizeTimeOverSizeThresholds(false)
+                .build();
+    }
+
     private MediaSource source(String url) {
         return new DefaultMediaSourceFactory(X()).createMediaSource(MediaItem.fromUri(url));
     }
 
+    /** Video on demand only: a live stream has no end, so it cannot be split into ranges. */
+    private DataSource.Factory ranged(String url, int connections) {
+        return ParallelRangeDataSource.factory(
+                this.coordinator.mirrors(url), connections, http());
+    }
+
     private void startDash(String videoUrl, String audioUrl, long position) {
-        MediaSource video = new DefaultMediaSourceFactory(X(), DashVideoExtractor.FACTORY)
-                .createMediaSource(MediaItem.fromUri(videoUrl));
-        start(TextUtils.isEmpty(audioUrl) ? video : new MergingMediaSource(video, source(audioUrl)),
+        MediaSource video =
+                new DefaultMediaSourceFactory(ranged(videoUrl, 8), DashVideoExtractor.FACTORY)
+                        .createMediaSource(MediaItem.fromUri(videoUrl));
+        start(TextUtils.isEmpty(audioUrl) ? video : new MergingMediaSource(video,
+                        new DefaultMediaSourceFactory(ranged(audioUrl, 2), DashVideoExtractor.FACTORY)
+                                .createMediaSource(MediaItem.fromUri(audioUrl))),
                 position);
         playerView.selectVideoCodec(coordinator.playingVideoCodec);
     }
@@ -374,9 +503,11 @@ public final class PlaybackFragment extends Fragment
             return;
         }
         ensurePlayer();
+        this.playbackHandler.removeCallbacks(restart);
         terminalHandled = false;
         this.playerView.setCustomErrorMessage(null);
         this.player.setMediaSource(source);
+        alignStart = position > 0;
         this.player.prepare();
         if (position > 0) this.player.seekTo(position);
         this.player.setPlaybackSpeed(this.coordinator.f12271O);
@@ -399,7 +530,6 @@ public final class PlaybackFragment extends Fragment
 
     public static void S(PlaybackFragment fragment, int index) {
         if (index < 0 || index >= fragment.coordinator.f12266I.size()) return;
-        fragment.manualAudioSelection = true;
         fragment.coordinator.f12288c0 = (AudioQuality) fragment.coordinator.f12266I.get(index);
         fragment.coordinator.f12269L = fragment.coordinator.f12288c0;
         fragment.changeTracks();
@@ -438,7 +568,8 @@ public final class PlaybackFragment extends Fragment
         if (info.getAccept_quality() != null)
             for (Integer value : info.getAccept_quality())
                 for (VideoQuality quality : VideoQuality.values())
-                    if (value != null && value == quality.getCode() && quality.getCode() > 32)
+                    if (value != null && value == quality.getCode() && quality.getCode() > 32
+                            && (value != 127 || PlaybackCoordinator.decodes8K()))
                         qualities.add(quality);
         if (qualities.size() > state.f12265H.size()) {
             state.f12265H.clear();
@@ -452,14 +583,14 @@ public final class PlaybackFragment extends Fragment
                 for (AudioQuality quality : AudioQuality.values())
                     if (audio.getId() == quality.getCode() && !audios.contains(quality))
                         audios.add(quality);
-        if (dash != null && dash.getDolby() != null && dash.getDolby().getAudio() != null)
+        if (dash != null && dash.getDolby() != null && dash.getDolby().getAudio() != null
+                && !dash.getDolby().getAudio().isEmpty())
             audios.add(AudioQuality.DolbyAtoms);
         if (dash != null && dash.getFlac() != null && dash.getFlac().getAudio() != null)
             audios.add(AudioQuality.Lossless);
         state.f12266I = audios;
         this.playerView.setAudiosSelect(audios);
-        if ((!manualAudioSelection || !audios.contains(state.f12288c0))
-                && audios.contains(state.f12269L)) state.f12288c0 = state.f12269L;
+        state.f12288c0 = state.f12269L;
         this.playerView.setVideoCodec(state.availableVideoCodecs);
         String videoUrl = state.selectedVideoUrl(), audioUrl = null;
         if (!TextUtils.isEmpty(videoUrl)) {
@@ -467,8 +598,11 @@ public final class PlaybackFragment extends Fragment
             startDash(videoUrl, audioUrl, state.f12306t0 ? 0 : state.f12289d0);
         } else if (state.videoSegments != null && !state.videoSegments.isEmpty()) {
             ArrayList<MediaSource> segments = new ArrayList<>();
-            for (Object item : state.videoSegments)
-                segments.add(source(((VideoSegmentModel) item).getUrl()));
+            for (Object item : state.videoSegments) {
+                String url = ((VideoSegmentModel) item).getUrl();
+                segments.add(new DefaultMediaSourceFactory(ranged(url, 8))
+                        .createMediaSource(MediaItem.fromUri(url)));
+            }
             start(
                     new ConcatenatingMediaSource(segments.toArray(new MediaSource[0])),
                     state.f12289d0);
@@ -480,8 +614,11 @@ public final class PlaybackFragment extends Fragment
         }
         if (state.f12289d0 > 0) state.f12289d0 = 1;
         this.playerView.setPlaySpeed(state.f12271O);
-        this.playerView.selectQuality(state.f12268K);
-        d0(state.f12269L);
+        VideoQuality playing = state.f12268K;
+        for (VideoQuality quality : VideoQuality.values())
+            if (quality.getCode() == info.getQuality()) playing = quality;
+        this.playerView.selectQuality(playing);
+        d0(state.f12288c0);
         VideoModel video = state.video;
         this.playerView.setShowHideOwnerInfo(
                 video != null
@@ -489,6 +626,7 @@ public final class PlaybackFragment extends Fragment
                         && !TextUtils.isEmpty(video.getOwner().getMid()));
         state.f12277U = 1;
         state.f12315y0 = false;
+        if (video != null) loadHeat(video.getCid());
         if (video != null)
             state.network()
                     .getVideoCommentWbi(
@@ -539,7 +677,7 @@ public final class PlaybackFragment extends Fragment
         if (streams != null && !streams.isEmpty()) start(source(streams.get(0).getUrl()), 0);
         view.initDmPlayer();
         if (this.player != null && this.player.isPlaying()) view.startDm();
-        f9701t0.setVisibility(View.GONE);
+        showClock(false);
         requestLiveChat();
     }
 
@@ -548,8 +686,7 @@ public final class PlaybackFragment extends Fragment
         VideoModel video = state.video;
         if (video != null && this.player != null) {
             long progress = this.player.getCurrentPosition() + 1;
-            if (state.f12278V != 2)
-                com.xx.blbl.platform.ContinueWatching.save(video, progress, this.player.getDuration());
+            keepProgress();
             if (state.f12278V == 1
                     && state.e != null
                     && state.f12280X >= 0
@@ -566,6 +703,12 @@ public final class PlaybackFragment extends Fragment
                         "playUgc|" + video.getAid() + "|" + video.getCid() + "|" + progress);
         }
         c0(2);
+    }
+
+    private void keepProgress() {
+        if (this.coordinator.f12278V != 2)
+            com.xx.blbl.platform.ContinueWatching.save(this.coordinator.video,
+                    this.player.getCurrentPosition() + 1, this.player.getDuration());
     }
 
     @Override
@@ -807,9 +950,14 @@ public final class PlaybackFragment extends Fragment
         f9705x0.startAnimation(
                 AnimationUtils.loadAnimation(
                         requireContext(), show ? R.anim.slide_up : R.anim.slide_down));
-        if (show) RecyclerFocus.request(f9704w0, 0);
-        else if (this.playerView != null)
+        if (show) {
+            // The list covers the control bar, which would show through it.
+            if (this.playerView != null) this.playerView.hideController();
+            RecyclerFocus.request(f9704w0, 0);
+        } else if (this.playerView != null) {
+            this.playerView.showController();
             this.playerView.getAppController().requestPlayPauseFocus();
+        }
     }
 
     public void m0(boolean show) {
@@ -856,10 +1004,49 @@ public final class PlaybackFragment extends Fragment
         } else if (entry instanceof UgcEpisodeModel) {
             title = ((UgcEpisodeModel) entry).getTitle();
         } else {
-            title = ((VideoPvModel) entry).getPart();
+            // The only part is often named after the uploaded file.
+            title = entries.size() > 1 ? ((VideoPvModel) entry).getPart() : null;
         }
         if (!TextUtils.isEmpty(title) && !title.equals(video.getTitle()))
             h0(title + " ｜ " + video.getTitle());
+    }
+
+    private void showClock(boolean show) {
+        if (f9701t0 != null)
+            f9701t0.setVisibility(
+                    show || ExtraSettings.enabled(ExtraSettings.CLOCK) ? View.VISIBLE : View.GONE);
+    }
+
+    private void loadHeat(long cid) {
+        if (cid == heatCid) return;
+        heatCid = cid;
+        heatTimes = null;
+        this.playerView.setHeat(null, 0);
+        if (!ExtraSettings.enabled(ExtraSettings.HEAT)) return;
+        new Thread(() -> {
+            float[] times = HeatBarView.load(cid);
+            this.playbackHandler.post(() -> {
+                if (cid == heatCid) heatTimes = times;
+            });
+        }, "heat-bar").start();
+    }
+
+    /** Each clip is skipped once, so going back into it plays it. */
+    private void skipClip(long position) {
+        PlayInfoModel info = this.coordinator.playInfo;
+        if (this.coordinator.f12278V != 1 || info == null || info.getClips() == null
+                || !ExtraSettings.enabled(ExtraSettings.SKIP)) return;
+        for (PlayInfoModel.Clip clip : info.getClips()) {
+            boolean opening = "CLIP_TYPE_OP".equals(clip.clipType);
+            if ((!opening && !"CLIP_TYPE_ED".equals(clip.clipType))
+                    || position < clip.start * 1000 || position >= clip.end * 1000 - 1000) continue;
+            info.getClips().remove(clip);
+            this.player.setSeekParameters(SeekParameters.EXACT);
+            this.player.seekTo((long) (clip.end * 1000));
+            this.player.setSeekParameters(NEAR_KEYFRAME);
+            toast(opening ? "已跳过片头" : "已跳过片尾");
+            return;
+        }
     }
 
     private void tick() {
@@ -869,6 +1056,16 @@ public final class PlaybackFragment extends Fragment
             if (this.coordinator.f12292f0 && duration > 0) {
                 f9702u0.setMax((int) Math.min(Integer.MAX_VALUE, duration));
                 f9702u0.setProgress((int) Math.min(Integer.MAX_VALUE, position));
+            }
+            if (heatTimes != null && duration > 0) {
+                this.playerView.setHeat(heatTimes, duration);
+                heatTimes = null;
+            }
+            skipClip(position);
+            // Every 15 s, so a killed app or a power cut loses little.
+            if (++playingTicks % 30 == 0) {
+                keepProgress();
+                c0(0);
             }
             VideoModel video = this.coordinator.video;
             if (this.coordinator.f12278V != 2
@@ -921,6 +1118,7 @@ public final class PlaybackFragment extends Fragment
         if (next instanceof VideoModel)
             f0(((VideoModel) next).getTitle(), ((VideoModel) next).getPic());
         else if (next instanceof EpisodeModel) f0(((EpisodeModel) next).getLong_title(), null);
+        else if (next instanceof VideoPvModel) f0(((VideoPvModel) next).getPart(), null);
         else if (next instanceof UgcEpisodeModel)
             f0(
                     ((UgcEpisodeModel) next).getTitle(),
@@ -971,46 +1169,66 @@ public final class PlaybackFragment extends Fragment
     private void chooseEpisode() {
         PlaybackCoordinator state = this.coordinator;
         if (!q() || state.video == null) return;
-        List<?> entries = state.episodeChoices();
-        if (entries.isEmpty()) return;
+        java.util.LinkedHashMap<String, List<?>> groups =
+                state.episodeGroups(n(R.string.choose_video_part));
+        if (groups.isEmpty()) return;
         boolean resume = this.player != null && this.player.getPlayWhenReady();
         if (this.player != null) this.player.pause();
         AppCompatDialog dialog = new AppCompatDialog(requireContext(), R.style.DialogTheme);
+        RecyclerFocus.catchUpIn(dialog);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        View content =
-                LayoutInflater.from(dialog.getContext())
-                        .inflate(R.layout.dialog_choose_episode, null);
-        dialog.setContentView(content);
-        RecyclerView recycler = content.findViewById(R.id.recyclerView);
-        recycler.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        List<?> alternate = entries.get(0) instanceof VideoPvModel
-                ? state.collectionEpisodes()
-                : Collections.emptyList();
+        // By resource: inflating it without a parent drops the size set on its root.
+        dialog.setContentView(R.layout.dialog_choose_episode);
+        TextView title = dialog.findViewById(R.id.top_title);
+        title.setText(state.d == null ? state.video.getTitle() : state.d.getTitle());
+        RecyclerView recycler = dialog.findViewById(R.id.recyclerView);
+        recycler.setLayoutManager(
+                new GridLayoutManager(requireContext(), groups.size() > 1 ? 1 : 2));
         resumeAfterDialog(dialog, resume);
         dialog.show();
-        bindEpisodeChoices(dialog, content, entries, alternate);
+
+        LinearLayout column = dialog.findViewById(R.id.episode_groups);
+        ((View) column.getParent()).setVisibility(groups.size() > 1 ? View.VISIBLE : View.GONE);
+        TextView selected = null;
+        List<?> shown = null;
+        for (java.util.Map.Entry<String, List<?>> group : groups.entrySet()) {
+            TextView row = (TextView) LayoutInflater.from(dialog.getContext())
+                    .inflate(R.layout.cell_episode_group, column, false);
+            row.setText(group.getKey().trim());
+            row.setOnFocusChangeListener((view, focused) -> {
+                if (focused && !view.isSelected()) {
+                    selectGroup(column, view);
+                    bindEpisodeChoices(dialog, recycler, group.getValue());
+                }
+            });
+            row.setOnClickListener(view -> RecyclerFocus.request(
+                    recycler, Math.max(0, state.currentEpisodeIndex(group.getValue()))));
+            column.addView(row);
+            if (shown == null
+                    || (!(shown.get(0) instanceof VideoPvModel)
+                            && state.currentEpisodeIndex(shown) < 0
+                            && state.currentEpisodeIndex(group.getValue()) >= 0)) {
+                selected = row;
+                shown = group.getValue();
+            }
+        }
+        selectGroup(column, selected);
+        bindEpisodeChoices(dialog, recycler, shown);
+        RecyclerFocus.request(recycler, Math.max(0, state.currentEpisodeIndex(shown)));
+    }
+
+    private static void selectGroup(LinearLayout column, View selected) {
+        for (int i = 0; i < column.getChildCount(); i++)
+            column.getChildAt(i).setSelected(column.getChildAt(i) == selected);
     }
 
     private void bindEpisodeChoices(
-            AppCompatDialog dialog, View content, List<?> entries, List<?> alternate) {
+            AppCompatDialog dialog, RecyclerView recycler, List<?> entries) {
         PlaybackCoordinator state = this.coordinator;
         Object first = entries.get(0);
         int mode = EpisodeListAdapter.PARTS;
         if (first instanceof EpisodeModel) mode = EpisodeListAdapter.SERIES;
         else if (first instanceof UgcEpisodeModel) mode = EpisodeListAdapter.COLLECTION;
-
-        TextView title = content.findViewById(R.id.top_title);
-        title.setText(mode == EpisodeListAdapter.COLLECTION
-                ? state.d.getTitle()
-                : state.video.getTitle());
-        TextView toggle = content.findViewById(R.id.button_more_info);
-        toggle.setVisibility(alternate.isEmpty() ? View.GONE : View.VISIBLE);
-        toggle.setText(mode == EpisodeListAdapter.COLLECTION
-                ? R.string.choose_video_part
-                : R.string.choose_collection_video);
-        toggle.setOnClickListener(v -> bindEpisodeChoices(dialog, content, alternate, entries));
-
-        RecyclerView recycler = content.findViewById(R.id.recyclerView);
         EpisodeListAdapter adapter = new EpisodeListAdapter(mode);
         adapter.f10338b.addAll(entries);
         int current = state.currentEpisodeIndex(entries);
@@ -1021,7 +1239,7 @@ public final class PlaybackFragment extends Fragment
             dialog.dismiss();
         };
         recycler.setAdapter(adapter);
-        RecyclerFocus.request(recycler, Math.max(0, current));
+        recycler.scrollToPosition(Math.max(0, current));
     }
 
     private final class VideoActions implements OnVideoSettingChangeListener {
@@ -1046,6 +1264,9 @@ public final class PlaybackFragment extends Fragment
                 PlaybackFragment.this.player.seekTo(0);
                 PlaybackFragment.this.player.play();
                 PlaybackFragment.this.playerView.showController();
+            } else if (action == 6 && PlaybackFragment.this.coordinator.video != null) {
+                new com.xx.blbl.ui.dialog.CommentsPanel(
+                        requireContext(), PlaybackFragment.this.coordinator.video.getAid()).show();
             } else if (action == -1 && PlaybackFragment.this.coordinator.video != null) {
                 VideoInfoDialog dialog = new VideoInfoDialog(requireContext());
                 dialog.i(PlaybackFragment.this.coordinator.video);
@@ -1214,38 +1435,40 @@ public final class PlaybackFragment extends Fragment
     public void H() {
         ScreenEvents.unregister(this);
         closeLiveChat();
-        this.playbackHandler.removeCallbacks(this.progressTicker);
-        a0();
-        if (this.player != null) this.coordinator.f12289d0 = this.player.getCurrentPosition();
         if (this.playerView != null) this.playerView.onPause();
-        releasePlayer();
+        suspendPlayer();
     }
 
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
-        if (hidden) closeLiveChat();
-        if (this.player != null) {
-            if (hidden) {
-                resumeWhenShown = this.player.getPlayWhenReady();
-                this.player.pause();
-                this.playbackHandler.removeCallbacks(this.progressTicker);
-            } else if (canPlay()) {
-                if (pendingPlayback) restoreVisibleSource();
-                else if (resumeWhenShown) {
-                    resumeWhenShown = false;
-                    this.player.play();
-                }
-                if (this.coordinator.f12278V == 2 && this.coordinator.liveChat == null)
-                    requestLiveChat();
-                this.playerView
-                        .getAppController()
-                        .setDisableRelatedKey(this.appState.simpleRemoteKeys);
-                flushPendingDm();
-                this.playbackHandler.removeCallbacks(this.progressTicker);
-                this.playbackHandler.postDelayed(this.progressTicker, 100);
-            }
-        } else if (!hidden) restoreVisibleSource();
+        if (hidden) {
+            closeLiveChat();
+            if (this.player == null) return;
+            // Screens stack up, and each hidden player would keep its whole buffer.
+            resumeWhenShown = this.player.getPlayWhenReady()
+                    && this.player.getPlaybackState() != Player.STATE_ENDED;
+            suspendPlayer();
+        } else if (canPlay()) {
+            boolean paused = !resumeWhenShown && !pendingPlayback;
+            restoreVisibleSource();
+            if (this.player != null && paused) this.player.pause();
+            if (this.coordinator.f12278V == 2 && this.coordinator.liveChat == null)
+                requestLiveChat();
+            this.playerView
+                    .getAppController()
+                    .setDisableRelatedKey(this.appState.simpleRemoteKeys);
+            flushPendingDm();
+        }
+    }
+
+    private void suspendPlayer() {
+        this.playbackHandler.removeCallbacks(this.progressTicker);
+        a0();
+        if (this.player != null)
+            this.coordinator.f12289d0 = this.player.getPlaybackState() == Player.STATE_ENDED
+                    ? 0 : this.player.getCurrentPosition();
+        releasePlayer();
     }
 
     @Override

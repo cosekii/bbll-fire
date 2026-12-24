@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fire TV's DIAL server starts the app for POST http://TV:8009/apps/BBLLFire. -->
+<whisperplay>
+    <dial>
+        <application>
+            <dialid>BBLLFire</dialid>
+            <startAction>com.xx.blbl.action.DIAL</startAction>
+        </application>
+    </dial>
+</whisperplay>
