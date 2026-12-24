@@ -123,7 +123,10 @@ public final class SearchFragment extends TabScreenFragment
             LongPress.onRows(
                     f9585I0,
                     position -> {
-                        searches.confirmForget(f9594V0.get(f9594V0.size() - 1 - position));
+                        // The same list also shows suggestions.
+                        HotWordModel word = (HotWordModel) f9586K0.f10990b.get(position);
+                        if (!"-1".equals(word.getHot_id())) return false;
+                        searches.confirmForget(word.getKeyword());
                         return true;
                     });
         }
@@ -292,6 +295,11 @@ public final class SearchFragment extends TabScreenFragment
 
     @Override
     public boolean handleBack() {
+        if (showsStatus()) {
+            showContent();
+            k0();
+            return true;
+        }
         if (M0 != null && M0.getVisibility() == View.VISIBLE) {
             n0(false);
             if (f9583G0 != null) f9583G0.setText("");

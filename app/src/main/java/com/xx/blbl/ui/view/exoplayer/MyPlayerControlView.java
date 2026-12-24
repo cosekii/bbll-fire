@@ -236,12 +236,7 @@ public class MyPlayerControlView extends PlayerControlView {
 
     public void dispatchPlayPause(Player player) {
         if (player == null) return;
-        if (player.getPlayWhenReady()) player.pause();
-        else {
-            if (player.getPlaybackState() == Player.STATE_IDLE) player.prepare();
-            if (player.getPlaybackState() == Player.STATE_ENDED) player.seekToDefaultPosition();
-            player.play();
-        }
+        androidx.media3.common.util.Util.handlePlayPauseButtonAction(player);
         updatePlayPauseButton();
     }
 

@@ -125,7 +125,7 @@ public final class PlaybackFragment extends Fragment
                     if (state == Player.STATE_READY) {
                         terminalHandled = false;
                         liveTries = 0;
-                        if (reconnecting) j0(null);
+                        j0(null);
                         reconnecting = false;
                     }
                     if (state == Player.STATE_ENDED && !terminalHandled) {
@@ -443,6 +443,12 @@ public final class PlaybackFragment extends Fragment
                 .setDefaultRequestProperties(headers);
     }
 
+    private static final androidx.media3.common.AudioAttributes MOVIE_SOUND =
+            new androidx.media3.common.AudioAttributes.Builder()
+                    .setUsage(androidx.media3.common.C.USAGE_MEDIA)
+                    .setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MOVIE)
+                    .build();
+
     private void ensurePlayer() {
         if (this.player != null) return;
         this.player =
@@ -450,6 +456,8 @@ public final class PlaybackFragment extends Fragment
                         .setMediaSourceFactory(new DefaultMediaSourceFactory(X()))
                         .setLoadControl(loadControl())
                         .setSeekParameters(NEAR_KEYFRAME)
+                        .setAudioAttributes(MOVIE_SOUND, true)
+                        .setHandleAudioBecomingNoisy(true)
                         .build();
         this.player.addListener(this.playerListener);
         this.player.addAnalyticsListener(new com.xx.blbl.playback.PlaybackDiagnostics());
@@ -1161,6 +1169,7 @@ public final class PlaybackFragment extends Fragment
                             Object selected = dialog.f12067x.f10342b.get(position);
                             if (selected instanceof VideoModel) {
                                 fragment.a0();
+                                dialog.setOnDismissListener(null);
                                 fragment.coordinator.video = (VideoModel) selected;
                                 fragment.coordinator.loadVideoDetails();
                                 dialog.dismiss();
@@ -1241,6 +1250,8 @@ public final class PlaybackFragment extends Fragment
         adapter.f10339c = current;
         adapter.e = (clicked, position) -> {
             if (position < 0 || position >= entries.size()) return;
+            // Closing the dialog would go on with the old episode until the new one arrives.
+            dialog.setOnDismissListener(null);
             state.playEpisode(entries.get(position));
             dialog.dismiss();
         };
@@ -1400,10 +1411,12 @@ public final class PlaybackFragment extends Fragment
 
     private void restoreVisibleSource() {
         if (!canPlay() || verificationRequired) return;
+        boolean paused = !resumeWhenShown && !pendingPlayback;
         resumeWhenShown = false;
         if (this.coordinator.f12278V == 2 && this.coordinator.liveStreams != null) Z();
         else if (this.coordinator.playInfo != null && (this.player == null || pendingPlayback))
             Y(this.coordinator.playInfo);
+        if (this.player != null && paused) this.player.pause();
     }
 
     @Override
@@ -1452,13 +1465,9 @@ public final class PlaybackFragment extends Fragment
             closeLiveChat();
             if (this.player == null) return;
             // Screens stack up, and each hidden player would keep its whole buffer.
-            resumeWhenShown = this.player.getPlayWhenReady()
-                    && this.player.getPlaybackState() != Player.STATE_ENDED;
             suspendPlayer();
         } else if (canPlay()) {
-            boolean paused = !resumeWhenShown && !pendingPlayback;
             restoreVisibleSource();
-            if (this.player != null && paused) this.player.pause();
             if (this.coordinator.f12278V == 2 && this.coordinator.liveChat == null)
                 requestLiveChat();
             this.playerView
@@ -1471,9 +1480,11 @@ public final class PlaybackFragment extends Fragment
     private void suspendPlayer() {
         this.playbackHandler.removeCallbacks(this.progressTicker);
         a0();
-        if (this.player != null)
-            this.coordinator.f12289d0 = this.player.getPlaybackState() == Player.STATE_ENDED
-                    ? 0 : this.player.getCurrentPosition();
+        if (this.player != null) {
+            boolean ended = this.player.getPlaybackState() == Player.STATE_ENDED;
+            this.coordinator.f12289d0 = ended ? 0 : this.player.getCurrentPosition();
+            resumeWhenShown = this.player.getPlayWhenReady() && !ended;
+        }
         releasePlayer();
     }
 

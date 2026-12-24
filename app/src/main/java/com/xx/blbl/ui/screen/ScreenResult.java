@@ -28,8 +28,11 @@ public final class ScreenResult {
                                 if (error == null) success.accept(value);
                                 else {
                                     failure.accept(error);
-                                    page.showError(
-                                            RequestMessages.error(page.requireContext(), error));
+                                    // The page keeps what it already shows, or says why it is empty.
+                                    if (page.showsStatus())
+                                        page.showError(
+                                                RequestMessages.error(
+                                                        page.requireContext(), error));
                                 }
                             }
                         });

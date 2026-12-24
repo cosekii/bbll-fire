@@ -648,6 +648,10 @@ public final class PlaybackCoordinator {
     private void loadVideoDetails(UgcSeriesModel collection) {
         this.d = collection;
         this.f12287c = this.video == null ? null : this.video.getPages();
+        this.f12306t0 = false;
+        PlaybackFragment screen = (PlaybackFragment) this.fragmentReference.get();
+        if (screen != null && screen.f9693F0 != null)
+            screen.f9693F0.setVisibility(android.view.View.GONE);
         VideoModel videoModel;
         String bvid;
         VideoModel videoModel2;
@@ -871,6 +875,8 @@ public final class PlaybackCoordinator {
         }
         PlaybackFragment player = (PlaybackFragment) this.fragmentReference.get();
         if (player != null) player.updateEpisodeHeader();
+        this.subtitleLines = null;
+        this.f12291f = null;
         loadCurrentMedia();
     }
 

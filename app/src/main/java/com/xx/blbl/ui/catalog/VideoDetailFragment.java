@@ -88,6 +88,16 @@ public final class VideoDetailFragment extends BaseScreenFragment {
                                 if (focused && f9527I0 != null) f9527I0.smoothScrollToPosition(0);
                             };
         }
+        load();
+    }
+
+    @Override
+    public void reloadContent() {
+        showContent();
+        load();
+    }
+
+    private void load() {
         setLoading(true);
         f9525G0.getValue()
                 .getVideoDetail(

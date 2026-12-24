@@ -79,6 +79,7 @@ public final class WatchLaterFragment extends PagedListFragment<VideoModel> {
                                 },
                                 error -> {
                                     this.loadingPage = false;
+                                    this.pageNumber = Math.max(1, page - 1);
                                     if (page == 1) showNetworkError();
                                     setLoading(false);
                                 }));

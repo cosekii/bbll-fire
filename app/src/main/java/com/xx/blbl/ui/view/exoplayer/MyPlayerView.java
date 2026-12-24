@@ -157,7 +157,9 @@ public class MyPlayerView extends FrameLayout {
                     }
 
                     public Boolean shouldForward(Player player, View view, float x) {
-                        if (player.getPlaybackState() == Player.STATE_IDLE) {
+                        // Seeking a live stream would connect it again.
+                        if (player.getPlaybackState() == Player.STATE_IDLE
+                                || !player.isCurrentMediaItemSeekable()) {
                             cancelInDoubleTapMode();
                             return null;
                         }
@@ -470,6 +472,14 @@ public class MyPlayerView extends FrameLayout {
         }
         if (key == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_DOWN) {
             showHideSettingView(true);
+            return true;
+        }
+        if (key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || key == KeyEvent.KEYCODE_MEDIA_REWIND) {
+            // Media3 would seek on every repeat of a held key, and by steps of its own.
+            gestureListener.handleKeyDown(new KeyEvent(event.getAction(),
+                    key == KeyEvent.KEYCODE_MEDIA_REWIND
+                            ? KeyEvent.KEYCODE_DPAD_LEFT
+                            : KeyEvent.KEYCODE_DPAD_RIGHT));
             return true;
         }
         boolean seekKey = key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT;

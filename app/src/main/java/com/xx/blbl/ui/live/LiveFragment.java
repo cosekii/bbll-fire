@@ -81,6 +81,7 @@ public final class LiveFragment extends TabScreenFragment {
                                         () -> {
                                             if (!isAttachedToHost() || J0 == null) return;
                                             setLoading(false);
+                                            showContent();
                                             if (response != null && response.getData() != null)
                                                 categories.addAll(response.getData());
                                             J0.pages.clear();

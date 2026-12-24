@@ -44,6 +44,11 @@ public final class LiveRecommendationsFragment extends BaseScreenFragment {
                         || "keyMenuPress".equals(event))) refresh();
     }
 
+    @Override
+    public void reloadContent() {
+        refresh();
+    }
+
     private void refresh() {
         setLoading(true);
         f12102I0.getValue()

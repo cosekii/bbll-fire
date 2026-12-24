@@ -24,6 +24,8 @@ public final class AppState {
         this.avatar = p.getString("avatar", "");
         this.nickname = p.getString("nickname", "");
         this.userId = p.getLong("user_mid", 0);
+        // Until the account refresh says otherwise; it can fail when the network is not up yet.
+        this.signedIn = this.userId != 0;
         this.userLevel = p.getInt("user_level", 0);
         this.vipLabel = p.getString("user_vip", "");
         this.coinBalance = p.getFloat("coinMoney", 0);

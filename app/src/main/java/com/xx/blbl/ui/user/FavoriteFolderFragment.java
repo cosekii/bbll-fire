@@ -109,6 +109,7 @@ public final class FavoriteFolderFragment extends PagedListFragment<HistoryVideo
                                 },
                                 error -> {
                                     this.loadingPage = false;
+                                    this.pageNumber = Math.max(1, page - 1);
                                     setLoading(false);
                                     if (page == 1) showNetworkError();
                                 }));

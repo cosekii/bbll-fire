@@ -5,5 +5,5 @@
   <TextView android:id="@+id/tv_resume_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16px" android:text="继续观看" android:textSize="25px" android:textColor="@color/tv_text" android:duplicateParentState="true"/>
   <TextView android:id="@+id/tv_resume_title" android:layout_width="wrap_content" android:maxWidth="900px" android:layout_height="wrap_content" android:layout_marginStart="24px" android:singleLine="true" android:ellipsize="end" android:textSize="25px" android:textColor="@color/tv_text_sub" android:duplicateParentState="true"/>
  </LinearLayout>
- <androidx.viewpager.widget.ViewPager android:id="@id/viewPager" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="16px" app:layout_goneMarginTop="0px" android:clipToPadding="false" app:layout_constraintTop_toBottomOf="@id/tv_resume" app:layout_constraintBottom_toBottomOf="parent"/>
+ <com.xx.blbl.ui.view.StayingViewPager android:id="@id/viewPager" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="16px" app:layout_goneMarginTop="0px" android:clipToPadding="false" app:layout_constraintTop_toBottomOf="@id/tv_resume" app:layout_constraintBottom_toBottomOf="parent"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

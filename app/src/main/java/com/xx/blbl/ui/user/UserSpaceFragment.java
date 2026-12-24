@@ -88,6 +88,12 @@ public final class UserSpaceFragment extends BaseScreenFragment {
         f9517H0.post(this::j0);
     }
 
+    @Override
+    public void reloadContent() {
+        showContent();
+        j0();
+    }
+
     public void j0() {
         f9524R0 = true;
         if (f9521N0 == 1) setLoading(true);
@@ -123,6 +129,8 @@ public final class UserSpaceFragment extends BaseScreenFragment {
                                 error -> {
                                     f9524R0 = false;
                                     setLoading(false);
+                                    if (f9521N0 > 1) f9521N0--;
+                                    else if (f9518I0.f11500a.isEmpty()) showNetworkError();
                                     if (getContext() != null)
                                         Toasts.makeText(
                                                         requireContext(),

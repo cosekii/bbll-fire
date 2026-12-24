@@ -98,6 +98,7 @@ public final class HistoryFragment extends PagedListFragment<HistoryVideoModel> 
                                 },
                                 error -> {
                                     this.loadingPage = false;
+                                    this.pageNumber = Math.max(1, page - 1);
                                     if (page == 1) showNetworkError();
                                     setLoading(false);
                                 }));

@@ -114,6 +114,11 @@ public abstract class BaseScreenFragment extends Fragment implements ScreenEvent
         if (isAttachedToHost()) showStatus(R.mipmap.net_error, error == null ? "" : error);
     }
 
+    public final boolean showsStatus() {
+        return this.statusContainer != null
+                && this.statusContainer.getVisibility() == View.VISIBLE;
+    }
+
     public final void setLoading(boolean loading) {
         if (isAttachedToHost() && this.loadingIndicator != null)
             this.loadingIndicator.setVisibility(loading ? View.VISIBLE : View.GONE);

@@ -90,6 +90,7 @@ public final class PopularVideosFragment extends PagedListFragment<VideoModel> {
                                 error -> {
                                     if (!isCurrentPageRequest(request)) return;
                                     this.loadingPage = false;
+                                    this.pageNumber = Math.max(1, page - 1);
                                     if (page == 1 && O0.items.isEmpty()) showNetworkError();
                                     setLoading(false);
                                     if (getContext() != null)
