@@ -334,6 +334,9 @@ public final class PlaybackFragment extends Fragment
                 referer += "video/" + video.getBvid();
         }
         headers.put("Referer", referer);
+        com.xx.blbl.network.PlaybackLog.print("cdn request headers=" + headers
+                + " cookie=" + (java.net.CookieHandler.getDefault() == null ? "none" : "handler")
+                + " ua=" + AppController.network().getCurrentUA());
         DefaultHttpDataSource.Factory http =
                 new DefaultHttpDataSource.Factory()
                         .setUserAgent(AppController.network().getCurrentUA())
@@ -349,6 +352,7 @@ public final class PlaybackFragment extends Fragment
                         .setMediaSourceFactory(new DefaultMediaSourceFactory(X()))
                         .build();
         this.player.addListener(this.playerListener);
+        this.player.addAnalyticsListener(new com.xx.blbl.playback.PlaybackDiagnostics());
         this.playerView.setPlayer(this.player);
     }
 

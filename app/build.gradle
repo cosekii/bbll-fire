@@ -5,6 +5,10 @@ def standaloneVersionCode = providers.gradleProperty('validationVersionCode').ma
 // Keep an existing local validation installation upgradeable without publishing its key.
 // A fresh checkout uses AGP's automatically generated per-machine debug keystore.
 def localValidationKeystore = rootProject.file('keys/reconstruction-debug.keystore')
+// Personal release key, kept outside the repository. Debug shares it so either build upgrades the other.
+def personalSigning = new Properties()
+def personalSigningFile = new File(System.getProperty('user.home'), '.config/bblltv/signing.properties')
+if (personalSigningFile.isFile()) personalSigningFile.withInputStream { personalSigning.load(it) }
 if (standaloneApplicationId == 'com.damon.bblab' && standaloneVersionCode < 128) {
     throw new GradleException('Validation package upgrades require -PvalidationVersionCode=128 or higher')
 }
@@ -25,6 +29,14 @@ android {
     }
     buildFeatures { buildConfig = false }
     signingConfigs {
+        release {
+            if (!personalSigning.isEmpty()) {
+                storeFile = file(personalSigning.storeFile)
+                storePassword = personalSigning.storePassword
+                keyAlias = personalSigning.keyAlias
+                keyPassword = personalSigning.storePassword
+            }
+        }
         debug {
             if (localValidationKeystore.isFile()) {
                 storeFile = localValidationKeystore
@@ -35,6 +47,10 @@ android {
         }
     }
     buildTypes {
+        if (!personalSigning.isEmpty()) {
+            debug { signingConfig signingConfigs.release }
+            release { signingConfig signingConfigs.release }
+        }
         benchmark {
             initWith release
             debuggable false

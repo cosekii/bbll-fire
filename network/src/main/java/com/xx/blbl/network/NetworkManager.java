@@ -156,6 +156,7 @@ public final class NetworkManager {
 
             Intrinsics.checkNotNullParameter(chain, "chain");
             Response response = chain.proceed(chain.request());
+            PlaybackLog.api(chain.request(), response);
             ResponseBody body = response.body();
             if (response.code() != 200 || body == null) return response;
             MediaType contentType = body.contentType();
