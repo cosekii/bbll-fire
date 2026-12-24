@@ -65,7 +65,7 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
     private AudioQuality currentAudioQuality = AudioQuality.Q192K;
     private int currentScreenRatio, currentSubtitlePosition;
     private float currentSpeed = 1f, dmAlpha = 1f;
-    private VideoCodecEnum currentVideoCodec = VideoCodecEnum.HEVC;
+    private VideoCodecEnum currentVideoCodec;
     private VideoQuality currentVideoQuality;
     private boolean dmAllowBottom, dmAllowTop, dmEnable = true, premiumMember, showing;
     private int dmSpeedParam = 4, dmTextScaleParam = 40, screenPartParam = 1, menuLevel = 1;
@@ -135,7 +135,7 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
                 row(R.string.video_quality, "1080P", R.drawable.icon_video_play_count, 0));
         mainSettingList.add(row(R.string.playSpeed, "1.0x", R.drawable.icon_setting, 0));
         mainSettingList.add(row(R.string.subtitle, "不可用", R.drawable.icon_subtitles, 0));
-        mainSettingList.add(row(R.string.video_codec, "HEVC", R.drawable.icon_setting, 0));
+        mainSettingList.add(row(R.string.video_codec, "—", R.drawable.icon_setting, 0));
         mainSettingList.add(row(R.string.audioTrack, "192kbps", R.drawable.icon_setting, 0));
         mainSettingList.add(
                 row(
@@ -290,7 +290,6 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
                 currentVideoCodec,
                 VideoCodecEnum::getShowName,
                 index -> {
-                    setCurrentVideoCodec(videoCodecs.get(index));
                     if (onPlayerSettingChange != null)
                         onPlayerSettingChange.onVideoCodecChange(index);
                 });
@@ -685,14 +684,14 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
 
     public final void setCurrentVideoCodec(VideoCodecEnum value) {
         SettingAdapter gVar;
-        kotlin.jvm.internal.Intrinsics.checkNotNullParameter(value, "value");
         this.currentVideoCodec = value;
         if (this.mainSettingList.size() > 4) {
-            this.mainSettingList.get(4).setShowValue(value.getShowName());
+            String label = value == null ? "—" : value.getShowName();
+            this.mainSettingList.get(4).setShowValue(label);
             if (this.menuLevel != 1 || (gVar = this.mainAdapter) == null) {
                 return;
             }
-            gVar.updateValue(4, value.getShowName());
+            gVar.updateValue(4, label);
         }
     }
 

@@ -33,7 +33,6 @@ import com.xx.blbl.platform.VideoIdConverter;
 import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.MainActivity;
 import com.xx.blbl.ui.playback.PlaybackFragment;
-import com.xx.blbl.ui.view.exoplayer.MyPlayerView;
 
 import kotlin.jvm.internal.Intrinsics;
 
@@ -49,10 +48,12 @@ public final class PlaybackCoordinator {
     public int f12264G;
     public final ArrayList f12265H = new ArrayList();
     public ArrayList f12266I = new ArrayList();
-    public ArrayList f12267J = new ArrayList();
+    public List<VideoCodecEnum> availableVideoCodecs = Collections.emptyList();
     public VideoQuality f12268K;
     public AudioQuality f12269L;
-    public VideoCodecEnum M;
+    private VideoCodecEnum preferredVideoCodec = VideoCodecEnum.HEVC;
+    public VideoCodecEnum requestedVideoCodec = VideoCodecEnum.HEVC;
+    public VideoCodecEnum playingVideoCodec;
     public LiveQuality f12270N;
     public float f12271O;
     public List f12272P;
@@ -69,7 +70,6 @@ public final class PlaybackCoordinator {
     public Context context;
     public boolean f12284a0;
     public VideoModel video;
-    public VideoCodecEnum f12286b0;
     public List<VideoPvModel> f12287c;
     public AudioQuality f12288c0;
     public UgcSeriesModel d;
@@ -94,7 +94,7 @@ public final class PlaybackCoordinator {
     public float f12305s0;
     public boolean f12306t0;
     public String f12307u0;
-    public List videoTracks;
+    private List<DashMediaModel> videoTracks;
     public long f12309v0;
     public ArrayList audioTracks;
     public WebSocketEcho liveChat;
@@ -109,7 +109,6 @@ public final class PlaybackCoordinator {
         VideoQuality videoQuality = VideoQuality.Q1080P;
         this.f12268K = videoQuality;
         this.f12269L = AudioQuality.Q192K;
-        this.M = VideoCodecEnum.HEVC;
         this.f12270N = LiveQuality.HighDefinition;
         this.f12271O = 1.0f;
         this.f12274R = kotlin.LazyKt.lazy(AppController::network);
@@ -117,7 +116,6 @@ public final class PlaybackCoordinator {
         this.fragmentReference = new WeakReference(uVar);
         this.f12277U = 1;
         this.f12282Z = true;
-        this.f12286b0 = VideoCodecEnum.AVC;
         this.f12288c0 = this.f12269L;
         this.f12294h0 = 12;
         this.f12296j0 = 10;
@@ -154,12 +152,21 @@ public final class PlaybackCoordinator {
         this.videoTracks = dash != null ? dash.getVideo() : null;
         if (this.videoTracks != null) {
             ArrayList<DashMediaModel> selected = new ArrayList<>();
-            for (Object row : this.videoTracks) {
-                DashMediaModel track = (DashMediaModel) row;
+            for (DashMediaModel track : this.videoTracks) {
                 if (track != null && track.getId() == playInfoModel.getQuality())
                     selected.add(track);
             }
             if (!selected.isEmpty()) this.videoTracks = selected;
+        }
+        availableVideoCodecs = new ArrayList<>();
+        if (videoTracks != null) {
+            for (DashMediaModel track : videoTracks) {
+                if (track == null || playableVideoUrl(track).isEmpty()) continue;
+                VideoCodecEnum codec = videoCodec(track);
+                if (codec != null && !availableVideoCodecs.contains(codec)) {
+                    availableVideoCodecs.add(codec);
+                }
+            }
         }
         ArrayList arrayList = new ArrayList();
         DashInfoModel dash2 = playInfoModel.getDash();
@@ -227,7 +234,6 @@ public final class PlaybackCoordinator {
     }
 
     public final void loadPreferences() {
-        MyPlayerView myPlayerView;
         android.content.SharedPreferences preferences =
                 AppController.instance().getSharedPreferences("BLBL", 0);
         this.f12298l0 = preferences.getInt("dmSwitch", 1) == 1;
@@ -250,22 +256,14 @@ public final class PlaybackCoordinator {
         int iC = preferences.getInt("videoCodec", 1);
         for (VideoCodecEnum videoCodecEnum : VideoCodecEnum.values()) {
             if (videoCodecEnum.getCode() == iC) {
-                this.f12286b0 = videoCodecEnum;
-                this.M = videoCodecEnum;
+                this.preferredVideoCodec = videoCodecEnum;
+                this.requestedVideoCodec = videoCodecEnum;
             }
         }
         int i4 = preferences.getInt("defaultResolution", 80);
         for (VideoQuality videoQuality : VideoQuality.values()) {
             if (videoQuality.getCode() == i4) {
                 this.f12268K = videoQuality;
-            }
-        }
-        PlaybackFragment uVar = (PlaybackFragment) this.fragmentReference.get();
-        if (uVar != null) {
-            VideoCodecEnum videoCodec = this.f12286b0;
-            Intrinsics.checkNotNullParameter(videoCodec, "videoCodec");
-            if (uVar.q() && (myPlayerView = uVar.playerView) != null) {
-                myPlayerView.selectVideoCodec(videoCodec);
             }
         }
         int i7 = preferences.getInt("defaultAudioTrack", 30280);
@@ -283,7 +281,7 @@ public final class PlaybackCoordinator {
         if (arrayList == null || arrayList.isEmpty()) {
             return null;
         }
-        VideoCodecEnum videoCodecEnum = this.f12286b0;
+        VideoCodecEnum videoCodecEnum = this.playingVideoCodec;
         VideoCodecEnum videoCodecEnum2 = VideoCodecEnum.HEVCDolbyVision;
         WeakReference weakReference = this.fragmentReference;
         if (videoCodecEnum == videoCodecEnum2 || videoCodecEnum == VideoCodecEnum.HVC1) {
@@ -450,92 +448,51 @@ public final class PlaybackCoordinator {
                             aid, video.getBvid(), cid, quality, fnval, fourk, callback);
     }
 
-    public final String selectedVideoUrl() {
-        List<DashMediaModel> list = this.videoTracks;
-        if (list == null || list.isEmpty()) {
-            return "";
+    public String selectedVideoUrl() {
+        playingVideoCodec = null;
+        if (videoTracks == null || videoTracks.isEmpty()) return "";
+        String url;
+        if (f12268K == VideoQuality.Dolby) {
+            url = selectVideoUrl(VideoCodecEnum.HEVCDolbyVision);
+            if (!url.isEmpty()) return url;
+            url = selectVideoUrl(VideoCodecEnum.HVC1);
+            if (!url.isEmpty()) return url;
         }
-        if (this.f12268K == VideoQuality.Dolby) {
-            for (DashMediaModel dashMediaModel : list) {
-                String codecs = dashMediaModel.getCodecs();
-                VideoCodecEnum videoCodecEnum = VideoCodecEnum.HEVCDolbyVision;
-                if (kotlin.text.StringsKt.startsWith(codecs, videoCodecEnum.getValue(), false)) {
-                    if (dashMediaModel.playableURLs().isEmpty()) {
-                        return "";
-                    }
-                    this.f12286b0 = videoCodecEnum;
-                    if (dashMediaModel.playableURLs().size() > 0) {
-                        String str = dashMediaModel.playableURLs().get(0);
-                        Intrinsics.checkNotNull(str);
-                        return str;
-                    }
-                    String str2 = dashMediaModel.playableURLs().get(0);
-                    Intrinsics.checkNotNull(str2);
-                    return str2;
-                }
-            }
-            for (DashMediaModel dashMediaModel2 : list) {
-                String codecs2 = dashMediaModel2.getCodecs();
-                VideoCodecEnum videoCodecEnum2 = VideoCodecEnum.HVC1;
-                if (kotlin.text.StringsKt.startsWith(codecs2, videoCodecEnum2.getValue(), false)) {
-                    if (dashMediaModel2.playableURLs().isEmpty()) {
-                        return "";
-                    }
-                    this.f12286b0 = videoCodecEnum2;
-                    if (dashMediaModel2.playableURLs().size() > 0) {
-                        String str3 = dashMediaModel2.playableURLs().get(0);
-                        Intrinsics.checkNotNull(str3);
-                        return str3;
-                    }
-                    String str4 = dashMediaModel2.playableURLs().get(0);
-                    Intrinsics.checkNotNull(str4);
-                    return str4;
-                }
+        url = selectVideoUrl(requestedVideoCodec);
+        if (!url.isEmpty()) return url;
+        if (preferredVideoCodec != requestedVideoCodec) {
+            url = selectVideoUrl(preferredVideoCodec);
+            if (!url.isEmpty()) return url;
+        }
+        return selectVideoUrl(null);
+    }
+
+    private String selectVideoUrl(VideoCodecEnum requested) {
+        for (DashMediaModel track : videoTracks) {
+            if (track == null) continue;
+            VideoCodecEnum codec = videoCodec(track);
+            if (requested != null && codec != requested) continue;
+            String url = playableVideoUrl(track);
+            if (!url.isEmpty()) {
+                playingVideoCodec = codec;
+                return url;
             }
         }
-        for (DashMediaModel dashMediaModel3 : list) {
-            if (kotlin.text.StringsKt.startsWith(
-                    dashMediaModel3.getCodecs(), this.f12286b0.getValue(), false)) {
-                if (dashMediaModel3.playableURLs().isEmpty()) {
-                    return "";
-                }
-                if (dashMediaModel3.playableURLs().size() > 0) {
-                    String str5 = dashMediaModel3.playableURLs().get(0);
-                    Intrinsics.checkNotNull(str5);
-                    return str5;
-                }
-                String str6 = dashMediaModel3.playableURLs().get(0);
-                Intrinsics.checkNotNull(str6);
-                return str6;
-            }
+        return "";
+    }
+
+    private static String playableVideoUrl(DashMediaModel track) {
+        for (String url : track.playableURLs()) {
+            if (!TextUtils.isEmpty(url)) return url;
         }
-        for (DashMediaModel dashMediaModel4 : list) {
-            if (kotlin.text.StringsKt.startsWith(
-                    dashMediaModel4.getCodecs(), this.M.getValue(), false)) {
-                if (dashMediaModel4.playableURLs().isEmpty()) {
-                    return "";
-                }
-                if (dashMediaModel4.playableURLs().size() > 0) {
-                    String str7 = dashMediaModel4.playableURLs().get(0);
-                    Intrinsics.checkNotNull(str7);
-                    return str7;
-                }
-                String str8 = dashMediaModel4.playableURLs().get(0);
-                Intrinsics.checkNotNull(str8);
-                return str8;
-            }
+        return "";
+    }
+
+    private static VideoCodecEnum videoCodec(DashMediaModel track) {
+        for (VideoCodecEnum codec : VideoCodecEnum.values()) {
+            if (track.getCodecs().startsWith(codec.getValue())) return codec;
         }
-        if (((DashMediaModel) list.get(0)).playableURLs().isEmpty()) {
-            return "";
-        }
-        if (((DashMediaModel) list.get(0)).playableURLs().size() > 0) {
-            String str9 = ((DashMediaModel) list.get(0)).playableURLs().get(0);
-            Intrinsics.checkNotNull(str9);
-            return str9;
-        }
-        String str10 = ((DashMediaModel) list.get(0)).playableURLs().get(0);
-        Intrinsics.checkNotNull(str10);
-        return str10;
+        return null;
     }
 
     public final void loadSubtitle() {

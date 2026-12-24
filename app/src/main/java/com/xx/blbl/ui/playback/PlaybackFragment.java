@@ -42,6 +42,7 @@ import com.xx.blbl.platform.DisplayFormat;
 import com.xx.blbl.platform.ImageLoader;
 import com.xx.blbl.platform.RecyclerFocus;
 import com.xx.blbl.playback.DanmakuSegmentCallback;
+import com.xx.blbl.playback.DashVideoExtractor;
 import com.xx.blbl.playback.PlaybackCoordinator;
 import com.xx.blbl.playback.PlaybackMetadataCallback;
 import com.xx.blbl.playback.PlayerMetadataCallback;
@@ -355,6 +356,14 @@ public final class PlaybackFragment extends Fragment
         return new DefaultMediaSourceFactory(X()).createMediaSource(MediaItem.fromUri(url));
     }
 
+    private void startDash(String videoUrl, String audioUrl, long position) {
+        MediaSource video = new DefaultMediaSourceFactory(X(), DashVideoExtractor.FACTORY)
+                .createMediaSource(MediaItem.fromUri(videoUrl));
+        start(TextUtils.isEmpty(audioUrl) ? video : new MergingMediaSource(video, source(audioUrl)),
+                position);
+        playerView.selectVideoCodec(coordinator.playingVideoCodec);
+    }
+
     private void start(MediaSource source, long position) {
         if (!canPlay()) {
             pendingPlayback = true;
@@ -381,12 +390,7 @@ public final class PlaybackFragment extends Fragment
         if (TextUtils.isEmpty(video)) return;
         long position =
                 this.player == null ? this.coordinator.f12289d0 : this.player.getCurrentPosition();
-        String audio = this.coordinator.selectedAudioUrl();
-        start(
-                TextUtils.isEmpty(audio)
-                        ? source(video)
-                        : new MergingMediaSource(source(video), source(audio)),
-                position);
+        startDash(video, this.coordinator.selectedAudioUrl(), position);
     }
 
     public static void S(PlaybackFragment fragment, int index) {
@@ -410,8 +414,8 @@ public final class PlaybackFragment extends Fragment
     }
 
     public static void U(PlaybackFragment fragment, int index) {
-        if (index < 0 || index >= fragment.coordinator.f12267J.size()) return;
-        fragment.coordinator.f12286b0 = (VideoCodecEnum) fragment.coordinator.f12267J.get(index);
+        if (index < 0 || index >= fragment.coordinator.availableVideoCodecs.size()) return;
+        fragment.coordinator.requestedVideoCodec = fragment.coordinator.availableVideoCodecs.get(index);
         fragment.changeTracks();
     }
 
@@ -452,23 +456,11 @@ public final class PlaybackFragment extends Fragment
         this.playerView.setAudiosSelect(audios);
         if ((!manualAudioSelection || !audios.contains(state.f12288c0))
                 && audios.contains(state.f12269L)) state.f12288c0 = state.f12269L;
-        ArrayList<VideoCodecEnum> codecs = new ArrayList<>();
-        if (dash != null && dash.getVideo() != null)
-            for (DashMediaModel video : dash.getVideo())
-                for (VideoCodecEnum codec : VideoCodecEnum.values())
-                    if (video.getCodecs().startsWith(codec.getValue()) && !codecs.contains(codec))
-                        codecs.add(codec);
-        state.f12267J = codecs;
-        this.playerView.setVideoCodec(codecs);
+        this.playerView.setVideoCodec(state.availableVideoCodecs);
         String videoUrl = state.selectedVideoUrl(), audioUrl = null;
         if (!TextUtils.isEmpty(videoUrl)) {
             audioUrl = state.selectedAudioUrl();
-            MediaSource video = source(videoUrl);
-            start(
-                    TextUtils.isEmpty(audioUrl)
-                            ? video
-                            : new MergingMediaSource(video, source(audioUrl)),
-                    state.f12306t0 ? 0 : state.f12289d0);
+            startDash(videoUrl, audioUrl, state.f12306t0 ? 0 : state.f12289d0);
         } else if (state.videoSegments != null && !state.videoSegments.isEmpty()) {
             ArrayList<MediaSource> segments = new ArrayList<>();
             for (Object item : state.videoSegments)
@@ -476,6 +468,7 @@ public final class PlaybackFragment extends Fragment
             start(
                     new ConcatenatingMediaSource(segments.toArray(new MediaSource[0])),
                     state.f12289d0);
+            this.playerView.selectVideoCodec(null);
             this.playerView.setShowMultiWindowTimeBar(true);
         } else {
             j0("No playable stream returned");
@@ -485,7 +478,6 @@ public final class PlaybackFragment extends Fragment
         this.playerView.setPlaySpeed(state.f12271O);
         this.playerView.selectQuality(state.f12268K);
         d0(state.f12269L);
-        this.playerView.selectVideoCodec(state.f12286b0);
         VideoModel video = state.video;
         this.playerView.setShowHideOwnerInfo(
                 video != null
