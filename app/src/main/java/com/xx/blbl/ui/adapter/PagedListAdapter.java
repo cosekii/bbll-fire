@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.xx.blbl.R;
@@ -17,6 +18,7 @@ public abstract class PagedListAdapter extends RecyclerView.Adapter<RecyclerView
     public final ArrayList items = new ArrayList();
     private boolean hasLoadMoreRow = true;
     public View lastFocusedItem;
+    private RecyclerView list;
 
     public void appendItems(List list) {
         if (list == null) throw new NullPointerException("list");
@@ -56,6 +58,21 @@ public abstract class PagedListAdapter extends RecyclerView.Adapter<RecyclerView
         if (previous != 0) notifyItemRangeRemoved(0, previous);
         this.items.addAll(snapshot);
         if (!snapshot.isEmpty()) notifyItemRangeInserted(0, snapshot.size());
+        // The load-more row stays, and the list would follow it down past the new rows.
+        if (list != null && list.getLayoutManager() instanceof LinearLayoutManager)
+            ((LinearLayoutManager) list.getLayoutManager()).scrollToPositionWithOffset(0, 0);
+    }
+
+    @Override
+    public void onAttachedToRecyclerView(RecyclerView view) {
+        super.onAttachedToRecyclerView(view);
+        list = view;
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(RecyclerView view) {
+        list = null;
+        super.onDetachedFromRecyclerView(view);
     }
 
     public final void setHasLoadMoreRow(boolean hasMore) {

@@ -7,6 +7,7 @@ import android.widget.Toast;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.xx.blbl.platform.RequestMessages;
 import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
@@ -15,6 +16,7 @@ import com.xx.blbl.model.user.following.BaseUserModel;
 import com.xx.blbl.model.user.following.FollowingProfileModel;
 import com.xx.blbl.model.user.following.FollowingProfileModelWrapper;
 import com.xx.blbl.model.video.VideoModel;
+import com.xx.blbl.network.ApiFailure;
 import com.xx.blbl.network.NetResultCallback;
 import com.xx.blbl.network.NetworkManager;
 import com.xx.blbl.network.response.*;
@@ -65,7 +67,11 @@ public final class DynamicFragment extends TabScreenFragment {
                         () -> {
                             if (request == generation
                                     && DynamicFragment.this.screenView != null
-                                    && isAttachedToHost()) success.accept(value);
+                                    && isAttachedToHost()) {
+                                ApiFailure error = ApiFailure.fromResponse(value);
+                                if (error == null) success.accept(value);
+                                else failure.accept(error);
+                            }
                         });
             }
 
@@ -86,10 +92,19 @@ public final class DynamicFragment extends TabScreenFragment {
         if (getContext() != null)
             Toasts.makeText(
                             requireContext(),
-                            String.valueOf(error == null ? null : error.getMessage()),
+                            RequestMessages.error(requireContext(), error),
                             Toast.LENGTH_SHORT)
                     .show();
-        if (pageError) showNetworkError();
+        // Whatever the page already shows stays.
+        if (pageError && getContext() != null && J0 != null && J0.items.isEmpty())
+            showError(RequestMessages.error(requireContext(), error));
+    }
+
+    private void videosFailed(Throwable error) {
+        boolean firstPage = O0 == 1;
+        // The next scroll asks for the same page again.
+        if (!firstPage) O0--;
+        failed(error, firstPage);
     }
 
     public static void j0(DynamicFragment page) {
@@ -120,7 +135,7 @@ public final class DynamicFragment extends TabScreenFragment {
                                     },
                                     error -> {
                                         if (currentVideoRequest == videoRequest)
-                                            failed(error, false);
+                                            videosFailed(error);
                                     }));
         } else {
             String uid = f9618I0.a();
@@ -145,7 +160,7 @@ public final class DynamicFragment extends TabScreenFragment {
                                     },
                                     error -> {
                                         if (currentVideoRequest == videoRequest)
-                                            failed(error, false);
+                                            videosFailed(error);
                                     }));
         }
     }
@@ -299,7 +314,14 @@ public final class DynamicFragment extends TabScreenFragment {
                                     }
                                     setLoading(false);
                                 },
-                                error -> failed(error, true)));
+                                error -> {
+                                    // The list of all follows may work when this one is refused.
+                                    if (error instanceof ApiFailure) {
+                                        f9632a1 = 0;
+                                        f9631Z0 = true;
+                                        loadMoreAuthors();
+                                    } else failed(error, true);
+                                }));
     }
 
     private void loadMoreAuthors() {
@@ -345,6 +367,8 @@ public final class DynamicFragment extends TabScreenFragment {
                                 error -> {
                                     f9630Y0 = false;
                                     f9632a1--;
+                                    if (f9632a1 == 0 && O0 == 1 && J0.items.isEmpty() && !T0)
+                                        failed(error, true);
                                 }));
     }
 

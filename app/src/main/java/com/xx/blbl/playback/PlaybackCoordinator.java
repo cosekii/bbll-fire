@@ -623,6 +623,42 @@ public final class PlaybackCoordinator {
         return null;
     }
 
+    /** The viewer's pick, kept across quality changes and episodes: null none yet, "" off. */
+    private String chosenSubtitle;
+
+    public void chooseSubtitle(int index) {
+        List list = this.f12291f;
+        this.f12264G = index;
+        chosenSubtitle = list == null || index < 0 || index >= list.size()
+                ? "" : ((SubtitleInfoModel) list.get(index)).getLan();
+        loadSubtitle();
+    }
+
+    public void showSubtitles(List<SubtitleInfoModel> subtitles) {
+        PlaybackFragment player = (PlaybackFragment) this.fragmentReference.get();
+        if (subtitles == null || subtitles.isEmpty()) {
+            if (player != null) player.n0(false);
+            return;
+        }
+        this.f12291f = subtitles;
+        this.f12264G = subtitleIndex(subtitles, chosenSubtitle, this.f12299m0);
+        if (player != null) {
+            player.i0(new ArrayList<>(subtitles));
+            if (player.q() && player.playerView != null)
+                player.playerView.selectSubtitle(this.f12264G);
+        }
+        loadSubtitle();
+    }
+
+    /** The list size means off. Without the chosen language, the setting decides. */
+    static int subtitleIndex(List<SubtitleInfoModel> list, String chosen, boolean onByDefault) {
+        if ("".equals(chosen)) return list.size();
+        if (chosen != null)
+            for (int i = 0; i < list.size(); i++)
+                if (chosen.equals(list.get(i).getLan())) return i;
+        return onByDefault ? 0 : list.size();
+    }
+
     public final void loadSubtitle() {
         List list = this.f12291f;
         if (list != null) {

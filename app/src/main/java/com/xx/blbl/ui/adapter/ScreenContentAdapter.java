@@ -185,6 +185,20 @@ public final class ScreenContentAdapter extends Adapter {
         notifyItemChanged(0);
     }
 
+    /** Row after the header, and after the episodes when the series has any. */
+    private static int extrasStart(EpisodesDetailModel series) {
+        return series.getEpisodes() == null || series.getEpisodes().isEmpty() ? 1 : 2;
+    }
+
+    private static List<SectionModel> extras(EpisodesDetailModel series) {
+        List<SectionModel> rows = new ArrayList<>();
+        if (series.getSection() != null)
+            for (SectionModel section : series.getSection())
+                if (section.getEpisodes() != null && !section.getEpisodes().isEmpty())
+                    rows.add(section);
+        return rows;
+    }
+
     @Override
     public final int getItemCount() {
         switch (this.f10355a) {
@@ -197,20 +211,10 @@ public final class ScreenContentAdapter extends Adapter {
                 if (episodesDetailModel == null) {
                     return 0;
                 }
-                List<EpisodeModel> episodes = episodesDetailModel.getEpisodes();
-                int i4 = (episodes == null || !(episodes.isEmpty() ^ true)) ? 1 : 2;
-                List<SectionModel> section = episodesDetailModel.getSection();
-                if (section != null) {
-                    Iterator<SectionModel> it = section.iterator();
-                    while (it.hasNext()) {
-                        List<VideoModel> episodes2 = it.next().getEpisodes();
-                        if (episodes2 != null && (!episodes2.isEmpty())) {
-                            i4++;
-                        }
-                    }
-                }
                 List<SeriesModel> seasons = episodesDetailModel.getSeasons();
-                return (seasons == null || seasons.isEmpty()) ? i4 : i4 + 1;
+                return extrasStart(episodesDetailModel)
+                        + extras(episodesDetailModel).size()
+                        + (seasons == null || seasons.isEmpty() ? 0 : 1);
             case 3:
                 VideoDetailModel videoDetailModel = (VideoDetailModel) this.f10356b;
                 if (videoDetailModel == null) {
@@ -266,36 +270,11 @@ public final class ScreenContentAdapter extends Adapter {
     public int getItemViewType(int i4) {
         switch (this.f10355a) {
             case 2:
-                int i7 = i4 == 0 ? 0 : -1;
                 EpisodesDetailModel episodesDetailModel = (EpisodesDetailModel) this.f10356b;
-                if (episodesDetailModel == null) {
-                    return i7;
-                }
-                List<EpisodeModel> episodes = episodesDetailModel.getEpisodes();
-                if (episodes != null && (!episodes.isEmpty()) && i4 == 1) {
-                    i7 = 1;
-                }
-                List<SectionModel> section = episodesDetailModel.getSection();
-                int i8 = 2;
-                if (section != null) {
-                    Iterator<SectionModel> it = section.iterator();
-                    int i9 = 2;
-                    while (it.hasNext()) {
-                        List<VideoModel> episodes2 = it.next().getEpisodes();
-                        if (episodes2 != null && (!episodes2.isEmpty())) {
-                            if (i4 >= i9) {
-                                i7 = 2;
-                            }
-                            i9++;
-                        }
-                    }
-                    i8 = i9;
-                }
-                List<SeriesModel> seasons = episodesDetailModel.getSeasons();
-                if (seasons == null || i4 < i8 || seasons.isEmpty()) {
-                    return i7;
-                }
-                return 3;
+                if (i4 == 0 || episodesDetailModel == null) return 0;
+                int extrasStart = extrasStart(episodesDetailModel);
+                if (i4 < extrasStart) return 1;
+                return i4 < extrasStart + extras(episodesDetailModel).size() ? 2 : 3;
             case 3:
                 VideoDetailModel videoDetailModel = (VideoDetailModel) this.f10356b;
                 int i10 = -1;
@@ -648,10 +627,9 @@ public final class ScreenContentAdapter extends Adapter {
                 } else if (holder instanceof SeriesExtrasLaneViewHolder) {
                     EpisodesDetailModel episodesDetailModel5 = (EpisodesDetailModel) this.f10356b;
                     if (episodesDetailModel5 != null
-                            && (section = episodesDetailModel5.getSection()) != null
-                            && (i7 = i4 - 2) >= 0
-                            && i7 < section.size()
-                            && section.get(i7).getEpisodes() != null) {
+                            && (section = extras(episodesDetailModel5)) != null
+                            && (i7 = i4 - extrasStart(episodesDetailModel5)) >= 0
+                            && i7 < section.size()) {
                         SeriesExtrasLaneViewHolder cVar = (SeriesExtrasLaneViewHolder) holder;
                         String title = section.get(i7).getTitle();
                         List<VideoModel> episodes6 = section.get(i7).getEpisodes();

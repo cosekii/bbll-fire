@@ -1,6 +1,7 @@
 package com.xx.blbl.playback;
 
 import android.content.Context;
+import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.SystemClock;
@@ -15,6 +16,8 @@ public final class RemoteSession extends MediaSession.Callback implements Player
     private final Player player;
     private final Runnable next, previous;
     private long pausedAt = -1;
+    private String title, owner, cover;
+    private long duration = -1;
 
     public RemoteSession(Context context, Player player, Runnable next, Runnable previous) {
         this.player = player;
@@ -38,6 +41,30 @@ public final class RemoteSession extends MediaSession.Callback implements Player
     @Override
     public void onEvents(Player player, Player.Events events) {
         update();
+        if (events.contains(Player.EVENT_TIMELINE_CHANGED)
+                || events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED)) publish();
+    }
+
+    /** What Alexa and the system show as playing. */
+    public void describe(String title, String owner, String cover) {
+        this.title = title;
+        this.owner = owner;
+        this.cover = cover;
+        duration = -1;
+        publish();
+    }
+
+    private void publish() {
+        // Live and unknown lengths are 0, which the system reads as no progress bar.
+        long length = player.isCurrentMediaItemLive() ? 0 : Math.max(0, player.getDuration());
+        if (length == duration) return;
+        duration = length;
+        session.setMetadata(new MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, owner)
+                .putString(MediaMetadata.METADATA_KEY_ART_URI, cover)
+                .putLong(MediaMetadata.METADATA_KEY_DURATION, length)
+                .build());
     }
 
     private void update() {

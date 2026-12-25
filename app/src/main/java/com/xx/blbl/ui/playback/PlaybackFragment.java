@@ -334,8 +334,7 @@ public final class PlaybackFragment extends Fragment
                     }
 
                     public void onSubtitleChange(int index) {
-                        PlaybackFragment.this.coordinator.f12264G = index;
-                        PlaybackFragment.this.coordinator.loadSubtitle();
+                        PlaybackFragment.this.coordinator.chooseSubtitle(index);
                         closeSettings();
                     }
 
@@ -465,6 +464,7 @@ public final class PlaybackFragment extends Fragment
         this.playerView.setPlayer(this.player);
         remoteSession = new com.xx.blbl.playback.RemoteSession(requireContext(), this.player,
                 () -> this.coordinator.playNext(true), this::previous);
+        describeSession();
     }
 
     /**
@@ -824,6 +824,21 @@ public final class PlaybackFragment extends Fragment
 
     public void h0(String title) {
         if (q() && this.playerView != null) this.playerView.setTitle(title);
+        shownTitle = title;
+        describeSession();
+    }
+
+    private String shownTitle;
+
+    private void describeSession() {
+        VideoModel video = this.coordinator.video;
+        if (remoteSession == null || video == null) return;
+        remoteSession.describe(
+                shownTitle,
+                video.getOwner() == null ? null : video.getOwner().getName(),
+                TextUtils.isEmpty(video.getPic())
+                        ? null
+                        : ImageLoader.thumbnailRequest(video.getPic(), true).toStringUrl());
     }
 
     public void i0(ArrayList subtitles) {
@@ -1361,8 +1376,7 @@ public final class PlaybackFragment extends Fragment
         }
 
         public void onSubtitleChange(int index) {
-            PlaybackFragment.this.coordinator.f12264G = index;
-            PlaybackFragment.this.coordinator.loadSubtitle();
+            PlaybackFragment.this.coordinator.chooseSubtitle(index);
         }
 
         public void onVideoCodecChange(int index) {

@@ -10,7 +10,6 @@ import com.xx.blbl.model.dm.DmModel;
 import com.xx.blbl.model.interaction.InteractionInfo;
 import com.xx.blbl.model.live.LiveDUrlModel;
 import com.xx.blbl.model.live.LivePlayUrlDataModel;
-import com.xx.blbl.model.subtitle.SubtitleInfoModel;
 import com.xx.blbl.model.subtitle.SubtitleModel;
 import com.xx.blbl.model.subtitle.SubtitleWrapper;
 import com.xx.blbl.model.video.VideoModel;
@@ -139,7 +138,6 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
         ExoPlayer f7;
         PlayerInfoDataWrapper playerInfoDataWrapper2;
         SubtitleWrapper subtitle;
-        List<SubtitleInfoModel> subtitles;
         MyPlayerView myPlayerView;
         List<SubtitleModel> body;
         List<VideoPvModel> list;
@@ -173,50 +171,11 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
             case 2:
                 BaseResponse baseResponse3 = (BaseResponse) obj;
                 PlaybackCoordinator eVar3 = this.f12261b;
-                if (baseResponse3 == null
-                        || (playerInfoDataWrapper2 =
-                                        (PlayerInfoDataWrapper) baseResponse3.getData())
-                                == null
-                        || (subtitle = playerInfoDataWrapper2.getSubtitle()) == null
-                        || (subtitles = subtitle.getSubtitles()) == null) {
-                    uVar = (PlaybackFragment) eVar3.fragmentReference.get();
-                    if (uVar != null) {
-                        uVar.n0(false);
-                    }
-                } else {
-                    boolean zIsEmpty = subtitles.isEmpty();
-                    Unit jVar = Unit.INSTANCE;
-                    if (zIsEmpty) {
-                        PlaybackFragment uVar5 = (PlaybackFragment) eVar3.fragmentReference.get();
-                        if (uVar5 != null) {
-                            uVar5.n0(false);
-                        } else {
-                            jVar = null;
-                        }
-                    } else {
-                        eVar3.f12291f = subtitles;
-                        eVar3.f12264G = eVar3.f12299m0 ? 0 : subtitles.size();
-                        WeakReference weakReference = eVar3.fragmentReference;
-                        PlaybackFragment uVar6 = (PlaybackFragment) weakReference.get();
-                        if (uVar6 != null) {
-                            uVar6.i0((ArrayList) subtitles);
-                        }
-                        PlaybackFragment uVar7 = (PlaybackFragment) weakReference.get();
-                        if (uVar7 != null) {
-                            int i4 = eVar3.f12264G;
-                            if (uVar7.q() && (myPlayerView = uVar7.playerView) != null) {
-                                myPlayerView.selectSubtitle(i4);
-                            }
-                        }
-                        eVar3.loadSubtitle();
-                    }
-                    if (jVar == null) {
-                        uVar = (PlaybackFragment) eVar3.fragmentReference.get();
-                        if (uVar != null) {
-                            uVar.n0(false);
-                        }
-                    }
-                }
+                playerInfoDataWrapper2 =
+                        baseResponse3 == null ? null : (PlayerInfoDataWrapper) baseResponse3.getData();
+                subtitle = playerInfoDataWrapper2 == null
+                        ? null : playerInfoDataWrapper2.getSubtitle();
+                eVar3.showSubtitles(subtitle == null ? null : subtitle.getSubtitles());
                 if (baseResponse3 != null
                         && (playerInfoDataWrapper = (PlayerInfoDataWrapper) baseResponse3.getData())
                                 != null

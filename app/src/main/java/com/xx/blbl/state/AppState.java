@@ -37,6 +37,8 @@ public final class AppState {
     }
 
     public void clearAccount() {
+        // Also called on each start without an account, whose cached pages are worth keeping.
+        if (this.userId != 0) this.cache.clearAccount();
         this.avatar = "";
         this.nickname = "";
         this.userId = 0;

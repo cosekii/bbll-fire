@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatDialog;
 import androidx.appcompat.widget.AppCompatImageView;
@@ -13,10 +14,13 @@ import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.user.SignOutModel;
 import com.xx.blbl.model.user.UserStatModel;
+import com.xx.blbl.network.ApiFailure;
 import com.xx.blbl.network.NetResultCallback;
 import com.xx.blbl.network.NetworkManager;
 import com.xx.blbl.network.response.BaseResponse;
 import com.xx.blbl.platform.ImageLoader;
+import com.xx.blbl.platform.RequestMessages;
+import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.navigation.ScreenNavigator;
 import com.xx.blbl.ui.screen.ScreenEvents;
@@ -106,15 +110,25 @@ public final class AccountDialog extends AppCompatDialog {
         f12075J.getValue()
                 .signOut(
                         new NetResultCallback<BaseResponse<SignOutModel>>() {
-                            public void onFailure(Throwable error) {}
+                            public void onFailure(Throwable error) {
+                                Toasts.makeText(
+                                                getContext(),
+                                                getContext().getString(
+                                                        R.string.sign_out_failed,
+                                                        RequestMessages.error(getContext(), error)),
+                                                Toast.LENGTH_LONG)
+                                        .show();
+                            }
 
                             public void onResponse(BaseResponse<SignOutModel> value) {
-                                if (value != null && value.getCode() == 0) {
+                                // -101: the server had already ended this session.
+                                if (value != null
+                                        && (value.getCode() == 0 || value.getCode() == -101)) {
                                     i().clearAccount();
                                     ScreenEvents.post("signOut");
                                     ScreenEvents.post("updateUserInfo");
                                     dismiss();
-                                }
+                                } else onFailure(ApiFailure.fromResponse(value));
                             }
                         });
     }

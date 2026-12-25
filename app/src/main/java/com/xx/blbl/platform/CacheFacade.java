@@ -31,6 +31,15 @@ public final class CacheFacade {
         cache().put(key, value);
     }
 
+    /** Pages that show one account's own lists. */
+    public void clearAccount() {
+        for (String key : new String[] {
+                "historyCacheList", "watchLaterCacheList", "collectionCacheList",
+                "followingSeriesCacheList", "followingAnimationCacheList",
+                "dynamicAllCacheList", "dynamicUserCacheList", "recommendCacheList"})
+            cache().remove(key);
+    }
+
     public void clear() {
         cache().clear();
     }
