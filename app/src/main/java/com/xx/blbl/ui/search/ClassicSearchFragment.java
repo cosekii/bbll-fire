@@ -25,7 +25,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.flexbox.FlexboxLayout;
-import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
@@ -40,6 +39,7 @@ import com.xx.blbl.ui.MainActivity;
 import com.xx.blbl.ui.adapter.ScreenContentAdapter;
 import com.xx.blbl.ui.adapter.SearchSuggestionsAdapter;
 import com.xx.blbl.ui.screen.BaseScreenFragment;
+import com.xx.blbl.ui.view.PageTabLayout;
 
 import kotlin.Lazy;
 import kotlin.LazyKt;
@@ -57,7 +57,7 @@ public final class ClassicSearchFragment extends BaseScreenFragment
     public AppCompatTextView M0, f9569S0;
     public FlexboxLayout f9565N0;
     public ConstraintLayout O0;
-    public TabLayout f9566P0;
+    public PageTabLayout f9566P0;
     public ViewPager2 f9567Q0;
     public SearchSuggestionsAdapter T0, f9570U0;
     public ScreenContentAdapter f9571V0;
@@ -98,6 +98,7 @@ public final class ClassicSearchFragment extends BaseScreenFragment
                             if (O0 != null) O0.setVisibility(View.VISIBLE);
                             if (f9561H0 != null) f9561H0.setVisibility(View.GONE);
                             hideKeyboard();
+                            if (f9566P0 != null) f9566P0.focusWhenShown();
                         }
                     });
 

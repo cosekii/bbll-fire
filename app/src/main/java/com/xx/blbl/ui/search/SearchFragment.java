@@ -13,7 +13,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
@@ -30,6 +29,7 @@ import com.xx.blbl.ui.adapter.ScreenContentAdapter;
 import com.xx.blbl.ui.adapter.SearchSuggestionsAdapter;
 import com.xx.blbl.ui.dialog.PhonePageDialog;
 import com.xx.blbl.ui.screen.TabScreenFragment;
+import com.xx.blbl.ui.view.PageTabLayout;
 import com.xx.blbl.ui.view.keyboard.KeyboardInput;
 import com.xx.blbl.ui.view.keyboard.KeyboardView;
 
@@ -47,7 +47,7 @@ public final class SearchFragment extends TabScreenFragment
     public RecyclerView f9585I0, J0;
     public SearchSuggestionsAdapter f9586K0, f9587L0;
     public ConstraintLayout M0;
-    public TabLayout f9588N0;
+    public PageTabLayout f9588N0;
     public ViewPager2 O0;
     public LinearLayoutCompat f9589P0;
     public AppCompatTextView f9590Q0;
@@ -85,6 +85,7 @@ public final class SearchFragment extends TabScreenFragment
                             if (contextOrNull() != null && f9591R0 != null)
                                 f9591R0.a(contextOrNull(), keyword, data);
                             n0(true);
+                            if (f9588N0 != null) f9588N0.focusWhenShown();
                         }
                     });
 
