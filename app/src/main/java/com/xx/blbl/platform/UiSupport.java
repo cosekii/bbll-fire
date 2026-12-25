@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 
 import com.xx.blbl.ui.adapter.ItemClickCallback;
 import com.xx.blbl.ui.adapter.ItemFocusCallback;
-import com.xx.blbl.ui.holder.EpisodeChoiceViewHolder;
 import com.xx.blbl.ui.holder.SeriesCardViewHolder;
 import com.xx.blbl.ui.holder.VideoCardViewHolder;
 
@@ -45,10 +44,6 @@ public final class UiSupport {
     public static SeriesCardViewHolder seriesHolder(
             View view, ItemClickCallback click, ItemFocusCallback focus) {
         return new SeriesCardViewHolder(view, click, focus);
-    }
-
-    public static EpisodeChoiceViewHolder episodeHolder(View view, ItemClickCallback click) {
-        return new EpisodeChoiceViewHolder(view, click);
     }
 
     public static int textColor(android.content.Context context) {

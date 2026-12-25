@@ -1305,21 +1305,14 @@ public final class PlaybackFragment extends Fragment
     private void bindEpisodeChoices(
             AppCompatDialog dialog, RecyclerView recycler, List<?> entries) {
         PlaybackCoordinator state = this.coordinator;
-        Object first = entries.get(0);
-        int mode = EpisodeListAdapter.PARTS;
-        if (first instanceof EpisodeModel) mode = EpisodeListAdapter.SERIES;
-        else if (first instanceof UgcEpisodeModel) mode = EpisodeListAdapter.COLLECTION;
-        EpisodeListAdapter adapter = new EpisodeListAdapter(mode);
-        adapter.f10338b.addAll(entries);
         int current = state.currentEpisodeIndex(entries);
-        adapter.f10339c = current;
-        adapter.e = (clicked, position) -> {
+        EpisodeListAdapter adapter = new EpisodeListAdapter(entries, current, (clicked, position) -> {
             if (position < 0 || position >= entries.size()) return;
             // Closing the dialog would go on with the old episode until the new one arrives.
             dialog.setOnDismissListener(null);
             state.playEpisode(entries.get(position));
             dialog.dismiss();
-        };
+        });
         recycler.setAdapter(adapter);
         recycler.scrollToPosition(Math.max(0, current));
     }

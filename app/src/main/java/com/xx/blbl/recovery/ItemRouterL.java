@@ -10,7 +10,6 @@ import com.xx.blbl.model.video.VideoModel;
 import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.adapter.CatalogAdapter;
 import com.xx.blbl.ui.adapter.DynamicFeedAdapter;
-import com.xx.blbl.ui.adapter.EpisodeListAdapter;
 import com.xx.blbl.ui.adapter.ItemClickCallback;
 import com.xx.blbl.ui.adapter.PlayerOptionAdapter;
 import com.xx.blbl.ui.adapter.VideoGridAdapter;
@@ -57,16 +56,6 @@ public final class ItemRouterL implements ItemClickCallback {
                         return;
                     }
                     ScreenNavigator.openVideo(context, model, true);
-                    return;
-                }
-            case 26:
-                {
-                    EpisodeListAdapter adapter = (EpisodeListAdapter) f4390b;
-                    if (adapter.e != null) adapter.e.onClick(view, position);
-                    int old = adapter.f10339c;
-                    adapter.f10339c = position;
-                    adapter.notifyItemChanged(old);
-                    adapter.notifyItemChanged(position);
                     return;
                 }
             case 27:

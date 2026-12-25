@@ -8,7 +8,6 @@ import com.xx.blbl.model.video.VideoModel;
 import com.xx.blbl.model.video.channel.ChannelVideoModel;
 import com.xx.blbl.platform.VideoIdConverter;
 import com.xx.blbl.ui.adapter.CatalogAdapter;
-import com.xx.blbl.ui.adapter.EpisodeListAdapter;
 import com.xx.blbl.ui.adapter.ItemClickCallback;
 import com.xx.blbl.ui.adapter.ItemFocusCallback;
 import com.xx.blbl.ui.adapter.LaneItemAdapter;
@@ -29,17 +28,6 @@ public final class ItemRouterT implements ItemClickCallback, ItemFocusCallback {
     @Override
     public void onClick(View view, int position) {
         switch (f4629a) {
-            case 23:
-            case 24:
-                {
-                    EpisodeListAdapter adapter = (EpisodeListAdapter) f4630b;
-                    if (adapter.e != null) adapter.e.onClick(view, position);
-                    int old = adapter.f10339c;
-                    adapter.f10339c = position;
-                    adapter.notifyItemChanged(old);
-                    adapter.notifyItemChanged(position);
-                    return;
-                }
             case 26:
                 {
                     LaneItemModel model =
