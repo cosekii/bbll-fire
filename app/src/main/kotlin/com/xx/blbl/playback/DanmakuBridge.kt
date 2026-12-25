@@ -18,7 +18,7 @@ object DanmakuBridge {
             it.color,
             0,
             DanmakuItemData.DANMAKU_STYLE_NONE,
-            it.rank,
+            0,
             null,
             0
         )

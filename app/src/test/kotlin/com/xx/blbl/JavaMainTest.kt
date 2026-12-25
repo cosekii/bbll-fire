@@ -23,13 +23,17 @@ class JavaMainTest(private val name: String) {
     companion object {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun names(): List<String> = listOf("src/test/java", "../network/src/test/java")
+        fun names(): List<String> = listOf("src/test/java", "../network/src/replaced/test")
             .map(::File)
             .flatMap { root ->
                 root.walk()
                     .filter { it.name.endsWith("Test.java") }
                     .map { it.relativeTo(root).path.removeSuffix(".java").replace('/', '.') }
                     .toList()
+            }
+            // Those of network are compiled only for the Java version.
+            .filter {
+                JavaMainTest::class.java.getResource("/${it.replace('.', '/')}.class") != null
             }
             .sorted()
     }

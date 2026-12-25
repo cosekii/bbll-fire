@@ -25,13 +25,14 @@ class LiveChatCallback(private val state: PlaybackCoordinator, video: VideoModel
         PlaybackLog.print("live chat code=${value?.code ?: "none"}")
         val chat = value?.data ?: return
         val host = chat.host_list?.firstOrNull() ?: return
-        if (chat.token.isNullOrEmpty()) return
+        val token = chat.token?.ifEmpty { null } ?: return
         state.liveChat?.release()
         val address = "wss://${host.host}:${host.wss_port}/sub"
         state.liveChat =
-            WebSocketEcho.build(address, chat.token, room, state.settings.userId).also {
-                it.setOnDmListener { line -> show(page, line) }
-                it.setOnLost { page.liveChatLost(generation, room) }
+            WebSocketEcho().apply {
+                onDmListener = WebSocketEcho.DmListener { line -> show(page, line) }
+                onLost = Runnable { page.liveChatLost(generation, room) }
+                run(address, token, room, state.settings.userId)
             }
     }
 

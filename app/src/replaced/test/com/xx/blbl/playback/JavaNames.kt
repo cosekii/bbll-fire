@@ -10,6 +10,7 @@ import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.model.video.quality.AudioQuality
 import com.xx.blbl.model.video.quality.VideoQuality
+import com.xx.blbl.network.chat.WebSocketEcho
 import com.xx.blbl.ui.adapter.RelatedVideosAdapter
 import com.xx.blbl.ui.playback.PlaybackFragment
 import com.xx.blbl.ui.view.interaction.InteractionVideoHandleView
@@ -291,3 +292,11 @@ internal fun PlaybackFragment.showSubtitleButton(show: Boolean) = n0(show)
 internal fun PlaybackFragment.showDetails() = q0()
 
 internal val PlaybackCoordinator.openedAt get() = f12304r0
+
+internal var WebSocketEcho.onDmListener: WebSocketEcho.DmListener?
+    get() = error("write only")
+    set(value) = setOnDmListener(value)
+
+internal var WebSocketEcho.onLost: Runnable?
+    get() = error("write only")
+    set(value) = setOnLost(value)

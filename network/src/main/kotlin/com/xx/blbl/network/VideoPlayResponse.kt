@@ -1,0 +1,71 @@
+package com.xx.blbl.network
+
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.reflect.TypeToken
+import com.xx.blbl.model.player.PlayInfoModel
+import com.xx.blbl.network.response.Base2Response
+import com.xx.blbl.network.response.BaseResponse
+
+/** What an answer means for playback. */
+enum class VideoPlayResponse {
+    PLAYABLE,
+    VERIFICATION_REQUIRED,
+    MISSING_STREAMS,
+    FAILED;
+
+    companion object {
+        fun classify(response: BaseResponse<PlayInfoModel>?) =
+            if (response == null) FAILED else classify(response.code, response.data)
+
+        fun classifyPgc(response: Base2Response<PlayInfoModel>?) =
+            if (response == null) FAILED else classify(response.code, response.result)
+
+        private fun classify(code: Int, info: PlayInfoModel?): VideoPlayResponse {
+            val files = info?.durl.orEmpty()
+            return when {
+                info?.requiresVerification() == true -> VERIFICATION_REQUIRED
+                code != 0 -> FAILED
+                info?.dash?.video.orEmpty().any { it?.playableURLs()?.any() == true } -> PLAYABLE
+                files.isNotEmpty() && files.none { it?.url.isNullOrBlank() } -> PLAYABLE
+                else -> MISSING_STREAMS
+            }
+        }
+    }
+}
+
+/** Brings the streams of an episode, and what Bilibili says instead of them, to one form. */
+internal fun readEpisode(body: JsonObject?, gson: Gson): Base2Response<PlayInfoModel>? {
+    if (body == null) return null
+    val type = object : TypeToken<Base2Response<PlayInfoModel>>() {}.type
+    val response: Base2Response<PlayInfoModel> = gson.fromJson(body, type)
+    val result = body.child("result")
+    val info = result?.child("video_info")
+    // Bilibili may send streams together with a challenge. The challenge counts.
+    val challenge = listOf(result, body.child("data"))
+        .map { gson.fromJson(it, PlayInfoModel::class.java) }
+        .firstOrNull { it?.requiresVerification() == true }
+    if (challenge != null) {
+        response.result = challenge
+    } else if (info != null) {
+        response.result = gson.fromJson(info, PlayInfoModel::class.java)
+        val code = info.value("code")?.asInt ?: 0
+        if (code != 0) {
+            response.code = code
+            info.value("message")?.let { response.message = it.asString }
+        }
+    } else if (response.code == 0) {
+        // Bilibili reports success even if it does not allow playback.
+        val reason = result?.child("play_check")?.value("limit_play_reason")?.asString.orEmpty()
+        if (reason.isNotEmpty()) {
+            response.code = -10403
+            response.message =
+                if (reason == "AREA_LIMIT") "抱歉，您所在地区不可观看" else "哔哩哔哩限制播放：$reason"
+        }
+    }
+    return response
+}
+
+private fun JsonObject.child(name: String) = this[name] as? JsonObject
+
+private fun JsonObject.value(name: String) = this[name]?.takeUnless { it.isJsonNull }

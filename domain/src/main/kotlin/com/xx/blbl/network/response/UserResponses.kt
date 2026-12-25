@@ -11,6 +11,3 @@ class FollowingResponse : Serializable {
 class GetFollowUserWrapper : Serializable {
     var list: List<UserInfoModel>? = null
 }
-
-/** Named by the Java network code only. */
-class GetBiliTicketWrapper

@@ -1,0 +1,28 @@
+package com.xx.blbl.network
+
+import okhttp3.Request
+import okhttp3.Response
+
+private val FIELDS =
+    listOf("avid", "bvid", "cid", "ep_id", "qn", "quality", "fnval", "fourk", "platform")
+
+/** The log of playback. It names the cookies but never shows their values. */
+object PlaybackLog {
+    /** Android writes what goes to System.out into its log. */
+    @JvmStatic
+    fun print(message: String) = println("BBLLDiag $message")
+
+    internal fun api(request: Request, response: Response) {
+        val url = request.url
+        if (!url.encodedPath.endsWith("/playurl", ignoreCase = true)) return
+        val fields = FIELDS.mapNotNull { name ->
+            url.queryParameter(name)?.let { "$name=$it " }
+        }.joinToString("")
+        val cookies = request.header("Cookie")?.split(";").orEmpty()
+            .map { it.substringBefore('=').trim() }
+        print(
+            "api ${url.encodedPath} http=${response.code} ${fields}referer=" +
+                "${request.header("Referer")} cookies=$cookies ua=${request.header("User-Agent")}"
+        )
+    }
+}

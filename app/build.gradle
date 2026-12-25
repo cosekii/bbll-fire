@@ -32,7 +32,6 @@ android {
     }
     buildFeatures { buildConfig = false }
     testBuildType = 'release'
-    sourceSets.test.java.srcDir '../network/src/test/java'
     testOptions { unitTests.includeAndroidResources = true }
     lint {
         // Findings in the frozen Java code. New code starts clean.
@@ -154,6 +153,7 @@ dependencies {
         exclude group: 'com.squareup.okhttp3', module: 'okhttp'
     }
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
     testImplementation 'net.sf.kxml:kxml2:2.3.0'
     testImplementation 'org.mockito:mockito-core:5.25.0'
     testImplementation 'org.robolectric:robolectric:4.18.1'
@@ -206,4 +206,5 @@ if (providers.gradleProperty('javaOnly').isPresent()) {
     android.sourceSets.main.kotlin.directories.clear()
     android.sourceSets.main.java.directories.add('src/replaced/java')
     android.sourceSets.test.kotlin.directories.add('src/replaced/test')
+    android.sourceSets.test.java.directories.add('../network/src/replaced/test')
 }

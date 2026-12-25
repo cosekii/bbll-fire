@@ -17,9 +17,8 @@ import org.junit.Test
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anyLong
-import org.mockito.MockedStatic
 import org.mockito.Mockito.mock
-import org.mockito.Mockito.mockStatic
+import org.mockito.Mockito.mockConstruction
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.shadows.ShadowLooper
@@ -134,17 +133,12 @@ class LiveTest : PlaybackTest() {
         assertEquals("another room", 250, state.liveQuality)
     }
 
-    private fun withChat(test: (MockedStatic<WebSocketEcho>, WebSocketEcho) -> Unit) {
+    /** Gives the connections that the test makes. */
+    private fun withChat(test: (List<WebSocketEcho>) -> Unit) {
         enter()
         `when`(page.liveChatGeneration()).thenReturn(3)
         `when`(page.acceptsLiveChat(3, 6)).thenReturn(true)
-        val socket = mock(WebSocketEcho::class.java)
-        mockStatic(WebSocketEcho::class.java).use { sockets ->
-            sockets.`when`<WebSocketEcho> {
-                WebSocketEcho.build("wss://chat:443/sub", "token", 6, 0)
-            }.thenReturn(socket)
-            test(sockets, socket)
-        }
+        mockConstruction(WebSocketEcho::class.java).use { test(it.constructed()) }
     }
 
     private val chatRoom = """{"token":"token","host_list":[{"host":"chat","wss_port":443}]}"""
@@ -152,23 +146,25 @@ class LiveTest : PlaybackTest() {
     private fun chat(text: String) = data<com.xx.blbl.network.response.ChatRoomWrapper>(text)
 
     @Test
-    fun connectsToTheChat() = withChat { _, socket ->
+    fun connectsToTheChat() = withChat { sockets ->
         val old = mock(WebSocketEcho::class.java)
         state.liveChat = old
         LiveChatCallback(state, playing).onResponse(chat(chatRoom))
         verify(old).release()
+        val socket = sockets.single()
         assertSame(socket, state.liveChat)
+        verify(socket).run("wss://chat:443/sub", "token", 6, 0)
         val lost = ArgumentCaptor.forClass(Runnable::class.java)
-        verify(socket).setOnLost(lost.capture())
+        verify(socket).onLost = lost.capture()
         lost.value.run()
         verify(page).liveChatLost(3, 6)
     }
 
     @Test
-    fun showsWhatThePeopleInTheChatWrite() = withChat { _, socket ->
+    fun showsWhatThePeopleInTheChatWrite() = withChat { sockets ->
         LiveChatCallback(state, playing).onResponse(chat(chatRoom))
         val listener = ArgumentCaptor.forClass(WebSocketEcho.DmListener::class.java)
-        verify(socket).setOnDmListener(listener.capture())
+        verify(sockets.single()).onDmListener = listener.capture()
         `when`(playerView.currentDmTimeMs).thenReturn(1000)
 
         fun send(mode: Int) {
@@ -195,7 +191,7 @@ class LiveTest : PlaybackTest() {
     }
 
     @Test
-    fun staysWithoutAChatThatCannotBeReached() = withChat { _, _ ->
+    fun staysWithoutAChatThatCannotBeReached() = withChat {
         val request = LiveChatCallback(state, playing)
         request.onResponse(null)
         request.onResponse(chat("null"))

@@ -37,7 +37,7 @@ git ls-files '*/PlaybackCoordinator.*'
 | 选集列表、上一集和下一集 | `EpisodeList` | `EpisodeChoiceTest` |
 | 详情、字幕、在线人数、互动视频 | `VideoDetails`、`InteractionCallback` | `DetailsTest` |
 | 丢弃过期的回复 | `RequestedVideo` | 各播放测试 |
-| 直播地址、直播弹幕 | `LiveChatLink`、`LiveChatCallback`、`WebSocketEcho`，地址在 `LiveStreams.kt` | `LiveTest`、`PageAwayTest` |
+| 直播地址、直播弹幕 | `LiveChatLink`、`LiveChatCallback`、`WebSocketEcho`，地址在 `LiveStreams.kt` | `LiveTest`、`LiveChatTest`、`PageAwayTest` |
 | 弹幕分段加载和转换 | `DanmakuSegmentCallback`、`DanmakuBridge`、`PendingDanmaku` | `DanmakuSegmentTest`、`DanmakuBridgeTest` |
 | 播放页的生命周期、返回键、播放器事件 | `PlaybackFragment`、`PageViews` | `PageOpenTest`、`PageAwayTest` |
 | 创建播放器，开始播放，切换画质、音轨和编码 | `PlayerLoader`、`MediaSources` | `PageStreamTest` |
@@ -106,9 +106,9 @@ git ls-files '*/PlaybackCoordinator.*'
 
 | 功能 | 类 | 测试 |
 |---|---|---|
-| 接口定义、调用入口 | `ApiService`、`NetworkManager` | `RecoveredNetworkContractTest`、`NetworkManagerIntegrationTest` |
-| WBI 签名 | `WbiGenerator` | `RecoveredNetworkContractTest` |
-| 判断错误类型、转成提示文字 | `ApiFailure`、`VideoPlayResponse`、`RequestMessages` | `LoadingTest` |
+| 接口定义、调用入口 | `ApiService`、`NetworkManager`，改动账号内容的在 `AccountRequests` | `RequestsTest`、`NetworkRulesTest` |
+| 请求头、解压、WBI 签名 | `Connection.kt` | `NetworkRulesTest` |
+| 判断错误类型、转成提示文字 | `ApiFailure`、`VideoPlayResponse`、`RequestMessages` | `NetworkRulesTest`、`LoadingTest` |
 | Cookie 保存 | `AndroidNetworkEnvironment` | `AppStateTest` |
 | 账号和播放设置 | `AppState` | `AppStateTest` |
 | 设置的读取和显示 | `SettingsSnapshot`、`PlaybackPreferenceHandler` | |
@@ -120,7 +120,7 @@ git ls-files '*/PlaybackCoordinator.*'
 接口没有公开文档，以下结论来自实际请求：
 
 - **`-352` 是风控。** 未登录请求排行榜等接口时，同一请求可能先成功再返回 `-352`，签名正确也会发生。登录后通常恢复。
-- **番剧播放地址用 `pgc/player/web/v2/playurl`。** 旧接口返回 `-351`。新接口的结果在 `result.video_info` 里，`PgcPlayResponse` 负责取出；不能播放时，外层仍可能返回成功。
+- **番剧播放地址用 `pgc/player/web/v2/playurl`。** 旧接口返回 `-351`。新接口的结果在 `result.video_info` 里，`VideoPlayResponse.kt` 里的 `readEpisode()` 负责取出；不能播放时，外层仍可能返回成功。
 - **直播分区列表用 `room/v3/area/getRoomList`，并且要带 `sort_type`。** 不带时可能返回空列表。旧的 `second/getList` 返回 `-352`。
 - **查询是否已收藏只认 aid。** 只有 BV 号时要先换成 aid。
 - **搜索结果和动态里的视频可能没有 cid。** 播放前要从分 P 列表补上，否则播放地址请求会失败。

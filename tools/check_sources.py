@@ -16,10 +16,12 @@ BANNED = {
 
 
 def frozen_java(changes):
-    """`git diff --name-status` lines: Java may only move, unchanged, to src/replaced/java."""
+    """`git diff --name-status` lines: Java may only move, unchanged, to src/replaced/."""
     for line in changes.splitlines():
         status, *paths = line.split("\t")
-        replaced = status == "R100" and paths[1] == paths[0].replace("/src/main/", "/src/replaced/")
+        replaced = status == "R100" and paths[1] in (
+            paths[0].replace("/src/main/", "/src/replaced/"),
+            paths[0].replace("/src/test/java/", "/src/replaced/test/"))
         if any("/src/" in p and p.endswith(".java") for p in paths) and not replaced:
             yield f"{paths[-1]}: Java is frozen at {FROZEN}, write Kotlin instead"
 
@@ -46,6 +48,7 @@ def code_map(text, files):
 
 def self_test():
     assert not list(frozen_java("R100\ta/src/main/java/B.java\ta/src/replaced/java/B.java\nA\ta/B.kt"))
+    assert not list(frozen_java("R100\ta/src/test/java/B.java\ta/src/replaced/test/B.java"))
     assert len(list(frozen_java(
         "D\ta/src/A.java\nM\ta/src/B.java\nA\ta/src/C.java\nR100\ta/src/D.java\ta/src/E.java\n"
         "R099\ta/src/main/java/F.java\ta/src/replaced/java/F.java"))) == 5

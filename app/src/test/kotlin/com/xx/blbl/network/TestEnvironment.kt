@@ -51,16 +51,21 @@ class TestEnvironment(
 
 /** Answers every request of this object without a connection. */
 fun NetworkManager.answerWith(answer: (Request) -> Response) {
-    val service = fields(this).filterIsInstance<ApiService>().single()
-    val retrofit = fields(java.lang.reflect.Proxy.getInvocationHandler(service))
-        .filterIsInstance<Retrofit>().single()
+    val service = generateSequence<Class<*>>(javaClass) { it.superclass }
+        .flatMap { fields(this, it) }.filterIsInstance<java.lang.reflect.Proxy>().single()
+    val handler = java.lang.reflect.Proxy.getInvocationHandler(service)
+    val retrofit = fields(handler).filterIsInstance<Retrofit>().single()
     val client = (retrofit.callFactory() as OkHttpClient).newBuilder()
-        .addInterceptor { answer(it.request()) }.build()
-    Retrofit::class.java.getDeclaredField("callFactory")
-        .apply { isAccessible = true }[retrofit] = client
+        .apply { interceptors().add(0) { answer(it.request()) } }.build()
+
+    fun field(name: String) =
+        Retrofit::class.java.getDeclaredField(name).apply { isAccessible = true }
+    field("callFactory")[retrofit] = client
+    // Retrofit remembers the client of each function that was used before.
+    (field("serviceMethodCache")[retrofit] as MutableMap<*, *>).clear()
 }
 
-private fun fields(owner: Any) = owner.javaClass.declaredFields.map {
+private fun fields(owner: Any, type: Class<*> = owner.javaClass) = type.declaredFields.map {
     it.isAccessible = true
     it[owner]
 }

@@ -36,9 +36,10 @@ internal class WatchProgress(private val page: PlaybackFragment) {
     fun heartbeat(action: Int) {
         val state = page.coordinator
         val player = page.player ?: return
-        if (!page.loaded() || state.kind == MediaKind.LIVE || state.video == null) return
+        val video = state.video ?: return
+        if (!page.loaded() || state.kind == MediaKind.LIVE) return
         state.network().playHeartbeat(
-            state.video,
+            video,
             state.settings.userId,
             player.currentPosition / 1000,
             action,

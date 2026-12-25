@@ -267,6 +267,7 @@ class RequestsTest(private val name: String) {
                 .joinToString("&").replace(Regex("\\b(wts|ts)=\\d+|w_rid=\\w{32}"), "$1*")
             val body = request.body?.let { " " + Buffer().apply(it::writeTo).readUtf8() }.orEmpty()
             val headers = request.headers.filter { it.first in listOf("Origin", "Referer") }
+                .sortedBy { it.first }
                 .filter { it.second != "https://www.bilibili.com" }.joinToString("") { " $it" }
             return "${request.method} ${url.newBuilder().query(null)}?$query$body$headers"
         }

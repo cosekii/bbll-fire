@@ -26,7 +26,7 @@ class AndroidNetworkEnvironment(context: Context) : NetworkEnvironment {
 
     override fun cookieJar() = jar
 
-    override fun userAgent() = preferences.getString("currentUA", BASE_AGENT)
+    override fun userAgent() = preferences.getString("currentUA", null) ?: BASE_AGENT
 
     override fun refreshUserAgent(): String {
         val chrome = (120..133).random()
