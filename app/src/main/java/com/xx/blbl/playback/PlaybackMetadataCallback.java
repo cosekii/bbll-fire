@@ -82,6 +82,8 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
                 PlaybackFragment owner = (PlaybackFragment) this.f12256b.fragmentReference.get();
                 if (owner == null || !owner.acceptsLiveChat(liveGeneration, liveRoom)) return;
                 BaseResponse baseResponse = (BaseResponse) obj;
+                com.xx.blbl.network.PlaybackLog.print("live chat code="
+                        + (baseResponse == null ? "none" : baseResponse.getCode()));
                 if (baseResponse != null
                         && (chatRoomWrapper = (ChatRoomWrapper) baseResponse.getData()) != null) {
                     String token = chatRoomWrapper.getToken();

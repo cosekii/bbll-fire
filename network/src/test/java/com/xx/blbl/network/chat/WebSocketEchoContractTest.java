@@ -21,11 +21,14 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
-import java.util.zip.GZIPOutputStream;
+import java.util.zip.DeflaterOutputStream;
 
 /** Offline frame and lifecycle fixtures, using the published OkHttp/Okio/Brotli APIs. */
 public final class WebSocketEchoContractTest {
     private static int assertions, frameCases;
+    private static final String BROTLI =
+            "G30A+D0Ubwzl0uhSw/RGrRiTU7II3ZGxCH5Ek7sg5ZDioH1DOH25aZGjpipNNPZGp1lqdL"
+                    + "qkCMxWxchU0FSKkJU1JJKIdJUcwYlNEgxAo56bwK6C3aIPlDp6R3w8";
 
     private static void same(Object expected, Object actual) {
         assertions++;
@@ -127,29 +130,37 @@ public final class WebSocketEchoContractTest {
         field.set(echo, value);
     }
 
-    private static byte[] frame(byte[] payload, int version) throws Exception {
+    private static byte[] packet(byte[] payload, int version, int operation) throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         DataOutputStream data = new DataOutputStream(out);
         data.writeInt(payload.length + 16);
         data.writeShort(16);
         data.writeShort(version);
-        data.writeInt(5);
+        data.writeInt(operation);
         data.writeInt(1);
         data.write(payload);
         data.close();
         return out.toByteArray();
     }
 
-    private static byte[] gzip(byte[] payload) throws Exception {
+    private static byte[] danmaku(String cmd, String text, int mode, int color) throws Exception {
+        String json = "{\"cmd\":\"" + cmd + "\",\"info\":[[0," + mode + ",25," + color + "],"
+                + new Gson().toJson(text) + ",[1,\"name\"]]}";
+        return packet(json.getBytes(StandardCharsets.UTF_8), 0, 5);
+    }
+
+    private static byte[] join(byte[]... parts) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (GZIPOutputStream gzip = new GZIPOutputStream(out)) {
-            gzip.write(payload);
-        }
+        for (byte[] part : parts) out.write(part, 0, part.length);
         return out.toByteArray();
     }
 
-    private static String parse(Echo echo, byte[] data) throws Throwable {
-        return (String) call(method("parseData", ByteString.class), echo, ByteString.of(data));
+    private static byte[] deflate(byte[] payload) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (DeflaterOutputStream deflater = new DeflaterOutputStream(out)) {
+            deflater.write(payload);
+        }
+        return out.toByteArray();
     }
 
     private static void frameFixtures() throws Throwable {
@@ -205,81 +216,7 @@ public final class WebSocketEchoContractTest {
             }
             frameCases++;
         }
-        Method integer = method("parseInt", byte[].class, int.class, int.class);
-        byte[][] ints = {
-            {0, 0, 0, 16},
-            {0, 0, 0, 16},
-            {(byte) 0x80, (byte) 0xff, (byte) 0xff, (byte) 0xfe},
-            {1, 2, 3, 4},
-            {1, 2},
-            {1, 2},
-            {1, 2},
-            {}
-        };
-        int[][] spans = {{0, 4}, {2, 2}, {0, 4}, {1, 2}, {0, 0}, {-1, 2}, {1, 3}, {0, 1}};
-        int[] expected = {16, 16, Integer.MIN_VALUE, 515, 0};
-        for (int i = 0; i < ints.length; i++) {
-            if (i < 5) same(expected[i], call(integer, echo, ints[i], spans[i][0], spans[i][1]));
-            else
-                try {
-                    call(integer, echo, ints[i], spans[i][0], spans[i][1]);
-                    throw new AssertionError("Truncated int accepted");
-                } catch (ArrayIndexOutOfBoundsException accepted) {
-                    assertions++;
-                }
-            frameCases++;
-        }
-        String json = "{\"cmd\":\"DANMU_MSG\",\"text\":\"恢复验证\"}";
-        byte[] plain = json.getBytes(StandardCharsets.UTF_8);
-        byte[] packed = gzip(("prefix\n" + json + "\n").getBytes(StandardCharsets.UTF_8));
-        List<byte[]> frames = new ArrayList<>();
-        for (int n : new int[] {0, 4, 7, 8, 15, 16}) frames.add(new byte[n]);
-        frames.add(frame(plain, 0));
-        frames.add(frame(plain, 1));
-        frames.add(frame(plain, 4));
-        frames.add(frame(packed, 2));
-        frames.add(
-                frame(
-                        Base64.getDecoder()
-                                .decode(
-                                        "CxiAcHJlZml4CnsiY21kIjoiREFOTVVfTVNHIiwidGV4dCI6IuaBouWkjemqjOivgSJ9CgM="),
-                        3));
-        frames.add(frame(Arrays.copyOf(packed, 5), 2));
-        frames.add(frame("invalid compressed data".getBytes(StandardCharsets.UTF_8), 2));
-        frames.add(frame(new byte[] {0x7f, 0, 0, 0}, 3));
-        frames.add(frame(gzip("no-json".getBytes(StandardCharsets.UTF_8)), 2));
-        byte[] first = frame(plain, 1),
-                second = frame("second".getBytes(StandardCharsets.UTF_8), 1),
-                both = Arrays.copyOf(first, first.length + second.length);
-        System.arraycopy(second, 0, both, first.length, second.length);
-        frames.add(both);
-        for (int i = 0; i < frames.size(); i++) {
-            if (i < 3)
-                try {
-                    parse(echo, frames.get(i));
-                    throw new AssertionError("Short frame accepted");
-                } catch (ArrayIndexOutOfBoundsException expectedFailure) {
-                    assertions++;
-                }
-            else if (i == 14)
-                try {
-                    parse(echo, frames.get(i));
-                    throw new AssertionError("Non-JSON compressed data accepted");
-                } catch (StringIndexOutOfBoundsException expectedFailure) {
-                    assertions++;
-                }
-            else {
-                String expectedText =
-                        i < 6 || (i >= 11 && i <= 13)
-                                ? ""
-                                : i == 15
-                                        ? new String(Arrays.copyOfRange(both, 16, both.length))
-                                        : json;
-                same(expectedText, parse(echo, frames.get(i)));
-            }
-            frameCases++;
-        }
-        same(34, frameCases);
+        same(10, frameCases);
         echo.release();
     }
 
@@ -303,7 +240,7 @@ public final class WebSocketEchoContractTest {
         same(2, auth.get("type").getAsInt());
         same("fixture-token", auth.get("key").getAsString());
         echo.onMessage(
-                socket, ByteString.of(frame("{\"code\":0}".getBytes(StandardCharsets.UTF_8), 1)));
+                socket, ByteString.of(packet("{\"code\":0}".getBytes(StandardCharsets.UTF_8), 1, 8)));
         same(1, scheduler.tasks.size());
         same(100L, scheduler.tasks.get(0).delay);
         scheduler.tasks.get(0).fire();
@@ -314,18 +251,35 @@ public final class WebSocketEchoContractTest {
         same(30000L, scheduler.tasks.get(1).delay);
         List<DmModel> messages = new ArrayList<>();
         echo.setOnDmListener(messages::add);
-        JsonObject envelope = new JsonObject();
-        envelope.addProperty("cmd", "DANMU_MSG");
-        envelope.addProperty("extra", "{\"content\":\"恢复弹幕\",\"color\":16711680,\"tail\":\"x\"}");
-        echo.onMessage(
-                socket,
-                ByteString.of(frame(envelope.toString().getBytes(StandardCharsets.UTF_8), 1)));
+        byte[] one = danmaku("DANMU_MSG", "\u6062\u590d\u5f39\u5e55", 1, 16711680);
+        echo.onMessage(socket, ByteString.of(one));
         same(1, messages.size());
-        same("恢复弹幕", messages.get(0).getContent());
+        same("\u6062\u590d\u5f39\u5e55", messages.get(0).getContent());
         same(16711680, messages.get(0).getColor());
-        echo.onMessage(socket, ByteString.of(new byte[2]));
-        same(1, messages.size());
+        // A busy room packs many messages into one compressed packet; a broken one costs only itself.
+        byte[] many = join(
+                danmaku("DANMU_MSG", "a \"quoted\" \\ text", 5, 255),
+                packet("{\"cmd\":\"SEND_GIFT\"}".getBytes(StandardCharsets.UTF_8), 0, 5),
+                packet("{\"cmd\":\"DANMU_MSG\",\"info\":[]}".getBytes(StandardCharsets.UTF_8), 0, 5),
+                danmaku("DANMU_MSG:4:0:2:2:2:0", "last", 4, 1));
+        echo.onMessage(socket, ByteString.of(packet(deflate(many), 2, 5)));
+        same(3, messages.size());
+        same("a \"quoted\" \\ text", messages.get(1).getContent());
+        same(5, messages.get(1).getMode());
+        same("last", messages.get(2).getContent());
         same(1, echo.errors.size());
+        // Brotli stream made by the reference encoder: two packets, "one" and "two".
+        echo.onMessage(socket, ByteString.of(packet(Base64.getDecoder().decode(BROTLI), 3, 5)));
+        same(5, messages.size());
+        same("two", messages.get(4).getContent());
+        for (byte[] broken : new byte[][] {
+            new byte[16], Arrays.copyOf(one, 20), packet(new byte[] {0x7f, 0, 0, 0}, 3, 5),
+            packet("junk".getBytes(StandardCharsets.UTF_8), 2, 5)
+        }) echo.onMessage(socket, ByteString.of(broken));
+        same(5, messages.size());
+        same(5, echo.errors.size());
+        messages.clear();
+        messages.add(null);
         echo.onMessage(socket, "ignored text");
         same(1, messages.size());
         echo.onClosing(socket, 1001, "fixture");
@@ -336,13 +290,12 @@ public final class WebSocketEchoContractTest {
         same("Goodbye", socket.closeReason);
         int count = socket.sent.size(), closes = socket.closeCalls;
         scheduler.tasks.get(1).fire();
-        echo.lambda$run$0();
         echo.release();
         same(count, socket.sent.size());
         same(closes, socket.closeCalls);
         echo.onMessage(
                 socket,
-                ByteString.of(frame(envelope.toString().getBytes(StandardCharsets.UTF_8), 1)));
+                ByteString.of(one));
         same(1, messages.size());
         Echo idle = new Echo(new FakeScheduler());
         idle.release();
@@ -353,7 +306,7 @@ public final class WebSocketEchoContractTest {
         set(failed, "wSocket", failedSocket);
         failed.onMessage(
                 failedSocket,
-                ByteString.of(frame("{\"code\":0}".getBytes(StandardCharsets.UTF_8), 1)));
+                ByteString.of(packet("{\"code\":0}".getBytes(StandardCharsets.UTF_8), 1, 8)));
         int[] lost = {0};
         failed.setOnLost(() -> lost[0]++);
         failed.onFailure(failedSocket, new java.io.IOException("fixture"), null);

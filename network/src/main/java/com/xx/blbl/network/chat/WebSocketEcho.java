@@ -1,6 +1,8 @@
 package com.xx.blbl.network.chat;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.xx.blbl.model.dm.DmModel;
 import com.xx.blbl.model.live.ChatAuthModel;
 
@@ -11,23 +13,23 @@ import okhttp3.WebSocket;
 import okhttp3.WebSocketListener;
 
 import okio.ByteString;
+import okio.Okio;
 
 import org.brotli.dec.BrotliInputStream;
 
-import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.zip.GZIPInputStream;
+import java.util.zip.InflaterInputStream;
 
-/** Published OkHttp transport with BBLL's original frame parsing and authentication contract. */
+/** Bilibili's live chat: signs in, keeps the connection alive and reads the danmaku. */
 public class WebSocketEcho extends WebSocketListener implements AutoCloseable {
     public interface DmListener {
         /** Called on the transport callback thread, as in the original client. */
@@ -169,49 +171,44 @@ public class WebSocketEcho extends WebSocketListener implements AutoCloseable {
         }
     }
 
-    /** Compatibility entry point for an already recovered app callback. */
-    public void lambda$run$0() {
-        sendHeartbeat();
+    /** One frame holds many packets, and a compressed packet holds many more. */
+    private void read(byte[] frame) throws IOException {
+        ByteBuffer in = ByteBuffer.wrap(frame);
+        for (int at = 0; at + 16 <= frame.length; ) {
+            int size = in.getInt(at), header = in.getShort(at + 4);
+            int version = in.getShort(at + 6), operation = in.getInt(at + 8);
+            if (header < 16 || size < header || size > frame.length - at)
+                throw new IOException("bad packet length " + size);
+            InputStream body = new ByteArrayInputStream(frame, at + header, size - header);
+            at += size;
+            if (operation == 8) scheduleHeartbeat(100L);
+            else if (operation == 5 && version == 3) read(bytes(new BrotliInputStream(body)));
+            else if (operation == 5 && version == 2) read(bytes(new InflaterInputStream(body)));
+            else if (operation == 5) message(new String(bytes(body), StandardCharsets.UTF_8));
+        }
     }
 
-    public static void a(WebSocketEcho echo) {
-        echo.sendHeartbeat();
+    private static byte[] bytes(InputStream in) throws IOException {
+        return Okio.buffer(Okio.source(in)).readByteArray();
     }
 
-    private String parseData(ByteString data) {
-        byte[] frame = data.toByteArray();
-        int version = parseInt(frame, 6, 2);
-        if (frame.length <= 16) return "";
-        byte[] payload = new byte[frame.length - 16];
-        System.arraycopy(frame, 16, payload, 0, payload.length);
-        if (version != 2 && version != 3) return new String(payload);
-        try (InputStream compressed =
-                        version == 3
-                                ? new BrotliInputStream(new ByteArrayInputStream(payload))
-                                : new GZIPInputStream(new ByteArrayInputStream(payload));
-                BufferedReader reader = new BufferedReader(new InputStreamReader(compressed))) {
-            StringBuilder decoded = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) decoded.append(line);
-            String result = decoded.toString();
-            return result.substring(result.indexOf('{'));
-        } catch (IOException failure) {
+    private void message(String json) {
+        if (!json.contains("DANMU_MSG")) return;
+        try {
+            JsonObject message = new Gson().fromJson(json, JsonObject.class);
+            // Some rooms add numbers to the name: DANMU_MSG:4:0:2:2:2:0
+            if (!message.get("cmd").getAsString().startsWith("DANMU_MSG")) return;
+            JsonArray info = message.getAsJsonArray("info");
+            JsonArray style = info.get(0).getAsJsonArray();
+            DmModel danmaku = new DmModel();
+            danmaku.setMode(style.get(1).getAsInt());
+            danmaku.setColor(style.get(3).getAsInt());
+            danmaku.setContent(info.get(1).getAsString());
+            DmListener listener = onDmListener;
+            if (listener != null) listener.onDm(danmaku);
+        } catch (RuntimeException failure) {
             onProtocolError(failure);
-            return "";
         }
-    }
-
-    /** Preserve the original signed-byte arithmetic, including malformed-input exceptions. */
-    private int parseInt(byte[] bytes, int offset, int length) {
-        int result = 0;
-        for (int index = length - 1; index >= 0; index--) {
-            result =
-                    (int)
-                            ((Math.pow(256.0d, (length - index) - 1)
-                                            * ((double) bytes[offset + index]))
-                                    + result);
-        }
-        return result;
     }
 
     @Override
@@ -234,39 +231,8 @@ public class WebSocketEcho extends WebSocketListener implements AutoCloseable {
     public void onMessage(WebSocket socket, ByteString bytes) {
         if (released) return;
         try {
-            String data = parseData(bytes);
-            if (data.contains("{\"code\":0}")) {
-                scheduleHeartbeat(100L);
-                return;
-            }
-            if (data.contains("DANMU_MSG")) {
-                int contentStart = data.indexOf("content\\\":\\\"");
-                int contentEnd = contentStart + 14;
-                for (int index = contentEnd; index < data.length(); index++) {
-                    if (data.charAt(index) == '\"') {
-                        contentEnd = index;
-                        break;
-                    }
-                }
-                String content = data.substring(contentStart + 12, contentEnd - 1);
-                int colorStart = data.indexOf("color\\\":");
-                int colorEnd = colorStart + 7;
-                for (int index = colorEnd; index < data.length(); index++) {
-                    if (data.charAt(index) == '\"') {
-                        colorEnd = index;
-                        break;
-                    }
-                }
-                int color = Integer.parseInt(data.substring(colorStart + 8, colorEnd - 2));
-                DmListener listener = onDmListener;
-                if (listener != null) {
-                    DmModel model = new DmModel();
-                    model.setContent(content);
-                    model.setColor(color);
-                    listener.onDm(model);
-                }
-            }
-        } catch (Exception failure) {
+            read(bytes.toByteArray());
+        } catch (IOException | RuntimeException failure) {
             onProtocolError(failure);
         }
     }
