@@ -18,9 +18,11 @@ public final class EpisodeChoiceViewHolder extends ViewHolder {
     public final AppCompatImageView f14382a;
     public final AppCompatTextView f14383b;
     public final LinearLayoutCompat f14384c;
+    public final AppCompatTextView number;
 
     public EpisodeChoiceViewHolder(View view, ItemClickCallback cVar) {
         super(view);
+        number = view.findViewById(R.id.text_number);
         View viewFindViewById = view.findViewById(R.id.icon_playing);
         Intrinsics.checkNotNullExpressionValue(viewFindViewById, "findViewById(...)");
         this.f14382a = (AppCompatImageView) viewFindViewById;

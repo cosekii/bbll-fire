@@ -54,8 +54,9 @@ public final class EpisodeListAdapter extends RecyclerView.Adapter<EpisodeChoice
     public void onBindViewHolder(@NonNull EpisodeChoiceViewHolder holder, int position) {
         boolean playing = position == current;
         holder.f14382a.setVisibility(playing ? View.VISIBLE : View.GONE);
-        String title = title(entries.get(position));
-        holder.f14383b.setText(entries.size() == 1 ? title : (position + 1) + "、" + title);
+        // Its own view, so that the number stays while a long title scrolls.
+        holder.number.setText(entries.size() == 1 ? "" : (position + 1) + "、");
+        holder.f14383b.setText(title(entries.get(position)));
         holder.f14384c.setSelected(playing);
     }
 
