@@ -1,10 +1,12 @@
 package com.xx.blbl.ui.catalog;
 
+import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 
 import androidx.appcompat.widget.AppCompatImageView;
@@ -163,6 +165,7 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
         kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(
                 viewFindViewById6, "findViewById(...)");
         this.f9496K0 = (FrameLayout) viewFindViewById6;
+        f9496K0.getBackground().mutate().setAlpha(f9502S0 ? 255 : 0);
         View viewFindViewById7 = view.findViewById(R.id.recyclerView);
         kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(
                 viewFindViewById7, "findViewById(...)");
@@ -437,6 +440,10 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
                 (ItemFocusCallback)
                         (cell, position, focused) -> {
                             if (focused) l0(true);
+                            // Back among the posters: the open filters would cover the last column.
+                            else cell.post(() -> {
+                                if (f9493G0 != null && f9493G0.hasFocus()) l0(false);
+                            });
                         };
         aVar.f11053b = new SeriesBrowserCallback(cVar);
         recyclerView = cVar.f9493G0;
@@ -531,37 +538,17 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
         if (focusFirst) com.xx.blbl.platform.RecyclerFocus.request(f9493G0, 0);
     }
 
-    public final void l0(boolean z7) {
-        if (z7) {
-            if (this.f9502S0) {
-                return;
-            }
-            this.f9502S0 = true;
-            FrameLayout frameLayout = this.f9496K0;
-            if (frameLayout == null) {
-                kotlin.jvm.internal.Intrinsics.throwUninitializedPropertyAccessException(
-                        "viewFilter");
-                throw null;
-            }
-            ObjectAnimator objectAnimatorOfFloat =
-                    ObjectAnimator.ofFloat(frameLayout, "translationX", this.f9501R0);
-            objectAnimatorOfFloat.setDuration(500L);
-            objectAnimatorOfFloat.start();
-            return;
-        }
-        if (this.f9502S0) {
-            this.f9502S0 = false;
-            FrameLayout frameLayout2 = this.f9496K0;
-            if (frameLayout2 == null) {
-                kotlin.jvm.internal.Intrinsics.throwUninitializedPropertyAccessException(
-                        "viewFilter");
-                throw null;
-            }
-            ObjectAnimator objectAnimatorOfFloat2 =
-                    ObjectAnimator.ofFloat(frameLayout2, "translationX", 0.0f);
-            objectAnimatorOfFloat2.setDuration(500L);
-            objectAnimatorOfFloat2.start();
-        }
+    /** Opens or closes the filters. Closed, only their icons show, on the page's own background. */
+    public final void l0(boolean open) {
+        if (f9502S0 == open) return;
+        f9502S0 = open;
+        AnimatorSet slide = new AnimatorSet();
+        slide.playTogether(
+                ObjectAnimator.ofFloat(f9496K0, "translationX", open ? f9501R0 : 0f),
+                ObjectAnimator.ofInt(f9496K0.getBackground(), "alpha", open ? 255 : 0));
+        slide.setDuration(250);
+        slide.setInterpolator(new DecelerateInterpolator());
+        slide.start();
     }
 
     @Override
