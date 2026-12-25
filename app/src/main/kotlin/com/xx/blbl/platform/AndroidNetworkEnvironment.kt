@@ -19,7 +19,10 @@ class AndroidNetworkEnvironment(context: Context) : NetworkEnvironment {
     private val jar = PersistentCookieJar(cache, stored)
 
     init {
-        if (preferences.getString("currentUA", "").isNullOrEmpty()) refreshUserAgent()
+        // Versions up to 0.3.8 saved two agents glued together, which no browser sends.
+        if (userAgent().length != BASE_AGENT.length || !preferences.contains("currentUA")) {
+            refreshUserAgent()
+        }
     }
 
     override fun cookieStore() = NetworkEnvironment.CookieStore { stored.loadAll() }
@@ -29,14 +32,7 @@ class AndroidNetworkEnvironment(context: Context) : NetworkEnvironment {
     override fun userAgent() = preferences.getString("currentUA", null) ?: BASE_AGENT
 
     override fun refreshUserAgent(): String {
-        val chrome = (120..133).random()
-        val mac = "${(12..15).random()}_${(1..7).random()})"
-        val agent = BASE_AGENT + listOf(
-            "$mac AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chrome.0.0.0 Safari/537.36",
-            "$mac AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Safari/605.1.15",
-            "$chrome.0.0.0 Safari/537.36 Edg/$chrome.0.0.0",
-            "$chrome.0.0.0 Safari/537.36"
-        ).random()
+        val agent = BASE_AGENT.replace("Chrome/116", "Chrome/${(120..133).random()}")
         preferences.edit { putString("currentUA", agent) }
         return agent
     }

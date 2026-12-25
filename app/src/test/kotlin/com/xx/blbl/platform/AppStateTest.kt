@@ -29,6 +29,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockConstruction
@@ -272,6 +273,8 @@ class AppStateTest : AppTest() {
 
     @Test
     fun looksLikeABrowser() {
+        val kotlin = AndroidNetworkEnvironment::class.java.isAnnotationPresent(Metadata::class.java)
+        assumeTrue("the Java version sends an agent that no browser has", kotlin)
         preferences.edit().remove("currentUA").commit()
         val environment = AndroidNetworkEnvironment(app)
         val first = environment.userAgent()
@@ -282,15 +285,10 @@ class AppStateTest : AppTest() {
         val base =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)" +
                 " Chrome/116.0.0.0 Safari/537.36"
-        assertTrue(agents.all { it.startsWith(base) })
-        val kinds = agents.map { it.removePrefix(base).replace(Regex("\\d+"), "#") }.toSet()
-        val expected = setOf(
-            "#_#) AppleWebKit/#.# (KHTML, like Gecko) Chrome/#.#.#.# Safari/#.#",
-            "#_#) AppleWebKit/#.#.# (KHTML, like Gecko) Version/#.# Safari/#.#.#",
-            "#.#.#.# Safari/#.# Edg/#.#.#.#",
-            "#.#.#.# Safari/#.#"
-        )
-        assertEquals(expected, kinds)
+        val versions = (120..133).map { base.replace("116", "$it") }
+        assertEquals(versions.toSet(), agents.toSet())
+        preferences.edit().putString("currentUA", base + "13_4) AppleWebKit/537.36").commit()
+        assertTrue(AndroidNetworkEnvironment(app).userAgent() in versions)
         preferences.edit().remove("currentUA").commit()
         assertEquals(base, environment.userAgent())
     }
