@@ -19,8 +19,6 @@ import com.xx.blbl.platform.ItemEvents;
 import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.adapter.ItemClickCallback;
 
-import java.util.Arrays;
-
 public final class RelatedVideoCardViewHolder extends ViewHolder {
     public static final /* synthetic */ int f14422v = 0;
     public final AppCompatImageView f14423a;
@@ -71,13 +69,7 @@ public final class RelatedVideoCardViewHolder extends ViewHolder {
         AppCompatTextView appCompatTextView = this.d;
         if (owner != null) {
             appCompatTextView.setText(
-                    String.format(
-                            "%s · %s",
-                            Arrays.copyOf(
-                                    new Object[] {
-                                        owner.getName(), DisplayFormat.g(videoModel.getPubdate())
-                                    },
-                                    2)));
+                    DisplayFormat.byline(owner.getName(), videoModel.getPubdate()));
             appCompatImageView.setVisibility(0);
             jVar = jVar2;
         } else {

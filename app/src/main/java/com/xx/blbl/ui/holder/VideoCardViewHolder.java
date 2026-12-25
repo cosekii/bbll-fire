@@ -66,8 +66,8 @@ public final class VideoCardViewHolder extends ViewHolder {
         f14420w.setText(DisplayFormat.h(video.getDuration()));
         OwnerModel owner = video.getOwner();
         f14416c.setVisibility(owner == null ? View.GONE : View.VISIBLE);
-        String published = DisplayFormat.g(video.getPubdate());
-        d.setText(owner == null ? published : owner.getName() + " · " + published);
+        d.setText(owner == null ? DisplayFormat.g(video.getPubdate())
+                : DisplayFormat.byline(owner.getName(), video.getPubdate()));
         VideoStatModel stat = video.getStat();
         e.setText(stat == null ? "—" : DisplayFormat.f(stat.getView()));
         f14418p.setText(stat == null ? "—" : DisplayFormat.f(stat.getDanmaku()));

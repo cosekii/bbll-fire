@@ -159,6 +159,7 @@ public final class ClassicSearchFragment extends BaseScreenFragment
                     });
             J0.setOnFocusChangeListener(
                     (field, focused) -> {
+                        view.findViewById(R.id.image_search).setActivated(focused);
                         if (focused) {
                             InputMethodManager input =
                                     (InputMethodManager)

@@ -297,18 +297,14 @@ public final class VideoGridAdapter extends PagedListAdapter {
                     Intrinsics.checkNotNull(objC3);
                     SearchItemModel searchItemModel = (SearchItemModel) objC3;
                     jVar.f14420w.setText(DisplayFormat.duration(searchItemModel.getDuration()));
+                    jVar.f14420w.setVisibility(TextUtils.isEmpty(searchItemModel.getDuration())
+                            ? android.view.View.GONE : android.view.View.VISIBLE);
                     boolean zIsEmpty = TextUtils.isEmpty(searchItemModel.getAuthor());
                     AppCompatTextView appCompatTextView2 = jVar.d;
                     if (!zIsEmpty) {
                         appCompatTextView2.setText(
-                                String.format(
-                                        "%s · %s",
-                                        Arrays.copyOf(
-                                                new Object[] {
-                                                    searchItemModel.getAuthor(),
-                                                    DisplayFormat.g(searchItemModel.getPubdate())
-                                                },
-                                                2)));
+                                DisplayFormat.byline(searchItemModel.getAuthor(),
+                                        searchItemModel.getPubdate()));
                     } else if (!TextUtils.isEmpty(searchItemModel.getUname())) {
                         appCompatTextView2.setText(searchItemModel.getUname());
                     }

@@ -36,6 +36,11 @@ public final class DisplayFormat {
         return relative(seconds, System.currentTimeMillis());
     }
 
+    /** "name · 3天前"; paid courses in the search results have no publication time. */
+    public static String byline(String name, long seconds) {
+        return seconds <= 0 ? name : name + " · " + g(seconds);
+    }
+
     public static String relative(long seconds, long nowMillis) {
         long elapsed = (nowMillis - seconds * 1000L) / 1000L;
         long days = elapsed / 86400L,
