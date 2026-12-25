@@ -55,7 +55,7 @@ public final class DisplayFormat {
             return new SimpleDateFormat(pattern, Locale.CHINA).format(published);
         }
         if (hours >= 1) return hours + "小时前";
-        return minutes >= 1 ? minutes + "分前" : "刚刚";
+        return minutes >= 1 ? minutes + "分钟前" : "刚刚";
     }
 
     /** "昨天 18:09": counted in calendar days, not in blocks of 24 hours. */

@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.AnimationUtils;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
@@ -141,6 +142,20 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         super.onCreate(state);
         setContentView(R.layout.activity_main);
         this.tabBar = findViewById(R.id.myTabView);
+        // The tab pages leave room for the bar themselves. If the container did, the page behind
+        // would jump up while a screen opens over it.
+        fragments().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentViewCreated(
+                            FragmentManager manager, Fragment screen, View view, Bundle saved) {
+                        String tag = screen.getTag();
+                        if (tag == null || !tag.startsWith("tab")) return;
+                        ((ViewGroup.MarginLayoutParams) view.getLayoutParams()).topMargin =
+                                getResources().getDimensionPixelSize(R.dimen.tv_bar_height);
+                    }
+                },
+                false);
         setUpBackground(findViewById(R.id.mainBackgroundImage));
         this.tabBar.setOnTabClick(
                 new TabBarView.OnTabClick() {
