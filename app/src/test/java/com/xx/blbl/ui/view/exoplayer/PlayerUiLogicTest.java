@@ -72,6 +72,15 @@ public final class PlayerUiLogicTest {
         same(3_000L, PlayerUiLogic.skipStep(1, 60_000, 10_000));
         same(48_000L, PlayerUiLogic.skipStep(40, 7_200_000, 10_000));
         same(10_000L, PlayerUiLogic.skipStep(40, -9223372036854775807L, 10_000));
+        java.util.List<com.xx.blbl.model.live.LiveQualityModel> room = new java.util.ArrayList<>();
+        for (int qn : new int[] {10000, 150, 250}) {
+            room.add(new com.xx.blbl.model.live.LiveQualityModel());
+            room.get(room.size() - 1).setQn(qn);
+        }
+        same(room.get(2), PlayerUiLogic.lowerLiveQuality(room, 10000));
+        same(room.get(1), PlayerUiLogic.lowerLiveQuality(room, 250));
+        same(null, PlayerUiLogic.lowerLiveQuality(room, 150));
+        same(null, PlayerUiLogic.lowerLiveQuality(null, 10000));
         System.out.println(
                 "PLAYER_UI_LOGIC_OK assertions="
                         + assertions

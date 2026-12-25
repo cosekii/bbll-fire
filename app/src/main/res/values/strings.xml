@@ -446,6 +446,7 @@
     <string name="playback_reconnecting">网络断开，正在重连…</string>
     <string name="live_off_air">主播没在直播</string>
     <string name="live_reconnecting">直播中断，正在重连…</string>
+    <string name="live_too_large">这台设备可能放不了这个直播间的画质，直播间也没有更低的画质可选</string>
     <string name="live_stopped">直播已中断，可能已经下播</string>
     <string name="playback_try_again">重试</string>
     <string name="playback_no_browser">此设备上没有能打开哔哩哔哩网页的应用</string>

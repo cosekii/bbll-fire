@@ -192,7 +192,7 @@ public interface ApiService {
             @Url String str,
             @Query("cid") long j7,
             @Query("platform") String str2,
-            @Query("quality") int i4);
+            @Query("qn") int i4);
 
     @GET
     Call<String> getMainPage(@Url String str);

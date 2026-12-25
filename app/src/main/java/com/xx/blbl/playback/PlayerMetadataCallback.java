@@ -147,8 +147,15 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
                                 != null
                         && (durl = livePlayUrlDataModel.getDurl()) != null) {
                     eVar.liveStreams = durl;
+                    eVar.liveQualities = livePlayUrlDataModel.getQuality_description();
+                    // A room gives less than asked for when signed out.
+                    if (livePlayUrlDataModel.getCurrent_qn() > 0)
+                        eVar.liveQuality = Math.min(
+                                eVar.liveQuality, livePlayUrlDataModel.getCurrent_qn());
                     PlaybackFragment uVar2 = (PlaybackFragment) eVar.fragmentReference.get();
                     if (uVar2 != null) {
+                        uVar2.playerView.settings().setLiveQualities(eVar.liveQualities,
+                                livePlayUrlDataModel.getCurrent_qn());
                         uVar2.Z();
                     }
                 }

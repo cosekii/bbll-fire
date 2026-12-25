@@ -10,7 +10,7 @@ import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.ContinuationPlayEnum;
 import com.xx.blbl.model.episode.EpisodeModel;
-import com.xx.blbl.model.live.LiveQuality;
+import com.xx.blbl.model.live.LiveQualityModel;
 import com.xx.blbl.model.player.DashInfoModel;
 import com.xx.blbl.model.player.DashMediaModel;
 import com.xx.blbl.model.player.DolbyModel;
@@ -57,7 +57,9 @@ public final class PlaybackCoordinator {
     private VideoCodecEnum preferredVideoCodec = VideoCodecEnum.HEVC;
     public VideoCodecEnum requestedVideoCodec = VideoCodecEnum.HEVC;
     public VideoCodecEnum playingVideoCodec;
-    public LiveQuality f12270N;
+    /** Asked for; the room may answer with another one. 10000 is the original. */
+    public int liveQuality = 10000;
+    public List<LiveQualityModel> liveQualities;
     public float f12271O;
     public List f12272P;
     public List f12273Q;
@@ -114,7 +116,6 @@ public final class PlaybackCoordinator {
         VideoQuality videoQuality = VideoQuality.Q1080P;
         this.f12268K = videoQuality;
         this.f12269L = AudioQuality.Q192K;
-        this.f12270N = LiveQuality.HighDefinition;
         this.f12271O = 1.0f;
         this.f12274R = kotlin.LazyKt.lazy(AppController::network);
         this.settings = AppController.state();
@@ -201,7 +202,7 @@ public final class PlaybackCoordinator {
 
             private void play() {
                 if (video == room)
-                    network().getLiveUrl(room.getAid(), f12270N.getCode(),
+                    network().getLiveUrl(room.getAid(), liveQuality,
                             new PlayerMetadataCallback(PlaybackCoordinator.this, 0));
             }
         });

@@ -1,5 +1,8 @@
 package com.xx.blbl.ui.view.exoplayer;
 
+import com.xx.blbl.model.live.LiveQualityModel;
+import java.util.List;
+
 /** Original BBLL player preference translations, independent of player/Android implementation. */
 public final class PlayerUiLogic {
     private PlayerUiLogic() {}
@@ -80,6 +83,16 @@ public final class PlayerUiLogic {
     /** One press skips the chosen step. A held key speeds up as it does on the time bar. */
     public static long skipStep(int repeat, long duration, long step) {
         return repeat == 0 || duration <= 0 ? step : timeBarStep(repeat, duration, step);
+    }
+
+    /** The best of a room's qualities below the given one, or null. */
+    public static LiveQualityModel lowerLiveQuality(List<LiveQualityModel> qualities, int below) {
+        LiveQualityModel best = null;
+        if (qualities != null)
+            for (LiveQualityModel quality : qualities)
+                if (quality.getQn() < below && (best == null || quality.getQn() > best.getQn()))
+                    best = quality;
+        return best;
     }
 
     public static long clampSeek(long position, long duration) {

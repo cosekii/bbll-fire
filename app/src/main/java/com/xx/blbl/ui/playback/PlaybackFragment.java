@@ -29,6 +29,7 @@ import com.kuaishou.akdanmaku.data.DanmakuItemData;
 import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
+import com.xx.blbl.model.live.LiveQualityModel;
 import com.xx.blbl.model.ContinuationPlayEnum;
 import com.xx.blbl.model.episode.EpisodeModel;
 import com.xx.blbl.model.interaction.InteractionEdgeQuestionChoiceModel;
@@ -61,6 +62,7 @@ import com.xx.blbl.ui.dialog.VideoActionCallback;
 import com.xx.blbl.ui.dialog.VideoActionsDialog;
 import com.xx.blbl.ui.dialog.VideoInfoDialog;
 import com.xx.blbl.ui.screen.ScreenEvents;
+import com.xx.blbl.ui.view.exoplayer.PlayerUiLogic;
 import com.xx.blbl.ui.view.exoplayer.*;
 import com.xx.blbl.ui.view.exoplayer.DebugTextViewHelper;
 import com.xx.blbl.ui.settings.ExtraSettings;
@@ -127,6 +129,7 @@ public final class PlaybackFragment extends Fragment
                     if (state == Player.STATE_READY) {
                         terminalHandled = false;
                         liveTries = 0;
+                        playbackHandler.removeCallbacks(liveStuck);
                         j0(null);
                         reconnecting = false;
                     }
@@ -142,6 +145,10 @@ public final class PlaybackFragment extends Fragment
 
                 @Override
                 public void onTracksChanged(Tracks tracks) {
+                    if (coordinator.f12278V == 2 && !tracks.isEmpty()) {
+                        playbackHandler.removeCallbacks(liveStuck);
+                        playbackHandler.postDelayed(liveStuck, 8000);
+                    }
                     if (!alignStart || tracks.isEmpty()) return;
                     alignStart = false;
                     // The first seek came before the keyframe index, so it could not use it.
@@ -183,7 +190,11 @@ public final class PlaybackFragment extends Fragment
             this.playbackHandler.removeCallbacks(reconnect);
             this.playbackHandler.postDelayed(reconnect, 3000);
         } else if (this.coordinator.f12278V == 2) {
-            rejoinLive();
+            boolean tooMuch = error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
+                    || error.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES
+                    || error.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED;
+            if (tooMuch) lowerLiveQuality();
+            else rejoinLive();
         } else if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
                 && now - addressRenewedAt > 60_000) {
             // Bilibili's media addresses expire, for example during a long pause.
@@ -196,6 +207,30 @@ public final class PlaybackFragment extends Fragment
     private final Runnable restart = () -> {
         if (q()) this.coordinator.loadVideoDetails();
     };
+
+    /** Some decoders take a stream that is too large for them and never return a picture. */
+    private final Runnable liveStuck = () -> {
+        if (canPlay() && this.coordinator.f12278V == 2 && this.player != null
+                && this.player.getPlaybackState() == Player.STATE_BUFFERING) lowerLiveQuality();
+    };
+
+    /** Rooms stream up to 4K as their original quality, which small devices cannot decode. */
+    private void lowerLiveQuality() {
+        LiveQualityModel lower = PlayerUiLogic.lowerLiveQuality(
+                this.coordinator.liveQualities, this.coordinator.liveQuality);
+        if (lower == null) {
+            showPlaybackRequestError(n(R.string.live_too_large));
+            return;
+        }
+        toast("这个画质放不出来，换成" + lower.getDesc());
+        askLive(lower.getQn());
+    }
+
+    private void askLive(int quality) {
+        this.coordinator.liveQuality = quality;
+        this.coordinator.network().getLiveUrl(this.coordinator.video.getAid(), quality,
+                new PlayerMetadataCallback(this.coordinator, 0));
+    }
 
     private int liveTries;
 
@@ -1374,23 +1409,8 @@ public final class PlaybackFragment extends Fragment
             }
         }
 
-        public void onLiveQualityChange(int index) {
-            LiveQuality quality =
-                    index == 0
-                            ? LiveQuality.Fluent
-                            : index == 1
-                                    ? LiveQuality.StandardDefinition
-                                    : LiveQuality.HighDefinition;
-            if (quality == PlaybackFragment.this.coordinator.f12270N
-                    || PlaybackFragment.this.coordinator.video == null) return;
-            PlaybackFragment.this.coordinator.f12270N = quality;
-            PlaybackFragment.this
-                    .coordinator
-                    .network()
-                    .getLiveUrl(
-                            PlaybackFragment.this.coordinator.video.getAid(),
-                            quality.getCode(),
-                            new PlayerMetadataCallback(PlaybackFragment.this.coordinator, 0));
+        public void onLiveQualityChange(int quality) {
+            if (PlaybackFragment.this.coordinator.video != null) askLive(quality);
         }
 
         public void onMenuDown() {

@@ -20,7 +20,7 @@ import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.R;
 import com.xx.blbl.model.common.PlayerSettingModel;
 import com.xx.blbl.model.dm.DmScreenArea;
-import com.xx.blbl.model.live.LiveQuality;
+import com.xx.blbl.model.live.LiveQualityModel;
 import com.xx.blbl.model.player.VideoCodecEnum;
 import com.xx.blbl.model.subtitle.SubtitleInfoModel;
 import com.xx.blbl.model.video.quality.AudioQuality;
@@ -204,29 +204,33 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
 
     /** Set while a live room plays: it has its own qualities and no speed, codec or tracks. */
     private OnVideoSettingChangeListener live;
-    private LiveQuality currentLiveQuality = LiveQuality.HighDefinition;
+    private List<LiveQualityModel> liveQualities;
+    private LiveQualityModel currentLiveQuality;
     private final PlayerSettingModel liveQualityRow =
-            row(
-                    R.string.video_quality,
-                    currentLiveQuality.getShowName(),
-                    R.drawable.icon_video_play_count,
-                    0);
+            row(R.string.video_quality, "", R.drawable.icon_video_play_count, 0);
 
     public void setLive(OnVideoSettingChangeListener listener) {
         live = listener;
     }
 
+    public void setLiveQualities(List<LiveQualityModel> qualities, int playing) {
+        liveQualities = qualities;
+        currentLiveQuality = null;
+        if (qualities != null)
+            for (LiveQualityModel quality : qualities)
+                if (quality.getQn() == playing) currentLiveQuality = quality;
+        liveQualityRow.setShowValue(currentLiveQuality == null ? "" : currentLiveQuality.getDesc());
+    }
+
     public void showLiveQuality() {
-        List<LiveQuality> values = Arrays.asList(LiveQuality.values());
+        List<LiveQualityModel> values = liveQualities;
         choices(
                 R.string.video_quality,
                 values,
                 currentLiveQuality,
-                LiveQuality::getShowName,
+                LiveQualityModel::getDesc,
                 index -> {
-                    currentLiveQuality = values.get(index);
-                    liveQualityRow.setShowValue(currentLiveQuality.getShowName());
-                    if (live != null) live.onLiveQualityChange(index);
+                    if (live != null) live.onLiveQualityChange(values.get(index).getQn());
                 });
     }
 
