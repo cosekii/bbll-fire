@@ -236,8 +236,37 @@ public final class PlaybackFragment extends Fragment
     }
 
     private final Runnable restart = () -> {
-        if (q()) this.coordinator.loadVideoDetails();
+        if (q()) this.coordinator.reload();
     };
+    private boolean requestFailed;
+
+    /** Asks again for a video that never started. */
+    public void retry() {
+        if (!requestFailed || loaded()) return;
+        requestFailed = false;
+        this.playbackHandler.removeCallbacks(restart);
+        j0(null);
+        this.coordinator.reload();
+    }
+
+    /** False while a video is only asked for, also when the player of the one before is kept. */
+    public boolean loaded() {
+        return this.player != null && this.player.getMediaItemCount() > 0;
+    }
+
+    public void stopVideo() {
+        a0();
+        this.playbackHandler.removeCallbacks(restart);
+        if (this.player != null) {
+            this.player.pause();
+            // In this order: a player that loses its video before it stops reports the end of it.
+            this.player.stop();
+            this.player.clearMediaItems();
+        }
+        requestFailed = false;
+        pendingDmData = null;
+        if (this.playerView != null) this.playerView.initDmPlayer();
+    }
 
     /** Some decoders take a stream that is too large for them and never return a picture. */
     private final Runnable liveStuck = () -> {
@@ -290,7 +319,8 @@ public final class PlaybackFragment extends Fragment
         if (!(failure instanceof java.net.SocketException
                 || failure instanceof java.net.UnknownHostException
                 || failure instanceof java.io.InterruptedIOException)) return false;
-        showPlaybackRequestError(n(R.string.playback_reconnecting));
+        if (f9702u0 != null) f9702u0.setVisibility(View.GONE);
+        j0(n(R.string.playback_reconnecting));
         this.playbackHandler.removeCallbacks(restart);
         this.playbackHandler.postDelayed(restart, 3000);
         return true;
@@ -472,7 +502,7 @@ public final class PlaybackFragment extends Fragment
                 (clicked, position) -> {
                     List<VideoModel> related = this.coordinator.f12272P;
                     if (related != null && position >= 0 && position < related.size()) {
-                        a0();
+                        this.coordinator.leaveVideo();
                         this.coordinator.video = related.get(position);
                         this.coordinator.loadVideoDetails();
                         l0(false);
@@ -558,11 +588,13 @@ public final class PlaybackFragment extends Fragment
                         .setAudioAttributes(MOVIE_SOUND, true)
                         .setHandleAudioBecomingNoisy(true)
                         .build();
+        // Keeps the decoder for the next video. Android 7 leaks memory with every new one.
+        this.player.setForegroundMode(true);
         this.player.addListener(this.playerListener);
         this.player.addAnalyticsListener(new com.xx.blbl.playback.PlaybackDiagnostics());
         this.playerView.setPlayer(this.player);
         remoteSession = new com.xx.blbl.playback.RemoteSession(requireContext(), this.player,
-                () -> this.coordinator.playNext(true), this::previous);
+                () -> this.coordinator.playNext(true), this::previous, this::retry);
         describeSession();
     }
 
@@ -618,6 +650,7 @@ public final class PlaybackFragment extends Fragment
         }
         ensurePlayer();
         this.playbackHandler.removeCallbacks(restart);
+        requestFailed = false;
         terminalHandled = false;
         stallShown = false;
         stall.reset();
@@ -639,9 +672,8 @@ public final class PlaybackFragment extends Fragment
 
     private void changeTracks() {
         String video = this.coordinator.selectedVideoUrl();
-        if (TextUtils.isEmpty(video)) return;
-        long position =
-                this.player == null ? this.coordinator.f12289d0 : this.player.getCurrentPosition();
+        if (TextUtils.isEmpty(video) || !loaded()) return;
+        long position = this.player.getCurrentPosition();
         startDash(video, this.coordinator.selectedAudioUrl(), position);
     }
 
@@ -806,7 +838,7 @@ public final class PlaybackFragment extends Fragment
     public void a0() {
         PlaybackCoordinator state = this.coordinator;
         VideoModel video = state.video;
-        if (video != null && this.player != null) {
+        if (video != null && loaded()) {
             long progress = this.player.getCurrentPosition() + 1;
             keepProgress();
             if (state.f12278V == 1
@@ -857,7 +889,7 @@ public final class PlaybackFragment extends Fragment
     }
 
     public void c0(int action) {
-        if (this.player == null || this.coordinator.f12278V == 2 || this.coordinator.video == null)
+        if (!loaded() || this.coordinator.f12278V == 2 || this.coordinator.video == null)
             return;
         PlaybackCoordinator state = this.coordinator;
         state.network()
@@ -971,13 +1003,16 @@ public final class PlaybackFragment extends Fragment
 
     public void showPlaybackRequestError(String message) {
         if (f9702u0 != null) f9702u0.setVisibility(View.GONE);
-        j0(message);
+        requestFailed = true;
+        j0(loaded() ? message
+                : getString(R.string.press_play_to_retry, message.replace("，请稍后重试", "")));
     }
 
     public void showPlaybackVerification() {
         verificationRequired = true;
         if (this.player != null) this.player.pause();
-        showPlaybackRequestError(n(R.string.playback_verification_message));
+        if (f9702u0 != null) f9702u0.setVisibility(View.GONE);
+        j0(n(R.string.playback_verification_message));
         presentPlaybackVerification();
     }
 
@@ -1324,7 +1359,7 @@ public final class PlaybackFragment extends Fragment
                         (view, position) -> {
                             Object selected = dialog.f12067x.f10342b.get(position);
                             if (selected instanceof VideoModel) {
-                                fragment.a0();
+                                fragment.coordinator.leaveVideo();
                                 dialog.setOnDismissListener(null);
                                 fragment.coordinator.video = (VideoModel) selected;
                                 fragment.coordinator.loadVideoDetails();
@@ -1483,6 +1518,10 @@ public final class PlaybackFragment extends Fragment
 
         public void onNext() {
             PlaybackFragment.this.coordinator.playNext(true);
+        }
+
+        public void onPlay() {
+            retry();
         }
 
         public void onPlaySpeedChange(float speed) {

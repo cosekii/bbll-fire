@@ -195,7 +195,9 @@ public final class CastPlayback implements CastReceiver.Player {
     @Override
     public void castPause(boolean pause) {
         PlaybackFragment screen = current();
-        if (screen != null && screen.player != null) screen.player.setPlayWhenReady(!pause);
+        if (screen == null) return;
+        if (screen.loaded()) screen.player.setPlayWhenReady(!pause);
+        else if (!pause) screen.retry();
     }
 
     @Override
@@ -221,7 +223,7 @@ public final class CastPlayback implements CastReceiver.Player {
         PlaybackFragment screen = current();
         if (screen == null) return new CastReceiver.Status("STOPPED", 0, 0);
         Player player = screen.player;
-        if (player == null)
+        if (!screen.loaded())
             return new CastReceiver.Status(
                     screen.isHidden() ? "PAUSED_PLAYBACK" : "TRANSITIONING",
                     screen.coordinator.f12289d0, 0);

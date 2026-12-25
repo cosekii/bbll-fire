@@ -13,15 +13,17 @@ import androidx.media3.common.util.Util;
 public final class RemoteSession extends MediaSession.Callback implements Player.Listener {
     private final MediaSession session;
     private final Player player;
-    private final Runnable next, previous;
+    private final Runnable next, previous, retry;
     private long pausedAt = -1;
     private String title, owner, cover;
     private long duration = -1;
 
-    public RemoteSession(Context context, Player player, Runnable next, Runnable previous) {
+    public RemoteSession(Context context, Player player, Runnable next, Runnable previous,
+            Runnable retry) {
         this.player = player;
         this.next = next;
         this.previous = previous;
+        this.retry = retry;
         session = new MediaSession(context, "BBLLFire");
         // Required before Android 8.
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS
@@ -88,7 +90,8 @@ public final class RemoteSession extends MediaSession.Callback implements Player
 
     @Override
     public void onPlay() {
-        Util.handlePlayButtonAction(player);
+        if (player.getMediaItemCount() == 0) retry.run();
+        else Util.handlePlayButtonAction(player);
     }
 
     @Override

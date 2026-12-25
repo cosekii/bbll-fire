@@ -740,6 +740,20 @@ public final class PlaybackCoordinator {
         }
     }
 
+    /** The next video's answer can take long or fail, and the old one must not stand in for it. */
+    public void leaveVideo() {
+        PlaybackFragment screen = (PlaybackFragment) this.fragmentReference.get();
+        if (screen != null) screen.stopVideo();
+        this.playInfo = null;
+        this.f12289d0 = 0;
+        this.resumeAnyPart = false;
+    }
+
+    /** Asks for the same video again, within the same collection. */
+    public void reload() {
+        loadVideoDetails(this.d);
+    }
+
     public final void loadVideoDetails() {
         loadVideoDetails(this.video == null ? null : this.video.getUgc_season());
     }
@@ -953,7 +967,7 @@ public final class PlaybackCoordinator {
 
     public void playEpisode(Object entry) {
         if (this.video == null || entry == null) return;
-        this.f12289d0 = 0;
+        leaveVideo();
         if (entry instanceof UgcEpisodeModel) {
             UgcEpisodeModel episode = (UgcEpisodeModel) entry;
             this.video = episode.getArc() == null ? new VideoModel() : episode.getArc();
@@ -998,6 +1012,7 @@ public final class PlaybackCoordinator {
             boolean queueAllowed = manual || continuation == ContinuationPlayEnum.CurrentList.getOrder();
             boolean recommendAllowed = manual || continuation == ContinuationPlayEnum.Recommend.getOrder();
             if (queueAllowed && this.f12273Q != null && !this.f12273Q.isEmpty() && this.f12282Z) {
+                leaveVideo();
                 this.video = (VideoModel) this.f12273Q.get(0);
                 loadVideoDetails();
                 PlaybackFragment player = (PlaybackFragment) this.fragmentReference.get();
@@ -1008,6 +1023,7 @@ public final class PlaybackCoordinator {
                 return;
             }
             if (recommendAllowed && this.f12272P != null && !this.f12272P.isEmpty() && this.f12282Z) {
+                leaveVideo();
                 this.video = (VideoModel) this.f12272P.get(0);
                 loadVideoDetails();
                 PlaybackFragment player = (PlaybackFragment) this.fragmentReference.get();

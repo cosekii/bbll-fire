@@ -499,6 +499,11 @@ public class MyPlayerView extends FrameLayout {
             if (event.getAction() == KeyEvent.ACTION_DOWN) controller.focusButtonByKeyDown(event);
             return true;
         }
+        if ((player == null || player.getMediaItemCount() == 0) && down
+                && (key == KeyEvent.KEYCODE_MEDIA_PLAY || key == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)) {
+            controller.dispatchPlayPause(player);
+            return true;
+        }
         if (dispatchMediaKeyEvent(event)) return true;
         return super.dispatchKeyEvent(event);
     }

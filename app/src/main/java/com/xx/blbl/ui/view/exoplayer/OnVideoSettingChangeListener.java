@@ -13,6 +13,9 @@ public interface OnVideoSettingChangeListener {
 
     void onNext();
 
+    /** Play was pressed while there is no video. */
+    void onPlay();
+
     void onPlaySpeedChange(float f7);
 
     void onPrevious();

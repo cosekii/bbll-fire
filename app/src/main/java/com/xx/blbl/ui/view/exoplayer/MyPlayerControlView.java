@@ -239,7 +239,10 @@ public class MyPlayerControlView extends PlayerControlView {
     }
 
     public void dispatchPlayPause(Player player) {
-        if (player == null) return;
+        if (player == null || player.getMediaItemCount() == 0) {
+            if (videoSettings != null) videoSettings.onPlay();
+            return;
+        }
         androidx.media3.common.util.Util.handlePlayPauseButtonAction(player);
         updatePlayPauseButton();
     }
