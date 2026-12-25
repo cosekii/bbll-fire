@@ -16,9 +16,11 @@ private const val GROUP = "239.255.255.250"
 private const val SSDP_PORT = 1900
 
 /** Lets phones find the receiver at [port] with SSDP. */
-internal class CastDiscovery(context: Context, private val uuid: String, private val port: Int) {
-    private val wifi =
-        context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager?
+internal class CastDiscovery(
+    private val context: Context,
+    private val uuid: String,
+    private val port: Int
+) {
     private val targets =
         listOf("upnp:rootdevice", uuid, DEVICE) + SERVICES.keys.map { "$SERVICE$it:1" }
     private var socket: MulticastSocket? = null
@@ -54,6 +56,9 @@ internal class CastDiscovery(context: Context, private val uuid: String, private
     @Synchronized
     private fun join(): MulticastSocket? {
         if (closed) return null
+        // Fails on Android 5 and 6 without a Wi-Fi service, so not before run() can catch it.
+        val wifi =
+            context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager?
         lock = wifi?.createMulticastLock(TAG)?.apply {
             setReferenceCounted(false)
             acquire()

@@ -6,7 +6,9 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
+import androidx.core.content.edit
 import com.xx.blbl.AppController
+import java.io.Closeable
 import java.io.DataInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -93,7 +95,7 @@ class CastReceiver private constructor(private val context: Context, private val
 
     private val name = deviceName(context)
     private val uuid = preferences.getString("castUuid", "").orEmpty().ifEmpty {
-        UUID.randomUUID().toString().also { preferences.edit().putString("castUuid", it).apply() }
+        UUID.randomUUID().toString().also { preferences.edit { putString("castUuid", it) } }
     }
     private val control = CastControl(context, player)
     private val clients = ThreadPoolExecutor(0, 8, 30, TimeUnit.SECONDS, SynchronousQueue())
@@ -128,9 +130,17 @@ class CastReceiver private constructor(private val context: Context, private val
     }
 
     fun close() {
-        server.close()
+        closeQuietly(server)
         clients.shutdown()
         discovery?.close()
+    }
+
+    private fun closeQuietly(resource: Closeable) {
+        try {
+            resource.close()
+        } catch (ignored: IOException) {
+            Log.d(TAG, "Not closed", ignored)
+        }
     }
 
     private fun accept() {
@@ -143,7 +153,7 @@ class CastReceiver private constructor(private val context: Context, private val
             try {
                 clients.execute { serve(client) }
             } catch (busy: RejectedExecutionException) {
-                client.close()
+                closeQuietly(client)
             }
         }
     }

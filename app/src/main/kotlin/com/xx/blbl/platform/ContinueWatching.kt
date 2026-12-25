@@ -1,5 +1,6 @@
 package com.xx.blbl.platform
 
+import androidx.core.content.edit
 import com.xx.blbl.AppController
 import com.xx.blbl.model.user.OwnerModel
 import com.xx.blbl.model.video.VideoModel
@@ -23,9 +24,9 @@ object ContinueWatching {
     fun save(video: VideoModel?, positionMs: Long, durationMs: Long) {
         if (video?.playable() != true || positionMs < MIN_PROGRESS_MS) return
         if (durationMs <= 0 || positionMs < durationMs - 5000) {
-            encode(video, positionMs)?.let { saved.edit().putString(key, it).apply() }
+            encode(video, positionMs)?.let { saved.edit { putString(key, it) } }
         } else if (load()?.let { it.aid == video.aid && it.cid == video.cid } == true) {
-            saved.edit().remove(key).apply()
+            saved.edit { remove(key) }
         }
     }
 

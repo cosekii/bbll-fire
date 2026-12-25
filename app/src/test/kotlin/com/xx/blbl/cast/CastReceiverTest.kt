@@ -1,6 +1,7 @@
 package com.xx.blbl.cast
 
 import android.app.Instrumentation
+import android.content.ContextWrapper
 import android.media.AudioManager
 import android.os.Looper
 import android.provider.Settings
@@ -360,6 +361,21 @@ class CastReceiverTest : AppTest() {
         }
         second.close()
         assertTrue(runCatching { Socket("127.0.0.1", port(second)) }.isFailure)
+    }
+
+    @Test
+    fun startsOnATvWithoutWifi() {
+        preferences.edit().putBoolean(CastReceiver.ENABLED, true).commit()
+        // Android 5 and 6 throw this when the system has no Wi-Fi service.
+        val wired = object : ContextWrapper(app) {
+            override fun getApplicationContext() = this
+
+            override fun getSystemService(name: String): Any? {
+                if (name == WIFI_SERVICE) throw NullPointerException()
+                return super.getSystemService(name)
+            }
+        }
+        checkNotNull(CastReceiver.start(wired, player)).close()
     }
 
     @Test

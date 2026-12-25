@@ -1,5 +1,6 @@
 package com.xx.blbl.platform
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.os.Handler
@@ -50,6 +51,7 @@ class CellStash private constructor(private val activity: Activity) {
     }
 
     companion object {
+        @SuppressLint("StaticFieldLeak") // stop() clears it with its activity.
         private var current: CellStash? = null
 
         /** Call once the activity has its theme; main thread only, like the other two. */

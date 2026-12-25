@@ -1,6 +1,7 @@
 package com.xx.blbl.platform
 
 import android.content.Context
+import androidx.core.content.edit
 import com.franmontiel.persistentcookiejar.PersistentCookieJar
 import com.franmontiel.persistentcookiejar.cache.SetCookieCache
 import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor
@@ -36,7 +37,7 @@ class AndroidNetworkEnvironment(context: Context) : NetworkEnvironment {
             "$chrome.0.0.0 Safari/537.36 Edg/$chrome.0.0.0",
             "$chrome.0.0.0 Safari/537.36"
         ).random()
-        preferences.edit().putString("currentUA", agent).apply()
+        preferences.edit { putString("currentUA", agent) }
         return agent
     }
 

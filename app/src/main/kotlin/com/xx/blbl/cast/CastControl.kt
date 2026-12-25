@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.util.Xml
+import androidx.core.text.htmlEncode
 import java.util.Locale
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
@@ -51,11 +52,11 @@ internal class CastControl(context: Context, private val player: CastReceiver.Pl
     fun answer(service: String, name: String, body: String): Answer {
         Log.i(TAG, "Action $name")
         val result = perform(name, fields(body))
-        val action = escape(name)
+        val action = name.htmlEncode()
         val content = if (result == null) {
             REFUSED
         } else {
-            "<u:${action}Response xmlns:u=\"${escape(service)}\">$result</u:${action}Response>"
+            "<u:${action}Response xmlns:u=\"${service.htmlEncode()}\">$result</u:${action}Response>"
         }
         val text = "<?xml version=\"1.0\" encoding=\"utf-8\"?>" +
             "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"" +
@@ -96,8 +97,8 @@ internal class CastControl(context: Context, private val player: CastReceiver.Pl
             val status = status()
             val position = time(status.positionMs)
             "<Track>1</Track><TrackDuration>${time(status.durationMs)}</TrackDuration>" +
-                "<TrackMetaData>${escape(metadata)}</TrackMetaData>" +
-                "<TrackURI>${escape(uri)}</TrackURI>" +
+                "<TrackMetaData>${metadata.htmlEncode()}</TrackMetaData>" +
+                "<TrackURI>${uri.htmlEncode()}</TrackURI>" +
                 "<RelTime>$position</RelTime><AbsTime>$position</AbsTime>" +
                 "<RelCount>2147483647</RelCount><AbsCount>2147483647</AbsCount>"
         }
@@ -105,8 +106,8 @@ internal class CastControl(context: Context, private val player: CastReceiver.Pl
         "GetMediaInfo" ->
             "<NrTracks>1</NrTracks>" +
                 "<MediaDuration>${time(status().durationMs)}</MediaDuration>" +
-                "<CurrentURI>${escape(uri)}</CurrentURI>" +
-                "<CurrentURIMetaData>${escape(metadata)}</CurrentURIMetaData>" +
+                "<CurrentURI>${uri.htmlEncode()}</CurrentURI>" +
+                "<CurrentURIMetaData>${metadata.htmlEncode()}</CurrentURIMetaData>" +
                 "<NextURI></NextURI><NextURIMetaData></NextURIMetaData>" +
                 "<PlayMedium>NETWORK</PlayMedium><RecordMedium>NOT_IMPLEMENTED</RecordMedium>" +
                 "<WriteStatus>NOT_IMPLEMENTED</WriteStatus>"

@@ -1,5 +1,6 @@
 package com.xx.blbl.state
 
+import androidx.core.content.edit
 import com.xx.blbl.AppController
 import com.xx.blbl.platform.CacheFacade
 import java.io.File
@@ -52,14 +53,14 @@ class AppState {
         coinBalance = 0f
         signedIn = false
         premiumMember = false
-        preferences.edit()
-            .putLong("user_mid", 0)
-            .putString("nickname", "")
-            .putString("avatar", "")
-            .putInt("user_level", 0)
-            .putString("user_vip", "")
-            .remove("cookies")
-            .apply()
+        preferences.edit {
+            putLong("user_mid", 0)
+            putString("nickname", "")
+            putString("avatar", "")
+            putInt("user_level", 0)
+            putString("user_vip", "")
+            remove("cookies")
+        }
         AppController.clearCookies()
     }
 }

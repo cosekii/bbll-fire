@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.provider.Settings
+import androidx.core.content.edit
 import com.xx.blbl.R
 import kotlin.math.roundToInt
 
@@ -48,7 +49,7 @@ object Look {
         val prefs = prefs(context)
         // Sticks with 1 GB start without the blurred background; 外观设置 can turn it on.
         if (BACKGROUND !in prefs && memory(context) < 1300L shl 20) {
-            prefs.edit().putInt(BACKGROUND, NO_ARTWORK).apply()
+            prefs.edit { putInt(BACKGROUND, NO_ARTWORK) }
         }
         background = prefs.getInt(BACKGROUND, 0)
         focus = prefs.getInt(FOCUS, SHADOW)

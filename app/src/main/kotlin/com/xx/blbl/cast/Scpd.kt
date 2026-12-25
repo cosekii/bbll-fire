@@ -1,6 +1,6 @@
 package com.xx.blbl.cast
 
-import android.text.TextUtils
+import androidx.core.text.htmlEncode
 
 internal const val DEVICE = "urn:schemas-upnp-org:device:MediaRenderer:1"
 internal const val SERVICE = "urn:schemas-upnp-org:service:"
@@ -36,8 +36,6 @@ internal val SERVICES = mapOf(
     )
 )
 
-internal fun escape(text: String): String = TextUtils.htmlEncode(text)
-
 /** The UPnP descriptions of the TV and its services. */
 internal object Scpd {
     fun device(name: String, uuid: String): String {
@@ -48,7 +46,7 @@ internal object Scpd {
                 "</service>"
         }
         return "$XML<root xmlns=\"urn:schemas-upnp-org:device-1-0\">$VERSION<device>" +
-            "<deviceType>$DEVICE</deviceType><friendlyName>${escape(name)}</friendlyName>" +
+            "<deviceType>$DEVICE</deviceType><friendlyName>${name.htmlEncode()}</friendlyName>" +
             "<manufacturer>cosekii</manufacturer><modelName>BBLL Fire</modelName>" +
             "<UDN>uuid:$uuid</UDN><dlna:X_DLNADOC xmlns:dlna=\"urn:schemas-dlna-org:device-1-0\">" +
             "DMR-1.50</dlna:X_DLNADOC><serviceList>$services</serviceList></device></root>"
