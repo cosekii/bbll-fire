@@ -71,6 +71,14 @@ def position(base):
     return seconds(value(call(base, "GetPositionInfo"), "RelTime"))
 
 
+def advances(base):
+    """PLAYING alone is no proof: a TV whose audio output hangs says so and stands still."""
+    start = position(base)
+    time.sleep(5)
+    now = position(base)
+    check("position moves", now - start >= 3, f"{start} s, then {now} s after 5 s")
+
+
 def wait(base, wanted, limit=20):
     end = time.time() + limit
     while time.time() < end:
@@ -177,6 +185,7 @@ wait(base, "PLAYING")
 check("cast plays", 25 <= position(base) <= 45, f"at {position(base)} s, {time.time() - started:.1f} s")
 length = seconds(value(call(base, "GetPositionInfo"), "TrackDuration"))
 check("duration", length > 0, f"{length} s")
+advances(base)
 call(base, "Pause"); wait(base, "PAUSED_PLAYBACK"); check("pause", True)
 call(base, "Seek", Unit="REL_TIME", Target="00:01:30"); time.sleep(1)
 check("seek", 88 <= position(base) <= 95, f"at {position(base)} s")

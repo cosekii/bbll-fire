@@ -8,21 +8,17 @@ import android.util.AttributeSet;
 import android.view.View;
 
 import com.xx.blbl.network.PlaybackLog;
+import com.xx.blbl.platform.PublicHttp;
 
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.zip.Inflater;
-import java.util.zip.InflaterInputStream;
 
 /**
  * Danmaku density over the progress bar. Bilibili's own curve (bvc.bilivideo.com/pbp/data) answers
  * 404 since at least December 2026.
  */
 public final class HeatBarView extends View {
-    private static final int BUCKETS = 100, MIN_COMMENTS = 50, MAX_XML = 8 << 20;
+    private static final int BUCKETS = 100, MIN_COMMENTS = 50;
     private static final Pattern COMMENT = Pattern.compile("<d p=\"([0-9.]+),");
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -55,28 +51,11 @@ public final class HeatBarView extends View {
 
     /** Seconds of every comment in the public pool; blocks on the network. Null when unavailable. */
     public static float[] load(long cid) {
-        HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection)
-                    new URL("https://api.bilibili.com/x/v1/dm/list.so?oid=" + cid).openConnection();
-            connection.setConnectTimeout(8000);
-            connection.setReadTimeout(8000);
-            connection.setRequestProperty("Referer", "https://www.bilibili.com/");
-            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
-            // The server sends raw deflate whatever the client accepts.
-            InputStream body = connection.getInputStream();
-            if ("deflate".equalsIgnoreCase(connection.getContentEncoding()))
-                body = new InflaterInputStream(body, new Inflater(true));
-            java.io.ByteArrayOutputStream xml = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[16384];
-            for (int count; (count = body.read(buffer)) > 0 && xml.size() < MAX_XML; )
-                xml.write(buffer, 0, count);
-            return times(xml.toString("UTF-8"));
+            return times(PublicHttp.get("https://api.bilibili.com/x/v1/dm/list.so?oid=" + cid));
         } catch (java.io.IOException error) {
             PlaybackLog.print("heat bar unavailable: " + error);
             return null;
-        } finally {
-            if (connection != null) connection.disconnect();
         }
     }
 

@@ -2,17 +2,13 @@ package com.xx.blbl.ui.view.exoplayer;
 
 import android.view.View;
 
-import com.xx.blbl.R;
 
-import java.util.IdentityHashMap;
-import java.util.Map;
 
-/** App information-only seeking mode composed with Media3's published controller animations. */
+/** Hide timeout and visibility, on top of Media3's published controller animations. */
 public final class MyPlayerControlViewLayoutManager {
     private final MyPlayerControlView controls;
     private int savedTimeout;
     private boolean timeoutSuspended;
-    private final Map<View, Integer> seekVisibility = new IdentityHashMap<>();
 
     public MyPlayerControlViewLayoutManager(MyPlayerControlView controls) {
         this.controls = controls;
@@ -64,24 +60,5 @@ public final class MyPlayerControlViewLayoutManager {
             controls.setShowTimeoutMs(savedTimeout);
         }
         if (controls.isVisible()) controls.show();
-    }
-
-    public void hideInfoOnlyLeftTimeBar() {
-        removeHideCallbacks();
-        for (int id : new int[] {R.id.view_title, R.id.view_bottom_controller}) {
-            View view = controls.findViewById(id);
-            if (view != null) {
-                if (!seekVisibility.containsKey(view))
-                    seekVisibility.put(view, view.getVisibility());
-                view.setVisibility(View.INVISIBLE);
-            }
-        }
-    }
-
-    public void showInfoAfterEndFF() {
-        for (Map.Entry<View, Integer> entry : seekVisibility.entrySet())
-            entry.getKey().setVisibility(entry.getValue());
-        seekVisibility.clear();
-        resetHideCallbacks();
     }
 }

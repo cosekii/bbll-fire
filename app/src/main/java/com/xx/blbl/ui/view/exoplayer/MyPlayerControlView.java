@@ -105,6 +105,11 @@ public class MyPlayerControlView extends PlayerControlView {
         textTitle = findViewById(R.id.text_title);
         textSubTitle = findViewById(R.id.text_sub_title);
         timeBar = findViewById(R.id.exo_progress);
+        SeekPreviewView preview = findViewById(R.id.seek_preview);
+        preview.attach(timeBar, findViewById(R.id.view_title), findViewById(R.id.exo_time));
+        super.addVisibilityListener(visibility -> {
+            if (visibility == VISIBLE) preview.prepare();
+        });
         appLayoutManager = new MyPlayerControlViewLayoutManager(this);
         bind(R.id.button_play, view -> dispatchPlayPause(getPlayer()));
         bind(

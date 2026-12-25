@@ -405,6 +405,10 @@ public class MyPlayerView extends FrameLayout {
         return player;
     }
 
+    public void loadSeekPreview(long aid, long cid) {
+        ((SeekPreviewView) controller.findViewById(R.id.seek_preview)).load(aid, cid);
+    }
+
     /** Null hides the curve. */
     public void setHeat(float[] seconds, long durationMs) {
         ((HeatBarView) controller.findViewById(R.id.heat_bar))

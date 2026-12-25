@@ -64,6 +64,7 @@ import com.xx.blbl.ui.screen.ScreenEvents;
 import com.xx.blbl.ui.view.exoplayer.*;
 import com.xx.blbl.ui.view.exoplayer.DebugTextViewHelper;
 import com.xx.blbl.ui.settings.ExtraSettings;
+import com.xx.blbl.platform.Look;
 import com.xx.blbl.ui.view.exoplayer.HeatBarView;
 import com.xx.blbl.ui.view.exoplayer.MyPlayerView;
 import com.xx.blbl.ui.view.exoplayer.OnPlayerSettingChange;
@@ -669,7 +670,10 @@ public final class PlaybackFragment extends Fragment
                         && !TextUtils.isEmpty(video.getOwner().getMid()));
         state.f12277U = 1;
         state.f12315y0 = false;
-        if (video != null) loadHeat(video.getCid());
+        if (video != null) {
+            loadHeat(video.getCid());
+            this.playerView.loadSeekPreview(video.getAid(), video.getCid());
+        }
         if (video != null)
             state.network()
                     .getVideoCommentWbi(
@@ -1072,6 +1076,8 @@ public final class PlaybackFragment extends Fragment
         if (f9701t0 != null)
             f9701t0.setVisibility(
                     show || ExtraSettings.enabled(ExtraSettings.CLOCK) ? View.VISIBLE : View.GONE);
+        // Subtitles sit where the controls open.
+        if (E0 != null) E0.setTranslationY(show ? -Look.px(300) : 0);
     }
 
     private void loadHeat(long cid) {

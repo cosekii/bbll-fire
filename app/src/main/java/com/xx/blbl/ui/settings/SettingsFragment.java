@@ -740,11 +740,7 @@ public final class SettingsFragment extends BaseScreenFragment implements View.O
     }
 
     public void checkVersion() {
-        new TvSettingsDialog.Builder(requireContext())
-                .setTitle(R.string.check_version)
-                .setMessage("当前版本：" + SettingsSnapshot.version() + "\n新版本发布在 github.com/cosekii/bbll-fire/releases")
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+        UpdateCheck.run(this);
     }
 
     @Override

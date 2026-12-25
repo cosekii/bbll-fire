@@ -84,6 +84,11 @@ public final class ImageLoader {
         return request(https(url) + "@1920w_1080h.webp", false);
     }
 
+    /** A sheet of seek previews at its own size, because its cells are cut out by pixel. */
+    public static GlideUrl sheetRequest(String url) {
+        return request(https(url), false);
+    }
+
     public static void loadAvatar(String url, ImageView imageView) {
         loadAvatar(url, imageView, false);
     }

@@ -66,6 +66,10 @@ public final class RoundTimeBar extends DefaultTimeBar {
         super.setDuration(duration);
     }
 
+    long position() {
+        return position;
+    }
+
     public void setSeekSeconds(int seconds) {
         step = seconds * 1000L;
     }
@@ -96,7 +100,7 @@ public final class RoundTimeBar extends DefaultTimeBar {
                 Math.max(knob, Math.min(played, getWidth() - knob)), middle, knob, paint);
     }
 
-    private float x(long at) {
+    float x(long at) {
         return duration <= 0 ? 0 : getWidth() * Math.max(0f, Math.min(1f, at / (float) duration));
     }
 
