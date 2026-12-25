@@ -9,6 +9,7 @@ import com.xx.blbl.R;
 import com.xx.blbl.model.live.LiveRoomModule;
 import com.xx.blbl.model.live.LiveRoomWrapper;
 import com.xx.blbl.network.response.LiveListWrapper;
+import com.xx.blbl.platform.RecyclerFocus;
 import com.xx.blbl.platform.UiSupport;
 import com.xx.blbl.ui.holder.LiveRoomLaneViewHolder;
 
@@ -27,8 +28,11 @@ public final class LiveLaneAdapter extends RecyclerView.Adapter<LiveRoomLaneView
     }
 
     private final List<Row> rows = new ArrayList<>();
+    private RecyclerView list;
 
     public void show(LiveListWrapper data) {
+        // The focused card is about to go, and the focus would fall to the search button.
+        boolean focused = list != null && list.hasFocus();
         rows.clear();
         add(null, true, data.getRecommend_room_list());
         if (data.getRoom_list() != null)
@@ -37,6 +41,17 @@ public final class LiveLaneAdapter extends RecyclerView.Adapter<LiveRoomLaneView
                 add(module == null ? null : module.getTitle(), false, lane.getList());
             }
         notifyDataSetChanged();
+        if (focused) RecyclerFocus.request(list, 0);
+    }
+
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView view) {
+        list = view;
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView view) {
+        list = null;
     }
 
     private void add(String title, boolean hot, List<?> rooms) {

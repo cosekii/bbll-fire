@@ -1299,8 +1299,12 @@ public final class PlaybackFragment extends Fragment
         title.setText(state.d == null ? state.video.getTitle() : state.d.getTitle());
         RecyclerView recycler = dialog.findViewById(R.id.recyclerView);
         ((View) recycler.getParent()).setClipToOutline(true);
-        recycler.setLayoutManager(
-                new GridLayoutManager(requireContext(), groups.size() > 1 ? 1 : 2));
+        // A few parts fit one below the other, with the whole width for their titles.
+        boolean oneColumn = groups.size() > 1 || groups.values().iterator().next().size() <= 5;
+        recycler.setLayoutManager(new GridLayoutManager(requireContext(), oneColumn ? 1 : 2));
+        // The height must not change with the group under the focus.
+        if (groups.size() > 1)
+            ((View) recycler.getParent()).setMinimumHeight(com.xx.blbl.platform.Look.px(615));
         resumeAfterDialog(dialog, resume);
         dialog.show();
 

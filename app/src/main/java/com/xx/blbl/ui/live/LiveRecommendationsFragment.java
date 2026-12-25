@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.live;
 
+import android.graphics.Rect;
 import android.view.View;
 
 import androidx.recyclerview.widget.*;
@@ -29,7 +30,16 @@ public final class LiveRecommendationsFragment extends BaseScreenFragment {
     public void bindScreen(View view) {
         f12100G0 = view.findViewById(R.id.recyclerView);
         f12100G0.setPadding(0, 0, 0, f12100G0.getPaddingBottom());
-        f12100G0.setLayoutManager(new LinearLayoutManager(view.getContext()));
+        f12100G0.setLayoutManager(
+                new LinearLayoutManager(view.getContext()) {
+                    @Override
+                    public boolean requestChildRectangleOnScreen(
+                            RecyclerView parent, View row, Rect rect, boolean now, boolean focused) {
+                        // From the top of the row, or its title stays outside on the way up.
+                        rect.top = 0;
+                        return super.requestChildRectangleOnScreen(parent, row, rect, now, focused);
+                    }
+                });
         f12101H0 = new LiveLaneAdapter();
         f12100G0.setAdapter(f12101H0);
         f12100G0.setItemAnimator(null);

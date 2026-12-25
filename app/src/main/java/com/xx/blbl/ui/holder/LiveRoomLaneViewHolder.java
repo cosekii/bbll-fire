@@ -21,6 +21,9 @@ public final class LiveRoomLaneViewHolder extends ViewHolder {
     public LiveRoomLaneViewHolder(View view) {
         super(view);
         this.f14520a = (AppCompatTextView) view.findViewById(R.id.top_title);
+        // Unlike a series lane, there is nothing to open.
+        this.f14520a.setFocusable(false);
+        this.f14520a.setClickable(false);
         RecyclerView recyclerView = (RecyclerView) view.findViewById(R.id.recyclerView);
         this.f14521b = recyclerView;
         CatalogAdapter aVar = new CatalogAdapter(2);
