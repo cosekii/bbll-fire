@@ -1,0 +1,119 @@
+package com.xx.blbl.ui.user
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.xx.blbl.AppController
+import com.xx.blbl.R
+import com.xx.blbl.model.user.CheckRelationModel
+import com.xx.blbl.model.user.UserSpaceInfo
+import com.xx.blbl.network.NetResultCallback
+import com.xx.blbl.network.response.BaseBaseResponse
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.platform.ImageLoader
+import com.xx.blbl.platform.Look
+import com.xx.blbl.platform.RequestMessages
+import com.xx.blbl.platform.UiSupport
+
+private const val FOLLOWED = 2
+private const val FRIENDS = 6
+
+/** Who a user is, and the button that follows them. */
+class UserHeader(
+    parent: ViewGroup,
+    private val user: String,
+    name: String?,
+    avatar: String?,
+    focused: (View) -> Unit
+) : RecyclerView.ViewHolder(
+    LayoutInflater.from(parent.context).inflate(R.layout.cell_user_space_top, parent, false)
+) {
+    private val context = itemView.context
+    private val picture: ImageView = itemView.findViewById(R.id.image_avatar)
+    private val title: TextView = itemView.findViewById(R.id.text_title)
+    private val sign: TextView = itemView.findViewById(R.id.text_subtitle)
+    private val follow: Button = itemView.findViewById(R.id.button_follow)
+
+    /** Null until the server has told. */
+    private var follows: Boolean? = null
+
+    init {
+        // The header reaches past the side padding of the list.
+        itemView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            leftMargin = -Look.px(60)
+            rightMargin = -Look.px(60)
+        }
+        title.text = name
+        if (!avatar.isNullOrEmpty()) ImageLoader.loadAvatar(avatar, picture)
+        follow.setOnClickListener { follows?.let { change(!it) } }
+        follow.setOnFocusChangeListener { view, hasFocus -> if (hasFocus) focused(view) }
+    }
+
+    fun load() {
+        val network = AppController.network()
+        network.checkUserRelation(
+            user,
+            answer { it: BaseResponse<CheckRelationModel>? -> showRelation(it?.data?.attribute) }
+        )
+        network.getUserSpace(
+            user,
+            answer { it: BaseResponse<UserSpaceInfo>? -> it?.data?.let(::show) }
+        )
+    }
+
+    private fun show(info: UserSpaceInfo) {
+        info.face?.ifEmpty { null }?.let { ImageLoader.loadAvatar(it, picture) }
+        info.top_photo?.ifEmpty { null }?.let {
+            Glide.with(context.applicationContext).load(it)
+                .into(itemView.findViewById(R.id.image_top))
+        }
+        info.name?.ifEmpty { null }?.let(title::setText)
+        info.sign?.ifEmpty { null }?.let {
+            sign.text = it
+            sign.isVisible = true
+        }
+    }
+
+    private fun showRelation(relation: Int?) {
+        val followed = relation == FOLLOWED || relation == FRIENDS
+        follows = followed
+        follow.setText(
+            when (relation) {
+                FRIENDS -> R.string.follow_as_friend
+                FOLLOWED -> R.string.followed
+                else -> R.string.follow
+            }
+        )
+        follow.setBackgroundResource(
+            if (followed) R.drawable.button_common_2 else R.drawable.button_common
+        )
+    }
+
+    private fun change(follow: Boolean) = AppController.network().userRelationModify(
+        user,
+        if (follow) 1 else 2,
+        answer({ say(RequestMessages.error(context, it)) }) { result: BaseBaseResponse? ->
+            if (result?.code == 0) {
+                showRelation(if (follow) FOLLOWED else 0)
+            } else {
+                say(RequestMessages.text(context, result?.message))
+            }
+        }
+    )
+
+    private fun say(message: String) = UiSupport.toast(context, message)
+
+    private fun <T> answer(failed: (Throwable?) -> Unit = {}, shown: (T?) -> Unit) =
+        object : NetResultCallback<T> {
+            override fun onResponse(value: T?) = shown(value)
+
+            override fun onFailure(error: Throwable?) = failed(error)
+        }
+}

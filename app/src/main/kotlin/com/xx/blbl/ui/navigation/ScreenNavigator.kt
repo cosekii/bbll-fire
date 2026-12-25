@@ -5,6 +5,8 @@ import android.content.ContextWrapper
 import android.os.Bundle
 import androidx.core.os.bundleOf
 import com.xx.blbl.AppController
+import com.xx.blbl.model.favorite.FavoriteFolderModel
+import com.xx.blbl.model.live.LiveAreaCategory
 import com.xx.blbl.model.video.HistoryVideoModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.platform.VideoModelMapper
@@ -117,6 +119,22 @@ object ScreenNavigator {
     fun openSeriesIndex(context: Context?, type: Int) {
         activity(context)
             ?.open("catalog.SeriesBrowserFragment", "allSeries", bundleOf("seasonType" to type))
+    }
+
+    fun openLiveArea(context: Context?, area: LiveAreaCategory) {
+        val arguments = bundleOf(
+            "areaId" to area.run { if (area_v2_id != 0L) area_v2_id else id },
+            "areaParentId" to area.run {
+                if (area_v2_parent_id != 0L) area_v2_parent_id else parent_id
+            },
+            "title" to area.name.orEmpty().ifEmpty { area.title }
+        )
+        activity(context)?.open("live.LiveAreaFragment", "liveCategoryDetail", arguments)
+    }
+
+    fun openFavorites(context: Context?, folder: FavoriteFolderModel) {
+        val arguments = bundleOf("id" to folder.id, "title" to folder.title)
+        activity(context)?.open("user.FavoriteFolderFragment", "favoriteDetail", arguments)
     }
 
     @JvmStatic

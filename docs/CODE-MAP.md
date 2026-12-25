@@ -81,11 +81,11 @@ git ls-files '*/PlaybackCoordinator.*'
 | 页面跳转 | `ScreenNavigator`、`ContentClickRouter`、`CatalogClickRouter` |
 | 首页：推荐、热门、番剧影视 | `HomeFragment`、`RecommendedVideosFragment`、`PopularVideosFragment`、`SeriesLanesFragment` |
 | 动态 | `DynamicFragment` |
-| 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveAreaFragment` |
+| 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveCategoriesFragment`、`LiveAreaFragment`，测试在 `LivePagesTest` |
 | 分区、排行榜 | `CategoryFragment`、`RankingFragment` |
 | 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment` |
 | 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog` |
-| 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment` |
+| 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment`，测试在 `LibraryTest`、`PeopleTest` |
 | 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment` |
 | 设置 | `SettingsFragment`、`AppearanceSettings`、`ExtraSettings`、`PreferenceChoiceHandler` |

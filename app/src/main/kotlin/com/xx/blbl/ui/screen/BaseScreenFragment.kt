@@ -56,7 +56,8 @@ abstract class BaseScreenFragment :
 
     open fun reloadContent() = Unit
 
-    open fun cacheKey() = "${javaClass.simpleName}Cache"
+    /** Where the list is kept for the next start; null for a page that keeps nothing. */
+    open fun cacheKey(): String? = null
 
     open fun renderCachedData(value: Any) = Unit
 
@@ -73,13 +74,13 @@ abstract class BaseScreenFragment :
     }
 
     fun cacheData(value: Serializable) {
-        val key = cacheKey()
+        val key = cacheKey() ?: return
         runIo { applicationState().cache.b(key, value) }
     }
 
     fun loadCachedData() {
         if (cacheLoaded) return
-        val key = cacheKey()
+        val key = cacheKey() ?: return
         val generation = viewGeneration
         runIo {
             val cached = applicationState().cache.a(key)

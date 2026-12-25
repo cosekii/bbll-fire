@@ -13,6 +13,8 @@ import com.xx.blbl.R
 import com.xx.blbl.model.live.LiveAreaCategoryParent
 import com.xx.blbl.model.live.LiveRoomItem
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.ApiFailure
+import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.LiveCategoryDetailListWrapper
 import com.xx.blbl.network.response.LiveListWrapper
@@ -32,7 +34,7 @@ private const val LANES = "getLiveList"
 private const val ROOMS = "getLiveCategoryDetailList"
 
 /** The pages of live rooms. */
-class LiveTest : ListTest() {
+class LivePagesTest : ListTest() {
     private val opened: Fragment get() = activity.supportFragmentManager.fragments.last()
 
     private fun rooms(ids: Iterable<Int>) = ids.map {
@@ -84,10 +86,13 @@ class LiveTest : ListTest() {
         idle()
         assertEquals("choosing the open tab loads it again", sent + 1, asked(LANES).size)
 
-        page.reloadContent()
-        fail(AREAS, IOException())
-        idle()
-        assertTrue(page.showsStatus())
+        val refusal = ApiFailure.fromResponse(json<BaseBaseResponse>("""{"code":-502}"""))
+        for (error in listOf(IOException(), checkNotNull(refusal))) {
+            page.reloadContent()
+            fail(AREAS, error)
+            idle()
+            assertTrue(page.showsStatus())
+        }
         page.reloadContent()
         answer(AREAS, json<BaseResponse<List<LiveAreaCategoryParent>>>("{}"))
         idle()

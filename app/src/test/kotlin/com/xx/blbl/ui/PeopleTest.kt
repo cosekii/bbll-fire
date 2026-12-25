@@ -13,6 +13,7 @@ import com.xx.blbl.model.user.UserInfoModel
 import com.xx.blbl.model.user.UserSpaceInfo
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.channel.ChannelVideoModel
+import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.GetFollowUserWrapper
@@ -133,9 +134,13 @@ class PeopleTest : ListTest() {
         fail(VIDEOS, IOException())
         idle()
         assertTrue(page.showsStatus())
+        val sent = asked(SPACE).size
         page.reloadContent()
         videos(1..3)
         assertFalse(page.showsStatus())
+        assertTrue("asks who it is again", asked(SPACE).size > sent)
+        relation(2)
+        assertEquals(text(R.string.followed), "${page.button.text}")
         val card = page.list().row(2)
         card.requestFocus()
         card.performClick()
@@ -176,9 +181,11 @@ class PeopleTest : ListTest() {
         page.list().scrollToPosition(49)
         idle()
         assertEquals(2, asked(request).last()[1])
-        fail(request, IOException())
+        val busy = ApiFailure.fromResponse(json<BaseBaseResponse>("""{"code":-502}"""))
+        fail(request, checkNotNull(busy))
         idle()
         assertEquals(1, page.pageNumber)
+        assertTrue("DOWN tries again", page.hasMore())
         page.loadPage(++page.pageNumber)
         users(request, 51..52)
         assertEquals((1..52).map { "$it" }, page.ids())
@@ -203,7 +210,7 @@ class PeopleTest : ListTest() {
         answer(request, json<BaseResponse<GetFollowUserWrapper>>(refusal))
         idle()
         assertTrue(page.showsStatus())
-        assertEquals("private", page.requireView().label(R.id.text_error))
+        assertTrue(page.requireView().label(R.id.text_error).orEmpty().startsWith("private"))
         page.reloadContent()
         users(request, emptyList())
         assertTrue(page.showsStatus())

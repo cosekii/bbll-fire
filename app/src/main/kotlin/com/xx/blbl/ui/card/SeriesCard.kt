@@ -45,8 +45,9 @@ class SeriesCard(parent: ViewGroup, private val wide: Boolean = false) :
     }
 }
 
-/** Another season of a series, with how far it was watched. */
-class SeasonCard(parent: ViewGroup) : PosterCard<SeriesModel>(parent, R.layout.cell_series) {
+/** A season of a series, with how far it was watched. The default [layout] is for a lane. */
+class SeasonCard(parent: ViewGroup, layout: Int = R.layout.cell_series) :
+    PosterCard<SeriesModel>(parent, layout) {
     override fun bind(item: SeriesModel) {
         ImageLoader.loadPoster(item.cover.orEmpty(), poster)
         title.showText(item.title.orEmpty().ifEmpty { item.season_title })

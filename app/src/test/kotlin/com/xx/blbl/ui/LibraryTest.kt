@@ -3,6 +3,7 @@
 package com.xx.blbl.ui
 
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
@@ -17,6 +18,7 @@ import com.xx.blbl.network.response.FavoriteFolderDetailWrapper
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.network.response.MyFollowingResponseWrapper
 import com.xx.blbl.platform.DisplayFormat
+import com.xx.blbl.ui.auth.QrLoginFragment
 import com.xx.blbl.ui.catalog.SeriesDetailFragment
 import com.xx.blbl.ui.dialog.AccountDialog
 import com.xx.blbl.ui.playback.PlaybackFragment
@@ -224,7 +226,9 @@ class LibraryTest : ListTest() {
         followed(21..21)
         assertEquals((1..21).map { "s$it" }, page.names())
         assertFalse(page.hasMore())
-        page.list().row(2).performClick()
+        val card = page.list().row(2)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, card.layoutParams.width)
+        card.performClick()
         idle()
         val series = (opened as SeriesDetailFragment).requireArguments()
         assertEquals("3, s3", "${series.get("seasonId")}, ${series.get("title")}")
@@ -263,6 +267,9 @@ class LibraryTest : ListTest() {
         for (page in listOf(FollowedSeriesFragment(), FavoriteFolderFragment())) {
             show(page)
             assertTrue(page.showsStatus())
+            page.reloadContent()
+            idle()
+            assertTrue(opened is QrLoginFragment)
         }
         assertTrue(asked(SERIES).isEmpty() && asked(FOLDER).isEmpty())
     }

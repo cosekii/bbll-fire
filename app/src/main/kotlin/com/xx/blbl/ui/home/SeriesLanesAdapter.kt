@@ -6,7 +6,6 @@ import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.core.view.isVisible
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.lane.LaneInfoModel
@@ -18,6 +17,7 @@ import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.card.SeriesCard
 import com.xx.blbl.ui.card.TimelineCard
+import com.xx.blbl.ui.card.showGrid
 import com.xx.blbl.ui.navigation.ScreenNavigator
 
 private const val TIMELINE = 1
@@ -77,14 +77,6 @@ class SeriesLanesAdapter : PagedListAdapter() {
     }
 }
 
-private fun RecyclerView.showGrid(columns: Int, cards: CardAdapter<*>) {
-    cards.setHasLoadMoreRow(false)
-    layoutManager = GridLayoutManager(context, columns)
-    adapter = cards
-    itemAnimator = null
-    recycledViewPool.setMaxRecycledViews(0, 12)
-}
-
 /** One line of cards. The heading leads to the index of its kind, if the lane names one. */
 class SeriesRow(parent: ViewGroup, wide: Boolean) :
     Card<LaneInfoModel>(parent, R.layout.cell_lane_scrollable) {
@@ -135,12 +127,6 @@ private class Timeline(parent: ViewGroup) :
         episode.run { ScreenNavigator.openSeries(context, season_id, episode_id, title) }
     }
     private var timeline = emptyList<TimeLineADayModel>()
-    private var waiting = emptyList<SeriesTimeLineModel>()
-    private val addLine = Runnable {
-        cards.appendItems(waiting.take(6))
-        waiting = waiting.drop(6)
-        addLater()
-    }
 
     init {
         list.showGrid(6, cards)
@@ -158,15 +144,7 @@ private class Timeline(parent: ViewGroup) :
         val episodes = (day ?: return).episodes.orEmpty()
         empty.isVisible = episodes.isEmpty()
         list.isVisible = episodes.isNotEmpty()
-        // Two lines at once and the others one line per frame, because every card is laid out.
-        cards.replaceItems(episodes.take(12))
-        waiting = episodes.drop(12)
-        list.removeCallbacks(addLine)
-        addLater()
-    }
-
-    private fun addLater() {
-        if (waiting.isNotEmpty()) list.postDelayed(addLine, 32)
+        cards.showInParts(episodes)
     }
 
     /** The day of this week, which for the days after today has yet to come. */

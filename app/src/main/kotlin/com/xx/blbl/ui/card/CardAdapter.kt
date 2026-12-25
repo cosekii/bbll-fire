@@ -1,10 +1,13 @@
 package com.xx.blbl.ui.card
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.xx.blbl.R
@@ -27,6 +30,24 @@ open class CardAdapter<T>(
 ) : PagedListAdapter() {
     @Suppress("UNCHECKED_CAST")
     private val cards get() = items as List<T>
+
+    private val parts = Handler(Looper.getMainLooper())
+
+    /** Two lines at once and the others one line per frame, because every card is laid out. */
+    fun showInParts(all: List<T>) {
+        parts.removeCallbacksAndMessages(null)
+        replaceItems(all.take(12))
+        showLater(all.drop(12))
+    }
+
+    private fun showLater(rest: List<T>) {
+        if (rest.isEmpty()) return
+        val next = {
+            appendItems(rest.take(6))
+            showLater(rest.drop(6))
+        }
+        parts.postDelayed(next, 32)
+    }
 
     override fun createItemHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val holder = card(parent)
@@ -56,4 +77,13 @@ open class CardAdapter<T>(
         view.scaleX = 1f
         view.scaleY = 1f
     }
+}
+
+/** The cards of one row. */
+internal fun RecyclerView.showGrid(columns: Int, cards: CardAdapter<*>) {
+    cards.setHasLoadMoreRow(false)
+    layoutManager = GridLayoutManager(context, columns)
+    adapter = cards
+    itemAnimator = null
+    recycledViewPool.setMaxRecycledViews(0, 12)
 }

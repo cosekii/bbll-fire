@@ -2,6 +2,7 @@ package com.xx.blbl.ui.screen
 
 import android.view.View
 import androidx.viewpager.widget.ViewPager
+import com.google.android.material.tabs.TabLayout
 import com.xx.blbl.R
 import com.xx.blbl.ui.navigation.TabPagerAdapter
 
@@ -18,6 +19,22 @@ abstract class TabScreenFragment : BaseScreenFragment() {
             it.adapter = adapter
             pager = it
         }
+    }
+
+    /** Names the pages of [pager]. Choosing the open tab again posts [event] with its number. */
+    protected fun showTabs(view: View, pager: ViewPager, event: String) {
+        val tabs: TabLayout = view.findViewById(R.id.tabLayout)
+        tabs.setupWithViewPager(pager)
+        tabs.addOnTabSelectedListener(
+            object : TabLayout.OnTabSelectedListener {
+                override fun onTabSelected(tab: TabLayout.Tab) = Unit
+
+                override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+
+                override fun onTabReselected(tab: TabLayout.Tab) =
+                    ScreenEvents.post(event + tab.position)
+            }
+        )
     }
 
     override fun releaseScreenView() {

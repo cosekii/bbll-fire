@@ -631,61 +631,6 @@
     <issue
         id="WrongConstant"
         message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="            appCompatTextView.setVisibility(8);"
-        errorLine2="                                            ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/LiveRoomLaneViewHolder.java"
-            line="43"
-            column="45"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="            recyclerView.setVisibility(8);"
-        errorLine2="                                       ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/LiveRoomLaneViewHolder.java"
-            line="44"
-            column="40"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="            appCompatTextView.setVisibility(str == null ? 8 : 0);"
-        errorLine2="                                                          ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/LiveRoomLaneViewHolder.java"
-            line="46"
-            column="59"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="            appCompatTextView.setVisibility(str == null ? 8 : 0);"
-        errorLine2="                                                              ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/LiveRoomLaneViewHolder.java"
-            line="46"
-            column="63"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="            recyclerView.setVisibility(0);"
-        errorLine2="                                       ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/LiveRoomLaneViewHolder.java"
-            line="47"
-            column="40"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
         errorLine1="                appCompatTextView.setVisibility(8);"
         errorLine2="                                                ~">
         <location
@@ -1840,33 +1785,11 @@
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="            f9643H0.notifyDataSetChanged();"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/user/FavoriteFoldersFragment.java"
-            line="47"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
         errorLine1="        notifyDataSetChanged();"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/xx/blbl/ui/adapter/LaneItemAdapter.java"
             line="76"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged();"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/adapter/LiveLaneAdapter.java"
-            line="46"
             column="9"/>
     </issue>
 
@@ -1923,17 +1846,6 @@
             file="src/main/java/com/xx/blbl/ui/holder/UgcEpisodesLaneViewHolder.java"
             line="44"
             column="21"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="                                            f9518I0.notifyDataSetChanged();"
-        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/user/UserSpaceFragment.java"
-            line="131"
-            column="45"/>
     </issue>
 
     <issue
