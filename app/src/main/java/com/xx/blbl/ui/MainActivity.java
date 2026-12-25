@@ -178,6 +178,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         if (state == null) {
             playShared(getIntent());
             this.tabBar.post(this.tabBar::focusSelected);
+            startFocusPending = true;
         }
         fragments()
                 .addOnBackStackChangedListener(
@@ -214,12 +215,19 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
 
     private final com.xx.blbl.ui.view.Backdrop backdrop = new com.xx.blbl.ui.view.Backdrop(this);
 
+    private boolean startFocusPending;
+
     /** A dialog takes the window focus. A playing video stays visible behind it. */
     @Override
     public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
         // On boxes with a status bar, a dialog brings it back.
         if (focused) hideSystemBars();
+        // After a touch or an air mouse, leaving touch mode moves the focus to the first button.
+        if (focused && startFocusPending) {
+            startFocusPending = false;
+            tabBar.focusSelected();
+        }
         boolean video = false;
         for (Fragment screen : fragments().getFragments())
             video |= screen instanceof PlaybackFragment && screen.isVisible();
