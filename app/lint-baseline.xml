@@ -3356,17 +3356,6 @@
     <issue
         id="SetTextI18n"
         message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="            ((android.widget.TextView) resumeCard.findViewById(R.id.tv_resume_label)).setText(&quot;继续观看  &quot; + position);"
-        errorLine2="                                                                                              ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/home/HomeFragment.java"
-            line="132"
-            column="95"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
         errorLine1="        help.setText(&quot;手机连同一个 Wi-Fi，扫码后可以打字搜索、投视频、换画质\n&quot; + address);"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location

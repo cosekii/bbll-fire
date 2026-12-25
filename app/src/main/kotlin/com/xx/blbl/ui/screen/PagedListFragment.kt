@@ -12,6 +12,7 @@ import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.BaseBaseResponse
+import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.LongPress
 import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.RequestMessages
@@ -42,6 +43,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     private var requestGeneration = 0
     private var refreshPending = false
     private var firstPageMissing = false
+    private var answered = false
 
     abstract fun createAdapter(): PagedListAdapter
 
@@ -61,6 +63,55 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     }
 
     protected fun isCurrentPageRequest(token: Int) = token == requestGeneration
+
+    /** Asks for a page, and drops the answer when the list was loaded anew in the meantime. */
+    protected fun <T : Any> load(
+        page: Int,
+        request: (NetResultCallback<BaseResponse<T>>) -> Unit,
+        failed: (Throwable?) -> Unit = {},
+        show: (T?) -> Unit
+    ) {
+        val token = beginPageRequest(page)
+        if (page == 1) loadCachedData()
+        loadingPage = true
+
+        fun ifCurrent(action: () -> Unit) {
+            if (!isCurrentPageRequest(token)) return
+            loadingPage = false
+            setLoading(false)
+            action()
+        }
+        val shown = ScreenResult.Action<BaseResponse<T>> { ifCurrent { show(it.data) } }
+        val missed = ScreenResult.Action<Throwable?> { error ->
+            ifCurrent {
+                pageNumber = maxOf(1, page - 1)
+                if (page == 1) firstPageFailed()
+                failed(error)
+            }
+        }
+        request(ScreenResult.bind(this, shown, missed))
+    }
+
+    /** Shows what a page brought; [more] tells whether another one may follow. */
+    protected fun showItems(page: Int, items: List<MODEL>?, more: Boolean) {
+        val adapter = listAdapter ?: return
+        val found = items.orEmpty()
+        if (page > 1) {
+            adapter.appendItems(found)
+        } else {
+            answered = true
+            adapter.replaceItems(found)
+            if (found.isEmpty()) showEmptyState() else cacheData(ArrayList(found))
+        }
+        if (found.isNotEmpty()) showContent()
+        setHasMore(more)
+    }
+
+    /** A slow disk must not replace the answer of the server. */
+    override fun renderCachedData(value: Any) {
+        val adapter = listAdapter ?: return
+        if (value is List<*> && adapter.items.isEmpty() && !answered) adapter.replaceItems(value)
+    }
 
     override fun layoutResource() = R.layout.fragment_base_list
 
@@ -239,6 +290,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     override fun releaseScreenView() {
         requestGeneration++
         refreshPending = false
+        answered = false
         super.releaseScreenView()
         listAdapter?.run {
             cancelPendingUpdates()

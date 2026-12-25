@@ -94,8 +94,9 @@ git ls-files '*/PlaybackCoordinator.*'
 页面的共同部分：
 
 - `BaseScreenFragment` 处理生命周期、加载和错误提示，`PagedListFragment` 处理分页，测试在 `ScreensTest`。
-- `VideoGridAdapter` 和 `ScreenContentAdapter` 显示列表，`ui/holder` 里的类各显示一种卡片。
-- `VideoListUpdates` 在后台计算列表差异，只更新变化的卡片，并保持焦点和滚动位置。
+- `VideosAdapter` 显示视频列表，在后台计算差异，只更新变化的卡片，并保持焦点和滚动位置。测试在 `VideoListsTest`。
+- `CardAdapter` 显示其他列表，`ui/card` 里的类各显示一种卡片。
+- 尚未迁移的页面仍用 `ui/adapter` 和 `ui/holder` 里的 Java 类。
 - `CellStash` 和 `CellPrefill` 提前创建卡片，避免滚动时掉帧。
 - `CoverView` 显示封面和焦点效果，`AmbientBackground` 显示页面背景，`KeyboardView` 是搜索页的键盘。
 - `ui/view` 里控件的测试在 `WidgetsTest` 和 `KeyboardViewTest`，页面跳转的在 `NavigationTest`。
