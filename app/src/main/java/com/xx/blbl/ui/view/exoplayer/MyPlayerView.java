@@ -59,6 +59,8 @@ public class MyPlayerView extends FrameLayout {
     private boolean useController = true, controllerAutoShow;
     private boolean consumeBackKeyUp;
     private CharSequence customErrorMessage;
+    private final View buffering;
+    private boolean waiting;
     private int showBuffering = SHOW_BUFFERING_WHEN_PLAYING;
     private int controllerShowTimeoutMs = MyPlayerControlView.DEFAULT_SHOW_TIMEOUT_MS;
     private View customVideoSurface;
@@ -118,6 +120,7 @@ public class MyPlayerView extends FrameLayout {
         videoView.setFocusable(false);
         videoView.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
         videoView.setShowBuffering(showBuffering);
+        buffering = videoView.findViewById(androidx.media3.ui.R.id.exo_buffering);
         addView(videoView, matchParent());
         danmakuView = new DanmakuView(context);
         danmakuView.setId(R.id.dmk_view);
@@ -616,7 +619,18 @@ public class MyPlayerView extends FrameLayout {
         updateBuffering();
     }
 
+    /** Until the video's address is known there is no player, or one that is done, to show this. */
+    public void showWaiting() {
+        waiting = true;
+        // After the player's own update, which hides it when a video ends.
+        post(() -> {
+            if (waiting) buffering.setVisibility(VISIBLE);
+        });
+    }
+
     public void setCustomErrorMessage(CharSequence message) {
+        waiting = false;
+        if (message != null) buffering.setVisibility(GONE);
         customErrorMessage = message;
         updateErrorMessage();
     }

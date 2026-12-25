@@ -469,7 +469,13 @@ public final class PlaybackCoordinator {
         return this.f12274R.getValue();
     }
 
+    private void showWaiting() {
+        PlaybackFragment screen = (PlaybackFragment) this.fragmentReference.get();
+        if (screen != null) screen.showWaiting();
+    }
+
     public final void loadCurrentMedia() {
+        showWaiting();
         VideoModel videoModel = this.video;
         if (videoModel != null) {
             if (videoModel.getEpid() == 0 && videoModel.getSid() == 0) {
@@ -501,6 +507,7 @@ public final class PlaybackCoordinator {
     private long videoRequestGeneration;
 
     public final void requestVodPlayback() {
+        showWaiting();
         PlaybackFragment player = (PlaybackFragment) this.fragmentReference.get();
         if (this.video == null || player == null || !player.q()) return;
         player.clearPlaybackVerification();
@@ -735,6 +742,7 @@ public final class PlaybackCoordinator {
     }
 
     private void loadVideoDetails(UgcSeriesModel collection) {
+        showWaiting();
         this.d = collection;
         this.f12287c = this.video == null ? null : this.video.getPages();
         this.f12306t0 = false;

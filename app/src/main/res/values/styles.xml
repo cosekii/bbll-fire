@@ -2220,6 +2220,7 @@
         <item name="tvGlass">#21FFFFFF</item>
         <item name="tvGlassStrong">#38FFFFFF</item>
         <item name="tvBase">?backgroundColor</item>
+        <item name="recyclerViewStyle">@style/TvList</item>
         <item name="android:textColorPrimary">@color/textColor</item>
         <item name="android:textColorSecondary">@color/subTextColor</item>
         <item name="android:windowAnimationStyle">@style/WindowAnimationTransition</item>
@@ -2458,6 +2459,7 @@
         <item name="tvGlass">#14000000</item>
         <item name="tvGlassStrong">#29000000</item>
         <item name="tvBase">?backgroundColor</item>
+        <item name="recyclerViewStyle">@style/TvList</item>
         <item name="android:textColorPrimary">@color/textColorLight</item>
         <item name="android:textColorSecondary">@color/subTextColorLight</item>
         <item name="android:windowAnimationStyle">@style/WindowAnimationTransition</item>

@@ -960,6 +960,12 @@ public final class PlaybackFragment extends Fragment
         if (q() && this.playerView != null) this.playerView.setCustomErrorMessage(error);
     }
 
+    /** Not over a video that plays on while another quality loads. */
+    public void showWaiting() {
+        if (this.playerView != null && (this.player == null || !this.player.isPlaying()))
+            this.playerView.showWaiting();
+    }
+
     public void showPlaybackRequestError(String message) {
         if (f9702u0 != null) f9702u0.setVisibility(View.GONE);
         j0(message);

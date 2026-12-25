@@ -13,4 +13,8 @@
  <style name="TvBarItem" parent=""><item name="android:layout_width">wrap_content</item><item name="android:layout_height">match_parent</item><item name="android:gravity">center</item><item name="android:paddingStart">@dimen/px30</item><item name="android:paddingEnd">@dimen/px30</item><item name="android:focusable">true</item><item name="android:clickable">true</item><item name="android:background">@drawable/tv_nav_background</item><item name="android:textSize">@dimen/px29</item><item name="android:textColor">@color/tv_tab</item></style>
  <!-- The bundled font has tall line metrics; extra padding would push text off centre. -->
  <style name="TvText" parent="@android:style/Widget.TextView"><item name="android:includeFontPadding">false</item></style>
+    <!-- From Android 8 the system turns a focused view grey, here a whole page while it loads. -->
+    <style name="TvList">
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
 </resources>
