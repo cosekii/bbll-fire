@@ -7,7 +7,8 @@ from pathlib import Path
 FROZEN = "v0.3.8"
 MAX_LINES = 500
 CODE_MAP = "docs/CODE-MAP.md"
-NOT_CLASSES = {"BLBL", "BBLL", "BBLLDiag", "BBLLPlayback", "AndroidRuntime", "System", "RequestedVideo"}
+NOT_CLASSES = {"BLBL", "BBLL", "BBLLDiag", "BBLLPlayback", "BBLLCast", "AndroidRuntime", "System",
+               "RequestedVideo"}
 BANNED = {
     r"!!": "handle the missing value instead of !!",
     r"\bGlobalScope\b": "use the scope of the video or the screen",

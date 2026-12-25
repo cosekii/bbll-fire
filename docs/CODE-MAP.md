@@ -65,8 +65,10 @@ git ls-files '*/PlaybackCoordinator.*'
 
 | 功能 | 类 | 测试 |
 |---|---|---|
-| 让手机发现电视，接收播放命令 | `CastReceiver`、`Scpd` | |
-| 解析手机发来的视频 | `CastRequest` | `CastPlaybackTest` |
+| 接收手机的请求，提供手机网页 | `CastReceiver` | `CastReceiverTest` |
+| 让手机发现电视 | `CastDiscovery`、`Scpd` | `CastReceiverTest` |
+| 执行手机投屏按钮的命令 | `CastControl` | `CastReceiverTest` |
+| 解析手机发来的视频 | `CastRequest` | `CastRequestTest` |
 | 用命令控制播放页，播放队列 | `CastPlayback` | `CastPlaybackTest` |
 
 `tools/check_cast.py` 模拟手机，对正在运行的应用检查整个投屏流程。
@@ -97,6 +99,8 @@ git ls-files '*/PlaybackCoordinator.*'
 - `CellStash` 和 `CellPrefill` 提前创建卡片，避免滚动时掉帧。
 - `CoverView` 显示封面和焦点效果，`AmbientBackground` 显示页面背景。
 - `Look` 保存外观设置，`TvMotion` 提供焦点动画，`RecyclerFocus` 移动列表焦点。
+- `CellStash`、`TvMotion`、`RecyclerFocus` 和 `ImageLoader` 的测试在 `ViewsTest`，`Look` 的在 `AppStateTest`。
+- `DisplayFormat` 显示播放量、日期和时长，测试在 `DisplayFormatTest`。
 
 ## 网络与账号
 
@@ -105,8 +109,8 @@ git ls-files '*/PlaybackCoordinator.*'
 | 接口定义、调用入口 | `ApiService`、`NetworkManager` | `RecoveredNetworkContractTest`、`NetworkManagerIntegrationTest` |
 | WBI 签名 | `WbiGenerator` | `RecoveredNetworkContractTest` |
 | 判断错误类型、转成提示文字 | `ApiFailure`、`VideoPlayResponse`、`RequestMessages` | `LoadingTest` |
-| Cookie 保存 | `AndroidNetworkEnvironment` | |
-| 账号和播放设置 | `AppState` | `PlaybackTest` |
+| Cookie 保存 | `AndroidNetworkEnvironment` | `AppStateTest` |
+| 账号和播放设置 | `AppState` | `AppStateTest` |
 | 设置的读取和显示 | `SettingsSnapshot`、`PlaybackPreferenceHandler` | |
 
 设置存放在名为 `BLBL` 的 SharedPreferences 里。
@@ -131,6 +135,7 @@ git ls-files '*/PlaybackCoordinator.*'
 | `System.out`，以 `BBLLDiag` 开头 | 播放接口的结果、可选轨道、解码器、首帧、缓冲、丢帧、下载速度、播放错误 | `PlaybackLog`、`PlaybackDiagnostics` |
 | `BBLLPlayback` | 播放接口的回复类型、解码器查询失败 | `MediaLoader`、`DeviceDecoders` |
 | `BBLL` | 上报进度失败、后台任务错误 | `WatchProgress`、`MainActivity` |
+| `BBLLCast` | 投屏的端口、手机的搜索和命令、要播放的视频编号 | `CastReceiver`、`CastDiscovery`、`CastControl` |
 | `AndroidRuntime` | 崩溃 | 系统 |
 
 ## 按现象定位
@@ -144,4 +149,4 @@ git ls-files '*/PlaybackCoordinator.*'
 | 直播弹幕不出现 | `live chat code=` | `LiveChatCallback`、`WebSocketEcho` |
 | 焦点丢失 | | `RecyclerFocus`、`PlayerFocusNavigator` |
 | 列表滚动掉帧 | `dumpsys gfxinfo` | `CellStash`、`CoverView`、`ImageLoader` |
-| 手机搜不到电视 | | `CastReceiver` |
+| 手机搜不到电视 | `BBLLCast` 标签 | `CastDiscovery` |
