@@ -92,6 +92,7 @@ git ls-files '*/PlaybackCoordinator.*'
 | 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment` |
 | 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog` |
 | 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment` |
+| 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment` |
 | 设置 | `SettingsFragment`、`AppearanceSettings`、`ExtraSettings`、`PreferenceChoiceHandler` |
 | 评论、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`FavoriteActionCallback` |
@@ -100,6 +101,7 @@ git ls-files '*/PlaybackCoordinator.*'
 
 - `BaseScreenFragment` 处理生命周期、加载和错误提示，`PagedListFragment` 处理分页。
 - `VideoGridAdapter` 和 `ScreenContentAdapter` 显示列表，`ui/holder` 里的类各显示一种卡片。
+- `VideoListUpdates` 在后台计算列表差异，只更新变化的卡片，并保持焦点和滚动位置。
 - `CellStash` 和 `CellPrefill` 提前创建卡片，避免滚动时掉帧。
 - `CoverView` 显示封面和焦点效果，`AmbientBackground` 显示页面背景。
 - `Look` 保存外观设置，`TvMotion` 提供焦点动画，`RecyclerFocus` 移动列表焦点。
@@ -116,6 +118,17 @@ git ls-files '*/PlaybackCoordinator.*'
 | 设置的读取和显示 | `SettingsSnapshot`、`PlaybackPreferenceHandler` | |
 
 设置存放在名为 `BLBL` 的 SharedPreferences 里。
+
+### B 站接口的限制
+
+接口没有公开文档，以下结论来自实际请求：
+
+- **`-352` 是风控。** 未登录请求排行榜等接口时，同一请求可能先成功再返回 `-352`，签名正确也会发生。登录后通常恢复。
+- **番剧播放地址用 `pgc/player/web/v2/playurl`。** 旧接口返回 `-351`。新接口的结果在 `result.video_info` 里，`PgcPlayResponse` 负责取出；不能播放时，外层仍可能返回成功。
+- **直播分区列表用 `room/v3/area/getRoomList`，并且要带 `sort_type`。** 不带时可能返回空列表。旧的 `second/getList` 返回 `-352`。
+- **查询是否已收藏只认 aid。** 只有 BV 号时要先换成 aid。
+- **搜索结果和动态里的视频可能没有 cid。** 播放前要从分 P 列表补上，否则播放地址请求会失败。
+- **WBI 签名使用未编码的参数值。** 重复签名前要去掉旧的 `w_rid`。
 
 ## 日志
 
