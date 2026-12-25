@@ -192,8 +192,7 @@ public final class DynamicFragment extends TabScreenFragment {
 
     @Override
     public void reloadContent() {
-        if (f9621N0.signedIn) k0();
-        else if (hostActivity() != null) hostActivity().showLogin();
+        k0();
     }
 
     @Override
@@ -255,7 +254,7 @@ public final class DynamicFragment extends TabScreenFragment {
         f9630Y0 = false;
         f9631Z0 = false;
         if (!f9621N0.signedIn) {
-            showStatus(R.mipmap.empty, getString(R.string.need_sign_in));
+            showSignIn();
             return;
         }
         showContent();

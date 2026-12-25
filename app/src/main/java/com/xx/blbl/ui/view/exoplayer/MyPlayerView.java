@@ -110,6 +110,8 @@ public class MyPlayerView extends FrameLayout {
         super(context, attributes, defStyleAttr);
         setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
         setFocusable(true);
+        // From Android 8 the system lays a translucent white over a focused view, here over the video.
+        if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);
         setClickable(true);
         videoView = new PlayerView(context, attributes, defStyleAttr);
         videoView.setUseController(false);

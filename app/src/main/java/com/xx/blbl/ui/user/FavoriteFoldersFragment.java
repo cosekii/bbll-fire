@@ -64,7 +64,7 @@ public final class FavoriteFoldersFragment extends BaseScreenFragment {
 
     public void j0() {
         if (!J0.getValue().signedIn) {
-            showStatus(R.mipmap.empty, getString(R.string.need_sign_in));
+            showSignIn();
             return;
         }
         setLoading(true);

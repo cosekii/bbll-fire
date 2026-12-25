@@ -52,7 +52,7 @@ public final class WatchLaterFragment extends PagedListFragment<VideoModel> {
     @Override
     public void loadPage(int page) {
         if (!f9654Q0.getValue().signedIn) {
-            showStatus(R.mipmap.empty, getString(R.string.need_sign_in));
+            showSignIn();
             return;
         }
         this.loadingPage = true;

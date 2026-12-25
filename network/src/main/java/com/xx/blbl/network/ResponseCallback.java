@@ -16,7 +16,8 @@ final class ResponseCallback<T> implements Callback<T> {
 
     @Override
     public void onResponse(Call<T> call, Response<T> response) {
-        target.onResponse(response.body());
+        if (response.isSuccessful()) target.onResponse(response.body());
+        else target.onFailure(ApiFailure.fromStatus(response.code()));
     }
 
     @Override

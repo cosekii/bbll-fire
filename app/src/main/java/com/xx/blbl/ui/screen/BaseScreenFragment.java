@@ -124,12 +124,27 @@ public abstract class BaseScreenFragment extends Fragment implements ScreenEvent
             this.loadingIndicator.setVisibility(loading ? View.VISIBLE : View.GONE);
     }
 
+    public final void showSignIn() {
+        showStatus(R.mipmap.empty, getString(R.string.need_sign_in));
+        if (retryButton == null) return;
+        retryButton.setText(R.string.sign_in);
+        retryButton.setOnClickListener(
+                view -> {
+                    if (applicationState().signedIn) reloadContent();
+                    else if (hostActivity() != null) hostActivity().showLogin();
+                });
+    }
+
     public final void showStatus(int image, String message) {
         if (!isAttachedToHost()) return;
         if (this.statusContainer != null) this.statusContainer.setVisibility(View.VISIBLE);
         if (this.statusImage != null) this.statusImage.setImageResource(image);
         if (this.statusText != null) this.statusText.setText(message);
-        if (this.retryButton != null) this.retryButton.requestFocus();
+        if (this.retryButton != null) {
+            this.retryButton.setText(R.string.retry);
+            this.retryButton.setOnClickListener(view -> reloadContent());
+            this.retryButton.requestFocus();
+        }
         if (this.contentContainer != null) this.contentContainer.setVisibility(View.GONE);
     }
 
@@ -259,8 +274,6 @@ public abstract class BaseScreenFragment extends Fragment implements ScreenEvent
             this.statusContainer = root.findViewById(R.id.view_error);
             if (this.toolbar != null)
                 this.toolbar.setVisibility(hasToolbar() ? View.VISIBLE : View.GONE);
-            if (this.retryButton != null)
-                this.retryButton.setOnClickListener(view -> reloadContent());
             if (this.backButton != null)
                 this.backButton.setOnClickListener(
                         view -> {

@@ -63,7 +63,7 @@ public final class FollowedSeriesFragment extends PagedListFragment<SeriesModel>
     @Override
     public void loadPage(int page) {
         if (!f9658Q0.getValue().signedIn) {
-            showStatus(R.mipmap.empty, getString(R.string.need_sign_in));
+            showSignIn();
             return;
         }
         this.loadingPage = true;

@@ -26,14 +26,7 @@ public final class ScreenResult {
                                 com.xx.blbl.network.ApiFailure error =
                                         com.xx.blbl.network.ApiFailure.fromResponse(value);
                                 if (error == null) success.accept(value);
-                                else {
-                                    failure.accept(error);
-                                    // The page keeps what it already shows, or says why it is empty.
-                                    if (page.showsStatus())
-                                        page.showError(
-                                                RequestMessages.error(
-                                                        page.requireContext(), error));
-                                }
+                                else fail(error);
                             }
                         });
             }
@@ -43,8 +36,15 @@ public final class ScreenResult {
                         () -> {
                             if (page.isAdded()
                                     && page.screenView == requestingView
-                                    && requestingView != null) failure.accept(error);
+                                    && requestingView != null) fail(error);
                         });
+            }
+
+            private void fail(Throwable error) {
+                failure.accept(error);
+                // The page keeps what it already shows, or says why it is empty.
+                if (page.showsStatus())
+                    page.showError(RequestMessages.error(page.requireContext(), error));
             }
         };
     }

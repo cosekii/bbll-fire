@@ -64,7 +64,7 @@ public final class FavoriteFolderFragment extends PagedListFragment<HistoryVideo
     @Override
     public void loadPage(int page) {
         if (!f9637Q0.getValue().signedIn) {
-            showStatus(R.mipmap.empty, getString(R.string.need_sign_in));
+            showSignIn();
             return;
         }
         this.loadingPage = true;

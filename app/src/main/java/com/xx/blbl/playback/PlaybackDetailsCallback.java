@@ -58,16 +58,8 @@ public final class PlaybackDetailsCallback implements NetResultCallback {
         switch (this.f12258a) {
             case 1:
                 if (active.retryStart(th)) break;
-                PlaybackCoordinator eVar = this.f12259b;
-                PlaybackFragment uVar = (PlaybackFragment) eVar.fragmentReference.get();
-                if (uVar != null) {
-                    uVar.j0(String.valueOf(th != null ? th.getMessage() : null));
-                }
-                Context context = eVar.context;
-                if (context != null) {
-                    VideoActionPresenter.toast(
-                            context, String.valueOf(th != null ? th.getMessage() : null));
-                }
+                active.showPlaybackRequestError(
+                        com.xx.blbl.platform.RequestMessages.error(active.requireContext(), th));
                 break;
             case 4:
                 if (this.f12259b.video != requestedVideo) break;

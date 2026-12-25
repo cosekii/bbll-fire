@@ -105,10 +105,8 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
         }
         switch (this.f12260a) {
             case 0:
-                PlaybackFragment uVar = (PlaybackFragment) this.f12261b.fragmentReference.get();
-                if (uVar != null) {
-                    uVar.j0(String.valueOf(th != null ? th.getMessage() : null));
-                }
+                active.showPlaybackRequestError(
+                        RequestMessages.error(active.requireContext(), th));
                 break;
             case 2:
             case 3:
@@ -117,8 +115,7 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
                 PlaybackCoordinator eVar2 = this.f12261b;
                 Context context2 = eVar2.context;
                 if (context2 != null) {
-                    VideoActionPresenter.toast(
-                            context2, String.valueOf(th != null ? th.getMessage() : null));
+                    VideoActionPresenter.toast(context2, RequestMessages.error(context2, th));
                 }
                 eVar2.loadCurrentMedia();
                 break;

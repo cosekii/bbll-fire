@@ -82,6 +82,10 @@ public final class NetworkManagerIntegrationTest {
         volatile String request;
 
         Server(byte[] payload, String encoding) throws Exception {
+            this(payload, encoding, "200 OK");
+        }
+
+        Server(byte[] payload, String encoding, String status) throws Exception {
             socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
             thread =
                     new Thread(
@@ -118,7 +122,7 @@ public final class NetworkManagerIntegrationTest {
                                             new String(bytes.toByteArray(), StandardCharsets.UTF_8);
                                     OutputStream output = client.getOutputStream();
                                     String headers =
-                                            "HTTP/1.1 200 OK\r\n"
+                                            "HTTP/1.1 " + status + "\r\n"
                                                     + "Content-Type: application/json;"
                                                     + " charset=utf-8\r\n"
                                                     + (encoding == null
@@ -489,9 +493,10 @@ public final class NetworkManagerIntegrationTest {
                         403, ResponseBody.create(MediaType.get("text/plain"), "denied")));
         IOException error = new IOException("fixture disconnect");
         callback.onFailure(null, error);
-        equal(Arrays.asList("body", null, null), responses);
-        equal(1, failures.size());
-        equal(error, failures.get(0));
+        equal(Arrays.asList("body", null), responses);
+        equal(2, failures.size());
+        equal(-403, ((ApiFailure) failures.get(0)).code);
+        equal(error, failures.get(1));
     }
 
     static void liveAreaRequest() throws Exception {
@@ -530,6 +535,21 @@ public final class NetworkManagerIntegrationTest {
         }
     }
 
+    static void httpRefusalIsAFailure() throws Exception {
+        try (Server server = new Server(new byte[0], null, "412 Precondition Failed")) {
+            NetworkManager manager = new NetworkManager(new Environment(server.url()));
+            java.util.concurrent.CompletableFuture<BaseResponse<ListDataModel<VideoModel>>> result =
+                    new java.util.concurrent.CompletableFuture<>();
+            manager.getHotVideos(1, 7, complete(result));
+            try {
+                result.get(8, TimeUnit.SECONDS);
+                throw new AssertionError("HTTP 412 was reported as a response");
+            } catch (java.util.concurrent.ExecutionException refused) {
+                equal(-412, ((ApiFailure) refused.getCause()).code);
+            }
+        }
+    }
+
     static void businessResponseBoundary() {
         equal(Integer.MIN_VALUE, ApiFailure.fromResponse(null).code);
         BaseResponse<Object> response = new BaseResponse<>();
@@ -553,6 +573,7 @@ public final class NetworkManagerIntegrationTest {
         try {
             accountActions();
             liveAreaRequest();
+            httpRefusalIsAFailure();
             businessResponseBoundary();
             sharedResponseBoundary();
             rankingRequest();

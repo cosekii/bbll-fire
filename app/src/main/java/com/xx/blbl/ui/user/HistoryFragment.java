@@ -59,7 +59,7 @@ public final class HistoryFragment extends PagedListFragment<HistoryVideoModel> 
     @Override
     public void loadPage(int page) {
         if (!f9648Q0.getValue().signedIn) {
-            showStatus(R.mipmap.empty, getString(R.string.need_sign_in));
+            showSignIn();
             return;
         }
         if (page == 1) {

@@ -393,6 +393,8 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
     private void hideSystemBars() {
         if (preferences().getBoolean("fullscreenEnable", true)) {
             WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+            // Before Android 11 the bar comes back with every dialog unless the window has the flag.
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
             WindowInsetsControllerCompat insets =
                     WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
             insets.hide(WindowInsetsCompat.Type.systemBars());

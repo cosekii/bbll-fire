@@ -15,6 +15,11 @@ public final class ApiFailure extends IOException {
         this.code = code;
     }
 
+    /** Bilibili refuses with an HTTP status, 412 above all, and no body; its own codes are negative. */
+    static ApiFailure fromStatus(int status) {
+        return new ApiFailure(-status, "HTTP " + status);
+    }
+
     public static ApiFailure fromResponse(Object response) {
         if (response == null) return new ApiFailure(Integer.MIN_VALUE, "Empty response");
         int code;

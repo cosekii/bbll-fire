@@ -163,6 +163,7 @@ public class MyPlayerControlView extends PlayerControlView {
         bindFocusHint(findViewById(R.id.button_subtitle));
     }
 
+    private boolean live;
     private String qualityLabel = "";
     public void setQualityLabel(String label) {
         qualityLabel = label == null ? "" : label;
@@ -171,6 +172,10 @@ public class MyPlayerControlView extends PlayerControlView {
     private void updateSummary() {
         android.widget.TextView summary = findViewById(R.id.tv_player_summary);
         if (summary == null) return;
+        if (live) {
+            summary.setText(qualityLabel);
+            return;
+        }
         float speed = getPlayer() == null ? 1f : getPlayer().getPlaybackParameters().speed;
         summary.setText((qualityLabel.isEmpty() ? "" : qualityLabel + " · ")
                 + String.format(java.util.Locale.ROOT, "%.2f", speed).replaceAll("0$", "") + "×");
@@ -394,7 +399,7 @@ public class MyPlayerControlView extends PlayerControlView {
 
     private void focusForKey(int key) {
         if ((key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT)
-                && timeBar != null) timeBar.requestFocus();
+                && timeBar != null && !live) timeBar.requestFocus();
         else if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER)
             requestPlayPauseFocus();
         else focusNavigator.enter();
@@ -506,6 +511,11 @@ public class MyPlayerControlView extends PlayerControlView {
     public void showHideLiveSettingButton(boolean show) {
         visible(R.id.button_live_settings, show);
         visible(R.id.button_restart, !show);
+        // A live stream has no length, no place to seek to and one speed.
+        live = show;
+        visible(R.id.exo_progress, !show);
+        visible(R.id.exo_time, !show);
+        updateSummary();
     }
 
     public void showHideNextPrevious(boolean show) {
