@@ -163,7 +163,8 @@ adb install -r huomu-bbll-fire-0.3.8.apk
 
 ## 技术栈
 
-- **界面与业务**：Java、AndroidX、RecyclerView、ViewPager2。
+- **语言**：Java，正在按[迁移计划](docs/KOTLIN-MIGRATION.md)逐步换成 Kotlin。
+- **界面**：AndroidX、RecyclerView、ViewPager2。
 - **视频与弹幕**：Media3（ExoPlayer）、AkDanmaku。
 - **网络与数据**：Retrofit、OkHttp、Gson、Protobuf Lite、RxJava。
 - **图片与登录**：Glide、ZXing。
@@ -188,7 +189,7 @@ python3 tools/run_gradle.py :app:assembleBenchmark
 
 输出：`app/build/outputs/apk/benchmark/app-benchmark.apk`。该构建关闭调试，使用本机调试签名；若存在此前的本地验证密钥则沿用。它不等同于正式发布签名。
 
-默认包名为 `io.github.cosekii.bbllfire`。仓库不包含签名私钥，首次构建会使用本机自动生成的调试密钥；已有本地验证密钥时可继续沿用，密钥不会被提交。正式分发需要自行配置并妥善保管发布密钥。构建参数、验证包覆盖安装、源码结构和测试命令见[开发文档](docs/DEVELOPMENT.md)。
+默认包名为 `io.github.cosekii.bbllfire`。仓库不包含签名私钥，首次构建会使用本机自动生成的调试密钥；已有本地验证密钥时可继续沿用，密钥不会被提交。正式分发需要自行配置并妥善保管发布密钥。构建、测试和日志见[开发文档](docs/DEVELOPMENT.md)，功能对应的源码见[代码地图](docs/CODE-MAP.md)。
 
 ## 反馈问题
 

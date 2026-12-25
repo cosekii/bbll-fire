@@ -1,0 +1,215 @@
+package com.xx.blbl.playback
+
+import com.kuaishou.akdanmaku.data.DanmakuItemData
+import com.xx.blbl.R
+import com.xx.blbl.model.dm.DmModel
+import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.chat.WebSocketEcho
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.ui.view.exoplayer.MyPlayerSettingView
+import java.io.IOException
+import java.net.SocketException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.mockito.ArgumentCaptor
+import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.anyLong
+import org.mockito.MockedStatic
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.mockStatic
+import org.mockito.Mockito.verify
+import org.mockito.Mockito.`when`
+import org.robolectric.shadows.ShadowLooper
+
+class LiveTest : PlaybackTest() {
+    private val settings = mock(MyPlayerSettingView::class.java)
+    private val streams = """"durl":[{"url":"https://l"}],"quality_description":[{"qn":400}]"""
+
+    private fun response(text: String) = json<BaseResponse<Any>>(text)
+
+    private inline fun <reified T> data(text: String, code: Int = 0): BaseResponse<T> =
+        json("""{"code":$code,"data":$text}""")
+
+    private fun room(title: String = "room"): VideoModel =
+        json("""{"aid":6,"title":"$title","redirect_url":"https://live.bilibili.com/6"}""")
+
+    private fun enter(title: String = "room") {
+        `when`(playerView.settings()).thenReturn(settings)
+        play(room(title))
+    }
+
+    private fun roomInfo(status: Int) =
+        data<com.xx.blbl.model.live.LiveRoomModel>("""{"live_status":$status,"title":"now"}""")
+
+    private fun urls(playing: Int) =
+        data<com.xx.blbl.model.live.LivePlayUrlDataModel>("""{"current_qn":$playing,$streams}""")
+
+    @Test
+    fun asksForTheStreamOfARoomOnAir() {
+        enter("")
+        assertEquals(2, state.f12278V)
+        assertEquals(6L, asked("getLiveRoom").single().first())
+        answer("getLiveRoom", roomInfo(1))
+        assertEquals("now", playing.title)
+        assertEquals(listOf<Any?>(6L, 10000), asked("getLiveUrl").single().dropLast(1))
+        answer("getLiveUrl", urls(10000))
+        verify(settings).setLiveQualities(state.liveQualities, 10000)
+        verify(page).Z()
+        assertEquals(1, state.liveStreams?.size)
+        assertEquals(10000, state.liveQuality)
+    }
+
+    @Test
+    fun triesTheStreamWithoutAnAnswerAboutTheRoom() {
+        enter()
+        answer("getLiveRoom", null)
+        fail("getLiveRoom", IOException())
+        assertEquals(2, asked("getLiveUrl").size)
+        assertEquals("room", playing.title)
+    }
+
+    @Test
+    fun saysThatARoomIsOffAir() {
+        enter()
+        answer("getLiveRoom", roomInfo(0))
+        verify(page).showLiveOffAir()
+        `when`(page.q()).thenReturn(false)
+        answer("getLiveRoom", roomInfo(0))
+        state.fragmentReference.clear()
+        answer("getLiveRoom", roomInfo(0))
+        state.video = video()
+        answer("getLiveRoom", roomInfo(0))
+        answer("getLiveRoom", roomInfo(1))
+        verify(page).showLiveOffAir()
+        assertTrue(asked("getLiveUrl").isEmpty())
+    }
+
+    @Test
+    fun tellsWhenThePickedQualityIsRefused() {
+        enter()
+        answer("getLiveRoom", roomInfo(1))
+        answer("getLiveUrl", urls(400))
+        assertEquals(400, state.liveQuality)
+        assertTrue("nobody picked it", shown("toast").isEmpty())
+        for (user in listOf(0L, 5L)) {
+            state.settings.userId = user
+            state.liveQuality = 10000
+            state.liveQualityPicked = true
+            answer("getLiveUrl", urls(400))
+            assertEquals(false, state.liveQualityPicked)
+        }
+        val messages = listOf("没拿到这个画质，登录后再试", "B 站没有给这个画质")
+        assertEquals(messages, shown("toast").map { it.single() })
+    }
+
+    @Test
+    fun saysWhyTheStreamWasRefused() {
+        enter()
+        answer("getLiveRoom", roomInfo(1))
+        answer("getLiveUrl", response("""{"code":-1,"message":"closed"}"""))
+        assertEquals(text(R.string.play_fail_vip), lastToast())
+        assertEquals("closed（-1）", shown("j0").single().single())
+        state.settings.premiumMember = true
+        answer("getLiveUrl", null)
+        assertEquals(text(R.string.net_error), shown("j0").last().single())
+        fail("getLiveUrl", IOException())
+        val error = shown("showPlaybackRequestError").single().single()
+        assertEquals(text(R.string.no_connection), error)
+        `when`(page.retryStart(any())).thenReturn(true)
+        fail("getLiveUrl", SocketException())
+        assertEquals(1, shown("showPlaybackRequestError").size)
+    }
+
+    @Test
+    fun answersTheQualityPickedInThePlayer() {
+        enter()
+        val picked = PlayerMetadataCallback(state, 0)
+        picked.onResponse(urls(250))
+        assertEquals(250, state.liveQuality)
+        state.video = video()
+        picked.onResponse(urls(150))
+        assertEquals("another room", 250, state.liveQuality)
+    }
+
+    private fun withChat(test: (MockedStatic<WebSocketEcho>, WebSocketEcho) -> Unit) {
+        enter()
+        `when`(page.liveChatGeneration()).thenReturn(3)
+        `when`(page.acceptsLiveChat(3, 6)).thenReturn(true)
+        val socket = mock(WebSocketEcho::class.java)
+        mockStatic(WebSocketEcho::class.java).use { sockets ->
+            sockets.`when`<WebSocketEcho> {
+                WebSocketEcho.build("wss://chat:443/sub", "token", 6, 0)
+            }.thenReturn(socket)
+            test(sockets, socket)
+        }
+    }
+
+    private val chatRoom = """{"token":"token","host_list":[{"host":"chat","wss_port":443}]}"""
+
+    private fun chat(text: String) = data<com.xx.blbl.network.response.ChatRoomWrapper>(text)
+
+    @Test
+    fun connectsToTheChat() = withChat { _, socket ->
+        val old = mock(WebSocketEcho::class.java)
+        state.liveChat = old
+        PlaybackMetadataCallback(state, playing, 0).onResponse(chat(chatRoom))
+        verify(old).release()
+        assertSame(socket, state.liveChat)
+        val lost = ArgumentCaptor.forClass(Runnable::class.java)
+        verify(socket).setOnLost(lost.capture())
+        lost.value.run()
+        verify(page).liveChatLost(3, 6)
+    }
+
+    @Test
+    fun showsWhatThePeopleInTheChatWrite() = withChat { _, socket ->
+        PlaybackMetadataCallback(state, playing, 0).onResponse(chat(chatRoom))
+        val listener = ArgumentCaptor.forClass(WebSocketEcho.DmListener::class.java)
+        verify(socket).setOnDmListener(listener.capture())
+        `when`(playerView.currentDmTimeMs).thenReturn(1000)
+
+        fun send(mode: Int) {
+            val line = DmModel()
+            line.content = "hello"
+            line.mode = mode
+            line.color = 7
+            listener.value.onDm(line)
+            ShadowLooper.idleMainLooper()
+        }
+        listOf(1, 4, 5, 6).forEach(::send)
+        val lines = calls(playerView, "addOneDm").map { it.single() as DanmakuItemData }
+        assertEquals(listOf(1, 4, 5, 1), lines.map { it.mode })
+        assertEquals("hello", lines[0].content)
+        assertEquals(1500L, lines[0].position)
+        `when`(page.acceptsLiveChat(anyLong(), anyLong())).thenReturn(false)
+        send(1)
+        `when`(page.acceptsLiveChat(anyLong(), anyLong())).thenReturn(true)
+        page.playerView = null
+        send(1)
+        state.fragmentReference.clear()
+        send(1)
+        assertEquals(4, calls(playerView, "addOneDm").size)
+    }
+
+    @Test
+    fun staysWithoutAChatThatCannotBeReached() = withChat { _, _ ->
+        val request = PlaybackMetadataCallback(state, playing, 0)
+        request.onResponse(null)
+        request.onResponse(chat("null"))
+        request.onResponse(chat("""{"token":"token"}"""))
+        request.onResponse(chat("""{"token":"token","host_list":[]}"""))
+        request.onResponse(chat("""{"token":"","host_list":[{"host":"chat"}]}"""))
+        `when`(page.acceptsLiveChat(3, 6)).thenReturn(false)
+        request.onResponse(chat(chatRoom))
+        assertNull(state.liveChat)
+        request.onFailure(IOException())
+        verify(page).liveChatLost(3, 6)
+        `when`(page.q()).thenReturn(false)
+        request.onFailure(IOException())
+        request.onResponse(chat(chatRoom))
+        verify(page).liveChatLost(3, 6)
+    }
+}

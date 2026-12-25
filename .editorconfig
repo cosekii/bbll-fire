@@ -1,0 +1,8 @@
+root = true
+
+[*.{kt,kts}]
+# Google's Android Kotlin style guide
+ktlint_code_style = android_studio
+max_line_length = 100
+indent_size = 4
+insert_final_newline = true

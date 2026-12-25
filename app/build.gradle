@@ -1,4 +1,7 @@
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+    id 'jacoco'
+}
 
 def standaloneApplicationId = providers.gradleProperty('validationApplicationId').getOrElse('io.github.cosekii.bbllfire')
 def standaloneVersionCode = providers.gradleProperty('validationVersionCode').map { Integer.parseInt(it) }.getOrElse(11)
@@ -28,6 +31,18 @@ android {
         targetCompatibility = JavaVersion.VERSION_1_8
     }
     buildFeatures { buildConfig = false }
+    testBuildType = 'release'
+    sourceSets.test.java.srcDir '../network/src/test/java'
+    testOptions { unitTests.includeAndroidResources = true }
+    lint {
+        // Findings in the frozen Java code. New code starts clean.
+        baseline = file('lint-baseline.xml')
+        warningsAsErrors = true
+        // These ask for newer versions.
+        disable 'GradleDependency', 'NewerVersionAvailable', 'AndroidGradlePluginVersion', 'OldTargetApi'
+        // Sizes are px of a 1920 wide screen on purpose; the rest is about the merged library resources.
+        disable 'PxUsage', 'PrivateResource', 'MissingTranslation', 'UnusedQuantity', 'MissingQuantity', 'IconXmlAndPng'
+    }
     signingConfigs {
         release {
             if (!personalSigning.isEmpty()) {
@@ -73,6 +88,8 @@ android {
     }
 }
 
+kotlin { compilerOptions { allWarningsAsErrors = true } }
+
 def publishedResourceAars = providers.provider {
     configurations.getByName('debugCompileClasspath').incoming.artifactView {
         componentFilter { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
@@ -103,19 +120,7 @@ def prepareStandaloneStableIds = tasks.register('prepareStandaloneStableIds', Ex
 }
 tasks.named('preBuild').configure { dependsOn prepareStandaloneStableIds }
 
-tasks.register('exportDebugCompileClasspath') {
-    dependsOn ':domain:jar', ':network:jar', ':asimplecache:bundleLibCompileToJarDebug', 'processDebugResources'
-    doLast {
-        def compileTask = tasks.named('compileDebugJavaWithJavac').get()
-        def paths = (compileTask.classpath.files + androidComponents.sdkComponents.bootClasspath.get().collect { it.asFile })
-                .findAll { it.exists() }.collect { it.absolutePath }.unique().sort()
-        def output = layout.buildDirectory.file('debug-classpath.txt').get().asFile
-        output.parentFile.mkdirs()
-        output.text = paths.join(File.pathSeparator) + '\n'
-        layout.buildDirectory.file('debug-classpath-files.json').get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(paths))
-        println "Published debug compile classpath exported: ${paths.size()} files -> ${output}"
-    }
-}
+configurations { robolectricAndroid { transitive = false } }
 
 dependencies {
     implementation project(':domain')
@@ -148,54 +153,55 @@ dependencies {
     implementation('com.github.franmontiel:PersistentCookieJar:v1.0.1') {
         exclude group: 'com.squareup.okhttp3', module: 'okhttp'
     }
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'net.sf.kxml:kxml2:2.3.0'
+    testImplementation 'org.mockito:mockito-core:5.25.0'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+    robolectricAndroid 'org.robolectric:android-all-instrumented:14-robolectric-10818077-i7'
 }
 
-def auditVariant = providers.gradleProperty('auditVariant').getOrElse('debug')
-if (!(auditVariant in ['debug', 'benchmark'])) throw new GradleException('Unsupported audit variant')
-def auditCap = auditVariant.capitalize()
-
-// Records actual normal AGP inputs; no reconstructed declaration headers are allowed.
-tasks.register('exportStandaloneBuildAudit') {
-    dependsOn "assemble${auditCap}"
-    doLast {
-        def sha256 = { File file ->
-            def digest = java.security.MessageDigest.getInstance('SHA-256')
-            file.withInputStream { stream ->
-                byte[] buffer = new byte[65536]
-                int count
-                while ((count = stream.read(buffer)) != -1) digest.update(buffer, 0, count)
-            }
-            digest.digest().encodeHex().toString()
-        }
-        def describe = { File file ->
-            [path: file.canonicalPath, directory: file.isDirectory(), bytes: file.isFile() ? file.length() : null,
-             sha256: file.isFile() ? sha256(file) : null]
-        }
-        def compiles = []
-        rootProject.allprojects.each { target ->
-            target.tasks.withType(JavaCompile).findAll { it.name == 'compileJava' || it.name == (target == project ? "compile${auditCap}JavaWithJavac" : (auditVariant == 'benchmark' ? 'compileReleaseJavaWithJavac' : 'compileDebugJavaWithJavac')) }.each { task ->
-                compiles << [task: task.path, sources: task.source.files.findAll { it.isFile() }.sort { it.absolutePath }.collect(describe),
-                    classpath: task.classpath.files.findAll { it.exists() }.sort { it.absolutePath }.collect(describe),
-                    bootstrapClasspath: (task.options.bootstrapClasspath?.files ?: []).findAll { it.exists() }.sort { it.absolutePath }.collect(describe),
-                    destination: task.destinationDirectory.get().asFile.canonicalPath]
-            }
-        }
-        def packagingTasks = ["dexBuilder${auditCap}", "mergeExtDex${auditCap}", "mergeLibDex${auditCap}", "mergeProjectDex${auditCap}", "merge${auditCap}NativeLibs", "package${auditCap}"].collect { name ->
-            def task = tasks.findByName(name)
-            task == null ? [task: name, present: false] : [task: task.path, present: true,
-                inputs: task.inputs.files.files.findAll { it.exists() }.sort { it.absolutePath }.collect(describe)]
-        }
-        def components = configurations.getByName("${auditVariant}RuntimeClasspath").incoming.resolutionResult.allComponents.collect { component ->
-            [id: component.id.displayName, module: component.id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier,
-             project: component.id instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier]
-        }.sort { it.id }
-        def report = [standaloneRoot: rootProject.projectDir.canonicalPath,
-            sdkRoot: androidComponents.sdkComponents.sdkDirectory.get().asFile.canonicalPath,
-            applicationId: standaloneApplicationId, versionCode: standaloneVersionCode, buildVariant: auditVariant,
-            compileTasks: compiles, packagingTasks: packagingTasks, runtimeComponents: components,
-            apks: fileTree(layout.buildDirectory.dir("outputs/apk/${auditVariant}")).matching { include '*.apk' }.files.collect(describe)]
-        def output = layout.buildDirectory.file('standalone-build-inputs.json').get().asFile
-        output.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(report)) + '\n'
-        println "Standalone build audit inputs exported: ${output}"
+// Unit tests run against the real Android 14 classes. Robolectric would keep them in ~/.m2.
+def copyRobolectricAndroid = tasks.register('copyRobolectricAndroid', Sync) {
+    from configurations.robolectricAndroid
+    into layout.buildDirectory.dir('robolectric')
+}
+jacoco { toolVersion = '0.8.14' }
+tasks.withType(Test).configureEach {
+    dependsOn copyRobolectricAndroid
+    systemProperty 'robolectric.offline', 'true'
+    systemProperty 'robolectric.dependency.dir', layout.buildDirectory.dir('robolectric').get().asFile.path
+    maxHeapSize = '2g'
+    jacoco {
+        includeNoLocationClasses = true
+        excludes = ['jdk.internal.*']
     }
+}
+tasks.register('unitTestCoverage', JacocoReport) {
+    dependsOn 'testReleaseUnitTest'
+    executionData layout.buildDirectory.file('jacoco/testReleaseUnitTest.exec')
+    sourceDirectories.from 'src/main/java', 'src/main/kotlin', 'src/replaced/java'
+    classDirectories.from layout.buildDirectory.dir('intermediates/javac/release/compileReleaseJavaWithJavac/classes'),
+            layout.buildDirectory.dir('intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes')
+    reports { xml.required = true }
+}
+// Limits for the Kotlin code only, see docs/KOTLIN-MIGRATION.md.
+def limits = [Logic: [LINE: 0.90, BRANCH: 0.80], Ui: [LINE: 0.60]].collect { part, minimums ->
+    tasks.register("unitTestCoverage${part}", JacocoCoverageVerification) {
+        dependsOn 'testReleaseUnitTest'
+        executionData layout.buildDirectory.file('jacoco/testReleaseUnitTest.exec')
+        classDirectories.from fileTree(layout.buildDirectory.dir('intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes')) {
+            if (part == 'Ui') include 'com/xx/blbl/ui/**' else exclude 'com/xx/blbl/ui/**'
+        }
+        violationRules {
+            minimums.each { name, value -> rule { limit { counter = name; minimum = value } } }
+        }
+    }
+}
+tasks.register('unitTestCoverageVerification') { dependsOn limits }
+
+// Java files that Kotlin has replaced wait in src/replaced/java until the whole Java version goes.
+// -PjavaOnly builds the frozen Java version instead, to compare the two.
+if (providers.gradleProperty('javaOnly').isPresent()) {
+    android.sourceSets.main.kotlin.directories.clear()
+    android.sourceSets.main.java.directories.add('src/replaced/java')
 }
