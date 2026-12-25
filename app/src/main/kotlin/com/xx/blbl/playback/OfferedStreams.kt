@@ -3,9 +3,9 @@ package com.xx.blbl.playback
 import com.xx.blbl.model.player.DashMediaModel
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.player.VideoCodecEnum
+import com.xx.blbl.model.player.deprioritized
 import com.xx.blbl.model.video.quality.AudioQuality
 import com.xx.blbl.model.video.quality.VideoQuality
-import com.xx.blbl.recovery.DomainSupport
 
 /** The addresses Bilibili offers for one part of a video. */
 internal class OfferedStreams(info: PlayInfoModel) {
@@ -59,7 +59,7 @@ internal class OfferedStreams(info: PlayInfoModel) {
         val tracks = (videoTracks + audioQualities).map { it.playableURLs() }.filter { url in it }
         val files = segments.filter { it.url == url }.map { listOf(url) + it.backup_url.orEmpty() }
         return (tracks + files).flatten()
-            .filter { !it.isNullOrEmpty() && !DomainSupport.deprioritized(it) }
+            .filter { it.isNotEmpty() && !deprioritized(it) }
             .ifEmpty { listOf(url) }
     }
 

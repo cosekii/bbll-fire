@@ -51,7 +51,7 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         if (videoUrl.isNotEmpty()) {
             startDash(videoUrl, audioUrl, if (state.interactive) 0 else state.startPosition)
         } else if (segments.isNotEmpty()) {
-            start(state.startPosition) { segments(segments.map { it.url }) }
+            start(state.startPosition) { segments(segments.map { it.url.orEmpty() }) }
             view.selectVideoCodec(null)
             view.setShowMultiWindowTimeBar(true)
         } else {
@@ -211,7 +211,7 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         }
         state.showProgressBar = false
         page.views?.progress?.isVisible = false
-        state.liveStreams?.firstOrNull()?.let { stream -> start(0) { live(stream.url) } }
+        state.liveStreams?.firstOrNull()?.let { stream -> start(0) { live(stream.url.orEmpty()) } }
         view.initDmPlayer()
         if (page.player?.isPlaying == true) view.startDm()
         page.views?.showClock(false)

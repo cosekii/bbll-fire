@@ -102,7 +102,7 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
         player.setSeekParameters(SeekParameters.EXACT)
         player.seekTo((clip.end * 1000).toLong())
         player.setSeekParameters(MediaSources.NEAR_KEYFRAME)
-        page.toast(SKIPPED.getValue(clip.clipType))
+        page.toast(SKIPPED.getValue(clip.clipType.orEmpty()))
     }
 
     private fun showSubtitle(position: Long) {

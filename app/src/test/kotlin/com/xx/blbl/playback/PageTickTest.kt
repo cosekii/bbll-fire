@@ -104,7 +104,7 @@ class PageTickTest : PageTest() {
         }
     }
 
-    private fun clips(info: PlayInfoModel) = info.clips.map { it.clipType }
+    private fun clips(info: PlayInfoModel) = info.clips.orEmpty().map { it.clipType }
 
     @Test
     fun skipsTheOpeningAndTheEndOnce() {

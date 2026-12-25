@@ -38,7 +38,7 @@ class ItemRouterT(@JvmField val f4630b: Any, private val variant: Int) :
 
     private fun videoOf(item: ChannelVideoModel) = VideoModel().apply {
         bvid = item.bvid
-        aid = VideoIdConverter.toAid(item.bvid) ?: 0
+        aid = VideoIdConverter.toAid(item.bvid.orEmpty()) ?: 0
         pic = item.cover
         title = item.name
         owner = OwnerModel().apply {

@@ -135,7 +135,7 @@ class EpisodeChoiceTest : PlaybackTest() {
         val known = json<UgcSeriesModel>(
             """{"sections":[{"episodes":[{"aid":3,"cid":31,"arc":{"pic":"cover"}}]}]}"""
         )
-        state.playEpisode(known.sections[0].episodes[0])
+        state.playEpisode(known.sections?.first()?.episodes?.first())
         assertEquals("cover", playing.pic)
     }
 

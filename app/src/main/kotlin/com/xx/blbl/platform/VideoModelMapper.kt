@@ -1,6 +1,6 @@
 package com.xx.blbl.platform
 
-import androidx.core.text.HtmlCompat
+import androidx.core.text.parseAsHtml
 import com.xx.blbl.model.search.SearchItemModel
 import com.xx.blbl.model.user.OwnerModel
 import com.xx.blbl.model.video.HistoryVideoModel
@@ -46,7 +46,7 @@ object VideoModelMapper {
             aid = item.aid
             pic = "https:" + item.pic
             redirect_url = item.arcurl
-            title = HtmlCompat.fromHtml(item.title, HtmlCompat.FROM_HTML_MODE_LEGACY).toString()
+            title = item.title.orEmpty().parseAsHtml().toString()
             owner = owner(item.mid, item.author, item.upic)
         }
     }

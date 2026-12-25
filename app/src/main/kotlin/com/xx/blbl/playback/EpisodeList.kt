@@ -32,11 +32,11 @@ internal class EpisodeList(
         val sections = collection?.sections.orEmpty()
         if (kind != MediaKind.VIDEO) return groups
         for (section in sections) {
-            if (section.episodes.isNullOrEmpty()) continue
+            val episodes = section.episodes.orEmpty().ifEmpty { continue }
             val named = sections.size > 1 && !section.title.isNullOrEmpty()
             var title = (if (named) section.title else collection?.title).orEmpty()
             while (title in groups) title += " "
-            groups[title] = section.episodes
+            groups[title] = episodes
         }
         return groups
     }

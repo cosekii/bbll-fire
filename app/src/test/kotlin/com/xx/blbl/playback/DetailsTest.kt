@@ -96,7 +96,7 @@ class DetailsTest : PlaybackTest() {
         verify(playerView).setShowHideOwnerInfo(false)
         page.playerView = null
         answer("getVideoDetail", details("""{"View":{"owner":{}}}"""))
-        assertEquals("other", playing.title.replace("video 1", "other"))
+        assertEquals("other", playing.title?.replace("video 1", "other"))
     }
 
     @Test
@@ -185,7 +185,7 @@ class DetailsTest : PlaybackTest() {
     @Test
     fun choosesTheSubtitleOfTheNextVideo() {
         val list = state.run {
-            json<PlayerInfoDataWrapper>(twoLanguages).subtitle.subtitles
+            json<PlayerInfoDataWrapper>(twoLanguages).subtitle?.subtitles.orEmpty()
         }
         assertEquals(1, PlaybackCoordinator.subtitleIndex(list, "en", false))
         assertEquals(2, PlaybackCoordinator.subtitleIndex(list, "", true))
@@ -205,7 +205,7 @@ class DetailsTest : PlaybackTest() {
         verify(page).showSubtitleButton(false)
         state.fragmentReference.clear()
         state.showSubtitles(null)
-        state.showSubtitles(json<PlayerInfoDataWrapper>(twoLanguages).subtitle.subtitles)
+        state.showSubtitles(json<PlayerInfoDataWrapper>(twoLanguages).subtitle?.subtitles.orEmpty())
         assertEquals(2, state.subtitles?.size)
         verify(page).showSubtitleButton(false)
     }

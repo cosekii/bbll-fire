@@ -18,7 +18,7 @@ object ContinueWatching {
     private val key get() = "video_" + AppController.state().userId
 
     private fun VideoModel.playable() =
-        aid > 0 && cid > 0 && (BVID.matches(bvid) || (sid > 0 && epid > 0))
+        aid > 0 && cid > 0 && (BVID.matches(bvid.orEmpty()) || (sid > 0 && epid > 0))
 
     @JvmStatic
     fun save(video: VideoModel?, positionMs: Long, durationMs: Long) {

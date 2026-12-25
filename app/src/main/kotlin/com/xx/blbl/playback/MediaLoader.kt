@@ -11,7 +11,6 @@ import com.xx.blbl.model.series.EpisodesDetailModel
 import com.xx.blbl.model.series.UgcSeriesModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.VideoPvModel
-import com.xx.blbl.model.video.quality.FnvalGenerator
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.VideoPlayResponse
@@ -24,6 +23,10 @@ import com.xx.blbl.ui.dialog.VideoActionPresenter
 import com.xx.blbl.ui.playback.PlaybackFragment
 import java.net.MalformedURLException
 import java.net.URL
+
+/** DASH, HDR, 4K, Dolby Atmos, Dolby Vision, 8K and AV1, whatever quality is asked for. */
+private const val ALL_FORMATS = 4048
+private const val WITH_4K = 1
 
 /** The requests between choosing a video and having its streams. */
 internal class MediaLoader(private val state: PlaybackCoordinator) {
@@ -47,9 +50,10 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
             MediaKind.SERIES -> loadSeries(video)
             MediaKind.LIVE -> loadLive(video)
         }
-        if (video.aid == 0L && !video.bvid.isNullOrEmpty()) {
-            video.aid = VideoIdConverter.toAid(video.bvid) ?: 0
-        } else if (video.aid != 0L && video.bvid.isNullOrEmpty()) {
+        val bvid = video.bvid.orEmpty()
+        if (video.aid == 0L && bvid.isNotEmpty()) {
+            video.aid = VideoIdConverter.toAid(bvid) ?: 0
+        } else if (video.aid != 0L && bvid.isEmpty()) {
             video.bvid = VideoIdConverter.toBvid(video.aid)
         }
     }
@@ -78,15 +82,14 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         state.page?.showWaiting()
         val video = state.video ?: return
         if (video.epid == 0L && video.sid == 0L) return requestVideo()
-        val quality = state.requestedQuality
         network.getVideoPlayPgcInfo(
             video.aid,
             video.bvid,
             video.epid,
             video.cid,
-            quality.code,
-            FnvalGenerator.INSTANCE.getFnval(quality),
-            FnvalGenerator.INSTANCE.getFourk(quality),
+            state.requestedQuality.code,
+            ALL_FORMATS,
+            WITH_4K,
             episodeStreamsAnswer()
         )
     }
@@ -281,13 +284,11 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
                 }
             }
         )
-        val quality = state.requestedQuality
-        val fnval = FnvalGenerator.INSTANCE.getFnval(quality)
-        val fourk = FnvalGenerator.INSTANCE.getFourk(quality)
+        val quality = state.requestedQuality.code
         if (legacy) {
-            network.getVideoPlayInfo(aid, video.bvid, cid, quality.code, fnval, fourk, answer)
+            network.getVideoPlayInfo(aid, video.bvid, cid, quality, ALL_FORMATS, WITH_4K, answer)
         } else {
-            network.getVideoPlayInfoWbi(aid, video.bvid, cid, quality.code, fnval, fourk, answer)
+            network.getVideoPlayInfoWbi(aid, video.bvid, cid, quality, ALL_FORMATS, WITH_4K, answer)
         }
     }
 
