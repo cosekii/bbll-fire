@@ -3,6 +3,7 @@
 package com.xx.blbl.playback
 
 import com.xx.blbl.model.episode.EpisodeModel
+import com.xx.blbl.model.live.LivePlayUrlDataModel
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.series.UgcSeriesModel
 import com.xx.blbl.model.subtitle.SubtitleInfoModel
@@ -10,7 +11,9 @@ import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.model.video.quality.AudioQuality
 import com.xx.blbl.model.video.quality.VideoQuality
+import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.chat.WebSocketEcho
+import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.ui.adapter.RelatedVideosAdapter
 import com.xx.blbl.ui.playback.PlaybackFragment
 import com.xx.blbl.ui.view.interaction.InteractionVideoHandleView
@@ -241,7 +244,11 @@ internal var PlaybackCoordinator.subtitleSize: Float
         f12305s0 = value
     }
 
-internal fun PlaybackCoordinator.liveUrlAnswer() = PlayerMetadataCallback(this, 0)
+internal fun PlaybackCoordinator.loadLiveStreams() = network().getLiveUrl(
+    checkNotNull(video).aid,
+    liveQuality,
+    PlayerMetadataCallback(this, 0) as NetResultCallback<BaseResponse<LivePlayUrlDataModel>>
+)
 
 @Suppress("ktlint:standard:function-naming")
 internal fun LiveChatCallback(state: PlaybackCoordinator, video: VideoModel) =

@@ -19,7 +19,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlaybackException
 import com.xx.blbl.R
 import com.xx.blbl.playback.MediaKind
-import com.xx.blbl.playback.liveUrlAnswer
+import com.xx.blbl.playback.loadLiveStreams
 import com.xx.blbl.ui.view.exoplayer.PlayerUiLogic
 import java.io.InterruptedIOException
 import java.net.SocketException
@@ -122,9 +122,8 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     }
 
     fun askLive(quality: Int) {
-        val room = state.video ?: return
         state.liveQuality = quality
-        state.network().getLiveUrl(room.aid, quality, state.liveUrlAnswer())
+        state.loadLiveStreams()
     }
 
     /** A live stream stops when its server or the streamer reconnects. Tries for two minutes. */

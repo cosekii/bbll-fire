@@ -65,6 +65,7 @@ class LiveTest : PlaybackTest() {
     fun triesTheStreamWithoutAnAnswerAboutTheRoom() {
         enter()
         answer("getLiveRoom", null)
+        enter()
         fail("getLiveRoom", IOException())
         assertEquals(2, asked("getLiveUrl").size)
         assertEquals("room", playing.title)
@@ -75,13 +76,14 @@ class LiveTest : PlaybackTest() {
         enter()
         answer("getLiveRoom", roomInfo(0))
         verify(page).showLiveOffAir()
+        for (status in 0..1) {
+            enter()
+            state.video = video()
+            answer("getLiveRoom", roomInfo(status))
+        }
+        enter()
         `when`(page.isOpen).thenReturn(false)
         answer("getLiveRoom", roomInfo(0))
-        state.fragmentReference.clear()
-        answer("getLiveRoom", roomInfo(0))
-        state.video = video()
-        answer("getLiveRoom", roomInfo(0))
-        answer("getLiveRoom", roomInfo(1))
         verify(page).showLiveOffAir()
         assertTrue(asked("getLiveUrl").isEmpty())
     }
@@ -97,6 +99,7 @@ class LiveTest : PlaybackTest() {
             state.settings.userId = user
             state.liveQuality = 10000
             state.liveQualityPicked = true
+            state.loadLiveStreams()
             answer("getLiveUrl", urls(400))
             assertEquals(false, state.liveQualityPicked)
         }
@@ -112,12 +115,15 @@ class LiveTest : PlaybackTest() {
         assertEquals(text(R.string.play_fail_vip), lastToast())
         assertEquals("closed（-1）", shown("showError").single().single())
         state.settings.premiumMember = true
+        state.loadLiveStreams()
         answer("getLiveUrl", null)
         assertEquals(text(R.string.net_error), shown("showError").last().single())
+        state.loadLiveStreams()
         fail("getLiveUrl", IOException())
         val error = shown("showPlaybackRequestError").single().single()
         assertEquals(text(R.string.no_connection), error)
         `when`(page.retryStart(any())).thenReturn(true)
+        state.loadLiveStreams()
         fail("getLiveUrl", SocketException())
         assertEquals(1, shown("showPlaybackRequestError").size)
     }
@@ -125,11 +131,12 @@ class LiveTest : PlaybackTest() {
     @Test
     fun answersTheQualityPickedInThePlayer() {
         enter()
-        val picked = state.liveUrlAnswer()
-        picked.onResponse(urls(250))
+        state.loadLiveStreams()
+        answer("getLiveUrl", urls(250))
         assertEquals(250, state.liveQuality)
+        state.loadLiveStreams()
         state.video = video()
-        picked.onResponse(urls(150))
+        answer("getLiveUrl", urls(150))
         assertEquals("another room", 250, state.liveQuality)
     }
 

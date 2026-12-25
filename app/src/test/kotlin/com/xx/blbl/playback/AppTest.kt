@@ -11,19 +11,26 @@ import com.xx.blbl.network.NetworkManager
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
+import org.mockito.Mockito.RETURNS_DEFAULTS
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockingDetails
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
+import retrofit2.Call
 
 /** The application with a fake network. Tests answer the requests. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 abstract class AppTest {
     protected val app: AppController = RuntimeEnvironment.getApplication() as AppController
-    protected val network: NetworkManager = mock(NetworkManager::class.java)
+
+    /** Every request that the Kotlin version sends. The Java version returns nothing. */
+    protected val request: Call<*> = mock(Call::class.java)
+    protected val network: NetworkManager = mock(NetworkManager::class.java) {
+        if (it.method.returnType == Call::class.java) request else RETURNS_DEFAULTS.answer(it)
+    }
 
     @Before
     fun useFakeNetwork() = put(app, "network", network)
@@ -33,7 +40,7 @@ abstract class AppTest {
 
     protected val preferences get() = app.getSharedPreferences("BLBL", Context.MODE_PRIVATE)
 
-    /** Arguments of every call of [method], the callback last. */
+    /** Arguments of every call of [method], the callback last. A request is answered once. */
     protected fun asked(method: String): List<List<Any?>> = calls(network, method)
 
     protected fun calls(mock: Any, method: String): List<List<Any?>> =

@@ -4,6 +4,7 @@ import android.view.View
 import com.xx.blbl.R
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.video.VideoPvModel
+import com.xx.blbl.network.NetworkManager
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.ui.view.interaction.InteractionVideoHandleView
 import java.io.IOException
@@ -12,11 +13,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
+import retrofit2.Call
 
 class LoadingTest : PlaybackTest() {
     private fun parts(vararg cids: Long): BaseResponse<List<VideoPvModel>> =
@@ -121,7 +126,10 @@ class LoadingTest : PlaybackTest() {
         val late = callback("getVideoPv")
         state.video = video(2, 22)
         late.onResponse(parts(11))
-        late.onFailure(IOException())
+        play(video())
+        val failed = callback("getVideoPv")
+        state.video = video(2, 22)
+        failed.onFailure(IOException())
         assertTrue(state.videoParts().isEmpty())
         assertTrue(asked("getVideoPlayInfoWbi").isEmpty())
         assertNull(lastToast())
@@ -131,9 +139,10 @@ class LoadingTest : PlaybackTest() {
     fun ignoresAnswersAfterThePageIsGone() {
         play(video())
         val late = callback("getVideoPv")
+        play(video())
         `when`(page.isOpen).thenReturn(false)
         late.onResponse(parts(11))
-        late.onFailure(IOException())
+        fail("getVideoPv", IOException())
         state.requestVodPlayback()
         assertTrue(asked("getVideoPlayInfoWbi").isEmpty())
     }
@@ -163,7 +172,9 @@ class LoadingTest : PlaybackTest() {
         state.video = video()
         state.requestVodPlayback()
         answerPlayInfo("getVideoPlayInfoWbi", """{"code":-1}""")
+        state.requestVodPlayback()
         answer("getVideoPlayInfoWbi", null)
+        state.requestVodPlayback()
         fail("getVideoPlayInfoWbi", IOException())
         assertEquals(List(3) { listOf<Any?>(failed) }, shown("showPlaybackRequestError"))
     }
@@ -183,15 +194,33 @@ class LoadingTest : PlaybackTest() {
         val first = callback("getVideoPlayInfoWbi")
         state.requestVodPlayback()
         first.onFailure(IOException())
-        first.onResponse(null)
-        val second = callback("getVideoPlayInfoWbi")
+        state.leaveVideo()
         playing.cid = 12
-        second.onResponse(null)
-        state.video = video(2, 11)
-        second.onResponse(null)
-        state.video = null
-        second.onResponse(null)
+        answer("getVideoPlayInfoWbi", null)
+        for (next in listOf(video(2, 11), null)) {
+            state.video = video()
+            state.requestVodPlayback()
+            state.video = next
+            answer("getVideoPlayInfoWbi", null)
+        }
         assertTrue(shown("showPlaybackRequestError").isEmpty())
+    }
+
+    @Test
+    fun cancelsTheRequestsOfTheVideoItLeaves() {
+        val cancels = NetworkManager::class.java.methods.any { it.returnType == Call::class.java }
+        assumeTrue("the Java version ignores late answers instead", cancels)
+        play(video())
+        verify(request, never()).cancel()
+        state.video = video(2, 22)
+        verify(request).cancel()
+        play(video())
+        answer("getVideoPv", parts(11))
+        verify(request).cancel()
+        state.requestVodPlayback()
+        verify(request, times(2)).cancel()
+        state.leaveVideo()
+        verify(request, times(3)).cancel()
     }
 
     @Test

@@ -3,23 +3,18 @@ package com.xx.blbl.playback
 import com.xx.blbl.R
 import com.xx.blbl.model.live.LivePlayUrlDataModel
 import com.xx.blbl.network.ApiFailure
-import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.ui.dialog.VideoActionPresenter
 import com.xx.blbl.ui.playback.PlaybackFragment
 
 /** Starts the live stream, in the quality that Bilibili gives. */
-internal fun PlaybackCoordinator.liveUrlAnswer():
-    NetResultCallback<BaseResponse<LivePlayUrlDataModel>> =
-    answer(
-        RequestedVideo(this)::samePart,
-        failed = { page, error ->
-            if (!page.retryStart(error)) {
-                page.showPlaybackRequestError(RequestMessages.error(page.requireContext(), error))
-            }
-        },
-        done = { page, response ->
+internal fun PlaybackCoordinator.loadLiveStreams() {
+    val room = video ?: return
+    requests.start { page ->
+        requests.ask<BaseResponse<LivePlayUrlDataModel>> {
+            network().getLiveUrl(room.aid, liveQuality, it)
+        }.onSuccess { response ->
             response?.data?.let { onLiveStreams(page, it) }
             if (response?.code != 0) {
                 if (!settings.premiumMember) {
@@ -30,8 +25,13 @@ internal fun PlaybackCoordinator.liveUrlAnswer():
                 val failure = ApiFailure.fromResponse(response)
                 page.showError(RequestMessages.error(page.requireContext(), failure))
             }
+        }.onFailure { error ->
+            if (!page.retryStart(error)) {
+                page.showPlaybackRequestError(RequestMessages.error(page.requireContext(), error))
+            }
         }
-    )
+    }
+}
 
 private fun PlaybackCoordinator.onLiveStreams(page: PlaybackFragment, live: LivePlayUrlDataModel) {
     liveStreams = live.durl ?: return

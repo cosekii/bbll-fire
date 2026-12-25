@@ -220,6 +220,7 @@ class PlaybackFragment :
         override fun onChoice(choice: InteractionEdgeQuestionChoiceModel) {
             val video = coordinator.video ?: return
             if (choice.cid == 0L) return
+            coordinator.requests.cancel()
             video.cid = choice.cid
             coordinator.lastChoice = choice.id
             coordinator.startPosition = 0
@@ -469,6 +470,7 @@ class PlaybackFragment :
         danmaku.forget()
         saveProgress()
         destroyed = true
+        coordinator.requests.cancel()
         ScreenEvents.unregister(this)
         playbackHandler.removeCallbacksAndMessages(null)
         chat.close()

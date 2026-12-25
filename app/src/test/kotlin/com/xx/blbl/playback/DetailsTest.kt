@@ -27,8 +27,11 @@ import org.mockito.Mockito.`when`
 class DetailsTest : PlaybackTest() {
     private fun start(video: VideoModel = video()) {
         state.video = video
-        state.onPlayInfo(playInfo())
+        ask()
     }
+
+    /** Asks for everything about the same video again. */
+    private fun ask() = state.onPlayInfo(playInfo())
 
     private fun details(data: String): BaseResponse<VideoDetailModel> =
         json("""{"code":0,"data":$data}""")
@@ -50,6 +53,7 @@ class DetailsTest : PlaybackTest() {
         assertEquals(1, adapter.itemCount)
         assertEquals(listOf(true, true, false), shown("showRelatedButton").map { it.single() })
         page.relatedAdapter = null
+        ask()
         answer("getVideoDetail", details("""{"Related":[{"aid":7},{"aid":8}],"View":{}}"""))
         assertEquals(2, state.related?.size)
         assertEquals(true, shown("showRelatedButton").last().single())
@@ -59,10 +63,12 @@ class DetailsTest : PlaybackTest() {
     fun hidesRelatedVideosWithoutAny() {
         start()
         answer("getVideoDetail", details("""{"Related":[]}"""))
+        ask()
         answer("getVideoDetail", null)
+        ask()
         fail("getVideoDetail", IOException())
         assertEquals(
-            listOf(true, false, false, false, false),
+            listOf(true, false, false, true, false, true, false),
             shown("showRelatedButton").map { it.single() }
         )
     }
@@ -95,6 +101,7 @@ class DetailsTest : PlaybackTest() {
         assertNull(state.collection)
         verify(playerView).setShowHideOwnerInfo(false)
         page.playerView = null
+        ask()
         answer("getVideoDetail", details("""{"View":{"owner":{}}}"""))
         assertEquals("other", playing.title?.replace("video 1", "other"))
     }
@@ -102,10 +109,12 @@ class DetailsTest : PlaybackTest() {
     @Test
     fun ignoresDetailsOfAnotherVideo() {
         start()
+        val failed = callback("getVideoDetail")
+        ask()
         state.video = video(2, 22)
         val before = shown("showRelatedButton").size
         answer("getVideoDetail", details("""{"Related":[{"aid":7}]}"""))
-        fail("getVideoDetail", IOException())
+        failed.onFailure(IOException())
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
         answer("getWatchingNumber", json<BaseResponse<Any>>("""{"data":{"total":"9"}}"""))
         assertNull(state.related)
@@ -116,14 +125,17 @@ class DetailsTest : PlaybackTest() {
 
     @Test
     fun ignoresDetailsAfterThePageIsGone() {
-        start()
+        val late = List(4) {
+            start()
+            callback("getVideoDetail")
+        }
         val before = shown("showRelatedButton").size
         `when`(page.isOpen).thenReturn(false)
-        answer("getVideoDetail", null)
-        fail("getVideoDetail", IOException())
+        late[0].onResponse(null)
+        late[1].onFailure(IOException())
         state.fragmentReference.clear()
-        answer("getVideoDetail", null)
-        fail("getVideoDetail", IOException())
+        late[2].onResponse(null)
+        late[3].onFailure(IOException())
         assertEquals(before, shown("showRelatedButton").size)
     }
 
@@ -132,8 +144,11 @@ class DetailsTest : PlaybackTest() {
         start()
         val viewers = json<BaseResponse<WatchingTotalNumberModel>>("""{"data":{"total":"9万"}}""")
         answer("getWatchingNumber", viewers)
+        ask()
         answer("getWatchingNumber", null)
+        ask()
         answer("getWatchingNumber", json<BaseResponse<Any>>("{}"))
+        ask()
         fail("getWatchingNumber", IOException())
         assertEquals("9万", state.watching)
         verify(page).showDetails()
@@ -150,8 +165,11 @@ class DetailsTest : PlaybackTest() {
         assertEquals("https://s/zh", asked("getSubtitle").single().first())
         answer("getSubtitle", json<SubtitleResponse>("""{"body":[{"content":"line"}]}"""))
         assertEquals(1, state.subtitleLines?.size)
+        state.chooseSubtitle(0)
         answer("getSubtitle", null)
+        state.chooseSubtitle(0)
         answer("getSubtitle", json<SubtitleResponse>("{}"))
+        state.chooseSubtitle(0)
         fail("getSubtitle", IOException())
         assertEquals(1, state.subtitleLines?.size)
     }
@@ -175,9 +193,11 @@ class DetailsTest : PlaybackTest() {
         first.onResponse(json<SubtitleResponse>("""{"body":[{}]}"""))
         assertNull("the answer for the other language", state.subtitleLines)
         state.chooseSubtitle(1)
+        ask()
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
         assertEquals(1, state.subtitle)
         state.chooseSubtitle(2)
+        ask()
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
         assertEquals(2, state.subtitle)
     }
@@ -213,13 +233,19 @@ class DetailsTest : PlaybackTest() {
     @Test
     fun asksTheOldInterfaceForSubtitles() {
         start()
-        answer("getPlayerInfoWbi", null)
         fail("getPlayerInfoWbi", IOException())
+        ask()
+        answer("getPlayerInfoWbi", null)
         assertEquals(listOf<Any?>(1L, "BV1", 11L), asked("getPlayerInfo").single().dropLast(1))
         answer("getPlayerInfo", playerInfo(twoLanguages))
         assertEquals(2, state.subtitles?.size)
-        answer("getPlayerInfo", null)
+        ask()
+        answer("getPlayerInfoWbi", null)
         fail("getPlayerInfo", IOException())
+        assertEquals("a failure says nothing", null, state.subtitles)
+        ask()
+        answer("getPlayerInfoWbi", null)
+        answer("getPlayerInfo", null)
         assertNull(state.subtitles)
     }
 
@@ -235,6 +261,7 @@ class DetailsTest : PlaybackTest() {
         val request = asked("getInteractionVideoInfo").single().dropLast(1)
         assertEquals(listOf<Any?>(1L, "BV1", "7", 0L), request)
         state.lastChoice = 5
+        ask()
         answer("getPlayerInfoWbi", interactive)
         assertEquals(5L, asked("getInteractionVideoInfo").last()[3])
         page.player = null
@@ -242,35 +269,51 @@ class DetailsTest : PlaybackTest() {
         answer("getPlayerInfoWbi", json<BaseResponse<Any>>("""{"code":-1}"""))
         answer("getPlayerInfo", interactive)
         assertEquals("a new video starts over", 0L, asked("getInteractionVideoInfo").last()[3])
+        ask()
+        answer("getPlayerInfoWbi", playerInfo("""{"interaction":{}}""", -1))
         answer("getPlayerInfo", playerInfo("""{"interaction":{}}"""))
+        ask()
         answer("getPlayerInfoWbi", playerInfo("""{"interaction":{"graph_version":""}}"""))
         assertEquals(3, asked("getInteractionVideoInfo").size)
     }
 
     @Test
     fun showsTheChoices() {
-        start()
-        answer("getPlayerInfoWbi", playerInfo("""{"interaction":{"graph_version":"7"}}"""))
+        fun askForChoices() {
+            start()
+            answer("getPlayerInfoWbi", playerInfo("""{"interaction":{"graph_version":"7"}}"""))
+        }
+
         val story = json<BaseResponse<InteractionModel>>("""{"data":{"title":"story"}}""")
+        askForChoices()
         answer("getInteractionVideoInfo", story)
         val choices = mock(InteractionVideoHandleView::class.java)
         page.interaction = choices
+        askForChoices()
         answer("getInteractionVideoInfo", null)
+        askForChoices()
         fail("getInteractionVideoInfo", IOException())
         verify(choices, never()).setCurrentCid(11)
+        askForChoices()
         answer("getInteractionVideoInfo", story)
         verify(choices).visibility = View.VISIBLE
         verify(choices).setCurrentCid(11)
         verify(choices).setModel(story.data)
-        `when`(page.isOpen).thenReturn(false)
-        answer("getInteractionVideoInfo", story)
-        playing.cid = 12
-        answer("getInteractionVideoInfo", story)
-        state.video = video(2, 22)
-        answer("getInteractionVideoInfo", story)
-        state.video = null
-        state.fragmentReference.clear()
-        answer("getInteractionVideoInfo", story)
+        val changes = listOf(
+            { `when`(page.isOpen).thenReturn(false) },
+            {
+                state.leaveVideo()
+                playing.cid = 12
+            },
+            { state.video = video(2, 22) },
+            { state.fragmentReference.clear() }
+        )
+        for (change in changes) {
+            `when`(page.isOpen).thenReturn(true)
+            askForChoices()
+            change()
+            answer("getInteractionVideoInfo", story)
+        }
         verify(choices).setCurrentCid(11)
     }
 

@@ -4,6 +4,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.series.EpisodesDetailModel
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.ui.MainActivity
 import java.io.IOException
@@ -123,7 +124,9 @@ class SeriesTest : PlaybackTest() {
         fail("getVideoEpisodes", IOException())
         assertEquals(1, asked("getVideoPlayPgcInfo").size)
         assertNull(lastToast())
+        state.reload()
         answer("getVideoEpisodes", null)
+        state.reload()
         answer("getVideoEpisodes", json<Base2Response<Any>>("""{"code":-404,"message":"gone"}"""))
         assertEquals(3, asked("getVideoPlayPgcInfo").size)
         assertNull(lastToast())
@@ -138,6 +141,7 @@ class SeriesTest : PlaybackTest() {
         play(json("""{"epid":2,"cid":200}"""))
         fail("getVideoEpisodes", IOException())
         assertEquals("offline", lastToast())
+        state.reload()
         answer("getVideoEpisodes", json<Base2Response<Any>>("""{"code":-404,"message":"gone"}"""))
         assertEquals("gone（-404）", lastToast())
         play(video())
@@ -146,10 +150,12 @@ class SeriesTest : PlaybackTest() {
             json<Base2Response<Any>>("""{"code":-1,"message":"parts"}""").asParts()
         )
         assertEquals("parts（-1）", lastToast())
+        state.reload()
         `when`(activity.isFinishing).thenReturn(true)
         answer("getVideoPv", json<Base2Response<Any>>("""{"code":-1,"message":"late"}""").asParts())
         play(json("""{"epid":2,"cid":200}"""))
         fail("getVideoEpisodes", IOException())
+        state.reload()
         answer("getVideoEpisodes", null)
         assertEquals("parts（-1）", lastToast())
     }
@@ -171,23 +177,26 @@ class SeriesTest : PlaybackTest() {
 
     @Test
     fun ignoresAnswersForAnotherVideo() {
-        play(json("""{"epid":2,"cid":200}"""))
-        val list = callback("getVideoEpisodes")
-        state.loadCurrentMedia()
-        val stream = callback("getVideoPlayPgcInfo")
-        state.video = video()
-        for (late in listOf(list, stream)) {
-            late.onFailure(IOException())
-            late.onResponse(null)
+        val changes = listOf(
+            { state.video = video() },
+            { state.video = null },
+            { `when`(page.isOpen).thenReturn(false) }
+        )
+        val answers = listOf<(NetResultCallback<Any?>) -> Unit>(
+            { it.onFailure(IOException()) },
+            { it.onResponse(null) }
+        )
+        for (change in changes) {
+            for (answer in answers) {
+                `when`(page.isOpen).thenReturn(true)
+                play(json("""{"epid":2,"cid":200}"""))
+                state.loadCurrentMedia()
+                change()
+                answer(callback("getVideoEpisodes"))
+                answer(callback("getVideoPlayPgcInfo"))
+            }
         }
-        state.video = null
-        stream.onResponse(null)
-        `when`(page.isOpen).thenReturn(false)
-        for (late in listOf(list, stream)) {
-            late.onFailure(IOException())
-            late.onResponse(null)
-        }
-        assertEquals(1, asked("getVideoPlayPgcInfo").size)
+        assertEquals(6, asked("getVideoPlayPgcInfo").size)
         assertTrue(shown("showPlaybackRequestError").isEmpty())
     }
 

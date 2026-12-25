@@ -9,6 +9,7 @@ import androidx.media3.exoplayer.SeekParameters
 import com.xx.blbl.R
 import com.xx.blbl.model.ContinuationPlayEnum
 import com.xx.blbl.model.episode.EpisodeModel
+import com.xx.blbl.model.proto.Dm
 import com.xx.blbl.model.series.UgcEpisodeModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.VideoPvModel
@@ -75,7 +76,12 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
     fun loadDanmaku() {
         val video = state.video ?: return
         val answer = DanmakuSegmentCallback(state, video)
-        state.network().getVideoCommentWbi(video.cid, video.aid, state.danmakuSegment, answer)
+        val segment = state.danmakuSegment
+        state.requests.start {
+            state.requests.ask<Dm.DmSegMobileReply> {
+                state.network().getVideoCommentWbi(video.cid, video.aid, segment, it)
+            }.fold(answer::onResponse, answer::onFailure)
+        }
     }
 
     fun loadHeat(cid: Long) {

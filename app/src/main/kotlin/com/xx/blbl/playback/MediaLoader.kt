@@ -1,6 +1,5 @@
 package com.xx.blbl.playback
 
-import android.text.TextUtils
 import android.util.Log
 import android.view.View
 import com.xx.blbl.R
@@ -12,7 +11,6 @@ import com.xx.blbl.model.series.UgcSeriesModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.network.ApiFailure
-import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.VideoPlayResponse
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.network.response.BaseResponse
@@ -23,6 +21,7 @@ import com.xx.blbl.ui.dialog.VideoActionPresenter
 import com.xx.blbl.ui.playback.PlaybackFragment
 import java.net.MalformedURLException
 import java.net.URL
+import kotlinx.coroutines.Job
 
 /** DASH, HDR, 4K, Dolby Atmos, Dolby Vision, 8K and AV1, whatever quality is asked for. */
 private const val ALL_FORMATS = 4048
@@ -32,11 +31,14 @@ private const val WITH_4K = 1
 internal class MediaLoader(private val state: PlaybackCoordinator) {
     private val network get() = state.network()
 
-    /** Counts the stream requests: only the last one may start the player. */
-    private var streamRequests = 0L
+    private val requests get() = state.requests
+
+    /** Only the last stream request may start the player. */
+    private var streams: Job? = null
 
     fun load(collection: UgcSeriesModel?) {
         val video = state.video
+        requests.cancel()
         state.page?.showWaiting()
         state.page?.interaction?.visibility = View.GONE
         state.collection = collection
@@ -46,7 +48,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         state.kind = video?.let(::kindOf) ?: MediaKind.VIDEO
         if (video == null) return
         when (state.kind) {
-            MediaKind.VIDEO -> network.getVideoPv(video.aid, video.bvid, partsAnswer())
+            MediaKind.VIDEO -> loadParts(video)
             MediaKind.SERIES -> loadSeries(video)
             MediaKind.LIVE -> loadLive(video)
         }
@@ -82,38 +84,50 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         state.page?.showWaiting()
         val video = state.video ?: return
         if (video.epid == 0L && video.sid == 0L) return requestVideo()
-        network.getVideoPlayPgcInfo(
-            video.aid,
-            video.bvid,
-            video.epid,
-            video.cid,
-            state.requestedQuality.code,
-            ALL_FORMATS,
-            WITH_4K,
-            episodeStreamsAnswer()
-        )
+        streams?.cancel()
+        streams = requests.start { page ->
+            requests.ask<Base2Response<PlayInfoModel>> {
+                network.getVideoPlayPgcInfo(
+                    video.aid,
+                    video.bvid,
+                    video.epid,
+                    video.cid,
+                    state.requestedQuality.code,
+                    ALL_FORMATS,
+                    WITH_4K,
+                    it
+                )
+            }.onSuccess { response ->
+                val outcome = VideoPlayResponse.classifyPgc(response)
+                onStreams(page, outcome, response?.result) {
+                    val failure = ApiFailure.fromResponse(response)
+                    RequestMessages.error(page.requireContext(), failure)
+                }
+            }.onFailure { error ->
+                if (!page.retryStart(error)) {
+                    val message = RequestMessages.error(page.requireContext(), error)
+                    page.showPlaybackRequestError(message)
+                }
+            }
+        }
     }
 
-    private fun partsAnswer(): NetResultCallback<BaseResponse<List<VideoPvModel>>> {
-        val requested = RequestedVideo(state)
-        return state.answer(
-            requested::samePart,
-            failed = { page, error ->
-                val context = page.requireContext()
-                when {
-                    page.retryStart(error) -> Unit
+    private fun loadParts(video: VideoModel) = requests.start { page ->
+        requests.ask<BaseResponse<List<VideoPvModel>>> {
+            network.getVideoPv(video.aid, video.bvid, it)
+        }.onSuccess { onParts(page, it) }.onFailure { error ->
+            val message = RequestMessages.error(page.requireContext(), error)
+            when {
+                page.retryStart(error) -> Unit
 
-                    requested.cid <= 0 ->
-                        page.showPlaybackRequestError(RequestMessages.error(context, error))
+                video.cid <= 0 -> page.showPlaybackRequestError(message)
 
-                    else -> {
-                        VideoActionPresenter.toast(context, RequestMessages.error(context, error))
-                        loadStreams()
-                    }
+                else -> {
+                    VideoActionPresenter.toast(page.requireContext(), message)
+                    loadStreams()
                 }
-            },
-            done = ::onParts
-        )
+            }
+        }
     }
 
     private fun onParts(page: PlaybackFragment, response: BaseResponse<List<VideoPvModel>>?) {
@@ -150,21 +164,17 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
             val id = page.drop(2).toLongOrNull() ?: 0
             if (page.startsWith("ss")) video.sid = id else video.epid = id
         }
-        val requested = RequestedVideo(state)
-        network.getVideoEpisodes(
-            video.sid.takeIf { it != 0L },
-            video.epid.takeIf { it != 0L },
-            state.answer(
-                requested::sameVideo,
-                failed = { page, error ->
-                    if (!page.retryStart(error)) {
-                        toastInApp(error)
-                        loadStreams()
-                    }
-                },
-                done = { page, response -> onSeries(page, video, response) }
-            )
-        )
+        requests.start { page ->
+            requests.ask<Base2Response<EpisodesDetailModel>> { answer ->
+                val season = video.sid.takeIf { it != 0L }
+                network.getVideoEpisodes(season, video.epid.takeIf { it != 0L }, answer)
+            }.onSuccess { onSeries(page, video, it) }.onFailure { error ->
+                if (!page.retryStart(error)) {
+                    toastInApp(error)
+                    loadStreams()
+                }
+            }
+        }
     }
 
     private fun onSeries(
@@ -233,62 +243,36 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         return asked ?: episodes.getOrNull(index + 1).takeIf { finished } ?: watched
     }
 
-    private fun episodeStreamsAnswer(): NetResultCallback<Base2Response<PlayInfoModel>> {
-        val requested = RequestedVideo(state)
-        return state.answer(
-            requested::samePart,
-            failed = { page, error ->
-                if (!page.retryStart(error)) {
-                    val message = RequestMessages.error(page.requireContext(), error)
-                    page.showPlaybackRequestError(message)
-                }
-            },
-            done = { page, response ->
-                val outcome = VideoPlayResponse.classifyPgc(response)
-                onStreams(page, outcome, response?.result) {
-                    val failure = ApiFailure.fromResponse(response)
-                    RequestMessages.error(page.requireContext(), failure)
-                }
-            }
-        )
-    }
-
     fun requestVideo() {
         state.page?.showWaiting()
         val video = state.video ?: return
-        val page = state.openPage ?: return
-        page.clearPlaybackVerification()
-        requestVideo(video, ++streamRequests, legacy = false)
+        streams?.cancel()
+        streams = requests.start { page ->
+            page.clearPlaybackVerification()
+            val failure = page.getString(R.string.playback_request_failed)
+            askForStreams(video).onSuccess { response ->
+                val outcome = VideoPlayResponse.classify(response)
+                onStreams(page, outcome, response?.data) {
+                    response?.message?.ifEmpty { null } ?: failure
+                }
+            }.onFailure { if (!page.retryStart(it)) page.showPlaybackRequestError(failure) }
+        }
     }
 
-    private fun requestVideo(video: VideoModel, request: Long, legacy: Boolean) {
+    /** Some videos have streams only in the old interface. */
+    private suspend fun askForStreams(video: VideoModel): Result<BaseResponse<PlayInfoModel>?> {
         val aid = video.aid
+        val bvid = video.bvid
         val cid = video.cid
-        val answer = state.answer<BaseResponse<PlayInfoModel>>(
-            { request == streamRequests && state.video?.aid == aid && state.video?.cid == cid },
-            failed = { page, error ->
-                if (!page.retryStart(error)) {
-                    page.showPlaybackRequestError(page.getString(R.string.playback_request_failed))
-                }
-            },
-            done = { page, response ->
-                val outcome = VideoPlayResponse.classify(response)
-                Log.d("BBLLPlayback", (if (legacy) "legacy " else "primary ") + outcome)
-                if (outcome == VideoPlayResponse.MISSING_STREAMS && !legacy) {
-                    requestVideo(video, request, legacy = true)
-                } else {
-                    onStreams(page, outcome, response?.data) {
-                        response?.message?.takeUnless(TextUtils::isEmpty)
-                            ?: page.getString(R.string.playback_request_failed)
-                    }
-                }
-            }
-        )
         val quality = state.requestedQuality.code
-        if (legacy) {
-            network.getVideoPlayInfo(aid, video.bvid, cid, quality, ALL_FORMATS, WITH_4K, answer)
-        } else {
-            network.getVideoPlayInfoWbi(aid, video.bvid, cid, quality, ALL_FORMATS, WITH_4K, answer)
+        val answer = requests.ask<BaseResponse<PlayInfoModel>> {
+            network.getVideoPlayInfoWbi(aid, bvid, cid, quality, ALL_FORMATS, WITH_4K, it)
+        }
+        val outcome = answer.map(VideoPlayResponse::classify).getOrNull()
+        Log.d("BBLLPlayback", "primary $outcome")
+        if (outcome != VideoPlayResponse.MISSING_STREAMS) return answer
+        return requests.ask<BaseResponse<PlayInfoModel>> {
+            network.getVideoPlayInfo(aid, bvid, cid, quality, ALL_FORMATS, WITH_4K, it)
         }
     }
 
@@ -311,22 +295,11 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
     }
 
     /** Bilibili gives out addresses for rooms that are off air too, and those never load. */
-    private fun loadLive(room: VideoModel) {
-        val requested = RequestedVideo(state)
-
-        fun play() = network.getLiveUrl(room.aid, state.liveQuality, state.liveUrlAnswer())
-        network.getLiveRoom(
-            room.aid,
-            state.answer<BaseResponse<LiveRoomModel>>(
-                requested::sameVideo,
-                failed = { _, _ -> play() },
-                done = { page, response ->
-                    val info = response?.data
-                    if (info != null && room.title.isNullOrEmpty()) room.title = info.title
-                    if (info == null || info.status == 1) play() else page.showLiveOffAir()
-                }
-            )
-        )
+    private fun loadLive(room: VideoModel) = requests.start { page ->
+        val answer = requests.ask<BaseResponse<LiveRoomModel>> { network.getLiveRoom(room.aid, it) }
+        val info = answer.getOrNull()?.data
+        if (info != null && room.title.isNullOrEmpty()) room.title = info.title
+        if (info == null || info.status == 1) state.loadLiveStreams() else page.showLiveOffAir()
     }
 
     private fun toastInApp(error: Throwable?) {

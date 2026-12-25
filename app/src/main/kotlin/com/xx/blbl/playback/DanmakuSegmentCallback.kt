@@ -14,13 +14,10 @@ class DanmakuSegmentCallback(private val state: PlaybackCoordinator, video: Vide
 
     override fun onFailure(error: Throwable?) {
         if (state.page?.isPlaybackActive != true || state.video?.cid != cid) return
-        val requested = RequestedVideo(state)
-        state.network().getDm(
-            cid,
-            state.answer<List<DanmakuItem>>(requested::sameCid) { page, lines ->
-                lines?.let { page.showDanmaku(DanmakuBridge.convert(it), true) }
-            }
-        )
+        state.requests.start { page ->
+            val lines = state.requests.ask<List<DanmakuItem>> { state.network().getDm(cid, it) }
+            lines.getOrNull()?.let { page.showDanmaku(DanmakuBridge.convert(it), true) }
+        }
         state.danmakuComplete = true
     }
 

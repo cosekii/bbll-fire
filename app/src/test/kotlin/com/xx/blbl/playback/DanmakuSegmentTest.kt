@@ -97,12 +97,16 @@ class DanmakuSegmentTest : PlaybackTest() {
         assertEquals(true, state.danmakuComplete)
         answer("getDm", listOf(DanmakuItem(1, 2, "line", 1, 25, 7)))
         assertEquals("line", lines().single().content)
+        request.onFailure(IOException())
         answer("getDm", null)
+        request.onFailure(IOException())
         fail("getDm", IOException())
-        state.video = video(2, 22)
-        answer("getDm", listOf(DanmakuItem(1, 2, "late", 1, 25, 7)))
-        state.video = null
-        answer("getDm", listOf(DanmakuItem(1, 2, "late", 1, 25, 7)))
+        for (next in listOf(video(2, 22), null)) {
+            state.video = video()
+            request.onFailure(IOException())
+            state.video = next
+            answer("getDm", listOf(DanmakuItem(1, 2, "late", 1, 25, 7)))
+        }
         assertEquals(1, shown("showDanmaku").size)
     }
 

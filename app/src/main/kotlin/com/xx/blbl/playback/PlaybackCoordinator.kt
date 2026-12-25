@@ -39,11 +39,17 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
     var context: Context? = null
 
+    internal val requests = PlaybackRequests(this)
+
     internal var kind = MediaKind.VIDEO
 
     // What plays.
 
     var video: VideoModel? = null
+        set(value) {
+            if (value !== field) requests.cancel()
+            field = value
+        }
 
     /** The parts of [video]. */
     var parts: List<VideoPvModel>? = null
@@ -309,13 +315,10 @@ class PlaybackCoordinator(page: PlaybackFragment) {
             subtitleLines = null
             return
         }
-        val requested = RequestedVideo(this)
-        network().getSubtitle(
-            url,
-            answer<SubtitleResponse>({ requested.samePart() && subtitle == index }) { _, response ->
-                response?.body?.let { subtitleLines = it }
-            }
-        )
+        requests.start {
+            val response = requests.ask<SubtitleResponse> { network().getSubtitle(url, it) }
+            if (subtitle == index) response.getOrNull()?.body?.let { subtitleLines = it }
+        }
     }
 
     fun loadCurrentMedia() = loader.loadStreams()
@@ -329,6 +332,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
     /** The next video's answer can take long or fail, and the old one must not stand in for it. */
     fun leaveVideo() {
+        requests.cancel()
         page?.stopVideo()
         playInfo = null
         qualities.clear()

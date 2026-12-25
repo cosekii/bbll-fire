@@ -35,8 +35,8 @@ git ls-files '*/PlaybackCoordinator.*'
 | 选择画质、编码、音轨和备用地址 | `OfferedStreams` | `StreamChoiceTest` |
 | 默认画质和编码、8K 与 HDR 判断 | `DeviceDecoders` | `DefaultsTest` |
 | 选集列表、上一集和下一集 | `EpisodeList` | `EpisodeChoiceTest` |
-| 详情、字幕、在线人数、互动视频 | `VideoDetails`、`InteractionCallback` | `DetailsTest` |
-| 丢弃过期的回复 | `RequestedVideo` | 各播放测试 |
+| 详情、字幕、在线人数、互动视频 | `VideoDetails` | `DetailsTest` |
+| 播放页发出的请求，换视频时取消 | `PlaybackRequests` | `LoadingTest` |
 | 直播地址、直播弹幕 | `LiveChatLink`、`LiveChatCallback`、`WebSocketEcho`，地址在 `LiveStreams.kt` | `LiveTest`、`LiveChatTest`、`PageAwayTest` |
 | 弹幕分段加载和转换 | `DanmakuSegmentCallback`、`DanmakuBridge`、`PendingDanmaku` | `DanmakuSegmentTest`、`DanmakuBridgeTest` |
 | 播放页的生命周期、返回键、播放器事件 | `PlaybackFragment`、`PageViews` | `PageOpenTest`、`PageAwayTest` |
@@ -107,7 +107,7 @@ git ls-files '*/PlaybackCoordinator.*'
 | 功能 | 类 | 测试 |
 |---|---|---|
 | 接口定义、调用入口 | `ApiService`、`NetworkManager`，改动账号内容的在 `AccountRequests` | `RequestsTest`、`NetworkRulesTest` |
-| 请求头、解压、WBI 签名 | `Connection.kt` | `NetworkRulesTest` |
+| 请求头、解压、WBI 签名 | `Connection.kt` | `ConnectionTest`、`NetworkRulesTest` |
 | 判断错误类型、转成提示文字 | `ApiFailure`、`VideoPlayResponse`、`RequestMessages` | `NetworkRulesTest`、`LoadingTest` |
 | Cookie 保存 | `AndroidNetworkEnvironment` | `AppStateTest` |
 | 账号和播放设置 | `AppState` | `AppStateTest` |
