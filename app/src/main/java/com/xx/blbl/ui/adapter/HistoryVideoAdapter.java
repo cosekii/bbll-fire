@@ -60,6 +60,8 @@ public final class HistoryVideoAdapter extends PagedListAdapter {
         AppCompatImageView imageView = bVar.f14386a;
         Intrinsics.checkNotNullExpressionValue(imageView, "imageView");
         ImageLoader.loadThumbnail(cover, imageView);
+        bVar.duration.setVisibility(historyVideoModel.getDuration() > 0 ? 0 : 8);
+        bVar.duration.setText(DisplayFormat.h(historyVideoModel.getDuration()));
         FolderStatModel cnt_info = historyVideoModel.getCnt_info();
         AppCompatImageView appCompatImageView = bVar.f14390p;
         AppCompatImageView appCompatImageView2 = bVar.f14389f;

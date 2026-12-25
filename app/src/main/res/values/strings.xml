@@ -245,6 +245,7 @@
     <string name="history">历史</string>
     <string name="home">首页</string>
     <string name="hot">热门</string>
+    <string name="watched">已看完</string>
     <string name="hot_live">热门直播</string>
     <string name="hot_search">热门搜索</string>
     <string name="icon_content_description">Dialog Icon</string>

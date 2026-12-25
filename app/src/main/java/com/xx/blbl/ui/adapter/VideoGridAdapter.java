@@ -27,13 +27,10 @@ import com.xx.blbl.ui.holder.VideoProgressCardViewHolder;
 import kotlin.LazyThreadSafetyMode;
 import kotlin.jvm.internal.Intrinsics;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 
 public final class VideoGridAdapter extends PagedListAdapter {
     private final VideoListUpdates updates = new VideoListUpdates(this);
@@ -197,7 +194,6 @@ public final class VideoGridAdapter extends PagedListAdapter {
 
     @Override
     public final void onBindViewHolder(ViewHolder holder, int i4) {
-        String str;
         int i7 = this.e;
         Intrinsics.checkNotNullParameter(holder, "holder");
         switch (i7) {
@@ -219,7 +215,10 @@ public final class VideoGridAdapter extends PagedListAdapter {
                     int duration = (int) historyVideoModel.getDuration();
                     ProgressBar progressBar = eVar.f14400c;
                     progressBar.setMax(duration);
-                    progressBar.setProgress((int) historyVideoModel.getProgress());
+                    // The server answers -1 for a video watched to the end.
+                    boolean finished = historyVideoModel.getProgress() < 0;
+                    progressBar.setProgress(
+                            finished ? duration : (int) historyVideoModel.getProgress());
                     HistoryModel history = historyVideoModel.getHistory();
                     boolean zA =
                             Intrinsics.areEqual(
@@ -227,6 +226,8 @@ public final class VideoGridAdapter extends PagedListAdapter {
                     AppCompatTextView appCompatTextView = eVar.e;
                     if (zA) {
                         appCompatTextView.setText(historyVideoModel.getBadge());
+                    } else if (finished) {
+                        appCompatTextView.setText(R.string.watched);
                     } else {
                         appCompatTextView.setText(
                                 String.format(
@@ -239,49 +240,8 @@ public final class VideoGridAdapter extends PagedListAdapter {
                                                 },
                                                 2)));
                     }
-                    long j7 = 1000;
-                    Date date = new Date(historyVideoModel.getView_at() * j7);
-                    Date date2 = new Date();
-                    new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                    long time = ((date2.getTime() - date.getTime()) / j7) / ((long) 86400);
-                    if (time == 0) {
-                        str =
-                                String.format(
-                                        "今天 %s",
-                                        Arrays.copyOf(
-                                                new Object[] {
-                                                    new SimpleDateFormat("HH:mm", Locale.CHINA)
-                                                            .format(date)
-                                                },
-                                                1));
-                    } else if (time == 1) {
-                        str =
-                                String.format(
-                                        "昨天 %s",
-                                        Arrays.copyOf(
-                                                new Object[] {
-                                                    new SimpleDateFormat("HH:mm", Locale.CHINA)
-                                                            .format(date)
-                                                },
-                                                1));
-                    } else if (time == 2) {
-                        str =
-                                String.format(
-                                        "前天 %s",
-                                        Arrays.copyOf(
-                                                new Object[] {
-                                                    new SimpleDateFormat("HH:mm", Locale.CHINA)
-                                                            .format(date)
-                                                },
-                                                1));
-                    } else if (time > 365) {
-                        str = new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(date);
-                        Intrinsics.checkNotNullExpressionValue(str, "format(...)");
-                    } else {
-                        str = new SimpleDateFormat("MM-dd HH:mm", Locale.CHINA).format(date);
-                        Intrinsics.checkNotNullExpressionValue(str, "format(...)");
-                    }
-                    eVar.d.setText(str);
+                    eVar.d.setText(DisplayFormat.watchedAt(
+                            historyVideoModel.getView_at(), System.currentTimeMillis()));
                     Object obj = ImageLoader.f736a;
                     String cover = historyVideoModel.getCover();
                     AppCompatImageView imageView = eVar.f14398a;

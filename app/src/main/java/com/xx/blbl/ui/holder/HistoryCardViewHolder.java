@@ -18,6 +18,7 @@ public final class HistoryCardViewHolder extends ViewHolder {
     public final AppCompatTextView f14388c;
     public final AppCompatTextView d;
     public final AppCompatTextView e;
+    public final AppCompatTextView duration;
     public final AppCompatImageView f14389f;
     public final AppCompatImageView f14390p;
 
@@ -34,8 +35,7 @@ public final class HistoryCardViewHolder extends ViewHolder {
         AppCompatTextView appCompatTextView2 =
                 (AppCompatTextView) view.findViewById(R.id.text_danmaku_count);
         this.e = appCompatTextView2;
-        AppCompatTextView appCompatTextView3 =
-                (AppCompatTextView) view.findViewById(R.id.text_duration);
+        this.duration = view.findViewById(R.id.text_duration);
         ConstraintLayout constraintLayout = (ConstraintLayout) view.findViewById(R.id.click_view);
         AppCompatImageView appCompatImageView2 =
                 (AppCompatImageView) view.findViewById(R.id.icon_play_count);
@@ -49,6 +49,5 @@ public final class HistoryCardViewHolder extends ViewHolder {
         appCompatImageView3.setVisibility(8);
         appCompatTextView.setVisibility(8);
         appCompatTextView2.setVisibility(8);
-        appCompatTextView3.setVisibility(8);
     }
 }

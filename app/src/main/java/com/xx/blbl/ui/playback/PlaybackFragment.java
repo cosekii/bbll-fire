@@ -312,6 +312,8 @@ public final class PlaybackFragment extends Fragment
             if (state.video != null && state.video.getProgress() != 0)
                 state.f12289d0 = state.video.getProgress();
             state.resume = arguments.getBoolean("resume", state.f12289d0 == 0);
+            // Negative in the history of a video watched to the end: play it from the start.
+            state.f12289d0 = Math.max(0, state.f12289d0);
             state.resumeAnyPart = arguments.getBoolean("anyPart",
                     state.resume && state.video != null && state.video.getCid() == 0);
         }

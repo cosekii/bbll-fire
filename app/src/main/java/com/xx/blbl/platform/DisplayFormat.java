@@ -3,6 +3,7 @@ package com.xx.blbl.platform;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
@@ -55,6 +56,26 @@ public final class DisplayFormat {
         }
         if (hours >= 1) return hours + "小时前";
         return minutes >= 1 ? minutes + "分前" : "刚刚";
+    }
+
+    /** "昨天 18:09": counted in calendar days, not in blocks of 24 hours. */
+    public static String watchedAt(long seconds, long nowMillis) {
+        Date watched = new Date(seconds * 1000L);
+        Calendar day = Calendar.getInstance();
+        day.setTimeInMillis(nowMillis);
+        day.set(Calendar.HOUR_OF_DAY, 0);
+        day.set(Calendar.MINUTE, 0);
+        day.set(Calendar.SECOND, 0);
+        day.set(Calendar.MILLISECOND, 0);
+        int year = day.get(Calendar.YEAR);
+        for (String name : new String[] {"今天", "昨天", "前天"}) {
+            if (watched.getTime() >= day.getTimeInMillis())
+                return name + new SimpleDateFormat(" HH:mm", Locale.CHINA).format(watched);
+            day.add(Calendar.DAY_OF_MONTH, -1);
+        }
+        day.setTime(watched);
+        String pattern = day.get(Calendar.YEAR) == year ? "MM-dd HH:mm" : "yyyy-MM-dd";
+        return new SimpleDateFormat(pattern, Locale.CHINA).format(watched);
     }
 
     /** Search sends "3:8" and "355:26"; other pages show 03:08 and 05:55:26. */
