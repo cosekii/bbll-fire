@@ -281,7 +281,8 @@ public final class PlaybackPreferenceHandler implements NetResultCallback, ItemC
                         String[] strArr13 = {"开", "关"};
                         TvSettingsDialog.Builder kVar15 =
                                 new TvSettingsDialog.Builder(view.getContext(), view);
-                        kVar15.setTitle(R.string.simple_key_press_tip);
+                        kVar15.setTitle(R.string.simple_key_press);
+                        kVar15.setHint(R.string.simple_key_press_tip);
                         kVar15.setItems(strArr13, new PreferenceChoiceHandler(kVar2, strArr13, 23));
                         kVar15.show();
                         return;
@@ -289,7 +290,8 @@ public final class PlaybackPreferenceHandler implements NetResultCallback, ItemC
                         String[] strArr14 = {"1", "2"};
                         TvSettingsDialog.Builder kVar16 =
                                 new TvSettingsDialog.Builder(view.getContext(), view);
-                        kVar16.setTitle(R.string.give_coin_number_tip);
+                        kVar16.setTitle(R.string.give_coin_number);
+                        kVar16.setHint(R.string.give_coin_number_tip);
                         kVar16.setItems(strArr14, new PreferenceChoiceHandler(kVar2, strArr14, 25));
                         kVar16.show();
                         return;

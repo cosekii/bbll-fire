@@ -64,7 +64,7 @@ public final class TvSettingsDialog extends AppCompatDialog {
         title.setPadding(Look.px(24), 0, Look.px(24), 0);
         panel.addView(title, new LinearLayout.LayoutParams(-1, Look.px(68)));
         if (config.items != null) {
-            TextView hint = text("方向键选择 · 确认保存 · 返回取消", 23, 0xFFC7C7CC);
+            TextView hint = text(config.hint, 23, 0xFFC7C7CC);
             hint.setPadding(Look.px(24), 0, Look.px(24), 0);
             hint.setGravity(Gravity.TOP);
             panel.addView(hint, new LinearLayout.LayoutParams(-1, Look.px(50)));
@@ -196,7 +196,7 @@ public final class TvSettingsDialog extends AppCompatDialog {
     public static final class Builder {
         final Context context;
         View anchor;
-        CharSequence title = "", message, positiveText;
+        CharSequence title = "", hint = "方向键选择 · 确认保存 · 返回取消", message, positiveText;
         String current = "";
         String[] items;
         DialogInterface.OnClickListener selection, positive;
@@ -209,6 +209,7 @@ public final class TvSettingsDialog extends AppCompatDialog {
         }
         public Builder setTitle(int id) { title = context.getText(id); return this; }
         public Builder setTitle(CharSequence value) { title = value; return this; }
+        public Builder setHint(int id) { hint = context.getText(id); return this; }
         public Builder setMessage(CharSequence value) { message = value; return this; }
         public Builder setItems(String[] values, DialogInterface.OnClickListener listener) {
             items = values.clone(); selection = listener; return this;

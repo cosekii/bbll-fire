@@ -375,6 +375,9 @@ public final class ScreenContentAdapter extends Adapter {
                 SettingModel settingModel = (SettingModel) obj;
                 holder2.f14411a.setText(settingModel.getTitle());
                 holder2.f14412b.setText(settingModel.getInfo());
+                holder2.itemView
+                        .findViewById(R.id.icon_more)
+                        .setVisibility(settingModel.isReadOnly() ? View.INVISIBLE : View.VISIBLE);
                 break;
             case 1:
                 SearchResultsViewHolder holder3 = (SearchResultsViewHolder) holder;

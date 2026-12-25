@@ -235,12 +235,12 @@
     <string name="food">美食</string>
     <string name="friday">周五</string>
     <string name="fullscreen_app">以全屏模式运行</string>
-    <string name="fullscreen_app_tip">全屏模式（下次启动生效）</string>
+    <string name="fullscreen_app_tip">下次启动时生效</string>
     <string name="game">游戏</string>
     <string name="give_coin">投币</string>
     <string name="give_coin_">已投币</string>
     <string name="give_coin_number">默认投币数</string>
-    <string name="give_coin_number_tip">投币按钮投币数，不含三连</string>
+    <string name="give_coin_number_tip">按投币按钮时投几个硬币，不含一键三连</string>
     <string name="has_update">发现新版本</string>
     <string name="history">历史</string>
     <string name="home">首页</string>
@@ -403,7 +403,7 @@
     <string name="sign_in_other_way">登录</string>
     <string name="sign_out">退出登录</string>
     <string name="simple_key_press">简化操作按键</string>
-    <string name="simple_key_press_tip">简化后将关闭点击标题显示详情和下键显示推荐视频</string>
+    <string name="simple_key_press_tip">打开后，点标题不再显示详情，按下键不再显示推荐视频</string>
     <string name="sport">运动</string>
     <string name="start_watch">开始观看</string>
     <string name="status_bar_notification_info_overflow">999+</string>

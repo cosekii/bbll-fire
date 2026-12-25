@@ -102,7 +102,8 @@ public final class PreferenceRowHandler implements ItemClickCallback {
                             TvSettingsDialog.Builder kVar6 =
                                     new TvSettingsDialog.Builder(
                                             view.getContext(), view);
-                            kVar6.setTitle(R.string.fullscreen_app_tip);
+                            kVar6.setTitle(R.string.fullscreen_app);
+                            kVar6.setHint(R.string.fullscreen_app_tip);
                             kVar6.setItems(strArr2, new PreferenceChoiceHandler(kVar, strArr2, 4));
                             kVar6.show();
                             break;
@@ -204,7 +205,8 @@ public final class PreferenceRowHandler implements ItemClickCallback {
                             TvSettingsDialog.Builder kVar15 =
                                     new TvSettingsDialog.Builder(
                                             view.getContext(), view);
-                            kVar15.setTitle(R.string.dm_filter_weight_tip);
+                            kVar15.setTitle(R.string.dm_filter_weight);
+                            kVar15.setHint(R.string.dm_filter_weight_tip);
                             kVar15.setItems(
                                     strArr10, new PreferenceChoiceHandler(strArr10, kVar7, 12));
                             kVar15.show();
