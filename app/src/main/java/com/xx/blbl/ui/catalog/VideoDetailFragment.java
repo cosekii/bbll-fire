@@ -1,9 +1,11 @@
 package com.xx.blbl.ui.catalog;
 
 import com.xx.blbl.platform.RequestMessages;
+import com.xx.blbl.platform.Toasts;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -123,8 +125,27 @@ public final class VideoDetailFragment extends BaseScreenFragment {
                                 },
                                 error -> {
                                     setLoading(false);
-                                    showError(RequestMessages.error(requireContext(), error));
+                                    String message = RequestMessages.error(requireContext(), error);
+                                    if (RequestMessages.limited(error) && showKnownDetails())
+                                        Toasts.makeText(requireContext(), message, Toast.LENGTH_LONG)
+                                                .show();
+                                    else showError(message);
                                 }));
+    }
+
+    /** The video can still play without its details, so show what the card already knew. */
+    private boolean showKnownDetails() {
+        if (TextUtils.isEmpty(f9530N0.getTitle()) || TextUtils.isEmpty(f9530N0.getPic())) return false;
+        VideoModel known = new VideoModel();
+        known.setTitle(f9530N0.getTitle());
+        known.setPic(f9530N0.getPic());
+        known.setOwner(f9530N0.getOwner());
+        VideoDetailModel detail = new VideoDetailModel();
+        detail.setView(known);
+        f9526H0.f10356b = detail;
+        f9526H0.notifyDataSetChanged();
+        showContent();
+        return true;
     }
 
     @Override

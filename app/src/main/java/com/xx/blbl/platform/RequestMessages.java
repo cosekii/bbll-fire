@@ -14,7 +14,7 @@ public final class RequestMessages {
     public static String error(Context context, Throwable failure) {
         if (failure instanceof ApiFailure) {
             int code = ((ApiFailure) failure).code;
-            if (code == -351 || code == -352 || code == -412)
+            if (limited(failure))
                 return context.getString(
                         AppController.state().signedIn
                                 ? R.string.request_limited_message
@@ -31,6 +31,13 @@ public final class RequestMessages {
             return context.getString(R.string.need_sign_in);
         }
         return context.getString(R.string.net_error);
+    }
+
+    /** Bilibili turned the request away, which says nothing about the content itself. */
+    public static boolean limited(Throwable failure) {
+        if (!(failure instanceof ApiFailure)) return false;
+        int code = ((ApiFailure) failure).code;
+        return code == -351 || code == -352 || code == -412;
     }
 
     /** What Bilibili said, or a general sentence when it said nothing. */
