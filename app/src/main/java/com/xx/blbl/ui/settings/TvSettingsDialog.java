@@ -71,7 +71,17 @@ public final class TvSettingsDialog extends AppCompatDialog {
             choices = new RecyclerView(getContext());
             choices.setFocusable(false);
             choices.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-            choices.setLayoutManager(new LinearLayoutManager(getContext()));
+            choices.setLayoutManager(new LinearLayoutManager(getContext()) {
+                /** Half of the next row stays in view, so the focused row never lies in the fade. */
+                @Override public boolean requestChildRectangleOnScreen(RecyclerView parent, View child,
+                        android.graphics.Rect rect, boolean immediate, boolean focusedChildVisible) {
+                    rect.inset(0, -Look.px(41));
+                    return super.requestChildRectangleOnScreen(parent, child, rect, immediate, focusedChildVisible);
+                }
+            });
+            choices.setVerticalFadingEdgeEnabled(true);
+            choices.setFadingEdgeLength(Look.px(41));
+            RecyclerFocus.catchUpIn(this);
             choices.setItemAnimator(null);
             choices.setClipToPadding(false);
             selected = 0;
@@ -80,7 +90,7 @@ public final class TvSettingsDialog extends AppCompatDialog {
             choices.setAdapter(new Choices());
             int available = getContext().getResources().getDisplayMetrics().heightPixels - Look.px(240);
             panel.addView(choices, new LinearLayout.LayoutParams(-1,
-                    Math.min(Math.min(Look.px(540), available), config.items.length * Look.px(82))));
+                    Math.min(available, config.items.length > 7 ? Look.px(533) : config.items.length * Look.px(82))));
         } else if (config.message != null) {
             TextView message = text(config.message, 26, 0xFFD1D1D6);
             message.setPadding(Look.px(24), Look.px(12), Look.px(24), Look.px(24));
