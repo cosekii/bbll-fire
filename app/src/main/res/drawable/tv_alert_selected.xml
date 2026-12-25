@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Behind the selected row; its white text cannot react to it. A layer, because a list undoes the padding of an inset. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:left="@dimen/px18" android:right="@dimen/px18"><shape><solid android:color="#4DFFFFFF" /><corners android:radius="@dimen/px22" /></shape></item>
-</layer-list>
+<!-- The focused row. A layer, because a list undoes the padding of an inset. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true"><layer-list>
+        <item android:left="@dimen/px18" android:right="@dimen/px18"><shape><solid android:color="@color/white" /><corners android:radius="@dimen/px22" /></shape></item>
+    </layer-list></item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

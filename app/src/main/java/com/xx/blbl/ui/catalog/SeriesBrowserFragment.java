@@ -21,6 +21,7 @@ import com.xx.blbl.model.series.AllSeriesFilterModel;
 import com.xx.blbl.model.series.AllSeriesFilterOption;
 import com.xx.blbl.model.series.SeriesTypeEnum;
 import com.xx.blbl.network.NetworkManager;
+import com.xx.blbl.platform.Look;
 import com.xx.blbl.ui.MainActivity;
 import com.xx.blbl.ui.adapter.CatalogAdapter;
 import com.xx.blbl.ui.adapter.ItemFocusCallback;
@@ -50,7 +51,6 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
     public int f9505W0;
     public boolean f9507Y0;
     public int f9500Q0 = 1;
-    public int f9501R0 = -215;
     public final Lazy<NetworkManager> T0 = LazyKt.lazy(AppController::network);
     public int f9503U0 = 1;
     public boolean f9504V0 = true;
@@ -418,7 +418,6 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
             appCompatTextView5.setText(SeriesTypeEnum.Variety.getShowName());
         }
         cVar = this;
-        cVar.f9501R0 = -((int) resources().getDimension(R.dimen.px215));
         frameLayout = cVar.f9496K0;
         if (frameLayout == null) {
             kotlin.jvm.internal.Intrinsics.throwUninitializedPropertyAccessException("viewFilter");
@@ -429,7 +428,7 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
                 layoutParams2,
                 "null cannot be cast to non-null type"
                         + " androidx.constraintlayout.widget.ConstraintLayout.LayoutParams");
-        ((ConstraintLayout.LayoutParams) layoutParams2).setMarginEnd(cVar.f9501R0);
+        ((ConstraintLayout.LayoutParams) layoutParams2).setMarginEnd(-Look.px(227));
         aVar = cVar.f9497L0;
         if (aVar == null) {
             kotlin.jvm.internal.Intrinsics.throwUninitializedPropertyAccessException(
@@ -544,7 +543,7 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
         f9502S0 = open;
         AnimatorSet slide = new AnimatorSet();
         slide.playTogether(
-                ObjectAnimator.ofFloat(f9496K0, "translationX", open ? f9501R0 : 0f),
+                ObjectAnimator.ofFloat(f9496K0, "translationX", open ? -Look.px(227 + 40) : 0f),
                 ObjectAnimator.ofInt(f9496K0.getBackground(), "alpha", open ? 255 : 0));
         slide.setDuration(250);
         slide.setInterpolator(new DecelerateInterpolator());
