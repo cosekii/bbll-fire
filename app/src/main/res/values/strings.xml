@@ -206,8 +206,7 @@
     <string name="fashion">时尚</string>
     <string name="fast_forward">快进</string>
     <string name="favorite_">%s次收藏</string>
-    <string name="ff_duration">快进快退时间间隔</string>
-    <string name="ff_seek_second">点击屏幕快进快退时间间隔</string>
+    <string name="ff_duration">快进快退间隔</string>
     <string name="film_and_television">影视</string>
     <string name="filter_area">地区</string>
     <string name="filter_order">排序方式</string>

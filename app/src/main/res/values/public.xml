@@ -5641,7 +5641,6 @@
     <public type="string" name="fast_forward" id="0x7f1200d4" />
     <public type="string" name="favorite_" id="0x7f1200d5" />
     <public type="string" name="ff_duration" id="0x7f1200d6" />
-    <public type="string" name="ff_seek_second" id="0x7f1200d7" />
     <public type="string" name="film_and_television" id="0x7f1200d8" />
     <public type="string" name="filter_area" id="0x7f1200d9" />
     <public type="string" name="filter_order" id="0x7f1200da" />

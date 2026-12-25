@@ -553,6 +553,8 @@ public final class PlaybackFragment extends Fragment
                         .setMediaSourceFactory(new DefaultMediaSourceFactory(X()))
                         .setLoadControl(loadControl())
                         .setSeekParameters(NEAR_KEYFRAME)
+                        .setSeekBackIncrementMs(this.coordinator.f12296j0 * 1000L)
+                        .setSeekForwardIncrementMs(this.coordinator.f12296j0 * 1000L)
                         .setAudioAttributes(MOVIE_SOUND, true)
                         .setHandleAudioBecomingNoisy(true)
                         .build();

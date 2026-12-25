@@ -11,7 +11,6 @@ import androidx.media3.common.util.Util;
 
 /** Lets Alexa and Bluetooth remotes control the player for as long as it exists. */
 public final class RemoteSession extends MediaSession.Callback implements Player.Listener {
-    private static final long STEP_MS = 10_000;
     private final MediaSession session;
     private final Player player;
     private final Runnable next, previous;
@@ -117,12 +116,12 @@ public final class RemoteSession extends MediaSession.Callback implements Player
 
     @Override
     public void onFastForward() {
-        onSeekTo(player.getCurrentPosition() + STEP_MS);
+        onSeekTo(player.getCurrentPosition() + player.getSeekForwardIncrement());
     }
 
     @Override
     public void onRewind() {
-        onSeekTo(player.getCurrentPosition() - STEP_MS);
+        onSeekTo(player.getCurrentPosition() - player.getSeekBackIncrement());
     }
 
     @Override

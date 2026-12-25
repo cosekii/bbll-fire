@@ -207,7 +207,7 @@ public final class SettingsFragment extends BaseScreenFragment implements View.O
         String strN24 = stringResource(R.string.show_dm_switch);
         kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(strN24, "getString(...)");
         SettingModel settingModel22 = new SettingModel(strN24, "关");
-        String strN25 = stringResource(R.string.ff_seek_second);
+        String strN25 = stringResource(R.string.ff_duration);
         kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(strN25, "getString(...)");
         this.f9550S0 =
                 java.util.Arrays.asList(
