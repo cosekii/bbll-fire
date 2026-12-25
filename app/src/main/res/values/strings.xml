@@ -440,6 +440,7 @@
     <string name="playback_verification_message">此视频暂时无法在火幕播放。可以前往哔哩哔哩打开视频，并按页面提示操作。</string>
     <string name="playback_open_bilibili">在哔哩哔哩打开</string>
     <string name="playback_back_to_list">返回列表</string>
+    <string name="decoder_stuck">这台设备解不出这个视频的画面，可以换个画质再试</string>
     <string name="playback_stuck">画面没有前进，可能是电视的音频输出卡住了。请重启电视后再试</string>
     <string name="load_more_failed">没有加载出来，按下键重试</string>
     <string name="no_connection">网络连接失败，请检查网络后重试</string>

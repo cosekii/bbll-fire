@@ -56,6 +56,7 @@ public final class PlaybackCoordinator {
     public AudioQuality f12269L;
     private VideoCodecEnum preferredVideoCodec = VideoCodecEnum.HEVC;
     public VideoCodecEnum requestedVideoCodec = VideoCodecEnum.HEVC;
+    private final java.util.Set<VideoCodecEnum> failedVideoCodecs = new java.util.HashSet<>();
     public VideoCodecEnum playingVideoCodec;
     /** Asked for; the room may answer with another one. 10000 is the original. */
     public int liveQuality = 10000;
@@ -248,6 +249,7 @@ public final class PlaybackCoordinator {
             }
             if (!selected.isEmpty()) this.videoTracks = selected;
         }
+        failedVideoCodecs.clear();
         availableVideoCodecs = new ArrayList<>();
         if (videoTracks != null) {
             for (DashMediaModel track : videoTracks) {
@@ -591,6 +593,33 @@ public final class PlaybackCoordinator {
             if (!url.isEmpty()) return url;
         }
         return selectVideoUrl(null);
+    }
+
+    /** Moves on to a codec that this video has not been tried with, or returns false. */
+    public boolean tryNextVideoCodec() {
+        VideoCodecEnum before = requestedVideoCodec;
+        if (videoTracks == null) return false;
+        failedVideoCodecs.add(playingVideoCodec);
+        for (DashMediaModel track : videoTracks) {
+            VideoCodecEnum codec = track == null ? null : videoCodec(track);
+            if (codec == null || failedVideoCodecs.contains(codec) || !hasDecoder(track)) continue;
+            requestedVideoCodec = codec;
+            selectedVideoUrl();
+            if (playingVideoCodec == codec) return true;
+        }
+        requestedVideoCodec = before;
+        return false;
+    }
+
+    /** Without one the player would go on with the sound alone. */
+    private static boolean hasDecoder(DashMediaModel track) {
+        String type = androidx.media3.common.MimeTypes.getMediaMimeType(track.getCodecs());
+        try {
+            return type != null && !androidx.media3.exoplayer.mediacodec.MediaCodecUtil
+                    .getDecoderInfos(type, false, false).isEmpty();
+        } catch (androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException broken) {
+            return false;
+        }
     }
 
     private String selectVideoUrl(VideoCodecEnum requested) {

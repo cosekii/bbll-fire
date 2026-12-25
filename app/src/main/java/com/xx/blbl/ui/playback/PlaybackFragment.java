@@ -201,7 +201,25 @@ public final class PlaybackFragment extends Fragment
             addressRenewedAt = now;
             this.coordinator.f12289d0 = this.player.getCurrentPosition();
             this.coordinator.loadCurrentMedia();
-        } else j0(getString(R.string.playback_failed, error.getErrorCodeName()));
+        } else if (!pictureFailed(error) || !changeCodec()) j0(getString(R.string.playback_failed, error.getErrorCodeName()));
+    }
+
+    private static boolean pictureFailed(PlaybackException error) {
+        androidx.media3.common.Format format =
+                error instanceof androidx.media3.exoplayer.ExoPlaybackException
+                        ? ((androidx.media3.exoplayer.ExoPlaybackException) error).rendererFormat : null;
+        return format != null
+                && androidx.media3.common.MimeTypes.isVideo(format.sampleMimeType)
+                && error.errorCode >= PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
+                && error.errorCode <= PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED;
+    }
+
+    /** Not every device decodes every codec it lists; Bilibili offers most videos in three. */
+    private boolean changeCodec() {
+        if (!this.coordinator.tryNextVideoCodec()) return false;
+        toast("画面放不出来，已换一种编码");
+        changeTracks();
+        return true;
     }
 
     private final Runnable restart = () -> {
@@ -1162,8 +1180,20 @@ public final class PlaybackFragment extends Fragment
         j0(stuck ? n(R.string.playback_stuck) : null);
     }
 
+    /** Some decoders take a stream and stop returning pictures, without an error. */
+    private void watchDecoder() {
+        if (this.player == null || !this.player.getPlayWhenReady()
+                || this.player.getPlaybackState() != Player.STATE_BUFFERING
+                || this.coordinator.f12278V == 2
+                || this.player.getTotalBufferedDuration() < 10_000
+                || !stall.stuck(this.player.getCurrentPosition())) return;
+        stall.reset();
+        if (!changeCodec()) j0(n(R.string.decoder_stuck));
+    }
+
     private void tick() {
         if (!canPlay()) return;
+        watchDecoder();
         if (this.player != null && this.player.isPlaying()) {
             long position = this.player.getCurrentPosition(), duration = this.player.getDuration();
             watchStall(position);
