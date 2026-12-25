@@ -1,9 +1,7 @@
 .gradle/
 .gradle-user-home/
 .tmp/
-dependencies/
 **/build/
-resource-build/
 # Local APKs, device screenshots and validation reports may contain account data.
 /dist/
 local.properties
