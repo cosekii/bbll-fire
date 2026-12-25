@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="cache_limits">
-        <item>无限制</item>
+        <item>不限制</item>
         <item>10M</item>
         <item>30M</item>
         <item>50M</item>

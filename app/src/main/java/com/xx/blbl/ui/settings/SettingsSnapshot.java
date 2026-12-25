@@ -50,7 +50,7 @@ final class SettingsSnapshot {
     static void populate(SettingsFragment page, View view) {
         SharedPreferences prefs = AppController.instance().getSharedPreferences("BLBL", 0);
         int limit = prefs.getInt("cacheLimit", 0);
-        set(page.f9549R0, 1, limit == 0 ? "无限制" : limit + "MB");
+        set(page.f9549R0, 1, limit == 0 ? "不限制" : limit + "MB");
         set(page.f9549R0, 2, version());
         for (StartPageEnum item : StartPageEnum.values())
             if (item.getOrder() == prefs.getInt("defaultStartPage", 1))
@@ -121,7 +121,7 @@ final class SettingsSnapshot {
                         "分辨率", page.f9541G0.displayWidth + "x" + page.f9541G0.displayHeight));
         page.f9551U0.add(new SettingModel("网络", ""));
         page.f9551U0.add(
-                new SettingModel("User-Agent(点击可以刷新)", page.f9542H0.getValue().getCurrentUA()));
+                new SettingModel("User-Agent（按确定键刷新）", page.f9542H0.getValue().getCurrentUA()));
         page.f9547P0.b(page.f9549R0);
         page.f9547P0.f10357c = page.f9552V0;
         refreshCache(page);

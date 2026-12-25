@@ -8,7 +8,7 @@ public enum ContinuationPlayEnum {
     Disable(0, "什么都不做"),
     Recommend(1, "播推荐视频"),
     CurrentList(2, "播列表中的下一个"),
-    PlayEpisode(3, "播剧集和PV中的下一个");
+    PlayEpisode(3, "播下一集或下一个分 P");
 
     private static final /* synthetic */ EnumEntries $ENTRIES = EnumEntriesKt.enumEntries(values());
     private final int order;

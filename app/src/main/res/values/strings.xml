@@ -70,7 +70,7 @@
     <string name="bottomsheet_action_expand_halfway">Expand halfway</string>
     <string name="bottomsheet_drag_handle_clicked">Drag handle double-tapped</string>
     <string name="bottomsheet_drag_handle_content_description">Drag handle</string>
-    <string name="button_check_scan_result">点击查看扫码结果</string>
+    <string name="button_check_scan_result">查看扫码结果</string>
     <string name="cache_limit">缓存限制</string>
     <string name="call_notification_answer_action">Answer</string>
     <string name="call_notification_answer_video_action">Video</string>
@@ -81,7 +81,7 @@
     <string name="call_notification_screening_text">Screening an incoming call</string>
     <string name="cancel">取消</string>
     <string name="cartoon">动画</string>
-    <string name="change_resolution_need_vip">选择的分辨率需要大会员</string>
+    <string name="change_resolution_need_vip">这个画质需要大会员</string>
     <string name="character_counter_content_description">Characters entered %1$d of %2$d</string>
     <string name="character_counter_overflowed_content_description">Character limit exceeded %1$d of %2$d</string>
     <string name="character_counter_pattern">%1$d/%2$d</string>
@@ -130,7 +130,7 @@
     <string name="dm_allow_top">允许顶部悬停弹幕</string>
     <string name="dm_alpha">弹幕透明度</string>
     <string name="dm_filter_weight">弹幕智能屏蔽等级</string>
-    <string name="dm_filter_weight_tip">设得越高弹幕质量越高数量也会越少</string>
+    <string name="dm_filter_weight_tip">设得越高，弹幕质量越高，数量也越少</string>
     <string name="dm_screen_area">弹幕占屏比</string>
     <string name="dm_setting">弹幕设置</string>
     <string name="dm_speed">弹幕速度</string>
@@ -235,7 +235,7 @@
     <string name="food">美食</string>
     <string name="friday">周五</string>
     <string name="fullscreen_app">以全屏模式运行</string>
-    <string name="fullscreen_app_tip">全屏模式(下次启动生效)</string>
+    <string name="fullscreen_app_tip">全屏模式（下次启动生效）</string>
     <string name="game">游戏</string>
     <string name="give_coin">投币</string>
     <string name="give_coin_">已投币</string>
@@ -264,7 +264,7 @@
     <string name="live">直播</string>
     <string name="live_quality">直播画质</string>
     <string name="living">直播中</string>
-    <string name="loading">正在加载..</string>
+    <string name="loading">正在加载…</string>
     <string name="login_need_mouse">TV用户需要连接鼠标才能完成验证</string>
     <string name="m3_exceed_max_badge_text_suffix">%1$s%2$s</string>
     <string name="m3_sys_motion_easing_emphasized_path_data">M 0,0 C 0.05, 0, 0.133333, 0.06, 0.166666, 0.4 C 0.208333, 0.82, 0.25, 1, 1, 1</string>
@@ -282,7 +282,7 @@
     <string name="more">更多</string>
     <string name="more_">更多：</string>
     <string name="more_mark">></string>
-    <string name="more_quality_tip">当前未加载全部画质，如需更多可在设置中更改默认分辨率</string>
+    <string name="more_quality_tip">这里没有列出全部画质，在设置里调高“默认画质”可以看到更多</string>
     <string name="movie">电影</string>
     <string name="mtrl_badge_numberless_content_description">New notification</string>
     <string name="mtrl_checkbox_button_icon_path_checked">M14,18.2 11.4,15.6 10,17 14,21 22,13 20.6,11.6z</string>
