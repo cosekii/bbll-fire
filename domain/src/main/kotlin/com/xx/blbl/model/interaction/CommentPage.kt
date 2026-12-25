@@ -13,8 +13,7 @@ class CommentPage : Serializable {
     fun comments(): List<Comment> {
         val top = upper?.top?.takeIf { (page ?: return@takeIf false).num <= 1 }
         top?.pinned = true
-        return listOfNotNull(top) +
-            replies.orEmpty().filterNotNull().filter { it.rpid != top?.rpid }
+        return (listOf(top) + replies.orEmpty()).filterNotNull().distinctBy { it.rpid }
     }
 
     class Page : Serializable {
@@ -59,7 +58,7 @@ class CommentPage : Serializable {
 
         fun name() = member?.uname.orEmpty()
 
-        fun text() = content?.message.orEmpty().trim()
+        fun text() = content?.message.orEmpty().trim { it <= ' ' }
 
         /** The pictures of the emotes written in the text, such as "[大哭]". */
         fun emotes(): Map<String, Emote> = content?.emote.orEmpty()

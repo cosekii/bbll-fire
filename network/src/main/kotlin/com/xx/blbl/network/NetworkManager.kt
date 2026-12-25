@@ -214,9 +214,6 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         callback: Answer<RecommendListDataModel<VideoModel>>
     ) = api.getRecommendVideos(page, page, size).answer(callback)
 
-    fun getRelatedVideo(aid: Long?, bvid: String?, callback: Answer<List<VideoModel>>) =
-        api.getRelatedVideo(aid, bvid).answer(callback)
-
     fun getSearchHotWord(callback: NetResultCallback<HotWordWrapper>) =
         api.getSearchHotWord().answer(callback)
 

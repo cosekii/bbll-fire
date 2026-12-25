@@ -126,8 +126,6 @@ class RequestsTest(private val name: String) {
 
         "getRecommendVideos" -> getRecommendVideos(1, 20, got())
 
-        "getRelatedVideo" -> getRelatedVideo(null, "BV17x411w7KC", got())
-
         "getSearchHotWord" -> getSearchHotWord(got())
 
         "getSearchSuggest" -> getSearchSuggest("海贼 王", got())

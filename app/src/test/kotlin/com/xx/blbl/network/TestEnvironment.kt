@@ -1,12 +1,16 @@
 package com.xx.blbl.network
 
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import org.junit.Assert.assertThrows
 import retrofit2.Retrofit
 
 /** What the app gives the network code, without Android. */
@@ -69,3 +73,27 @@ private fun fields(owner: Any, type: Class<*> = owner.javaClass) = type.declared
     it.isAccessible = true
     it[owner]
 }
+
+/** Waits for the answer, and throws what the request failed with. */
+internal fun <T> ask(request: (NetResultCallback<T>) -> Unit): T? {
+    val answered = CompletableFuture<T?>()
+    request(
+        object : NetResultCallback<T> {
+            override fun onFailure(error: Throwable?) {
+                answered.completeExceptionally(error)
+            }
+
+            override fun onResponse(value: T?) {
+                answered.complete(value)
+            }
+        }
+    )
+    try {
+        return answered.get(20, TimeUnit.SECONDS)
+    } catch (e: ExecutionException) {
+        throw e.cause ?: e
+    }
+}
+
+internal fun <T> refusal(request: (NetResultCallback<T>) -> Unit): Throwable =
+    assertThrows(Throwable::class.java) { ask(request) }

@@ -72,7 +72,7 @@ class FlacInfoModel : Serializable {
 }
 
 class VideoSegmentModel {
-    var backup_url: ArrayList<String>? = null
+    var backup_url: ArrayList<String?>? = null
     var url: String? = ""
 }
 

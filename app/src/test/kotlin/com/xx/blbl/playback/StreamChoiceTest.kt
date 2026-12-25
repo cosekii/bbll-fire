@@ -192,7 +192,7 @@ class StreamChoiceTest : PlaybackTest() {
     @Test
     fun listsMirrorsOfPlainFiles() {
         val info: PlayInfoModel = json(
-            """{"durl":[{"url":"https://f/1","backup_url":["https://f/2"]},{"url":"https://f/3"}]}"""
+            """{"durl":[{"url":"https://f/1","backup_url":["https://f/2",null]},{"url":"https://f/3"}]}"""
         )
         state.onPlayInfo(info)
         assertEquals(2, state.videoSegments?.size)

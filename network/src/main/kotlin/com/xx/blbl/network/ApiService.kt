@@ -244,12 +244,6 @@ internal interface ApiService {
         @Query("ps") size: Int
     ): Call<BaseResponse<RecommendListDataModel<VideoModel>>>
 
-    @GET("x/web-interface/archive/related")
-    fun getRelatedVideo(
-        @Query("aid") aid: Long?,
-        @Query("bvid") bvid: String?
-    ): Call<BaseResponse<List<VideoModel>>>
-
     @GET("$SEARCH/hotword")
     fun getSearchHotWord(): Call<HotWordWrapper>
 

@@ -57,7 +57,10 @@ internal class OfferedStreams(info: PlayInfoModel) {
     /** All CDN addresses the server returned for the same file, without the P2P nodes. */
     fun mirrors(url: String): List<String> {
         val tracks = (videoTracks + audioQualities).map { it.playableURLs() }.filter { url in it }
-        val files = segments.filter { it.url == url }.map { listOf(url) + it.backup_url.orEmpty() }
+        val files =
+            segments.filter { it.url == url }.map {
+                listOf(url) + it.backup_url.orEmpty().filterNotNull()
+            }
         return (tracks + files).flatten()
             .filter { it.isNotEmpty() && !deprioritized(it) }
             .ifEmpty { listOf(url) }

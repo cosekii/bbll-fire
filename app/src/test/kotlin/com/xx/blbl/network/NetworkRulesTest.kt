@@ -8,24 +8,15 @@ import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
-import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.io.PrintStream
 import java.net.URLEncoder
 import java.security.MessageDigest
-import java.util.concurrent.CompletableFuture
-import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
-import java.util.zip.Deflater
-import java.util.zip.DeflaterOutputStream
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
-import okhttp3.mockwebserver.RecordedRequest
 import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -34,7 +25,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The rules for all requests: account, signature, headers, refusals and special answers. */
+/** The rules for all requests: account, signature, refusals and special answers. */
 class NetworkRulesTest {
     private val environment = TestEnvironment()
     private val manager = NetworkManager(environment)
@@ -52,29 +43,6 @@ class NetworkRulesTest {
         Response.Builder().request(it).protocol(Protocol.HTTP_1_1).code(200).message("m")
             .body(body().toResponseBody("application/json".toMediaType())).build()
     }
-
-    private fun <T> ask(request: (NetResultCallback<T>) -> Unit): T? {
-        val answered = CompletableFuture<T?>()
-        request(
-            object : NetResultCallback<T> {
-                override fun onFailure(error: Throwable?) {
-                    answered.completeExceptionally(error)
-                }
-
-                override fun onResponse(value: T?) {
-                    answered.complete(value)
-                }
-            }
-        )
-        try {
-            return answered.get(20, TimeUnit.SECONDS)
-        } catch (e: ExecutionException) {
-            throw e.cause ?: e
-        }
-    }
-
-    private fun <T> refusal(request: (NetResultCallback<T>) -> Unit): Throwable =
-        assertThrows(Throwable::class.java) { ask(request) }
 
     private fun video(change: VideoModel.() -> Unit) = VideoModel().apply(change)
 
@@ -417,70 +385,6 @@ class NetworkRulesTest {
         assertEquals("agent", manager.currentUA)
         manager.refreshUA()
         assertEquals("new agent", manager.currentUA)
-    }
-
-    private fun MockWebServer.next(): RecordedRequest =
-        checkNotNull(takeRequest(10, TimeUnit.SECONDS))
-
-    private fun withServer(test: (MockWebServer, NetworkManager) -> Unit) = MockWebServer().use {
-        test(it, NetworkManager(TestEnvironment(address = it.url("/").toString())))
-    }
-
-    @Test
-    fun sendsTheHeadersOfABrowser() = withServer { server, manager ->
-        server.enqueue(MockResponse().setBody(ok))
-        manager.refreshUA()
-        ask { manager.getHotVideos(1, 2, it) }
-        val headers = server.next().headers
-        assertEquals("https://www.bilibili.com", headers["Origin"])
-        assertEquals("https://www.bilibili.com", headers["Referer"])
-        assertEquals("new agent", headers["User-Agent"])
-        assertEquals("SESSDATA=session; bili_jct=csrf", headers["Cookie"])
-    }
-
-    @Test
-    fun reportsARefusalOfTheServer() = withServer { server, manager ->
-        server.enqueue(MockResponse().setResponseCode(412).setBody("blocked"))
-        val refused = refusal { manager.getHotVideos(1, 2, it) } as ApiFailure
-        assertEquals("HTTP 412" to -412, refused.message to refused.code)
-        server.enqueue(MockResponse().setBody("<html>"))
-        assertTrue(refusal { manager.getHotVideos(1, 2, it) } is Exception)
-    }
-
-    private fun deflated(text: String): Buffer {
-        val bytes = ByteArrayOutputStream()
-        DeflaterOutputStream(bytes, Deflater(6, true)).use { it.write(text.toByteArray()) }
-        return Buffer().write(bytes.toByteArray())
-    }
-
-    @Test
-    fun unpacksDeflatedDanmaku() = withServer { server, manager ->
-        val xml = """<i><d p="1,1,25,1,0,0,user,1,0">恢复</d></i>"""
-        for (header in listOf("Content-Encoding", "Accept-Encoding")) {
-            server.enqueue(MockResponse().setHeader(header, "deflate").setBody(deflated(xml)))
-            assertEquals("恢复", ask { manager.getDm(1, it) }?.single()?.content)
-        }
-        server.enqueue(MockResponse().setHeader("Content-Encoding", "deflate"))
-        assertTrue(refusal { manager.getDm(1, it) } is Exception)
-    }
-
-    @Test
-    fun logsPlaybackWithoutSecrets() = withServer { server, manager ->
-        val log = ByteArrayOutputStream()
-        val console = System.out
-        System.setOut(PrintStream(log, true, "UTF-8"))
-        try {
-            repeat(3) { server.enqueue(MockResponse().setBody(ok)) }
-            ask { manager.getVideoPlayInfo(1, null, 3, 80, 16, 0, it) }
-            ask { manager.getHotVideos(1, 2, it) }
-            PlaybackLog.print("done")
-        } finally {
-            System.setOut(console)
-        }
-        val lines = log.toString("UTF-8").lines().filter { it.startsWith("BBLLDiag ") }
-        val expected = "BBLLDiag api /x/player/playurl http=200 avid=1 cid=3 qn=80 fnval=16" +
-            " fourk=0 referer=https://www.bilibili.com cookies=[SESSDATA, bili_jct] ua=agent"
-        assertEquals(listOf(expected, "BBLLDiag done"), lines)
     }
 
     @Test

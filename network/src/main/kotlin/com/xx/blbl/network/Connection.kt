@@ -52,7 +52,10 @@ private fun unpack(chain: Interceptor.Chain): Response {
     val body = response.body
     val deflated = listOf("Content-Encoding", "Accept-Encoding")
         .any { response.header(it)?.contains("deflate") == true }
-    if (response.code != 200 || body == null || !deflated) return response
+    if (response.code != 200 || body == null) return response
+    // OkHttp asks again when a kept connection breaks in here. A POST must not run twice.
+    if (chain.request().method == "GET") body.source().request(Long.MAX_VALUE)
+    if (!deflated) return response
     val unpacked = InflaterSource(body.source(), Inflater(true)).buffer()
     return response.newBuilder().body(unpacked.asResponseBody(body.contentType())).build()
 }
