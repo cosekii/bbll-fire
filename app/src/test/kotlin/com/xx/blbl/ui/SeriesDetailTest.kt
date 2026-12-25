@@ -1,0 +1,297 @@
+package com.xx.blbl.ui
+
+import android.view.View
+import android.widget.Button
+import androidx.core.os.bundleOf
+import androidx.recyclerview.widget.RecyclerView
+import com.xx.blbl.R
+import com.xx.blbl.model.series.CheckUserSeriesResult
+import com.xx.blbl.model.series.EpisodesDetailModel
+import com.xx.blbl.model.series.FollowSeriesResult
+import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.response.Base2Response
+import com.xx.blbl.ui.catalog.SeriesDetailFragment
+import com.xx.blbl.ui.playback.PlaybackFragment
+import com.xx.blbl.ui.screen.ScreenEvents
+import java.io.IOException
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val DETAIL = "getVideoEpisodes"
+private const val STATE = "checkSeriesUserState"
+
+/** The page of one series. */
+class SeriesDetailTest : ScreenTest() {
+    @After
+    fun resetTheme() {
+        preferences.edit().remove("theme").commit()
+    }
+
+    private fun open(season: Long = 7) =
+        show(SeriesDetailFragment().apply { arguments = bundleOf("seasonId" to season) })
+
+    private fun episode(id: Int, more: String = "") =
+        """{"id":$id,"aid":${id + 100},"cid":${id + 200},"bvid":"BV$id","title":"$id",
+        "cover":"//c/$id","pub_time":5,"share_url":"u$id","long_title":"part $id"$more}"""
+
+    private val episodes = """"episodes":[${(1..3).joinToString { episode(it) }}]"""
+
+    private fun shown(more: String, page: SeriesDetailFragment = open()) = page.also {
+        val body = """{"result":{"season_id":7,"season_title":"Season","title":"Title",
+            "cover":"//cover","square_cover":"//square"$more}}"""
+        answer(DETAIL, json<Base2Response<EpisodesDetailModel>>(body))
+        idle()
+    }
+
+    private fun progress(episode: Int, seconds: Int) =
+        ""","user_status":{"progress":{"last_ep_id":$episode,"last_ep_index":"$episode",
+        "last_time":$seconds}}"""
+
+    private fun SeriesDetailFragment.line(position: Int): View {
+        list().scrollToPosition(position)
+        idle()
+        return checkNotNull(list().findViewHolderForAdapterPosition(position)).itemView
+    }
+
+    private fun View.cards(): RecyclerView = findViewById(R.id.recyclerView)
+
+    private fun View.texts(id: Int) = cards().run {
+        (0 until checkNotNull(adapter).itemCount).map { row(it).label(id) }
+    }
+
+    private fun View.label(id: Int) = findViewById<android.widget.TextView>(id)
+        .takeIf { it.visibility == View.VISIBLE }?.text?.toString()
+
+    private val SeriesDetailFragment.play get() = line(0).findViewById<Button>(PLAY)
+    private val SeriesDetailFragment.follow get() = line(0).findViewById<Button>(FOLLOW)
+
+    private fun opened() = activity.supportFragmentManager.fragments.last()
+
+    private fun played() = (opened() as PlaybackFragment).requireArguments().let {
+        @Suppress("DEPRECATION")
+        val video = it.getSerializable("model") as VideoModel
+        listOf(video.aid, video.cid, video.bvid, video.title, video.pic) to it.getLong("progress")
+    }
+
+    @Test
+    fun describesTheSeries() {
+        val page = shown(
+            ""","new_ep":{"desc":"全3话"},"rating":{"score":"9.7"},"evaluate":"About it",
+            "stat":{"views":123456,"danmakus":20},$episodes"""
+        )
+        assertEquals(listOf(7L, 0L), asked(DETAIL).last().take(2))
+        val head = page.line(0)
+        assertEquals("Season", head.label(R.id.text_title))
+        assertEquals("全3话 · 9.7分 · 12.3万次观看 · 20条弹幕", head.label(R.id.text_subtitle))
+        assertEquals("About it", head.label(R.id.text_description))
+        assertEquals(null, head.label(R.id.text_watch_info))
+        assertEquals(text(R.string.start_watch), page.play.text)
+        assertTrue(head.findViewById<View>(R.id.image_top).isShown)
+        page.play.performClick()
+        idle()
+        assertEquals(listOf(101L, 201L, "BV1", "part 1", "//c/1") to 0L, played())
+    }
+
+    @Test
+    fun aPlainThemeHasNoPictureOnTop() {
+        preferences.edit().putInt("theme", 3).commit()
+        val page = shown("")
+        assertFalse(page.line(0).findViewById<View>(R.id.image_top).isShown)
+        assertEquals("", page.line(0).label(R.id.text_subtitle))
+        assertEquals(1, checkNotNull(page.list().adapter).itemCount)
+        page.play.performClick()
+        idle()
+        assertTrue("there is nothing to play", page.isVisible)
+    }
+
+    @Test
+    fun goesOnWhereTheAccountStopped() {
+        val page = shown(",$episodes${progress(2, 605)}")
+        assertEquals("上次观看到第2集 10:05", page.line(0).label(R.id.text_watch_info))
+        assertEquals(text(R.string.continue_watch), page.play.text)
+        page.play.performClick()
+        idle()
+        assertEquals(listOf(102L, 202L, "BV2", "part 2", "//c/2") to 605_000L, played())
+    }
+
+    /** The last one watched can be a trailer, which the list leaves out. */
+    @Test
+    fun startsWhenTheLastEpisodeIsNotListed() {
+        val page = shown(",$episodes${progress(9, 60)}")
+        assertEquals(null, page.line(0).label(R.id.text_watch_info))
+        assertEquals(text(R.string.start_watch), page.play.text)
+        page.play.performClick()
+        idle()
+        assertEquals(0L, played().second)
+        assertEquals(101L, played().first[0])
+    }
+
+    @Test
+    fun followsWhatThePlayerShowed() {
+        val page = shown(",$episodes,\"user_status\":{}")
+        for (broken in listOf("playEpisode|3|65000", "playEpisode|x|65000|3", "other")) {
+            ScreenEvents.post(broken)
+            idle()
+            assertEquals(null, page.line(0).label(R.id.text_watch_info))
+        }
+        ScreenEvents.post("playEpisode|3|3725000|3")
+        idle()
+        assertEquals("上次观看到第3集 62:05", page.line(0).label(R.id.text_watch_info))
+        page.play.performClick()
+        idle()
+        assertEquals(3_725_000L, played().second)
+    }
+
+    private fun state(follow: Int) {
+        answer(
+            STATE,
+            json<Base2Response<CheckUserSeriesResult>>("""{"result":{"follow":$follow}}""")
+        )
+        idle()
+    }
+
+    private fun followed(method: String, status: Int, toast: String) {
+        answer(
+            method,
+            json<Base2Response<FollowSeriesResult>>(
+                """{"result":{"status":$status,"toast":"$toast"}}"""
+            )
+        )
+        idle()
+    }
+
+    @Test
+    fun followsAndUnfollows() {
+        val page = shown(",\"type\":1,$episodes")
+        assertEquals(listOf(7L, null), asked(STATE).last().take(2))
+        page.follow.performClick()
+        assertEquals("the state is not known yet", null, lastToast())
+        state(1)
+        assertEquals(text(R.string.followed_animation), page.follow.text)
+        page.follow.performClick()
+        assertEquals(text(R.string.need_sign_in), lastToast())
+        account.signedIn = true
+        page.follow.performClick()
+        page.follow.performClick()
+        assertEquals(1, asked("cancelFollowSeries").size)
+        assertEquals(7L, asked("cancelFollowSeries").last()[0])
+        followed("cancelFollowSeries", 1, "未取消")
+        assertEquals(text(R.string.followed_animation), page.follow.text)
+        assertEquals("未取消", lastToast())
+        page.follow.performClick()
+        followed("cancelFollowSeries", 0, "已取消")
+        assertEquals(text(R.string.follow_animation), page.follow.text)
+        page.follow.performClick()
+        followed("followSeries", 0, "没有成功")
+        assertEquals(text(R.string.follow_animation), page.follow.text)
+        page.follow.performClick()
+        fail("followSeries", IOException())
+        idle()
+        assertEquals(text(R.string.no_connection), lastToast())
+        page.follow.performClick()
+        followed("followSeries", 1, "追番成功")
+        assertEquals(text(R.string.followed_animation), page.follow.text)
+        assertEquals(4, asked("followSeries").size + 1)
+    }
+
+    @Test
+    fun filmsAreFollowedInOtherWords() {
+        val page = shown(",\"type\":2")
+        state(0)
+        assertEquals(text(R.string.follow_series), page.follow.text)
+        state(1)
+        assertEquals(text(R.string.followed_series), page.follow.text)
+        fail(STATE, IOException())
+        idle()
+        assertEquals(text(R.string.followed_series), page.follow.text)
+    }
+
+    @Test
+    fun listsTheEpisodesNewestFirst() {
+        val badge = ""","badge":"会员","badge_info":{"text":"x","bg_color_night":"#FF0000"}"""
+        val list = listOf(
+            episode(1),
+            episode(2, badge),
+            episode(3, ""","badge":"预告"""").replace("part 3", "")
+        )
+        val page = shown(",\"episodes\":$list")
+        val lane = page.line(1)
+        assertEquals(text(R.string.episodes), lane.label(R.id.top_title))
+        assertEquals(text(R.string.negative_sequence), lane.label(R.id.text_order))
+        assertEquals(listOf("3", "2", "1"), lane.texts(R.id.text_position))
+        assertEquals(listOf(null, "part 2", "part 1"), lane.texts(R.id.text_title))
+        assertEquals(listOf(null, "会员", null), lane.texts(R.id.text_badge))
+        lane.findViewById<View>(R.id.button_order).performClick()
+        idle()
+        assertEquals(text(R.string.positive_sequence), lane.label(R.id.text_order))
+        assertEquals(listOf("1", "2", "3"), lane.texts(R.id.text_position))
+        lane.cards().row(1).performClick()
+        idle()
+        val video = asked("getVideoDetail")
+        assertEquals(listOf(102L, 202L, "BV2", "part 2", "//c/2") to 0L, played())
+        assertTrue(video.size <= 1)
+    }
+
+    @Test
+    fun listsExtrasAndOtherSeasons() {
+        val clip = """{"aid":5,"bvid":"BV5","cid":6,"title":"clip","cover":"//x"}"""
+        val seasons = (7..8).map {
+            """{"season_id":$it,"season_title":"S$it","progress":"p","badge_info":{"text":"b"}}"""
+        }
+        val page = shown(
+            ""","section":[{"title":"none","episodes":[]},
+            {"title":"extras","episodes":[$clip,{"aid":6}]}],"seasons":$seasons"""
+        )
+        assertEquals(3, checkNotNull(page.list().adapter).itemCount)
+        val extras = page.line(1)
+        assertEquals("extras", extras.label(R.id.top_title))
+        assertEquals(null, extras.findViewById<View>(R.id.button_order).takeIf { it.isShown })
+        assertEquals(listOf("clip", null), extras.texts(R.id.text_title))
+        assertEquals(listOf(null, null), extras.texts(R.id.text_position))
+        assertEquals(listOf(null, null), extras.texts(R.id.text_badge))
+        val others = page.line(2)
+        assertEquals("Title 相关系列", others.label(R.id.top_title))
+        assertEquals(listOf("S7", "S8"), others.texts(R.id.textView))
+        assertEquals(listOf("p", "p"), others.texts(R.id.text_sub))
+        assertEquals(listOf("b", "b"), others.texts(R.id.text_badge))
+        others.cards().row(0).performClick()
+        assertEquals(text(R.string.series_already_open), lastToast())
+        assertTrue(page.isVisible)
+        others.cards().row(1).performClick()
+        idle()
+        val next = opened() as SeriesDetailFragment
+        assertEquals(8L, next.arguments?.getLong("seasonId"))
+        assertEquals("S8", next.arguments?.getString("title"))
+        leave()
+        page.line(1).cards().row(0).performClick()
+        idle()
+        assertEquals(5L, played().first[0])
+    }
+
+    private fun leave() {
+        activity.onBackPressed()
+        idle()
+    }
+
+    @Test
+    fun saysWhatWentWrong() {
+        val page = open()
+        fail(DETAIL, IOException())
+        idle()
+        assertTrue(page.showsStatus())
+        page.reloadContent()
+        shown("", page)
+        assertFalse(page.showsStatus())
+        page.requireView().findViewById<View>(R.id.button_back_1).performClick()
+        idle()
+        assertFalse(page.isAdded)
+    }
+
+    private companion object {
+        val PLAY = R.id.button_continue_watch
+        val FOLLOW = R.id.button_follow_series
+    }
+}

@@ -1,0 +1,265 @@
+package com.xx.blbl.ui
+
+import android.view.KeyEvent
+import android.view.View
+import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
+import androidx.recyclerview.widget.RecyclerView
+import com.xx.blbl.R
+import com.xx.blbl.model.series.AllSeriesFilterModel
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.GetAllSeriesWrapper
+import com.xx.blbl.ui.adapter.PagedListAdapter
+import com.xx.blbl.ui.catalog.SeriesBrowserFragment
+import com.xx.blbl.ui.catalog.SeriesDetailFragment
+import java.io.IOException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val INDEX = "getAllSeries"
+
+/** The index of all series, with its filters. */
+class SeriesBrowserTest : ListTest() {
+    private fun open(type: Int = 1) =
+        show(SeriesBrowserFragment().apply { arguments = bundleOf("seasonType" to type) })
+
+    private fun answer(ids: Iterable<Int>) {
+        val series = ids.map { """{"season_id":$it,"title":"s$it"}""" }
+        answer(INDEX, json<BaseResponse<GetAllSeriesWrapper>>("""{"data":{"list":$series}}"""))
+        idle()
+    }
+
+    private val SeriesBrowserFragment.adapter get() = list().adapter as PagedListAdapter
+
+    private fun SeriesBrowserFragment.count() = adapter.items.size
+
+    private fun SeriesBrowserFragment.hasMore() = adapter.itemCount > count()
+
+    private fun SeriesBrowserFragment.view(id: Int): View = requireView().findViewById(id)
+
+    private fun SeriesBrowserFragment.message() =
+        requireView().label(R.id.text_info).takeIf { view(R.id.view_info).isShown }
+
+    private fun SeriesBrowserFragment.filters() = view(R.id.recyclerViewFilter) as RecyclerView
+
+    private fun SeriesBrowserFragment.isOpen() = view(R.id.viewFilter).translationX < 0
+
+    private fun SeriesBrowserFragment.focusedCard() = list().run {
+        focusedChild?.let { getChildAdapterPosition(it) }
+    }
+
+    private fun SeriesBrowserFragment.filterTexts() = filters().run {
+        (0 until checkNotNull(adapter).itemCount).map { row(it).label(R.id.text_filter) }
+    }
+
+    private fun page() = asked(INDEX).last()[0]
+
+    @Suppress("UNCHECKED_CAST")
+    private fun sentFilters() = asked(INDEX).last()[2] as List<AllSeriesFilterModel>
+
+    private fun choose(option: Int) {
+        val list = (dialog() as AlertDialog).listView
+        list.performItemClick(list.adapter.getView(option, null, list), option, option.toLong())
+        idle()
+    }
+
+    @Test
+    fun eachKindHasItsFilters() {
+        val keys = SeriesKind.entries.associateWith { kind ->
+            val page = open(kind.type)
+            assertEquals(kind.title, page.requireView().label(R.id.text_top_title))
+            assertEquals(kind.type, asked(INDEX).last()[1])
+            assertEquals(sentFilters().map { it.options?.first()?.title }, page.filterTexts())
+            sentFilters().joinToString(" ") { "${it.key}:${it.options?.size}" }
+        }
+        assertEquals(SeriesKind.entries.associateWith { it.filters }, keys)
+        assertEquals("", open(9).filterTexts().joinToString())
+    }
+
+    private enum class SeriesKind(val type: Int, val title: String, val filters: String) {
+        ANIME(
+            1,
+            "番剧",
+            "order:5 season_version:4 spoken_language_type:3 area:4 is_finish:3 season_status:4 " +
+                "season_month:5 year:16 style_id:39"
+        ),
+        FILM(
+            2,
+            "电影",
+            "order:4 area:13 style_id:24 release_date:15 season_status:4"
+        ),
+        DOCUMENTARY(
+            3,
+            "纪录片",
+            "order:5 style_id:19 producer_id:15 release_date:15 season_status:4"
+        ),
+        CHINESE(
+            4,
+            "国创",
+            "order:5 season_version:4 is_finish:3 season_status:4 year:16 style_id:39"
+        ),
+        DRAMA(
+            5,
+            "电视剧",
+            "order:5 area:7 style_id:23 release_date:15 season_status:4"
+        ),
+        VARIETY(
+            7,
+            "综艺",
+            "order:5 season_status:4 style_id:17"
+        )
+    }
+
+    @Test
+    fun loadsPageAfterPage() {
+        val page = open()
+        assertEquals(1, page())
+        answer(1..24)
+        assertEquals(24, page.count())
+        assertTrue(page.hasMore())
+        assertEquals("the first card gets the focus", 0, page.focusedCard())
+        page.list().row(23)
+        assertEquals(2, page())
+        fail(INDEX, IOException())
+        idle()
+        assertTrue(page.adapter.loadFailed())
+        assertEquals(text(R.string.no_connection), lastToast())
+        assertEquals(24, page.count())
+        page.list().row(23).requestFocus()
+        idle()
+        val sent = asked(INDEX).size
+        page.list().focusSearch(page.list().findFocus(), View.FOCUS_DOWN)
+        idle()
+        assertEquals(2, page())
+        assertTrue(asked(INDEX).size >= sent)
+        answer(31..34)
+        assertEquals(28, page.count())
+        assertFalse(page.hasMore())
+        page.list().row(27).performClick()
+        idle()
+        val opened = activity.supportFragmentManager.fragments.last() as SeriesDetailFragment
+        assertEquals(34L, opened.arguments?.getLong("seasonId"))
+    }
+
+    @Test
+    fun anEmptyPageIsTheEnd() {
+        val page = open()
+        answer(1..24)
+        page.list().row(23)
+        assertEquals(2, page())
+        answer(emptyList())
+        assertFalse(page.hasMore())
+        assertEquals(null, page.message())
+    }
+
+    @Test
+    fun saysThatNothingCame() {
+        val page = open()
+        answer(emptyList())
+        assertEquals(text(R.string.empty_data), page.message())
+        answer(1..3)
+        assertEquals(null, page.message())
+        fail(INDEX, IOException())
+        idle()
+        assertEquals(text(R.string.no_connection), page.message())
+        answer(INDEX, json<BaseResponse<GetAllSeriesWrapper>>("""{"data":{}}"""))
+        idle()
+        assertEquals(text(R.string.empty_data), page.message())
+        assertEquals(3, page.count())
+    }
+
+    @Test
+    fun waitsAtTheBackButton() {
+        val page = open()
+        val back = page.view(R.id.button_back_1)
+        assertTrue(back.isFocused)
+        answer(1..24)
+        assertEquals(0, page.focusedCard())
+        back.performClick()
+        idle()
+        assertFalse(page.isAdded)
+    }
+
+    @Test
+    fun filtersSlideInAndOut() {
+        val page = open()
+        answer(1..24)
+        assertFalse(page.isOpen())
+        assertEquals(0, page.view(R.id.viewFilter).background.alpha)
+        page.filters().row(1).requestFocus()
+        idle()
+        assertTrue(page.isOpen())
+        assertEquals(255, page.view(R.id.viewFilter).background.alpha)
+        page.filters().row(2).requestFocus()
+        idle()
+        assertTrue("between two filters", page.isOpen())
+        page.list().row(5).requestFocus()
+        idle()
+        assertFalse(page.isOpen())
+        page.filters().row(1).requestFocus()
+        idle()
+        leave()
+        idle()
+        assertTrue("back closes them first", page.isAdded)
+        assertFalse(page.isOpen())
+        assertEquals(5, page.focusedCard())
+        leave()
+        idle()
+        assertFalse(page.isAdded)
+    }
+
+    @Test
+    fun aFilterLoadsTheListAgain() {
+        val page = open()
+        answer(1..24)
+        page.list().row(23)
+        val late = callback(INDEX)
+        assertEquals(2, page())
+        val row = page.filters().row(3)
+        row.requestFocus()
+        row.performClick()
+        idle()
+        assertTrue(page.isOpen())
+        assertEquals("全部地区", (dialog() as AlertDialog).listView.adapter.getItem(0))
+        choose(2)
+        assertEquals(null, dialog())
+        assertEquals(1, page())
+        assertEquals(listOf(0, 0, 0, 2), sentFilters().take(4).map { it.currentSelect })
+        assertEquals("美国", page.filterTexts()[3])
+        late.onResponse(json<BaseResponse<GetAllSeriesWrapper>>("""{"data":{"list":[]}}"""))
+        late.onFailure(IOException())
+        idle()
+        assertEquals("a late answer changes nothing", 24, page.count())
+        answer(51..53)
+        assertEquals(3, page.count())
+        assertFalse(page.hasMore())
+        assertTrue("the focus stays at the filters", page.filters().hasFocus())
+    }
+
+    @Test
+    fun theFocusComesBackToTheSeries() {
+        val page = open()
+        answer(1..24)
+        val card = page.list().row(8)
+        card.requestFocus()
+        press(card, KeyEvent.KEYCODE_DPAD_CENTER)
+        card.performClick()
+        idle()
+        leave()
+        idle()
+        assertEquals(8, page.focusedCard())
+    }
+
+    @Test
+    fun forgetsAnswersAfterItIsClosed() {
+        val page = open()
+        leave()
+        idle()
+        assertFalse(page.isAdded)
+        answer(1..3)
+        fail(INDEX, IOException())
+        idle()
+    }
+}
