@@ -8,8 +8,8 @@ public enum VideoCodecEnum {
     AVC(0, "AVC", "avc"),
     HEVC(1, "HEVC", "hev"),
     AV1(2, "AV1", "av01"),
-    HVC1(3, "HVC1", "hvc"),
-    HEVCDolbyVision(4, "DVH", "dvh"),
+    HVC1(3, "HEVC", "hvc"),
+    HEVCDolbyVision(4, "杜比视界", "dvh"),
     VP9(5, "VP9", "vp");
 
     private static final /* synthetic */ EnumEntries $ENTRIES = EnumEntriesKt.enumEntries(values());

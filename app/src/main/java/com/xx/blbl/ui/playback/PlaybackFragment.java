@@ -684,11 +684,13 @@ public final class PlaybackFragment extends Fragment
                 for (AudioQuality quality : AudioQuality.values())
                     if (audio.getId() == quality.getCode() && !audios.contains(quality))
                         audios.add(quality);
+        // The best first, as in the list of picture qualities.
+        java.util.Collections.sort(audios, (a, b) -> b.getCode() - a.getCode());
         if (dash != null && dash.getDolby() != null && dash.getDolby().getAudio() != null
                 && !dash.getDolby().getAudio().isEmpty())
-            audios.add(AudioQuality.DolbyAtoms);
+            audios.add(0, AudioQuality.DolbyAtoms);
         if (dash != null && dash.getFlac() != null && dash.getFlac().getAudio() != null)
-            audios.add(AudioQuality.Lossless);
+            audios.add(0, AudioQuality.Lossless);
         state.f12266I = audios;
         this.playerView.setAudiosSelect(audios);
         state.f12288c0 = state.f12269L;
