@@ -279,8 +279,36 @@ public final class PlaybackFragment extends Fragment
             state.resumeAnyPart = arguments.getBoolean("anyPart",
                     state.resume && state.video != null && state.video.getCid() == 0);
         }
+        VideoModel playing = saved == null ? null
+                : com.xx.blbl.platform.ContinueWatching.decode(saved.getString("playing"));
+        if (playing != null) {
+            state.video = playing;
+            state.f12289d0 = playing.getProgress();
+            state.f12290e0 = 0;
+            state.resume = state.resumeAnyPart = false;
+            state.f12273Q = after(state.f12273Q, state.video);
+        }
         state.context = getContext();
         state.f12268K = this.appState.signedIn ? VideoQuality.Q1080P : VideoQuality.Q720P;
+    }
+
+    /** The arguments name the video that was opened, which may not be the one playing now. */
+    @Override
+    public void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        PlaybackCoordinator now = this.coordinator;
+        if (now.f12278V != 2)
+            state.putString("playing", com.xx.blbl.platform.ContinueWatching.encode(now.video,
+                    this.player == null ? now.f12289d0 : this.player.getCurrentPosition()));
+    }
+
+    /** What is left of the list once this video plays. */
+    static List after(List list, VideoModel video) {
+        if (list == null) return null;
+        for (int i = 0; i < list.size(); i++)
+            if (((VideoModel) list.get(i)).getAid() == video.getAid())
+                return new ArrayList(list.subList(i + 1, list.size()));
+        return list;
     }
 
     @Override
@@ -805,21 +833,20 @@ public final class PlaybackFragment extends Fragment
 
     public void g0(String owner, String suffix, Long views, Long published) {
         if (!q() || this.playerView == null) return;
-        StringBuilder text = new StringBuilder();
-        if (!TextUtils.isEmpty(owner)) text.append(owner).append(" · ");
-        if (views != null && views > 0)
-            text.append(getString(R.string.view_, DisplayFormat.f(views))).append(" · ");
+        List<String> parts = new ArrayList<>();
+        if (!TextUtils.isEmpty(owner)) parts.add(owner);
+        if (views != null && views > 0) parts.add(getString(R.string.view_, DisplayFormat.f(views)));
         if (published != null && published > 0) {
             Date date = new Date(published * 1000);
             String format =
                     date.getYear() == new Date().getYear() ? "MM月dd日 HH:mm" : "yyyy年MM月dd日 HH:mm";
-            text.append(
+            parts.add(
                     getString(
                             R.string.publish_at,
                             new SimpleDateFormat(format, Locale.CHINA).format(date)));
         }
-        if (suffix != null) text.append(suffix);
-        this.playerView.setSubTitle(text.toString());
+        if (suffix != null) parts.add(suffix);
+        this.playerView.setSubTitle(TextUtils.join(" · ", parts));
     }
 
     public void h0(String title) {
@@ -1005,7 +1032,7 @@ public final class PlaybackFragment extends Fragment
         String suffix =
                 TextUtils.isEmpty(this.coordinator.f12303q0)
                         ? null
-                        : " · " + getString(R.string.watching_, this.coordinator.f12303q0);
+                        : getString(R.string.watching_, this.coordinator.f12303q0);
         g0(
                 video.getOwner() == null ? null : video.getOwner().getName(),
                 suffix,

@@ -62,6 +62,12 @@ public final class PlayerUiLogicTest {
         same(10000L, PlayerUiLogic.clampSeek(20000, 10000));
         same(5000L, PlayerUiLogic.clampSeek(5000, 10000));
         same(5000L, PlayerUiLogic.clampSeek(5000, -9223372036854775807L));
+        same(10_000L, PlayerUiLogic.timeBarStep(0, 7_200_000, 10_000));
+        same(3_000L, PlayerUiLogic.timeBarStep(0, 60_000, 10_000));
+        same(18_000L, PlayerUiLogic.timeBarStep(10, 7_200_000, 10_000));
+        same(48_000L, PlayerUiLogic.timeBarStep(40, 7_200_000, 10_000));
+        same(10_000L, PlayerUiLogic.timeBarStep(40, 600_000, 10_000));
+        same(1_000L, PlayerUiLogic.timeBarStep(0, 0, 10_000));
         System.out.println(
                 "PLAYER_UI_LOGIC_OK assertions="
                         + assertions

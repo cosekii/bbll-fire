@@ -217,6 +217,8 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
     @Override
     public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
+        // On boxes with a status bar, a dialog brings it back.
+        if (focused) hideSystemBars();
         boolean video = false;
         for (Fragment screen : fragments().getFragments())
             video |= screen instanceof PlaybackFragment && screen.isVisible();
@@ -385,6 +387,10 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
     @Override
     protected void onResume() {
         super.onResume();
+        hideSystemBars();
+    }
+
+    private void hideSystemBars() {
         if (preferences().getBoolean("fullscreenEnable", true)) {
             WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
             WindowInsetsControllerCompat insets =

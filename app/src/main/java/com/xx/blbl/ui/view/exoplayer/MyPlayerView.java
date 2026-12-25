@@ -719,6 +719,7 @@ public class MyPlayerView extends FrameLayout {
 
     public void setSeekSecond(int seconds) {
         tapOverlay.setSeekSeconds(seconds);
+        controller.setSeekSeconds(seconds);
     }
 
     public void setOnPlayerSettingChange(OnPlayerSettingChange listener) {

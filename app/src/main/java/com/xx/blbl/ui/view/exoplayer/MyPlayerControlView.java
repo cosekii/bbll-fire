@@ -13,7 +13,6 @@ import android.widget.TextView;
 import androidx.media3.common.C;
 import androidx.media3.common.Player;
 import androidx.media3.common.Timeline;
-import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.ui.PlayerControlView;
 
 import com.xx.blbl.R;
@@ -32,7 +31,7 @@ public class MyPlayerControlView extends PlayerControlView {
     private final List<VisibilityListener> visibilityListeners = new ArrayList<>();
     private final ImageView playPauseButton, dmSwitchButton, repeatButton;
     private final TextView textTitle, textSubTitle;
-    private final DefaultTimeBar timeBar;
+    private final RoundTimeBar timeBar;
     private final MyPlayerControlViewLayoutManager appLayoutManager;
     private OnVideoSettingChangeListener videoSettings;
     private OnDmEnableChangeImpl dmEnableChange;
@@ -371,6 +370,10 @@ public class MyPlayerControlView extends PlayerControlView {
 
     public void restoreActionFocus() {
         focusNavigator.enter();
+    }
+
+    public void setSeekSeconds(int seconds) {
+        timeBar.setSeekSeconds(seconds);
     }
 
     public void requestPlayPauseFocus() {

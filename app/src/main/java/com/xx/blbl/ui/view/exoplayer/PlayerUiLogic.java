@@ -71,6 +71,12 @@ public final class PlayerUiLogic {
         return Boolean.TRUE;
     }
 
+    /** One press on the time bar moves by the chosen step. Holding crosses any video in about ten seconds. */
+    public static long timeBarStep(int repeat, long duration, long step) {
+        step = Math.max(1000, Math.min(step, duration / 20));
+        return repeat < 10 ? step : Math.max(step, duration / (repeat < 40 ? 400 : 150));
+    }
+
     public static long clampSeek(long position, long duration) {
         if (position <= 0) return 0;
         return duration >= 0 && position >= duration ? duration : position;
