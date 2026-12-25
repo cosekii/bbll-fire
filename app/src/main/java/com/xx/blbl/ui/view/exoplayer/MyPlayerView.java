@@ -2,10 +2,9 @@ package com.xx.blbl.ui.view.exoplayer;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.GestureDetector;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.SurfaceView;
@@ -32,8 +31,6 @@ import com.xx.blbl.model.player.VideoCodecEnum;
 import com.xx.blbl.model.subtitle.SubtitleInfoModel;
 import com.xx.blbl.model.video.quality.AudioQuality;
 import com.xx.blbl.model.video.quality.VideoQuality;
-import com.xx.blbl.ui.view.youtubeTapView.youtube.DoubleTapListener;
-import com.xx.blbl.ui.view.youtubeTapView.youtube.YouTubeOverlay;
 
 import java.util.Collections;
 import java.util.List;
@@ -51,14 +48,14 @@ public class MyPlayerView extends FrameLayout {
     private final PlayerView videoView;
     private final MyPlayerControlView controller;
     private final MyPlayerSettingView settingView;
-    private final YouTubeOverlay tapOverlay;
+    private final SeekOverlay seekOverlay;
     private final DanmakuView danmakuView;
     private final TypeFilter typeFilter = new TypeFilter();
     private final DanmakuConfig danmakuConfig = new DanmakuConfig();
     private DanmakuPlayer danmakuPlayer;
     private final List<DanmakuItemData> dmData = new java.util.ArrayList<>();
     private Player player;
-    private boolean useController = true, controllerAutoShow, doubleTapEnabled = true;
+    private boolean useController = true, controllerAutoShow;
     private boolean consumeBackKeyUp;
     private CharSequence customErrorMessage;
     private int showBuffering = SHOW_BUFFERING_WHEN_PLAYING;
@@ -66,7 +63,6 @@ public class MyPlayerView extends FrameLayout {
     private View customVideoSurface;
     private ControllerVisibilityListener visibilityListener;
     private MyPlayerControlView.VisibilityListener legacyVisibilityListener;
-    private final DoubleTapGestureListener gestureListener;
     private final GestureDetector gestureDetector;
     private final Player.Listener playerListener =
             new Player.Listener() {
@@ -129,10 +125,8 @@ public class MyPlayerView extends FrameLayout {
         controller.setId(R.id.exo_controller);
         addView(controller, matchParent());
         controller.hideImmediately();
-        tapOverlay = new YouTubeOverlay(context, attributes);
-        tapOverlay.setId(R.id.view_youtube_overlay);
-        tapOverlay.setVisibility(GONE);
-        addView(tapOverlay, matchParent());
+        seekOverlay = new SeekOverlay(context, this);
+        addView(seekOverlay, new LayoutParams(-1, -2, Gravity.BOTTOM));
         settingView = new MyPlayerSettingView(context, attributes);
         settingView.setOnCloseListener(
                 () -> {
@@ -142,39 +136,26 @@ public class MyPlayerView extends FrameLayout {
         settingView.setId(R.id.setting_view);
         settingView.setVisibility(GONE);
         addView(settingView, matchParent());
-        gestureListener = new DoubleTapGestureListener(this);
-        gestureListener.setControls(tapOverlay);
-        gestureDetector = new GestureDetector(context, gestureListener);
-        tapOverlay.setPlayerView(this);
-        tapOverlay.setDoubleTapListener(
-                new DoubleTapListener() {
-                    public void onAnimationStart() {
-                        setUseController(false);
-                        tapOverlay.setVisibility(VISIBLE);
+        gestureDetector = new GestureDetector(
+                context,
+                new GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDoubleTap(MotionEvent event) {
+                        seekOverlay.seek(event.getX());
+                        return true;
                     }
 
-                    public void onAnimationEnd() {
-                        setUseController(true);
-                        tapOverlay.setVisibility(GONE);
+                    // One more tap while seeking goes further.
+                    @Override
+                    public boolean onSingleTapUp(MotionEvent event) {
+                        if (!seekOverlay.isSeeking()) return false;
+                        seekOverlay.seek(event.getX());
+                        return true;
                     }
 
-                    public Boolean shouldForward(Player player, View view, float x) {
-                        // Seeking a live stream would connect it again.
-                        if (player.getPlaybackState() == Player.STATE_IDLE
-                                || !player.isCurrentMediaItemSeekable()) {
-                            cancelInDoubleTapMode();
-                            return null;
-                        }
-                        return PlayerUiLogic.seekDirection(
-                                player.getPlaybackState(),
-                                player.getCurrentPosition(),
-                                player.getDuration(),
-                                view.getWidth(),
-                                x);
-                    }
-
-                    public void keepInDoubleTapMode() {
-                        MyPlayerView.this.keepInDoubleTapMode();
+                    @Override
+                    public boolean onSingleTapConfirmed(MotionEvent event) {
+                        return seekOverlay.isSeeking() || performClick();
                     }
                 });
         controller.setOnMenuShowImpl(this::showHideSettingView);
@@ -390,7 +371,7 @@ public class MyPlayerView extends FrameLayout {
         this.player = player;
         videoView.setPlayer(player);
         controller.setPlayer(player);
-        tapOverlay.setPlayer(player);
+        seekOverlay.setPlayer(player);
         if (player != null) {
             player.addListener(playerListener);
             bindCustomSurface();
@@ -434,13 +415,8 @@ public class MyPlayerView extends FrameLayout {
     }
 
     public void destroy() {
-        cancelInDoubleTapMode();
-        tapOverlay.f9791L.m();
-        tapOverlay.M.f9799G = true;
-        if (tapOverlay.M.f9811z != null) tapOverlay.M.f9811z.cancel();
         controller.clearVideoSettingChangeListener();
-        tapOverlay.setDoubleTapListener(null);
-        tapOverlay.setPlayer(null);
+        seekOverlay.setPlayer(null);
         if (player != null) player.removeListener(playerListener);
         controller.setPlayer(null);
         videoView.setPlayer(null);
@@ -482,24 +458,23 @@ public class MyPlayerView extends FrameLayout {
         }
         if (key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || key == KeyEvent.KEYCODE_MEDIA_REWIND) {
             // Media3 would seek on every repeat of a held key, and by steps of its own.
-            gestureListener.handleKeyDown(new KeyEvent(event.getAction(),
-                    key == KeyEvent.KEYCODE_MEDIA_REWIND
-                            ? KeyEvent.KEYCODE_DPAD_LEFT
-                            : KeyEvent.KEYCODE_DPAD_RIGHT));
+            if (event.getAction() == KeyEvent.ACTION_DOWN)
+                skip(key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD);
             return true;
         }
         boolean seekKey = key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT;
-        if (gestureListener.isDoubleTapping()) {
+        boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        if (seekOverlay.isSeeking()) {
             if (seekKey) {
-                gestureListener.handleKeyDown(event);
+                if (down) skip(key == KeyEvent.KEYCODE_DPAD_RIGHT);
                 return true;
             }
-            cancelInDoubleTapMode();
+            if (down) seekOverlay.finish();
         }
         if (useController && isDpadKey(key)) {
             if (!controller.isVisible()) {
-                if (event.getAction() == KeyEvent.ACTION_DOWN
-                        && !gestureListener.handleKeyDown(event)) {
+                if (down && seekKey) skip(key == KeyEvent.KEYCODE_DPAD_RIGHT);
+                else if (down) {
                     showController();
                     controller.focusButtonByKeyDown(event);
                 }
@@ -527,7 +502,6 @@ public class MyPlayerView extends FrameLayout {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (!doubleTapEnabled) return super.onTouchEvent(event);
         gestureDetector.onTouchEvent(event);
         return true;
     }
@@ -699,32 +673,12 @@ public class MyPlayerView extends FrameLayout {
         }
     }
 
-    public boolean isDoubleTapEnabled() {
-        return doubleTapEnabled;
-    }
-
-    public void setDoubleTapEnabled(boolean enabled) {
-        doubleTapEnabled = enabled;
-    }
-
-    public long getDoubleTapDelay() {
-        return gestureListener.getDoubleTapDelay();
-    }
-
-    public void setDoubleTapDelay(long delay) {
-        gestureListener.setDoubleTapDelay(delay);
-    }
-
-    public void keepInDoubleTapMode() {
-        gestureListener.keepInDoubleTapMode();
-    }
-
-    public void cancelInDoubleTapMode() {
-        gestureListener.cancelInDoubleTapMode();
+    private void skip(boolean forward) {
+        seekOverlay.seek(forward ? getWidth() : 0);
     }
 
     public void setSeekSecond(int seconds) {
-        tapOverlay.setSeekSeconds(seconds);
+        seekOverlay.setSeekSeconds(seconds);
         controller.setSeekSeconds(seconds);
     }
 
@@ -853,175 +807,5 @@ public class MyPlayerView extends FrameLayout {
 
     public MyPlayerControlView getAppController() {
         return controller;
-    }
-
-    public static final class DoubleTapGestureListener
-            extends GestureDetector.SimpleOnGestureListener {
-        public static final Companion Companion = new Companion(null);
-        private static final String TAG = ".DTGListener";
-        private YouTubeOverlay controls;
-        private long doubleTapDelay;
-        private boolean isDoubleTapping;
-        private final Handler mHandler;
-        private final Runnable mRunnable;
-        private final View rootView;
-
-        public static final class Companion {
-            private Companion() {}
-
-            public /* synthetic */ Companion(kotlin.jvm.internal.DefaultConstructorMarker dVar) {
-                this();
-            }
-        }
-
-        public DoubleTapGestureListener(View rootView) {
-            kotlin.jvm.internal.Intrinsics.checkNotNullParameter(rootView, "rootView");
-            this.rootView = rootView;
-            this.mHandler = new Handler(Looper.getMainLooper());
-            this.mRunnable = () -> this.isDoubleTapping = false;
-            this.doubleTapDelay = 700L;
-        }
-
-        public static final void mRunnable$lambda$0(DoubleTapGestureListener this$0) {
-            kotlin.jvm.internal.Intrinsics.checkNotNullParameter(this$0, "this$0");
-            this$0.isDoubleTapping = false;
-        }
-
-        public final void cancelInDoubleTapMode() {
-            this.mHandler.removeCallbacks(this.mRunnable);
-            this.isDoubleTapping = false;
-        }
-
-        public final void firstDoubleTap(float f7, float f8) {
-            YouTubeOverlay youTubeOverlay;
-            Player g3;
-            View myPlayerView;
-            DoubleTapListener anonymousClass4;
-            if (this.isDoubleTapping) {
-                return;
-            }
-            this.isDoubleTapping = true;
-            keepInDoubleTapMode();
-            YouTubeOverlay aVar = this.controls;
-            if (aVar == null
-                    || (g3 = (youTubeOverlay = (YouTubeOverlay) aVar).f9794P) == null
-                    || (myPlayerView = youTubeOverlay.f9793O) == null
-                    || (anonymousClass4 = youTubeOverlay.f9795Q) == null) {
-                return;
-            }
-            kotlin.jvm.internal.Intrinsics.checkNotNull(myPlayerView);
-            anonymousClass4.shouldForward(g3, myPlayerView, f7);
-        }
-
-        public final YouTubeOverlay getControls() {
-            return this.controls;
-        }
-
-        public final long getDoubleTapDelay() {
-            return this.doubleTapDelay;
-        }
-
-        public final boolean handleKeyDown(KeyEvent event) {
-            kotlin.jvm.internal.Intrinsics.checkNotNullParameter(event, "event");
-            if (event.getAction() != 0) {
-                return false;
-            }
-            if (event.getKeyCode() == 22) {
-                secondDoubleTap(
-                        (this.rootView.getWidth() / 4.0f) * 3, this.rootView.getHeight() / 2.0f);
-                return true;
-            }
-            if (event.getKeyCode() != 21) {
-                return false;
-            }
-            secondDoubleTap(this.rootView.getWidth() / 4.0f, this.rootView.getHeight() / 2.0f);
-            return true;
-        }
-
-        public final boolean isDoubleTapping() {
-            return this.isDoubleTapping;
-        }
-
-        public final void keepInDoubleTapMode() {
-            this.isDoubleTapping = true;
-            this.mHandler.removeCallbacks(this.mRunnable);
-            this.mHandler.postDelayed(this.mRunnable, this.doubleTapDelay);
-        }
-
-        @Override
-        public boolean onDoubleTap(MotionEvent e) {
-            kotlin.jvm.internal.Intrinsics.checkNotNullParameter(e, "e");
-            firstDoubleTap(e.getX(), e.getY());
-            return true;
-        }
-
-        @Override
-        public boolean onDoubleTapEvent(MotionEvent e) {
-            kotlin.jvm.internal.Intrinsics.checkNotNullParameter(e, "e");
-            if (e.getActionMasked() != 1 || !this.isDoubleTapping) {
-                return super.onDoubleTapEvent(e);
-            }
-            secondDoubleTap(e.getX(), e.getY());
-            return true;
-        }
-
-        @Override
-        public boolean onDown(MotionEvent e) {
-            kotlin.jvm.internal.Intrinsics.checkNotNullParameter(e, "e");
-            if (!this.isDoubleTapping) {
-                return super.onDown(e);
-            }
-            if (this.controls == null) {
-                return true;
-            }
-            e.getX();
-            e.getY();
-            return true;
-        }
-
-        @Override
-        public boolean onSingleTapConfirmed(MotionEvent e) {
-            kotlin.jvm.internal.Intrinsics.checkNotNullParameter(e, "e");
-            if (this.isDoubleTapping) {
-                return true;
-            }
-            return this.rootView.performClick();
-        }
-
-        @Override
-        public boolean onSingleTapUp(MotionEvent e) {
-            kotlin.jvm.internal.Intrinsics.checkNotNullParameter(e, "e");
-            if (!this.isDoubleTapping) {
-                return super.onSingleTapUp(e);
-            }
-            singleTapUp(e.getX(), e.getY());
-            return true;
-        }
-
-        public final void secondDoubleTap(float f7, float f8) {
-            YouTubeOverlay aVar = this.controls;
-            if (aVar != null) {
-                ((YouTubeOverlay) aVar).n(f7, f8);
-            }
-        }
-
-        public final void setControls(YouTubeOverlay aVar) {
-            this.controls = aVar;
-        }
-
-        public final void setDoubleTapDelay(long j7) {
-            this.doubleTapDelay = j7;
-        }
-
-        public final void setDoubleTapping(boolean z7) {
-            this.isDoubleTapping = z7;
-        }
-
-        public final void singleTapUp(float f7, float f8) {
-            YouTubeOverlay aVar = this.controls;
-            if (aVar != null) {
-                ((YouTubeOverlay) aVar).n(f7, f8);
-            }
-        }
     }
 }

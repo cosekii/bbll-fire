@@ -1493,15 +1493,6 @@
     <public type="attr" name="yearSelectedStyle" id="0x7f04058d" />
     <public type="attr" name="yearStyle" id="0x7f04058e" />
     <public type="attr" name="yearTodayStyle" id="0x7f04058f" />
-    <public type="attr" name="yt_animationDuration" id="0x7f040590" />
-    <public type="attr" name="yt_arcSize" id="0x7f040591" />
-    <public type="attr" name="yt_backgroundCircleColor" id="0x7f040592" />
-    <public type="attr" name="yt_icon" id="0x7f040593" />
-    <public type="attr" name="yt_iconAnimationDuration" id="0x7f040594" />
-    <public type="attr" name="yt_playerView" id="0x7f040595" />
-    <public type="attr" name="yt_seekSeconds" id="0x7f040596" />
-    <public type="attr" name="yt_tapCircleColor" id="0x7f040597" />
-    <public type="attr" name="yt_textAppearance" id="0x7f040598" />
     <public type="bool" name="abc_action_bar_embed_tabs" id="0x7f050000" />
     <public type="bool" name="abc_config_actionMenuItemAllCaps" id="0x7f050001" />
     <public type="bool" name="config_materialPreferenceIconSpaceReserved" id="0x7f050002" />
@@ -1608,8 +1599,6 @@
     <public type="color" name="divideColorPink" id="0x7f060074" />
     <public type="color" name="divideColorPurple" id="0x7f060075" />
     <public type="color" name="divideColorRed" id="0x7f060076" />
-    <public type="color" name="dtpv_yt_background_circle_color" id="0x7f060077" />
-    <public type="color" name="dtpv_yt_tap_circle_color" id="0x7f060078" />
     <public type="color" name="error_color_material_dark" id="0x7f060079" />
     <public type="color" name="error_color_material_light" id="0x7f06007a" />
     <public type="color" name="exo_black_opacity_60" id="0x7f06007b" />
@@ -4321,7 +4310,6 @@
     <public type="drawable" name="ic_mtrl_chip_checked_circle" id="0x7f080113" />
     <public type="drawable" name="ic_mtrl_chip_close_circle" id="0x7f080114" />
     <public type="drawable" name="ic_pay" id="0x7f080115" />
-    <public type="drawable" name="ic_play_triangle" id="0x7f080116" />
     <public type="drawable" name="ic_publish" id="0x7f080117" />
     <public type="drawable" name="ic_sort" id="0x7f080119" />
     <public type="drawable" name="ic_status" id="0x7f08011a" />
@@ -4625,7 +4613,6 @@
     <public type="id" name="checked" id="0x7f0a00b9" />
     <public type="id" name="chronometer" id="0x7f0a00ba" />
     <public type="id" name="circle_center" id="0x7f0a00bb" />
-    <public type="id" name="circle_clip_tap_view" id="0x7f0a00bc" />
     <public type="id" name="clear_text" id="0x7f0a00bd" />
     <public type="id" name="click_view" id="0x7f0a00be" />
     <public type="id" name="clip_horizontal" id="0x7f0a00bf" />
@@ -4796,9 +4783,6 @@
     <public type="id" name="horizontal" id="0x7f0a0164" />
     <public type="id" name="horizontal_only" id="0x7f0a0165" />
     <public type="id" name="icon" id="0x7f0a0166" />
-    <public type="id" name="icon_1" id="0x7f0a0167" />
-    <public type="id" name="icon_2" id="0x7f0a0168" />
-    <public type="id" name="icon_3" id="0x7f0a0169" />
     <public type="id" name="icon_back" id="0x7f0a016a" />
     <public type="id" name="icon_check" id="0x7f0a016b" />
     <public type="id" name="icon_coin" id="0x7f0a016c" />
@@ -5003,7 +4987,6 @@
     <public type="id" name="rightToLeft" id="0x7f0a0233" />
     <public type="id" name="right_icon" id="0x7f0a0234" />
     <public type="id" name="right_side" id="0x7f0a0235" />
-    <public type="id" name="root_constraint_layout" id="0x7f0a0236" />
     <public type="id" name="rounded" id="0x7f0a0237" />
     <public type="id" name="row" id="0x7f0a0238" />
     <public type="id" name="row_index_key" id="0x7f0a0239" />
@@ -5029,7 +5012,6 @@
     <public type="id" name="search_plate" id="0x7f0a024d" />
     <public type="id" name="search_src_text" id="0x7f0a024e" />
     <public type="id" name="search_voice_btn" id="0x7f0a024f" />
-    <public type="id" name="seconds_view" id="0x7f0a0250" />
     <public type="id" name="seekbar" id="0x7f0a0251" />
     <public type="id" name="seekbar_value" id="0x7f0a0252" />
     <public type="id" name="select_dialog_listview" id="0x7f0a0253" />
@@ -5181,8 +5163,6 @@
     <public type="id" name="transition_scene_layoutid_cache" id="0x7f0a02e5" />
     <public type="id" name="transition_transform" id="0x7f0a02e6" />
     <public type="id" name="triangle" id="0x7f0a02e7" />
-    <public type="id" name="triangle_container" id="0x7f0a02e8" />
-    <public type="id" name="tv_seconds" id="0x7f0a02e9" />
     <public type="id" name="unchecked" id="0x7f0a02ea" />
     <public type="id" name="uniform" id="0x7f0a02eb" />
     <public type="id" name="unlabeled" id="0x7f0a02ec" />
@@ -5219,7 +5199,6 @@
     <public type="id" name="view_tree_on_back_pressed_dispatcher_owner" id="0x7f0a030b" />
     <public type="id" name="view_tree_saved_state_registry_owner" id="0x7f0a030c" />
     <public type="id" name="view_tree_view_model_store_owner" id="0x7f0a030d" />
-    <public type="id" name="view_youtube_overlay" id="0x7f0a030e" />
     <public type="id" name="visible" id="0x7f0a030f" />
     <public type="id" name="visible_removing_fragment_view_tag" id="0x7f0a0310" />
     <public type="id" name="web_container" id="0x7f0a0311" />
@@ -5420,7 +5399,6 @@
     <public type="layout" name="mtrl_picker_header_toggle" id="0x7f0d0096" />
     <public type="layout" name="mtrl_picker_text_input_date" id="0x7f0d0097" />
     <public type="layout" name="mtrl_picker_text_input_date_range" id="0x7f0d0098" />
-    <public type="layout" name="my_exo_styled_player_view" id="0x7f0d009b" />
     <public type="layout" name="my_player_control_view" id="0x7f0d009c" />
     <public type="layout" name="notification_action" id="0x7f0d009d" />
     <public type="layout" name="notification_action_tombstone" id="0x7f0d009e" />
@@ -5447,8 +5425,6 @@
     <public type="layout" name="view_load_more" id="0x7f0d00c2" />
     <public type="layout" name="view_recycler_view" id="0x7f0d00c3" />
     <public type="layout" name="view_tab_bar" id="0x7f0d00c4" />
-    <public type="layout" name="yt_overlay" id="0x7f0d00c5" />
-    <public type="layout" name="yt_seconds_view" id="0x7f0d00c6" />
     <public type="mipmap" name="background_image" id="0x7f0f0000" />
     <public type="mipmap" name="default_avatar" id="0x7f0f0001" />
     <public type="mipmap" name="default_video" id="0x7f0f0002" />
@@ -5463,7 +5439,6 @@
     <public type="plurals" name="exo_controls_fastforward_by_amount_description" id="0x7f100000" />
     <public type="plurals" name="exo_controls_rewind_by_amount_description" id="0x7f100001" />
     <public type="plurals" name="mtrl_badge_content_description" id="0x7f100002" />
-    <public type="plurals" name="quick_seek_x_second" id="0x7f100003" />
     <public type="string" name="abc_action_bar_up_description" id="0x7f120001" />
     <public type="string" name="abc_action_mode_done" id="0x7f120003" />
     <public type="string" name="abc_capital_off" id="0x7f120006" />
@@ -6513,7 +6488,6 @@
     <public type="style" name="Widget.MaterialComponents.Tooltip" id="0x7f1304b9" />
     <public type="style" name="Widget.Support.CoordinatorLayout" id="0x7f1304bb" />
     <public type="style" name="WindowAnimationTransition" id="0x7f1304bc" />
-    <public type="style" name="YTOSecondsTextAppearance" id="0x7f1304bd" />
     <public type="xml" name="backup_rules" id="0x7f150000" />
     <public type="xml" name="data_extraction_rules" id="0x7f150001" />
     <public type="xml" name="ga_ad_services_config" id="0x7f150002" />

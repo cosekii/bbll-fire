@@ -2244,13 +2244,4 @@
     <attr name="yearSelectedStyle" format="reference" />
     <attr name="yearStyle" format="reference" />
     <attr name="yearTodayStyle" format="reference" />
-    <attr name="yt_animationDuration" format="integer" />
-    <attr name="yt_arcSize" format="dimension" />
-    <attr name="yt_backgroundCircleColor" format="color" />
-    <attr name="yt_icon" format="reference" />
-    <attr name="yt_iconAnimationDuration" format="integer" />
-    <attr name="yt_playerView" format="reference" />
-    <attr name="yt_seekSeconds" format="integer" />
-    <attr name="yt_tapCircleColor" format="color" />
-    <attr name="yt_textAppearance" format="reference" />
 </resources>

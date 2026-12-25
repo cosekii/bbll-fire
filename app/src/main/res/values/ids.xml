@@ -188,7 +188,6 @@
     <id name="checked" />
     <id name="chronometer" />
     <id name="circle_center" />
-    <id name="circle_clip_tap_view" />
     <id name="clear_text" />
     <id name="click_view" />
     <id name="clip_horizontal" />
@@ -359,9 +358,6 @@
     <id name="horizontal" />
     <id name="horizontal_only" />
     <id name="icon" />
-    <id name="icon_1" />
-    <id name="icon_2" />
-    <id name="icon_3" />
     <id name="icon_back" />
     <id name="icon_check" />
     <id name="icon_coin" />
@@ -566,7 +562,6 @@
     <id name="rightToLeft" />
     <id name="right_icon" />
     <id name="right_side" />
-    <id name="root_constraint_layout" />
     <id name="rounded" />
     <id name="row" />
     <id name="row_index_key" />
@@ -592,7 +587,6 @@
     <id name="search_plate" />
     <id name="search_src_text" />
     <id name="search_voice_btn" />
-    <id name="seconds_view" />
     <id name="seekbar" />
     <id name="seekbar_value" />
     <id name="select_dialog_listview" />
@@ -744,8 +738,6 @@
     <id name="transition_scene_layoutid_cache" />
     <id name="transition_transform" />
     <id name="triangle" />
-    <id name="triangle_container" />
-    <id name="tv_seconds" />
     <id name="unchecked" />
     <id name="uniform" />
     <id name="unlabeled" />
@@ -782,7 +774,6 @@
     <id name="view_tree_on_back_pressed_dispatcher_owner" />
     <id name="view_tree_saved_state_registry_owner" />
     <id name="view_tree_view_model_store_owner" />
-    <id name="view_youtube_overlay" />
     <id name="visible" />
     <id name="visible_removing_fragment_view_tag" />
     <id name="web_container" />

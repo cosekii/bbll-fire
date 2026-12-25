@@ -12,8 +12,4 @@
         <item quantity="one">%d new notification</item>
         <item quantity="other">%d new notifications</item>
     </plurals>
-    <plurals name="quick_seek_x_second">
-        <item quantity="one">%d 秒</item>
-        <item quantity="other">%d 秒</item>
-    </plurals>
 </resources>
