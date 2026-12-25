@@ -46,7 +46,8 @@ public final class ContinueWatching {
                     .put("progress", positionMs)
                     .put("pubdate", video.getPubdate() != 0 ? video.getPubdate() : video.getPub_time());
             if (video.getOwner() != null)
-                value.put("mid", video.getOwner().getMid()).put("owner", video.getOwner().getName());
+                value.put("mid", video.getOwner().getMid()).put("owner", video.getOwner().getName())
+                        .put("face", video.getOwner().getFace());
             if (video.getStat() != null) value.put("views", video.getStat().getView());
             return value.toString();
         } catch (Exception ignored) { return null; /* Playback must remain independent of local history. */ }
@@ -68,6 +69,7 @@ public final class ContinueWatching {
             if (!value.optString("mid").isEmpty()) {
                 OwnerModel owner = new OwnerModel();
                 owner.setMid(value.getString("mid")); owner.setName(value.optString("owner"));
+                owner.setFace(value.optString("face"));
                 video.setOwner(owner);
             }
             if (value.optLong("views") > 0) {

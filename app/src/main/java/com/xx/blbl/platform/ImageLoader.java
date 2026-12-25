@@ -118,16 +118,8 @@ public final class ImageLoader {
         Intrinsics.checkNotNullParameter(imageView, "imageView");
         if (imageView.getTag(R.id.glide_custom_view_target_tag) != null)
             Glide.with(imageView.getContext().getApplicationContext()).clear(imageView);
-        imageView.setOutlineProvider(AVATAR_OUTLINE);
-        imageView.setClipToOutline(true);
         imageView.setImageResource(R.mipmap.default_avatar);
     }
-
-    private static final ViewOutlineProvider AVATAR_OUTLINE = new ViewOutlineProvider() {
-        @Override public void getOutline(View view, Outline outline) {
-            outline.setOval(0, 0, view.getWidth(), view.getHeight());
-        }
-    };
 
     public static void loadPoster(String url, ImageView imageView) {
         Intrinsics.checkNotNullParameter(url, "url");
