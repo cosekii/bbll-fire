@@ -265,6 +265,8 @@ public final class PlaybackFragment extends Fragment
         }
         requestFailed = false;
         pendingDmData = null;
+        if (E0 != null) E0.setVisibility(View.GONE);
+        if (f9702u0 != null) f9702u0.setProgress(0);
         if (this.playerView != null) this.playerView.initDmPlayer();
     }
 
@@ -655,6 +657,9 @@ public final class PlaybackFragment extends Fragment
         stallShown = false;
         stall.reset();
         this.playerView.setCustomErrorMessage(null);
+        // A failure before had hidden it.
+        if (this.coordinator.f12292f0 && !this.playerView.isControllerFullyVisible())
+            f9702u0.setVisibility(View.VISIBLE);
         this.player.setMediaSource(source);
         alignStart = position > 0;
         this.player.prepare();
@@ -1700,8 +1705,9 @@ public final class PlaybackFragment extends Fragment
             remoteSession.release();
             remoteSession = null;
             this.player.removeListener(this.playerListener);
-            if (this.playerView != null) this.playerView.setPlayer(null);
+            // First, while it still has its surface: Android 7 does not get the pictures back otherwise.
             this.player.release();
+            if (this.playerView != null) this.playerView.setPlayer(null);
             this.player = null;
         }
     }

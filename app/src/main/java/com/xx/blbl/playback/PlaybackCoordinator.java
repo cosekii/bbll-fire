@@ -745,6 +745,7 @@ public final class PlaybackCoordinator {
         PlaybackFragment screen = (PlaybackFragment) this.fragmentReference.get();
         if (screen != null) screen.stopVideo();
         this.playInfo = null;
+        this.f12265H.clear();
         this.f12289d0 = 0;
         this.resumeAnyPart = false;
     }
