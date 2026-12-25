@@ -41,7 +41,10 @@ public final class UserHeaderCallback<T> implements NetResultCallback<T> {
             if (!TextUtils.isEmpty(info.getTop_photo()))
                 Glide.with(f351b.f356c).load(info.getTop_photo()).into(f351b.f356c);
             if (!TextUtils.isEmpty(info.getName())) f351b.e.setText(info.getName());
-            if (!TextUtils.isEmpty(info.getSign())) f351b.f357f.setText(info.getSign());
+            if (!TextUtils.isEmpty(info.getSign())) {
+                f351b.f357f.setText(info.getSign());
+                f351b.f357f.setVisibility(android.view.View.VISIBLE);
+            }
         } else {
             BaseBaseResponse response = (BaseBaseResponse) value;
             if (response != null && response.getCode() == 0) {

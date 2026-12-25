@@ -49,11 +49,15 @@ public final class UserSpaceFragment extends BaseScreenFragment {
     @Override
     public void bindScreen(View view) {
         View back = view.findViewById(R.id.button_back_1);
-        if (back != null)
+        if (back != null) {
             back.setOnClickListener(
                     cell -> {
                         if (hostActivity() != null) hostActivity().onBackPressed();
                     });
+            // In line with the grid below, like the back button of the other grid pages.
+            back.setTranslationX(Look.px(35));
+            back.setTranslationY(Look.px(10));
+        }
         f9517H0 = view.findViewById(R.id.recyclerView);
         f9517H0.setPadding(Look.px(60), 0, Look.px(60), Look.px(60));
         f9517H0.setClipToPadding(false);
