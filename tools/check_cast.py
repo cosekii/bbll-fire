@@ -5,7 +5,7 @@ Usage: check_cast.py [bvid] [aid] [cid]
        check_cast.py remote          (the phone page's buttons and queue)
        check_cast.py share TEXT...   (send each text the way the share sheet does)   (both devices on the same LAN; needs openssl)
 """
-import base64, html, json, re, socket, subprocess, sys, time, urllib.error, urllib.request, zlib
+import base64, html, json, os, re, socket, subprocess, sys, time, urllib.error, urllib.request, zlib
 
 KEY = b"1pzhA828t4i.6Oq@".hex()
 
@@ -102,7 +102,7 @@ def share(base, text, **headers):
         return error.code
 
 
-location = discover()
+location = os.environ.get("BBLL_LOCATION") or discover()  # an emulator behind adb forward cannot be discovered
 base = location.rsplit("/", 1)[0]
 if sys.argv[1:2] == ["share"]:
     check("page", "<form" in urllib.request.urlopen(base + "/").read().decode(), base)
