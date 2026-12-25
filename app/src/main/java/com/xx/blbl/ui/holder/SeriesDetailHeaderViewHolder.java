@@ -20,7 +20,6 @@ import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.MainActivity;
 import com.xx.blbl.ui.adapter.ItemClickCallback;
 import com.xx.blbl.ui.adapter.ItemFocusCallback;
-import com.xx.blbl.ui.navigation.ScreenNavigator;
 import com.xx.blbl.ui.playback.PlaybackFragment;
 
 import kotlin.LazyThreadSafetyMode;
@@ -83,233 +82,49 @@ public final class SeriesDetailHeaderViewHolder extends ViewHolder {
         AppCompatButton appCompatButton2 = (AppCompatButton) viewFindViewById8;
         this.f15058y = appCompatButton2;
         appCompatButton.setTag("continueWatch");
-        final int i4 = 0;
-        appCompatButton.setOnClickListener(
-                new View.OnClickListener() {
-                    public final /* synthetic */ SeriesDetailHeaderViewHolder f15039b;
-
-                    {
-                        this.f15039b = SeriesDetailHeaderViewHolder.this;
-                    }
-
-                    @Override
-                    public final void onClick(View view2) {
-                        int i7 = 1;
-                        int i8 = 0;
-                        SeriesDetailHeaderViewHolder this$0 = this.f15039b;
-                        switch (i4) {
-                            case 0:
-                                Intrinsics.checkNotNullParameter(this$0, "this$0");
-                                EpisodeModel episodeModel = this$0.f15048I;
-                                if (episodeModel != null) {
-                                    Object obj = ScreenNavigator.f738a;
-                                    Context context = view2.getContext();
-                                    VideoModel videoModel = new VideoModel();
-                                    videoModel.setTitle(episodeModel.getLong_title());
-                                    videoModel.setPic(episodeModel.getCover());
-                                    videoModel.setAid(episodeModel.getAid());
-                                    videoModel.setBvid(episodeModel.getBvid());
-                                    videoModel.setCid(episodeModel.getCid());
-                                    videoModel.setPubdate(episodeModel.getPub_time());
-                                    videoModel.setRedirect_url(episodeModel.getShare_url());
-                                    long j7 = this$0.f15049J * ((long) 1000);
-                                    if (context instanceof MainActivity) {
-                                        PlaybackFragment uVar = new PlaybackFragment();
-                                        Bundle bundle = new Bundle();
-                                        bundle.putSerializable("model", videoModel);
-                                        bundle.putLong("progress", j7);
-                                        uVar.setArguments(bundle);
-                                        ((MainActivity) context).showScreen(uVar, "videoPlayer");
-                                    }
-                                }
-                                break;
-                            default:
-                                Intrinsics.checkNotNullParameter(this$0, "this$0");
-                                if (!this$0.f15046G) {
-                                    if (!((AppState) ((kotlin.Lazy) this$0.f15052c).getValue())
-                                            .signedIn) {
-                                        View view3 = this$0.f15050a;
-                                        UiSupport.toast(
-                                                view3.getContext(),
-                                                view3.getContext()
-                                                        .getString(R.string.need_sign_in));
-                                    } else {
-                                        boolean z7 = this$0.f15059z;
-                                        kotlin.Lazy r7 = (kotlin.Lazy) this$0.f15051b;
-                                        if (!z7) {
-                                            EpisodesDetailModel episodesDetailModel =
-                                                    this$0.f15047H;
-                                            if (episodesDetailModel != null) {
-                                                this$0.f15046G = true;
-                                                ((NetworkManager) r7.getValue())
-                                                        .followSeries(
-                                                                episodesDetailModel.getSeason_id(),
-                                                                new SeriesFollowCallback(
-                                                                        this$0, i7));
-                                            }
-                                        } else {
-                                            EpisodesDetailModel episodesDetailModel2 =
-                                                    this$0.f15047H;
-                                            if (episodesDetailModel2 != null) {
-                                                this$0.f15046G = true;
-                                                ((NetworkManager) r7.getValue())
-                                                        .cancelFollowSeries(
-                                                                episodesDetailModel2.getSeason_id(),
-                                                                new SeriesFollowCallback(
-                                                                        this$0, i8));
-                                            }
-                                        }
-                                    }
-                                    break;
-                                }
-                                break;
-                        }
-                    }
-                });
-        appCompatButton.setOnFocusChangeListener(
-                new View.OnFocusChangeListener() {
-                    @Override
-                    public final void onFocusChange(View view2, boolean z7) {
-                        switch (i4) {
-                            case 0:
-                                ItemFocusCallback onFocusListener2 = onFocusListener;
-                                kotlin.jvm.internal.Intrinsics.checkNotNullParameter(
-                                        onFocusListener2, "$onFocusListener");
-                                SeriesDetailHeaderViewHolder this$0 =
-                                        SeriesDetailHeaderViewHolder.this;
-                                kotlin.jvm.internal.Intrinsics.checkNotNullParameter(
-                                        this$0, "this$0");
-                                onFocusListener2.onFocusChange(
-                                        view2, this$0.getBindingAdapterPosition(), z7);
-                                break;
-                            default:
-                                ItemFocusCallback onFocusListener3 = onFocusListener;
-                                kotlin.jvm.internal.Intrinsics.checkNotNullParameter(
-                                        onFocusListener3, "$onFocusListener");
-                                SeriesDetailHeaderViewHolder this$1 =
-                                        SeriesDetailHeaderViewHolder.this;
-                                kotlin.jvm.internal.Intrinsics.checkNotNullParameter(
-                                        this$1, "this$0");
-                                onFocusListener3.onFocusChange(
-                                        view2, this$1.getBindingAdapterPosition(), z7);
-                                break;
-                        }
-                    }
-                });
+        appCompatButton.setOnClickListener(button -> play(button.getContext()));
         appCompatButton2.setTag("followSeries");
-        final int i7 = 1;
-        appCompatButton2.setOnClickListener(
-                new View.OnClickListener() {
-                    public final /* synthetic */ SeriesDetailHeaderViewHolder f15039b;
+        appCompatButton2.setOnClickListener(button -> toggleFollow());
+        View.OnFocusChangeListener focus =
+                (button, focused) ->
+                        onFocusListener.onFocusChange(button, getBindingAdapterPosition(), focused);
+        appCompatButton.setOnFocusChangeListener(focus);
+        appCompatButton2.setOnFocusChangeListener(focus);
+    }
 
-                    {
-                        this.f15039b = SeriesDetailHeaderViewHolder.this;
-                    }
+    private void play(Context context) {
+        if (f15048I == null || !(context instanceof MainActivity)) return;
+        VideoModel video = new VideoModel();
+        video.setTitle(f15048I.getLong_title());
+        video.setPic(f15048I.getCover());
+        video.setAid(f15048I.getAid());
+        video.setBvid(f15048I.getBvid());
+        video.setCid(f15048I.getCid());
+        video.setPubdate(f15048I.getPub_time());
+        video.setRedirect_url(f15048I.getShare_url());
+        Bundle arguments = new Bundle();
+        arguments.putSerializable("model", video);
+        arguments.putLong("progress", f15049J * 1000);
+        PlaybackFragment player = new PlaybackFragment();
+        player.setArguments(arguments);
+        ((MainActivity) context).showScreen(player, "videoPlayer");
+    }
 
-                    @Override
-                    public final void onClick(View view2) {
-                        int i8 = 1;
-                        int i9 = 0;
-                        SeriesDetailHeaderViewHolder this$0 = this.f15039b;
-                        switch (i7) {
-                            case 0:
-                                Intrinsics.checkNotNullParameter(this$0, "this$0");
-                                EpisodeModel episodeModel = this$0.f15048I;
-                                if (episodeModel != null) {
-                                    Object obj = ScreenNavigator.f738a;
-                                    Context context = view2.getContext();
-                                    VideoModel videoModel = new VideoModel();
-                                    videoModel.setTitle(episodeModel.getLong_title());
-                                    videoModel.setPic(episodeModel.getCover());
-                                    videoModel.setAid(episodeModel.getAid());
-                                    videoModel.setBvid(episodeModel.getBvid());
-                                    videoModel.setCid(episodeModel.getCid());
-                                    videoModel.setPubdate(episodeModel.getPub_time());
-                                    videoModel.setRedirect_url(episodeModel.getShare_url());
-                                    long j7 = this$0.f15049J * ((long) 1000);
-                                    if (context instanceof MainActivity) {
-                                        PlaybackFragment uVar = new PlaybackFragment();
-                                        Bundle bundle = new Bundle();
-                                        bundle.putSerializable("model", videoModel);
-                                        bundle.putLong("progress", j7);
-                                        uVar.setArguments(bundle);
-                                        ((MainActivity) context).showScreen(uVar, "videoPlayer");
-                                    }
-                                }
-                                break;
-                            default:
-                                Intrinsics.checkNotNullParameter(this$0, "this$0");
-                                if (!this$0.f15046G) {
-                                    if (!((AppState) ((kotlin.Lazy) this$0.f15052c).getValue())
-                                            .signedIn) {
-                                        View view3 = this$0.f15050a;
-                                        UiSupport.toast(
-                                                view3.getContext(),
-                                                view3.getContext()
-                                                        .getString(R.string.need_sign_in));
-                                    } else {
-                                        boolean z7 = this$0.f15059z;
-                                        kotlin.Lazy r7 = (kotlin.Lazy) this$0.f15051b;
-                                        if (!z7) {
-                                            EpisodesDetailModel episodesDetailModel =
-                                                    this$0.f15047H;
-                                            if (episodesDetailModel != null) {
-                                                this$0.f15046G = true;
-                                                ((NetworkManager) r7.getValue())
-                                                        .followSeries(
-                                                                episodesDetailModel.getSeason_id(),
-                                                                new SeriesFollowCallback(
-                                                                        this$0, i8));
-                                            }
-                                        } else {
-                                            EpisodesDetailModel episodesDetailModel2 =
-                                                    this$0.f15047H;
-                                            if (episodesDetailModel2 != null) {
-                                                this$0.f15046G = true;
-                                                ((NetworkManager) r7.getValue())
-                                                        .cancelFollowSeries(
-                                                                episodesDetailModel2.getSeason_id(),
-                                                                new SeriesFollowCallback(
-                                                                        this$0, i9));
-                                            }
-                                        }
-                                    }
-                                    break;
-                                }
-                                break;
-                        }
-                    }
-                });
-        appCompatButton2.setOnFocusChangeListener(
-                new View.OnFocusChangeListener() {
-                    @Override
-                    public final void onFocusChange(View view2, boolean z7) {
-                        switch (i7) {
-                            case 0:
-                                ItemFocusCallback onFocusListener2 = onFocusListener;
-                                kotlin.jvm.internal.Intrinsics.checkNotNullParameter(
-                                        onFocusListener2, "$onFocusListener");
-                                SeriesDetailHeaderViewHolder this$0 =
-                                        SeriesDetailHeaderViewHolder.this;
-                                kotlin.jvm.internal.Intrinsics.checkNotNullParameter(
-                                        this$0, "this$0");
-                                onFocusListener2.onFocusChange(
-                                        view2, this$0.getBindingAdapterPosition(), z7);
-                                break;
-                            default:
-                                ItemFocusCallback onFocusListener3 = onFocusListener;
-                                kotlin.jvm.internal.Intrinsics.checkNotNullParameter(
-                                        onFocusListener3, "$onFocusListener");
-                                SeriesDetailHeaderViewHolder this$1 =
-                                        SeriesDetailHeaderViewHolder.this;
-                                kotlin.jvm.internal.Intrinsics.checkNotNullParameter(
-                                        this$1, "this$0");
-                                onFocusListener3.onFocusChange(
-                                        view2, this$1.getBindingAdapterPosition(), z7);
-                                break;
-                        }
-                    }
-                });
+    private void toggleFollow() {
+        if (f15046G) return;
+        if (!((AppState) ((kotlin.Lazy) f15052c).getValue()).signedIn) {
+            Context context = f15050a.getContext();
+            UiSupport.toast(context, context.getString(R.string.need_sign_in));
+            return;
+        }
+        if (f15047H == null) return;
+        f15046G = true;
+        NetworkManager network = (NetworkManager) ((kotlin.Lazy) f15051b).getValue();
+        if (f15059z) {
+            network.cancelFollowSeries(f15047H.getSeason_id(), new SeriesFollowCallback(this, 0));
+        } else {
+            network.followSeries(f15047H.getSeason_id(), new SeriesFollowCallback(this, 1));
+        }
     }
 
     public static final void a(SeriesDetailHeaderViewHolder hVar) {
