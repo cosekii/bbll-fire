@@ -38,11 +38,11 @@ git ls-files '*/PlaybackCoordinator.*'
 | 详情、字幕、在线人数、互动视频 | `VideoDetails`、`InteractionCallback` | `DetailsTest` |
 | 丢弃过期的回复 | `RequestedVideo` | 各播放测试 |
 | 直播地址、直播弹幕 | `PlayerMetadataCallback`、`PlaybackMetadataCallback`、`WebSocketEcho` | `LiveTest` |
-| 弹幕分段加载和转换 | `DanmakuSegmentCallback`、`DanmakuBridge` | `DanmakuSegmentTest`、`DanmakuThinTest` |
-| 播放页：播放器的创建、出错恢复、进度上报 | `PlaybackFragment`、`StallWatch` | `StallWatchTest` |
-| 分段并行下载 | `ParallelRangeDataSource` | `tools/check_parallel_range.sh`，在设备上运行 |
-| 修正 DASH 时间轴 | `DashVideoExtractor` | |
-| Alexa 和蓝牙遥控器 | `RemoteSession` | |
+| 弹幕分段加载和转换 | `DanmakuSegmentCallback`、`DanmakuBridge` | `DanmakuSegmentTest`、`DanmakuBridgeTest` |
+| 播放页：播放器的创建、出错恢复、进度上报 | `PlaybackFragment`、`StallWatch` | `StallTest` |
+| 分段并行下载 | `ParallelRangeDataSource` | `ParallelRangeDataSourceTest` |
+| 修正 DASH 时间轴 | `DashVideoExtractor` | `DashVideoExtractorTest` |
+| Alexa 和蓝牙遥控器 | `RemoteSession` | `RemoteSessionTest` |
 
 `PlaybackFragment` 还是 Java，方法名没有含义。常用的几个：
 
