@@ -334,19 +334,24 @@ public final class PlaybackCoordinator {
         return false;
     }
 
-    /** The saved codec or, until one is chosen, HEVC only where a chip decodes it. */
-    public static int defaultVideoCodec() {
-        int saved = AppController.instance().getSharedPreferences("BLBL", 0).getInt("videoCodec", -1);
-        if (saved >= 0) return saved;
+    /** Without a chip for it, HEVC plays on the processor, which old sticks are too slow for. */
+    private static boolean hasHevcChip() {
         try {
             for (androidx.media3.exoplayer.mediacodec.MediaCodecInfo decoder :
                     androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfos(
                             "video/hevc", false, false))
-                if (decoder.hardwareAccelerated) return VideoCodecEnum.HEVC.getCode();
+                if (decoder.hardwareAccelerated) return true;
         } catch (androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException broken) {
             android.util.Log.w("BBLLPlayback", "Decoders unknown", broken);
         }
-        return VideoCodecEnum.AVC.getCode();
+        return false;
+    }
+
+    /** The saved codec or, until one is chosen, HEVC only where a chip decodes it. */
+    public static int defaultVideoCodec() {
+        int saved = AppController.instance().getSharedPreferences("BLBL", 0).getInt("videoCodec", -1);
+        if (saved >= 0) return saved;
+        return (hasHevcChip() ? VideoCodecEnum.HEVC : VideoCodecEnum.AVC).getCode();
     }
 
     /** The saved quality or, until one is chosen, the best this TV can show. */
@@ -354,6 +359,8 @@ public final class PlaybackCoordinator {
         int saved = AppController.instance().getSharedPreferences("BLBL", 0)
                 .getInt("defaultResolution", 0);
         if (saved != 0 && (saved != 127 || decodes8K())) return saved;
+        // Above this, Bilibili has mostly HEVC and AV1.
+        if (!hasHevcChip()) return VideoQuality.Q1080P60.getCode();
         if (android.os.Build.VERSION.SDK_INT < 24) return VideoQuality.Q4K.getCode();
         android.view.Display.HdrCapabilities hdr =
                 ((android.view.WindowManager)
