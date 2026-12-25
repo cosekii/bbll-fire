@@ -51,6 +51,10 @@ android {
             debug { signingConfig signingConfigs.release }
             release { signingConfig signingConfigs.release }
         }
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
         benchmark {
             initWith release
             debuggable false
