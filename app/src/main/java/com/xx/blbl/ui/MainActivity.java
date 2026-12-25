@@ -691,8 +691,10 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         }
         if (!this.tabBar.hasFocus() && this.tabBar.focusSelected()) return;
         long now = System.currentTimeMillis();
-        if (now - this.lastBackPressAt <= 2000) finish();
-        else {
+        if (now - this.lastBackPressAt <= 2000) {
+            Toasts.cancel();
+            finish();
+        } else {
             this.lastBackPressAt = now;
             Toasts.makeText(this, R.string.app_exit, Toast.LENGTH_SHORT).show();
         }

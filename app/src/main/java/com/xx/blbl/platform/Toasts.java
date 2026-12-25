@@ -24,6 +24,11 @@ public final class Toasts {
         return shared;
     }
 
+    /** Takes the message off the screen, for example when the app closes. */
+    public static void cancel() {
+        if (shared != null) shared.cancel();
+    }
+
     public static Toast makeText(Context context, int text, int duration) {
         return makeText(context, context.getText(text), duration);
     }

@@ -484,22 +484,16 @@ public final class ScreenContentAdapter extends Adapter {
                     }
                     hVar.e.setText(episodesDetailModel2.getSeason_title());
                     NewEpisodeInfoModel new_ep = episodesDetailModel2.getNew_ep();
-                    String str3 = new_ep != null ? "" + new_ep.getDesc() : "";
+                    ArrayList<String> facts = new ArrayList<>();
+                    if (new_ep != null && !TextUtils.isEmpty(new_ep.getDesc())) facts.add(new_ep.getDesc());
                     EpisodesRatingModel rating = episodesDetailModel2.getRating();
-                    if (rating != null && (score = rating.getScore()) != null) {
-                        str3 = str3 + " | " + score + (char) 20998;
-                    }
+                    if (rating != null && (score = rating.getScore()) != null) facts.add(score + "分");
                     EpisodeStatModel stat = episodesDetailModel2.getStat();
                     if (stat != null) {
-                        str3 =
-                                str3
-                                        + " | "
-                                        + DisplayFormat.f(stat.getViews())
-                                        + "次观看 | "
-                                        + DisplayFormat.f(stat.getDanmakus())
-                                        + "条弹幕";
+                        facts.add(DisplayFormat.f(stat.getViews()) + "次观看");
+                        facts.add(DisplayFormat.f(stat.getDanmakus()) + "条弹幕");
                     }
-                    hVar.f15053f.setText(str3);
+                    hVar.f15053f.setText(TextUtils.join(" · ", facts));
                     hVar.f15054p.setText(episodesDetailModel2.getEvaluate());
                     SeriesUserState user_status = episodesDetailModel2.getUser_status();
                     AppCompatButton appCompatButton = hVar.f15058y;
