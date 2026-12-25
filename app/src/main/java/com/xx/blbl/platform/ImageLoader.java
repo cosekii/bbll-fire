@@ -85,6 +85,11 @@ public final class ImageLoader {
         return request(https(url) + "@1920w_1080h.webp", false);
     }
 
+    /** Wide enough to read a phone's screenshot. */
+    public static GlideUrl tallPictureRequest(String url) {
+        return request(https(url) + "@1200w_4096h.webp", false);
+    }
+
     public static GlideUrl emoteRequest(String url) {
         return request(https(url) + "@96w_96h.webp", false);
     }

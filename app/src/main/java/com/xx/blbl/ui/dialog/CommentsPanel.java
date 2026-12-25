@@ -4,29 +4,20 @@ import com.xx.blbl.platform.RequestMessages;
 import com.xx.blbl.platform.Look;
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
-import android.view.KeyEvent;
-import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatDialog;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.target.DrawableImageViewTarget;
-import com.bumptech.glide.request.transition.Transition;
 import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
@@ -207,7 +198,7 @@ public final class CommentsPanel extends AppCompatDialog {
             root = comment;
             header.requestFocus();
             restart();
-        } else if (!comment.pictures().isEmpty()) showPictures(comment.pictures());
+        } else if (!comment.pictures().isEmpty()) new PictureViewer(getContext(), comment.pictures()).show();
     }
 
     private void closeReplies() {
@@ -259,58 +250,6 @@ public final class CommentsPanel extends AppCompatDialog {
                     }
                 });
         return true;
-    }
-
-    private void showPictures(List<String> urls) {
-        ImageView image = new ImageView(getContext());
-        TextView caption = text(29, Color.WHITE);
-        // Always dark: it lies on the picture, whatever the theme.
-        GradientDrawable pill = new GradientDrawable();
-        pill.setColor(0xB3000000);
-        pill.setCornerRadius(Look.px(40));
-        caption.setBackground(pill);
-        caption.setPadding(Look.px(28), Look.px(12), Look.px(28), Look.px(12));
-        FrameLayout screen = new FrameLayout(getContext());
-        screen.setBackgroundColor(Color.BLACK);
-        screen.addView(image, new FrameLayout.LayoutParams(-1, -1));
-        FrameLayout.LayoutParams bottom = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        bottom.bottomMargin = Look.px(60);
-        screen.addView(caption, bottom);
-        AppCompatDialog viewer = new AppCompatDialog(getContext(), R.style.DialogTheme);
-        viewer.setContentView(screen);
-        viewer.getWindow().setLayout(-1, -1);
-        viewer.getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        int[] at = {0};
-        Runnable show = () -> {
-            String page = urls.size() > 1 ? (at[0] + 1) + " / " + urls.size() : "";
-            caption.setVisibility(View.VISIBLE);
-            caption.setText((page + "  正在加载…").trim());
-            Glide.with(image).load(ImageLoader.pictureRequest(urls.get(at[0]))).fitCenter()
-                    .into(new DrawableImageViewTarget(image) {
-                        @Override
-                        public void onResourceReady(Drawable picture, Transition<? super Drawable> transition) {
-                            super.onResourceReady(picture, transition);
-                            caption.setText(page);
-                            caption.setVisibility(page.isEmpty() ? View.GONE : View.VISIBLE);
-                        }
-
-                        @Override
-                        public void onLoadFailed(Drawable error) {
-                            super.onLoadFailed(error);
-                            caption.setText((page + "  图片加载失败").trim());
-                        }
-                    });
-        };
-        viewer.setOnKeyListener((dialog, key, event) -> {
-            if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
-            int step = key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0;
-            if (step == 0 || at[0] + step < 0 || at[0] + step >= urls.size()) return false;
-            at[0] += step;
-            show.run();
-            return true;
-        });
-        viewer.show();
-        show.run();
     }
 
     private static final class Row extends RecyclerView.ViewHolder {
