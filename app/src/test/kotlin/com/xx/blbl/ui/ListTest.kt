@@ -8,6 +8,7 @@ import com.xx.blbl.model.video.HistoryVideoModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.HistoryListResponse
+import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.PagedListFragment
 import com.xx.blbl.ui.screen.ScreenEvents
 import org.junit.After
@@ -71,7 +72,7 @@ abstract class ListTest : ScreenTest() {
     }
 
     /** The events that load a page again. */
-    protected fun PagedListFragment<*>.followsEvents(request: String, vararg events: String) {
+    protected fun BaseScreenFragment.followsEvents(request: String, vararg events: String) {
         for (event in events) {
             val sent = asked(request).size
             ScreenEvents.post(event)
@@ -89,7 +90,7 @@ abstract class ListTest : ScreenTest() {
         assertTrue(isVisible)
     }
 
-    class QuietPage : com.xx.blbl.ui.screen.BaseScreenFragment() {
+    class QuietPage : BaseScreenFragment() {
         override fun layoutResource() = R.layout.fragment_base_list
 
         override fun bindScreen(view: View) = Unit
