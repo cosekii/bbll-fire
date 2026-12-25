@@ -215,7 +215,7 @@ public final class CatalogAdapter extends PagedListAdapter {
                     AppCompatImageView imageView3 = gVar.f14405a;
                     Intrinsics.checkNotNullExpressionValue(imageView3, "imageView");
                     ImageLoader.loadPoster(cover3, imageView3);
-                    gVar.f14406b.setText(Html.fromHtml(searchItemModel.getTitle()));
+                    gVar.f14406b.setText(Html.fromHtml(searchItemModel.getTitle()).toString());
                     gVar.f14407c.setText(searchItemModel.getDesc());
                     List<BadgeInfoModel> badges2 = searchItemModel.getBadges();
                     AppCompatTextView appCompatTextView2 = gVar.d;

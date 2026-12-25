@@ -338,7 +338,7 @@ public final class VideoGridAdapter extends PagedListAdapter {
                         appCompatImageView2.setVisibility(0);
                         appCompatTextView4.setText(DisplayFormat.f(searchItemModel.getDanmaku()));
                     }
-                    jVar.f14415b.setText(Html.fromHtml(searchItemModel.getTitle()));
+                    jVar.f14415b.setText(Html.fromHtml(searchItemModel.getTitle()).toString());
                     boolean zIsEmpty2 = TextUtils.isEmpty(searchItemModel.getPic());
                     AppCompatImageView imageView2 = jVar.f14414a;
                     if (!zIsEmpty2) {
