@@ -1,6 +1,8 @@
 package com.xx.blbl.ui.dialog;
 
 import android.content.Context;
+import android.widget.TextView;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
@@ -73,8 +75,12 @@ public final class AccountDialog extends AppCompatDialog {
         ImageLoader.loadAvatar(i().avatar, f12077f);
         f12078p.setText(i().nickname);
         f12079v.setText(i().vipLabel);
+        f12079v.setVisibility(TextUtils.isEmpty(i().vipLabel) ? View.GONE : View.VISIBLE);
         f12080w.setText(getContext().getString(R.string.level_, i().userLevel));
         f12081x.setText(getContext().getString(R.string.coin_number_, i().coinBalance));
+        // Until the counts arrive, or if they never do.
+        for (TextView count : new TextView[] {f12082y, f12083z, f12072G})
+            count.setText(count.getText().toString().replace("%d", "–"));
         f12075J.getValue()
                 .getUserStat(
                         new NetResultCallback<BaseResponse<UserStatModel>>() {

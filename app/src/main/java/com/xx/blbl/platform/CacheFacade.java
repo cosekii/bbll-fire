@@ -36,7 +36,8 @@ public final class CacheFacade {
         for (String key : new String[] {
                 "historyCacheList", "watchLaterCacheList", "collectionCacheList",
                 "followingSeriesCacheList", "followingAnimationCacheList",
-                "dynamicAllCacheList", "dynamicUserCacheList", "recommendCacheList"})
+                "dynamicAllCacheList", "dynamicUserCacheList", "recommendCacheList",
+                "laneCacheList1", "laneCacheList2"})
             cache().remove(key);
     }
 

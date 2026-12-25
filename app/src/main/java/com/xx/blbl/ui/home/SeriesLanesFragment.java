@@ -254,6 +254,9 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
     public void onMessageEvent(String event) {
         if (isHidden()) return;
         if ("clickTab0".equals(event)
+                || "signIn".equals(event)
+                // Also sent on each start without an account.
+                || ("signOut".equals(event) && O0 != null && !followed(O0.items).isEmpty())
                 || ("clickTopTab2".equals(event) && f9608S0 == 1)
                 || ("clickTopTab3".equals(event) && f9608S0 == 2)) refresh();
         else if ("backPressed".equals(event)) scrollToTop();
