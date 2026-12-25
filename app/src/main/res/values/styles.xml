@@ -2465,7 +2465,7 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="backgroundColor">@color/systemBackgroundColorLight</item>
         <item name="buttonBackgroundColor">@color/subBackgroundColorLight</item>
-        <item name="colorAccent">@color/colorAccent</item>
+        <item name="colorAccent">?tvFocus</item>
         <item name="colorControlHighlight">@color/colorAccent2</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorOnSecondary">@color/black</item>

@@ -1,6 +1,7 @@
 package com.xx.blbl.ui.view;
 
 import android.content.Context;
+import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Outline;
@@ -13,6 +14,7 @@ import android.widget.TextView;
 
 import androidx.constraintlayout.widget.ConstraintLayout;
 
+import com.xx.blbl.R;
 import com.xx.blbl.platform.Look;
 import com.xx.blbl.platform.TvMotion;
 
@@ -28,7 +30,9 @@ public final class CoverView extends ConstraintLayout {
     public CoverView(Context context, AttributeSet attributes) {
         super(context, attributes);
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setColor(Color.WHITE);
+        TypedArray theme = context.obtainStyledAttributes(new int[] {R.attr.tvFocus});
+        stroke.setColor(theme.getColor(0, Color.WHITE));
+        theme.recycle();
         stroke.setStrokeWidth(Look.px(10));
         setOutlineProvider(new ViewOutlineProvider() {
             @Override
