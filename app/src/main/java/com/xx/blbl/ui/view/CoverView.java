@@ -9,6 +9,7 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.widget.TextView;
 
 import androidx.constraintlayout.widget.ConstraintLayout;
 
@@ -29,7 +30,6 @@ public final class CoverView extends ConstraintLayout {
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setColor(Color.WHITE);
         stroke.setStrokeWidth(Look.px(10));
-        setClipToOutline(true);
         setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {
@@ -37,6 +37,26 @@ public final class CoverView extends ConstraintLayout {
                 else outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), Look.radius);
             }
         });
+    }
+
+    /** Only what reaches the corners is clipped: clipping the texts and icons too cost 1 ms a frame. */
+    @Override
+    protected void onFinishInflate() {
+        super.onFinishInflate();
+        ViewOutlineProvider corners = new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                int top = -view.getTop();
+                if (isAvatar()) outline.setOval(0, 0, view.getWidth(), view.getHeight());
+                else outline.setRoundRect(0, top, view.getWidth(), top + getHeight(), Look.radius);
+            }
+        };
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child instanceof TextView || child.getLayoutParams().width > 0) continue;
+            child.setOutlineProvider(corners);
+            child.setClipToOutline(true);
+        }
     }
 
     private boolean isAvatar() {

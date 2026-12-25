@@ -35,8 +35,9 @@ public final class ImageLoader {
 
     private static void prepareCover(ImageView view) {
         view.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        if (view.getParent() instanceof com.xx.blbl.ui.view.CoverView) return;
         view.setOutlineProvider(COVER_OUTLINE);
-        view.setClipToOutline(!(view.getParent() instanceof com.xx.blbl.ui.view.CoverView));
+        view.setClipToOutline(true);
     }
 
     private static String https(String value) {
