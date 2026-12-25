@@ -72,8 +72,7 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
         // WebSocket transport callbacks run off the Android main thread.
         fragment.playbackHandler.post(
                 () -> {
-                    if (!state.f12298l0
-                            || !fragment.acceptsLiveChat(generation, room)
+                    if (!fragment.acceptsLiveChat(generation, room)
                             || fragment.playerView == null) return;
                     MyPlayerView player = fragment.playerView;
                     dmModel.setProgress((int) (player.getCurrentDmTimeMs() + 500L));

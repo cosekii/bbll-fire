@@ -626,7 +626,8 @@ public final class PlaybackFragment extends Fragment
         alignStart = position > 0;
         this.player.prepare();
         if (position > 0) this.player.seekTo(position);
-        this.player.setPlaybackSpeed(this.coordinator.f12271O);
+        // Faster than live runs out of video and stops every few seconds.
+        this.player.setPlaybackSpeed(this.coordinator.f12278V == 2 ? 1 : this.coordinator.f12271O);
         this.player.play();
         this.playerView.setKeepScreenOn(true);
         this.playerView.requestFocus();

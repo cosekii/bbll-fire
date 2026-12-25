@@ -92,7 +92,6 @@ public final class PlaybackCoordinator {
     public boolean f12295i0;
     public int f12296j0;
     public VideoQuality f12297k0;
-    public boolean f12298l0;
     public boolean f12299m0;
     public boolean f12300n0;
     public boolean o0;
@@ -128,7 +127,6 @@ public final class PlaybackCoordinator {
         this.f12294h0 = 12;
         this.f12296j0 = 10;
         this.f12297k0 = videoQuality;
-        this.f12298l0 = true;
         this.f12300n0 = true;
         this.f12303q0 = "";
         this.f12304r0 = System.currentTimeMillis();
@@ -388,7 +386,6 @@ public final class PlaybackCoordinator {
     public final void loadPreferences() {
         android.content.SharedPreferences preferences =
                 AppController.instance().getSharedPreferences("BLBL", 0);
-        this.f12298l0 = preferences.getInt("dmSwitch", 1) == 1;
         AppState dVar = this.settings;
         this.f12282Z =
                 dVar.continuationMode == ContinuationPlayEnum.Recommend.getOrder()
