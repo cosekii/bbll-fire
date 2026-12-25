@@ -54,7 +54,7 @@
 
 ```sh
 adb connect <电视的 IP>
-adb install -r huomu-bbll-fire-0.3.2.apk
+adb install -r huomu-bbll-fire-0.3.3.apk
 ```
 
 **其他安卓电视、盒子、手机和平板：** 把 APK 传到设备上，允许对应的安装来源后打开。
