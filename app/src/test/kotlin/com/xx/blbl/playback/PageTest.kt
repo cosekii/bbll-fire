@@ -7,6 +7,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
+import androidx.media3.common.Tracks
+import androidx.media3.common.VideoSize
+import androidx.media3.common.text.CueGroup
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import com.xx.blbl.model.live.LiveDUrlModel
@@ -44,6 +48,7 @@ class FakePlayer {
     var items = 0
     var playWhenReady = false
     var error: ExoPlaybackException? = null
+    var repeatMode = Player.REPEAT_MODE_OFF
     private var speed = 1f
     private val listeners = mutableListOf<Player.Listener>()
 
@@ -66,7 +71,18 @@ class FakePlayer {
             "getTotalBufferedDuration" -> return@mock buffered
             "getPlayerError" -> return@mock error
             "setPlaybackSpeed" -> changeSpeed(call.getArgument(0))
-            "getPlaybackParameters" -> return@mock PlaybackParameters.DEFAULT
+            "getPlaybackParameters" -> return@mock PlaybackParameters(speed)
+            "getRepeatMode" -> return@mock repeatMode
+            "setRepeatMode" -> repeatMode = call.getArgument(0)
+            "getContentPosition" -> return@mock position
+            "getContentDuration" -> return@mock duration
+            "getContentBufferedPosition", "getBufferedPosition" -> return@mock position + buffered
+            "isCommandAvailable" -> return@mock true
+            "getApplicationLooper" -> return@mock Looper.getMainLooper()
+            "getCurrentTimeline" -> return@mock Timeline.EMPTY
+            "getCurrentTracks" -> return@mock Tracks.EMPTY
+            "getVideoSize" -> return@mock VideoSize.UNKNOWN
+            "getCurrentCues" -> return@mock CueGroup.EMPTY_TIME_ZERO
             "isCurrentMediaItemSeekable" -> return@mock duration != C.TIME_UNSET
         }
         RETURNS_DEFAULTS.answer(call)

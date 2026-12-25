@@ -59,7 +59,7 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
         }
         if (duration > 0 && duration - position < 12_000) previewNext()
         showSubtitle(position)
-        if (state.interactive) page.interaction?.f(position)
+        if (state.interactive) page.interaction?.askAt(position)
     }
 
     private fun showProgress(position: Long, duration: Long) {

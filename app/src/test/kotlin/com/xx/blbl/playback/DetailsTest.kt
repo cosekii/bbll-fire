@@ -293,12 +293,12 @@ class DetailsTest : PlaybackTest() {
         answer("getInteractionVideoInfo", null)
         askForChoices()
         fail("getInteractionVideoInfo", IOException())
-        verify(choices, never()).setCurrentCid(11)
+        verify(choices, never()).currentCid = 11
         askForChoices()
         answer("getInteractionVideoInfo", story)
         verify(choices).visibility = View.VISIBLE
-        verify(choices).setCurrentCid(11)
-        verify(choices).setModel(story.data)
+        verify(choices).currentCid = 11
+        verify(choices).setModel(checkNotNull(story.data))
         val changes = listOf(
             { `when`(page.isOpen).thenReturn(false) },
             {
@@ -314,7 +314,7 @@ class DetailsTest : PlaybackTest() {
             change()
             answer("getInteractionVideoInfo", story)
         }
-        verify(choices).setCurrentCid(11)
+        verify(choices).currentCid = 11
     }
 
     @Test

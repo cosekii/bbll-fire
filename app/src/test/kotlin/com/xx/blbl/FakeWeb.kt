@@ -14,6 +14,10 @@ object FakeWeb {
     class Request(url: URL, private val page: Page) : HttpURLConnection(url) {
         var closed = false
 
+        init {
+            responseCode = HTTP_OK
+        }
+
         override fun connect() = Unit
 
         override fun usingProxy() = false

@@ -153,7 +153,9 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
 
     private fun showDebugInfo(videoUrl: String, audioUrl: String?) {
         debugInfo?.stop()
-        debugInfo = DebugTextViewHelper(page.player, page.views?.debugText).also {
+        val player = page.player ?: return
+        val text = page.views?.debugText ?: return
+        debugInfo = DebugTextViewHelper(player, text).also {
             if (videoUrl.isNotEmpty()) it.setVideoUrl(videoUrl.toUri().host)
             if (!audioUrl.isNullOrEmpty()) it.setAudioUrl(audioUrl.toUri().host)
             it.start()

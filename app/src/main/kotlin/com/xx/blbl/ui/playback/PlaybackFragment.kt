@@ -116,7 +116,7 @@ class PlaybackFragment :
                 ended = true
                 if (recovery.rejoinLive()) return
                 if (views?.related?.isVisible != true) coordinator.playNext(false)
-                if (coordinator.interactive) interaction?.d()
+                if (coordinator.interactive) interaction?.askAtEnd()
             }
         }
 
@@ -240,7 +240,7 @@ class PlaybackFragment :
 
     private fun applySettings(view: MyPlayerView) {
         view.setPremiumMember(coordinator.settings.premiumMember)
-        view.appController.setDisableRelatedKey(coordinator.settings.simpleRemoteKeys)
+        view.appController.relatedShortcut = !coordinator.settings.simpleRemoteKeys
     }
 
     fun toast(message: String) {

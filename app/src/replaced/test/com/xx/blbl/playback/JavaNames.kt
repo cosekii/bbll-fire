@@ -307,3 +307,7 @@ internal var WebSocketEcho.onDmListener: WebSocketEcho.DmListener?
 internal var WebSocketEcho.onLost: Runnable?
     get() = error("write only")
     set(value) = setOnLost(value)
+
+internal fun InteractionVideoHandleView.askAt(position: Long) = f(position)
+
+internal fun InteractionVideoHandleView.askAtEnd() = d()

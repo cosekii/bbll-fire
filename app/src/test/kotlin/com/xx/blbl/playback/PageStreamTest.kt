@@ -35,7 +35,7 @@ class PageStreamTest : PageTest() {
         start(position = 5000)
         val order = inOrder(player, view)
         order.verify(player).setForegroundMode(true)
-        order.verify(view).setPlayer(player)
+        order.verify(view).player = player
         order.verify(view).setCustomErrorMessage(null)
         order.verify(player).setMediaSource(any())
         order.verify(player).prepare()

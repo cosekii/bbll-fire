@@ -29,7 +29,11 @@ abstract class AppTest {
     /** Every request that the Kotlin version sends. The Java version returns nothing. */
     protected val request: Call<*> = mock(Call::class.java)
     protected val network: NetworkManager = mock(NetworkManager::class.java) {
-        if (it.method.returnType == Call::class.java) request else RETURNS_DEFAULTS.answer(it)
+        when {
+            it.method.returnType == Call::class.java -> request
+            it.method.name == "getCurrentUA" -> "test"
+            else -> RETURNS_DEFAULTS.answer(it)
+        }
     }
 
     @Before

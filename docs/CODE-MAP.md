@@ -54,12 +54,12 @@ git ls-files '*/PlaybackCoordinator.*'
 
 | 功能 | 类 | 测试 |
 |---|---|---|
-| 播放视图，连接控件、设置和弹幕 | `MyPlayerView` | |
-| 控制栏和按键 | `MyPlayerControlView`、`PlayerFocusNavigator` | |
-| 播放中的设置面板 | `MyPlayerSettingView`、`PlayerUiLogic` | `PlayerUiLogicTest` |
-| 左右键快进、进度条、预览图 | `SeekOverlay`、`RoundTimeBar`、`SeekPreviewView` | `SeekPreviewTest` |
+| 播放视图，连接控件、设置和弹幕 | `MyPlayerView`、`PlayerDanmaku` | `PlayerKeysTest`、`PlayerViewTest` |
+| 控制栏和按键 | `MyPlayerControlView`、`PlayerFocusNavigator` | `PlayerControlsTest`、`PlayerKeysTest` |
+| 播放中的设置面板 | `MyPlayerSettingView`、`PlayerUiLogic` | `SettingsPanelTest`、`PlayerUiLogicTest` |
+| 左右键快进、进度条、预览图 | `SeekOverlay`、`RoundTimeBar`、`SeekPreviewView` | `SeekPreviewViewTest`、`SeekPreviewTest` |
 | 弹幕热度曲线 | `HeatBarView` | `HeatBarTest` |
-| 互动视频的选项 | `InteractionVideoHandleView`、`InteractionLogic` | `RecoveredWidgetLogicTest` |
+| 互动视频的选项 | `InteractionVideoHandleView`、`InteractionLogic` | `InteractionViewTest`、`RecoveredWidgetLogicTest` |
 
 ## 投屏
 

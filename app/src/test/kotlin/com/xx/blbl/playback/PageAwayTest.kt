@@ -33,7 +33,7 @@ class PageAwayTest : PageTest() {
         home()
         order.verify(view).onPause()
         order.verify(first.player).release()
-        order.verify(view).setPlayer(null)
+        order.verify(view).player = null
         assertNull(page.player)
         assertEquals(30_000, state.startPosition)
         assertEquals("playUgc|1|11|30001", events.first())
@@ -289,8 +289,8 @@ class PageAwayTest : PageTest() {
         verify(story).setVideoViewport(16, 9)
         fake.position = 700
         idle(500)
-        verify(story).f(700)
+        verify(story).askAt(700)
         fake.end()
-        verify(story).d()
+        verify(story).askAtEnd()
     }
 }

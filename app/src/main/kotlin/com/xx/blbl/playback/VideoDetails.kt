@@ -116,7 +116,7 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
             val interaction = answer.getOrNull()?.data ?: return@start
             page.interaction?.run {
                 visibility = View.VISIBLE
-                setCurrentCid(video.cid)
+                currentCid = video.cid
                 setModel(interaction)
             }
         }

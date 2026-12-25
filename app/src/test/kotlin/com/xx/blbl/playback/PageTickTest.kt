@@ -9,8 +9,8 @@ import com.xx.blbl.model.ContinuationPlayEnum
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.subtitle.SubtitleModel
 import com.xx.blbl.platform.ContinueWatching
+import com.xx.blbl.platform.PublicHttp
 import com.xx.blbl.ui.settings.ExtraSettings
-import com.xx.blbl.ui.view.exoplayer.HeatBarView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -153,7 +153,7 @@ class PageTickTest : PageTest() {
     @Test
     fun loadsTheHeatBarOncePerVideo() {
         preferences.edit().putBoolean(ExtraSettings.HEAT, true).commit()
-        val times = floatArrayOf(1f)
+        val pool = "https://api.bilibili.com/x/v1/dm/list.so?oid=11"
         // A static mock works on one thread only, and the page loads on its own.
         val threads = org.mockito.Mockito.mockConstruction(Thread::class.java) { thread, context ->
             org.mockito.Mockito.`when`(thread.start()).then {
@@ -161,16 +161,18 @@ class PageTickTest : PageTest() {
             }
         }
         threads.use {
-            mockStatic(HeatBarView::class.java).use { heat ->
-                heat.`when`<FloatArray> { HeatBarView.load(11) }.thenReturn(times)
+            mockStatic(PublicHttp::class.java).use { http ->
+                http.`when`<String> { PublicHttp.get(pool) }.thenReturn("""<d p="1.5,1">a</d>""")
                 start()
                 assertEquals(listOf(null, 0L), calls(view, "setHeat").single())
                 idle(1000)
-                assertEquals(listOf<Any?>(times, 600_000L), calls(view, "setHeat").last())
+                val (times, duration) = calls(view, "setHeat").last()
+                assertEquals(listOf(1.5f), (times as FloatArray).toList())
+                assertEquals(600_000L, duration)
                 state.onPlayInfo(playInfo())
                 idle(1000)
                 assertEquals(2, calls(view, "setHeat").size)
-                heat.verify { HeatBarView.load(11) }
+                http.verify { PublicHttp.get(pool) }
             }
         }
     }
