@@ -229,7 +229,7 @@ public final class ScreenContentAdapter extends Adapter {
                         Intrinsics.checkNotNull(view2);
                         ArrayList<VideoPvModel> pages = view2.getPages();
                         Intrinsics.checkNotNull(pages);
-                        if (!pages.isEmpty()) {
+                        if (pages.size() > 1) {
                             i7++;
                         }
                     }
@@ -297,7 +297,7 @@ public final class ScreenContentAdapter extends Adapter {
                         Intrinsics.checkNotNull(view2);
                         ArrayList<VideoPvModel> pages = view2.getPages();
                         Intrinsics.checkNotNull(pages);
-                        if (pages.isEmpty()) {
+                        if (pages.size() < 2) {
                             i11 = i10;
                         } else {
                             i12++;
@@ -729,7 +729,7 @@ public final class ScreenContentAdapter extends Adapter {
                             Intrinsics.checkNotNullExpressionValue(str4, "format(...)");
                             appCompatTextView3.setText(
                                     String.format(
-                                            "%s · %s · %s · %s · %s · %s",
+                                            "%s · %s · %s\n%s · %s · %s",
                                             Arrays.copyOf(
                                                     new Object[] {
                                                         context4.getString(

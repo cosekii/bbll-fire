@@ -26,7 +26,6 @@ import java.util.ArrayList;
 
 public final class UserSpaceAdapter extends Adapter {
     public View f11503f;
-    public ItemFocusCallback f11504p;
     public final ArrayList f11500a = new ArrayList();
     public final Object f11501b =
             kotlin.LazyKt.lazy(LazyThreadSafetyMode.SYNCHRONIZED, new AppServiceProvider(this, 11));

@@ -428,7 +428,6 @@
     <string name="video_codec_">VideoCodec：%s</string>
     <string name="video_info">视频信息</string>
     <string name="video_order">视频排序</string>
-    <string name="video_page">PV</string>
     <string name="video_play_exit">再按一次返回退出播放</string>
     <string name="video_quality">画质</string>
     <string name="view_">%s次观看</string>
@@ -440,6 +439,7 @@
     <string name="playback_verification_message">此视频暂时无法在火幕播放。可以前往哔哩哔哩打开视频，并按页面提示操作。</string>
     <string name="playback_open_bilibili">在哔哩哔哩打开</string>
     <string name="playback_back_to_list">返回列表</string>
+    <string name="playback_stuck">画面没有前进，可能是电视的音频输出卡住了。请重启电视后再试</string>
     <string name="playback_reconnecting">网络断开，正在重连…</string>
     <string name="live_off_air">主播没在直播</string>
     <string name="live_reconnecting">直播中断，正在重连…</string>

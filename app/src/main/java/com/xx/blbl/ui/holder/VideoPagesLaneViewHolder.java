@@ -19,6 +19,6 @@ public final class VideoPagesLaneViewHolder extends RecyclerView.ViewHolder {
         list.setLayoutManager(
                 new LinearLayoutManager(view.getContext(), RecyclerView.HORIZONTAL, false));
         list.setAdapter(f604a);
-        ((AppCompatTextView) view.findViewById(R.id.top_title)).setText(R.string.video_page);
+        ((AppCompatTextView) view.findViewById(R.id.top_title)).setText(R.string.choose_episode);
     }
 }

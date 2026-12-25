@@ -549,6 +549,8 @@ public final class PlaybackFragment extends Fragment
         ensurePlayer();
         this.playbackHandler.removeCallbacks(restart);
         terminalHandled = false;
+        stallShown = false;
+        stall.reset();
         this.playerView.setCustomErrorMessage(null);
         this.player.setMediaSource(source);
         alignStart = position > 0;
@@ -1112,10 +1114,22 @@ public final class PlaybackFragment extends Fragment
         }
     }
 
+    private final StallWatch stall = new StallWatch();
+    private boolean stallShown;
+
+    /** A TV whose audio output hangs keeps saying "playing" while the picture stands still. */
+    private void watchStall(long position) {
+        boolean stuck = stall.stuck(position);
+        if (stuck == stallShown) return;
+        stallShown = stuck;
+        j0(stuck ? n(R.string.playback_stuck) : null);
+    }
+
     private void tick() {
         if (!canPlay()) return;
         if (this.player != null && this.player.isPlaying()) {
             long position = this.player.getCurrentPosition(), duration = this.player.getDuration();
+            watchStall(position);
             if (this.coordinator.f12292f0 && duration > 0) {
                 f9702u0.setMax((int) Math.min(Integer.MAX_VALUE, duration));
                 f9702u0.setProgress((int) Math.min(Integer.MAX_VALUE, position));

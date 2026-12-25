@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 /** Original spelling retained for XML and source compatibility. */
-public final class WrapContentGirdLayoutManager extends GridLayoutManager {
+public class WrapContentGirdLayoutManager extends GridLayoutManager {
     public WrapContentGirdLayoutManager(Context context, int spanCount) {
         super(context, spanCount);
     }

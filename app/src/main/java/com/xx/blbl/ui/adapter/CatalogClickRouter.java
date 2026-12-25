@@ -294,12 +294,7 @@ public final class CatalogClickRouter implements ItemClickCallback, ItemFocusCal
                 ((CatalogAdapter) this.f10359b).lastFocusedItem = view;
                 break;
             default:
-                UserSpaceAdapter aVar = (UserSpaceAdapter) this.f10359b;
-                aVar.f11503f = view;
-                ItemFocusCallback c0170l = aVar.f11504p;
-                if (c0170l != null) {
-                    c0170l.onFocusChange(view, i4, z7);
-                }
+                ((UserSpaceAdapter) this.f10359b).f11503f = view;
                 break;
         }
     }

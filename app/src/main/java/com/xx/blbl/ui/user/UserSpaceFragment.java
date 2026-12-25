@@ -2,6 +2,7 @@ package com.xx.blbl.ui.user;
 
 import com.xx.blbl.platform.Look;
 import android.os.Bundle;
+import android.graphics.Rect;
 import android.view.View;
 
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -55,7 +56,16 @@ public final class UserSpaceFragment extends BaseScreenFragment {
         f9517H0 = view.findViewById(R.id.recyclerView);
         f9517H0.setPadding(Look.px(60), 0, Look.px(60), Look.px(60));
         f9517H0.setClipToPadding(false);
-        J0 = new WrapContentGirdLayoutManager(requireContext(), 4);
+        J0 =
+                new WrapContentGirdLayoutManager(requireContext(), 4) {
+                    @Override
+                    public boolean requestChildRectangleOnScreen(
+                            RecyclerView list, View row, Rect part, boolean now, boolean visible) {
+                        // Focus on the follow button shows the whole header, not only the button.
+                        if (getPosition(row) == 0) part.set(0, 0, row.getWidth(), row.getHeight());
+                        return super.requestChildRectangleOnScreen(list, row, part, now, visible);
+                    }
+                };
         J0.setSpanSizeLookup(
                 new GridLayoutManager.SpanSizeLookup() {
                     @Override
@@ -69,10 +79,6 @@ public final class UserSpaceFragment extends BaseScreenFragment {
         f9518I0.f11502c = f9519K0;
         f9518I0.d = f9520L0;
         f9518I0.e = M0;
-        f9518I0.f11504p =
-                (cell, position, focused) -> {
-                    if (focused && f9517H0 != null) f9517H0.smoothScrollToPosition(0);
-                };
         f9517H0.addOnScrollListener(
                 new RecyclerView.OnScrollListener() {
                     @Override
