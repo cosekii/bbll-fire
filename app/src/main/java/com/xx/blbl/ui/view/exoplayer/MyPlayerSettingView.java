@@ -580,7 +580,7 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
             setVisibility(VISIBLE);
             parents.clear();
             render(mainPage());
-            animate().setDuration(180)
+            animate().setDuration(com.xx.blbl.platform.TvMotion.duration(180))
                     .translationX(0)
                     .alpha(1)
                     .setListener(
@@ -594,7 +594,7 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
         } else {
             clearFocus();
             setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
-            animate().setDuration(180)
+            animate().setDuration(com.xx.blbl.platform.TvMotion.duration(180))
                     .translationX(panelTravel())
                     .alpha(0)
                     .setListener(

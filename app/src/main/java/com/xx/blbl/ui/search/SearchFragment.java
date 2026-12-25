@@ -231,6 +231,13 @@ public final class SearchFragment extends TabScreenFragment
                 Toasts.makeText(contextOrNull(), R.string.empty_keyword, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (f9583G0 != null) {
+            android.view.inputmethod.InputMethodManager input =
+                    (android.view.inputmethod.InputMethodManager)
+                            f9583G0.getContext()
+                                    .getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+            if (input != null) input.hideSoftInputFromWindow(f9583G0.getWindowToken(), 0);
+        }
         searches.search(f9593U0);
     }
 
@@ -283,15 +290,17 @@ public final class SearchFragment extends TabScreenFragment
 
     @Override
     public void onClick(View view) {
+        if (f9591R0 == null) return;
         SearchVideoOrder[] orders = SearchVideoOrder.values();
         String[] names = new String[orders.length];
         for (int i = 0; i < names.length; i++) names[i] = orders[i].getShowName();
         new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.video_order)
-                .setItems(
+                .setSingleChoiceItems(
                         names,
+                        ((SearchVideoOrder) f9591R0.e).ordinal(),
                         (dialog, position) -> {
-                            if (f9591R0 != null) f9591R0.c(orders[position]);
+                            f9591R0.c(orders[position]);
                             if (f9590Q0 != null) f9590Q0.setText(names[position]);
                             dialog.dismiss();
                         })

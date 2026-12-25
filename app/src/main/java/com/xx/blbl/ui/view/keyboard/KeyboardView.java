@@ -1,6 +1,7 @@
 package com.xx.blbl.ui.view.keyboard;
 
 import com.xx.blbl.platform.Look;
+import com.xx.blbl.platform.TvMotion;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
@@ -8,7 +9,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.animation.OvershootInterpolator;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -32,7 +32,6 @@ public final class KeyboardView extends LinearLayout
     private static final String[] T9_LABELS = {
         "0/1", "2\nABC", "3\nDEF", "4\nGHI", "5\nJKL", "6\nMNO", "7\nPQRS", "8\nTUV", "9\nWXYZ"
     };
-    private final OvershootInterpolator focusInterpolator = new OvershootInterpolator();
     private KeySelectListener listener;
     private LinearLayout grid;
     private View header, footer, expandedKey;
@@ -112,18 +111,6 @@ public final class KeyboardView extends LinearLayout
         }
     }
 
-    private void animateFocus(TextView key) {
-        key.setOnFocusChangeListener(
-                (view, focused) -> {
-                    if (focused) key.animate().setInterpolator(focusInterpolator);
-                    key.animate()
-                            .scaleX(focused ? 1.1f : 1f)
-                            .scaleY(focused ? 1.1f : 1f)
-                            .setDuration(600L)
-                            .start();
-                });
-    }
-
     private void setMode(boolean t9, boolean persist) {
         t9Mode = t9;
         expandedKey = null;
@@ -138,7 +125,7 @@ public final class KeyboardView extends LinearLayout
             LinearLayout.LayoutParams rowParams =
                     new LinearLayout.LayoutParams(
                             LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, 1f);
-            rowParams.setMargins(0, Look.px(t9 ? 15 : 10), 0, 0);
+            rowParams.setMargins(Look.px(4), Look.px(12), Look.px(4), 0);
             grid.addView(line, rowParams);
             for (int column = 0; column < columns; column++) {
                 final int index = row * columns + column;
@@ -150,9 +137,9 @@ public final class KeyboardView extends LinearLayout
                 LinearLayout.LayoutParams params =
                         new LinearLayout.LayoutParams(
                                 LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, 1f);
-                params.setMargins(Look.px(t9 ? 10 : 5), 0, Look.px(t9 ? 10 : 5), 0);
+                params.setMargins(Look.px(6), 0, Look.px(6), 0);
                 line.addView(keyRoot, params);
-                animateFocus(key);
+                key.setOnFocusChangeListener(TvMotion::focus);
                 if (t9) {
                     keyRoot.findViewById(R.id.view_select).setVisibility(GONE);
                     key.setOnClickListener(view -> expandT9(keyRoot, index));

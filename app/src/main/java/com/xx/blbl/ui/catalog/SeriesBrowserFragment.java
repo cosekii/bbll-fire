@@ -22,6 +22,7 @@ import com.xx.blbl.model.series.AllSeriesFilterOption;
 import com.xx.blbl.model.series.SeriesTypeEnum;
 import com.xx.blbl.network.NetworkManager;
 import com.xx.blbl.platform.Look;
+import com.xx.blbl.platform.TvMotion;
 import com.xx.blbl.ui.MainActivity;
 import com.xx.blbl.ui.adapter.CatalogAdapter;
 import com.xx.blbl.ui.adapter.ItemFocusCallback;
@@ -545,7 +546,7 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
         slide.playTogether(
                 ObjectAnimator.ofFloat(f9496K0, "translationX", open ? -Look.px(227 + 40) : 0f),
                 ObjectAnimator.ofInt(f9496K0.getBackground(), "alpha", open ? 255 : 0));
-        slide.setDuration(250);
+        slide.setDuration(TvMotion.duration(250));
         slide.setInterpolator(new DecelerateInterpolator());
         slide.start();
     }

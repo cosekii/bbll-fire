@@ -22,7 +22,7 @@
     <string name="abc_toolbar_collapse_description">Collapse</string>
     <string name="about_app">关于应用</string>
     <string name="about_name">火幕 BBLL Fire</string>
-    <string name="about_desc">专为 Amazon Fire TV 适配的第三方哔哩哔哩客户端，非 BBLL、哔哩哔哩或 Amazon 官方版本。\n\n<b>作者 · cosekii</b>\nhttps://github.com/cosekii\n\n基于 BBLLTV 修改，BBLLTV 由 BBLL 重建而来，感谢两位原作者。视频、账号与互动数据来自哔哩哔哩。\n\n<b>原项目 · BBLL</b>\nhttps://github.com/xiaye13579/BBLL\n\n<b>上游项目 · BBLLTV</b>\nhttps://github.com/leowang-evo/BBLLTV\n\n本版本未启用设备信息或崩溃日志上传。</string>
+    <string name="about_desc">适配 Fire TV、安卓电视和盒子的第三方哔哩哔哩客户端，非 BBLL、哔哩哔哩或 Amazon 官方版本。\n\n<b>作者 · cosekii</b>\nhttps://github.com/cosekii\n\n基于 BBLLTV 修改，BBLLTV 由 BBLL 重建而来，感谢两位原作者。视频、账号与互动数据来自哔哩哔哩。\n\n<b>原项目 · BBLL</b>\nhttps://github.com/xiaye13579/BBLL\n\n<b>上游项目 · BBLLTV</b>\nhttps://github.com/leowang-evo/BBLLTV\n\n本版本未启用设备信息或崩溃日志上传。</string>
     <string name="accept">接受</string>
     <string name="account">账号</string>
     <string name="after_play">播放完成后</string>

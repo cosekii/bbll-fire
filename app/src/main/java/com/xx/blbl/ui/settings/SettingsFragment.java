@@ -335,7 +335,7 @@ public final class SettingsFragment extends BaseScreenFragment implements View.O
         if (changedRow >= 0) {
             showAppearance();
             RecyclerFocus.request(f9546N0, changedRow);
-        }
+        } else f9543I0.post(f9543I0::requestFocusFromTouch);
     }
 
     private void showAppearance() {

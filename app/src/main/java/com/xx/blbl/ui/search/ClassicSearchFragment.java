@@ -301,8 +301,9 @@ public final class ClassicSearchFragment extends BaseScreenFragment
                 names[index] = orders[index].getShowName();
             new AlertDialog.Builder(requireContext())
                     .setTitle(R.string.video_order)
-                    .setItems(
+                    .setSingleChoiceItems(
                             names,
+                            f9571V0 == null ? 0 : ((SearchVideoOrder) f9571V0.e).ordinal(),
                             (dialog, position) -> {
                                 if (f9571V0 != null) f9571V0.c(orders[position]);
                                 if (f9569S0 != null) f9569S0.setText(names[position]);
