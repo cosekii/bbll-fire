@@ -22,6 +22,10 @@ public final class CommentPageTest {
         CommentPage second = page(String.format(json, 2));
         check(second.comments().size() == 2 && !second.comments().get(0).pinned);
         check(page("{\"replies\":null}").comments().isEmpty());
+        CommentPage.Comment emotes = page("{\"replies\":[{\"content\":{\"message\":\"[a][b]\",\"emote\":{"
+                + "\"[a]\":{\"url\":\"u\",\"meta\":{\"size\":2}},\"[b]\":{}}}}]}").comments().get(0);
+        check(emotes.emotes().size() == 1 && emotes.emotes().get("[a]").large());
+        check(first.comments().get(1).emotes().isEmpty());
         System.out.println("CommentPageTest ok");
     }
 }

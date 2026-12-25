@@ -2,7 +2,9 @@ package com.xx.blbl.model.interaction;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** One page of comments, or of replies to a comment, as Bilibili sends it. */
 public final class CommentPage implements Serializable {
@@ -53,6 +55,16 @@ public final class CommentPage implements Serializable {
             return content == null || content.message == null ? "" : content.message.trim();
         }
 
+        /** The pictures of the emotes written in the text, such as "[大哭]". */
+        public Map<String, Emote> emotes() {
+            Map<String, Emote> usable = new HashMap<>();
+            if (content != null && content.emote != null)
+                for (Map.Entry<String, Emote> entry : content.emote.entrySet())
+                    if (!entry.getKey().isEmpty() && entry.getValue() != null && entry.getValue().url != null)
+                        usable.put(entry.getKey(), entry.getValue());
+            return usable;
+        }
+
         public List<String> pictures() {
             List<String> urls = new ArrayList<>();
             if (content != null && content.pictures != null)
@@ -75,6 +87,21 @@ public final class CommentPage implements Serializable {
     public static final class Content implements Serializable {
         public String message;
         public List<Picture> pictures;
+        public Map<String, Emote> emote;
+    }
+
+    public static final class Emote implements Serializable {
+        public String url;
+        public Meta meta;
+
+        public boolean large() {
+            return meta != null && meta.size == 2;
+        }
+    }
+
+    public static final class Meta implements Serializable {
+        /** 1 fits a line of text, 2 is a sticker. */
+        public int size;
     }
 
     public static final class Picture implements Serializable {

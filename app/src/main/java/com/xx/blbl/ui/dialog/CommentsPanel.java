@@ -338,7 +338,7 @@ public final class CommentsPanel extends AppCompatDialog {
             int level = comment.member == null || comment.member.level_info == null
                     ? 0 : comment.member.level_info.current_level;
             row.name.setText((comment.pinned ? "置顶 · " : "") + comment.name() + "  LV" + level);
-            row.message.setText(comment.text());
+            EmoteText.set(row.message, comment.text(), comment.emotes());
             // Replies show the whole text; the list stays scannable.
             row.message.setMaxLines(root == null ? 6 : Integer.MAX_VALUE);
             row.message.setEllipsize(root == null ? TextUtils.TruncateAt.END : null);
