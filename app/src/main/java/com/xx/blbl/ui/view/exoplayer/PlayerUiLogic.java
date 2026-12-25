@@ -77,6 +77,11 @@ public final class PlayerUiLogic {
         return repeat < 10 ? step : Math.max(step, duration / (repeat < 40 ? 400 : 150));
     }
 
+    /** One press skips the chosen step. A held key speeds up as it does on the time bar. */
+    public static long skipStep(int repeat, long duration, long step) {
+        return repeat == 0 || duration <= 0 ? step : timeBarStep(repeat, duration, step);
+    }
+
     public static long clampSeek(long position, long duration) {
         if (position <= 0) return 0;
         return duration >= 0 && position >= duration ? duration : position;

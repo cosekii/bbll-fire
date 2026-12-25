@@ -145,7 +145,7 @@ public class MyPlayerView extends FrameLayout {
                 new GestureDetector.SimpleOnGestureListener() {
                     @Override
                     public boolean onDoubleTap(MotionEvent event) {
-                        seekOverlay.seek(event.getX());
+                        seekOverlay.seek(event.getX(), 0);
                         return true;
                     }
 
@@ -153,7 +153,7 @@ public class MyPlayerView extends FrameLayout {
                     @Override
                     public boolean onSingleTapUp(MotionEvent event) {
                         if (!seekOverlay.isSeeking()) return false;
-                        seekOverlay.seek(event.getX());
+                        seekOverlay.seek(event.getX(), 0);
                         return true;
                     }
 
@@ -463,21 +463,21 @@ public class MyPlayerView extends FrameLayout {
         if (key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || key == KeyEvent.KEYCODE_MEDIA_REWIND) {
             // Media3 would seek on every repeat of a held key, and by steps of its own.
             if (event.getAction() == KeyEvent.ACTION_DOWN)
-                skip(key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD);
+                skip(key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, event.getRepeatCount());
             return true;
         }
         boolean seekKey = key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT;
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
         if (seekOverlay.isSeeking()) {
             if (seekKey) {
-                if (down) skip(key == KeyEvent.KEYCODE_DPAD_RIGHT);
+                if (down) skip(key == KeyEvent.KEYCODE_DPAD_RIGHT, event.getRepeatCount());
                 return true;
             }
             if (down) seekOverlay.finish();
         }
         if (useController && isDpadKey(key)) {
             if (!controller.isVisible()) {
-                if (down && seekKey) skip(key == KeyEvent.KEYCODE_DPAD_RIGHT);
+                if (down && seekKey) skip(key == KeyEvent.KEYCODE_DPAD_RIGHT, event.getRepeatCount());
                 else if (down) {
                     showController();
                     controller.focusButtonByKeyDown(event);
@@ -677,8 +677,8 @@ public class MyPlayerView extends FrameLayout {
         }
     }
 
-    private void skip(boolean forward) {
-        seekOverlay.seek(forward ? getWidth() : 0);
+    private void skip(boolean forward, int repeat) {
+        seekOverlay.seek(forward ? getWidth() : 0, repeat);
     }
 
     public void setSeekSecond(int seconds) {

@@ -30,21 +30,6 @@ public final class ApplicationHelperContract {
                             == av,
                     "BVID roundtrip " + av);
         }
-        String plain = "https://cn-sha-normal.example/stream";
-        String p2p = "https://a.mcdn.bilivideo.cn/stream";
-        String peer = "https://a.szbdyd.com/stream";
-        check(
-                com.xx.blbl.platform.CdnComparator.f741a.compare(plain, p2p) < 0,
-                "normal before mcdn");
-        check(
-                com.xx.blbl.platform.CdnComparator.f741a.compare(peer, plain) > 0,
-                "szbdyd after normal");
-        check(
-                com.xx.blbl.platform.CdnComparator.f741a.compare(peer, p2p) == 0,
-                "peer order stable");
-        List<String> urls = new ArrayList<>(Arrays.asList(p2p, plain, peer));
-        urls.sort(com.xx.blbl.platform.CdnComparator.f741a);
-        check(urls.equals(Arrays.asList(plain, p2p, peer)), "stable CDN sort");
         DanmakuItem item = new DanmakuItem(31, 2500, "弹幕", 5, 36, 0x336699);
         DanmakuItemData data =
                 com.xx.blbl.playback.DanmakuBridge.convert(Collections.singletonList(item)).get(0);

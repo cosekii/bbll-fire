@@ -53,7 +53,7 @@ final class SeekOverlay extends LinearLayout {
     }
 
     /** The left third of the picture goes back and the right third goes forward. */
-    void seek(float x) {
+    void seek(float x, int repeat) {
         // Seeking a live stream would connect it again.
         if (player == null || player.getPlaybackState() == Player.STATE_IDLE
                 || !player.isCurrentMediaItemSeekable()) return;
@@ -74,10 +74,13 @@ final class SeekOverlay extends LinearLayout {
         postDelayed(hide, SHOWN_MS);
         // Held at either end of the video.
         if (forward == null) return;
-        target = PlayerUiLogic.clampSeek(from + (forward ? seconds : -seconds) * 1000L, duration);
+        long step = PlayerUiLogic.skipStep(repeat, duration, seconds * 1000L);
+        target = PlayerUiLogic.clampSeek(from + (forward ? step : -step), duration);
         if (forward ? moved < 0 : moved > 0) moved = 0;
         moved += target - from;
-        movedText.setText((forward ? "+" : "−") + Math.round(Math.abs(moved) / 1000f) + " 秒");
+        long by = Math.round(Math.abs(moved) / 1000f);
+        movedText.setText((forward ? "+" : "−")
+                + (by < 60 ? by + " 秒" : PlayerUiLogic.formatSeconds(by)));
         time.setText(PlayerUiLogic.formatSeconds(target / 1000)
                 + (duration > 0 ? " / " + PlayerUiLogic.formatSeconds(duration / 1000) : ""));
         bar.setDuration(duration);

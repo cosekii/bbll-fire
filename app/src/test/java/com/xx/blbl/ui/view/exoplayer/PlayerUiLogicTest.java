@@ -68,6 +68,10 @@ public final class PlayerUiLogicTest {
         same(48_000L, PlayerUiLogic.timeBarStep(40, 7_200_000, 10_000));
         same(10_000L, PlayerUiLogic.timeBarStep(40, 600_000, 10_000));
         same(1_000L, PlayerUiLogic.timeBarStep(0, 0, 10_000));
+        same(10_000L, PlayerUiLogic.skipStep(0, 60_000, 10_000));
+        same(3_000L, PlayerUiLogic.skipStep(1, 60_000, 10_000));
+        same(48_000L, PlayerUiLogic.skipStep(40, 7_200_000, 10_000));
+        same(10_000L, PlayerUiLogic.skipStep(40, -9223372036854775807L, 10_000));
         System.out.println(
                 "PLAYER_UI_LOGIC_OK assertions="
                         + assertions
