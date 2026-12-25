@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.xx.blbl.R;
+import com.xx.blbl.model.live.LiveRoomItem;
 import com.xx.blbl.model.live.LiveRoomModule;
 import com.xx.blbl.model.live.LiveRoomWrapper;
 import com.xx.blbl.network.response.LiveListWrapper;
@@ -14,7 +15,9 @@ import com.xx.blbl.platform.UiSupport;
 import com.xx.blbl.ui.holder.LiveRoomLaneViewHolder;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** One row per line of rooms: a lane as one row would create all its rooms at once. */
 public final class LiveLaneAdapter extends RecyclerView.Adapter<LiveRoomLaneViewHolder> {
@@ -34,7 +37,7 @@ public final class LiveLaneAdapter extends RecyclerView.Adapter<LiveRoomLaneView
         // The focused card is about to go, and the focus would fall to the search button.
         boolean focused = list != null && list.hasFocus();
         rows.clear();
-        add(null, true, data.getRecommend_room_list());
+        if (!repeated(data)) add(null, true, data.getRecommend_room_list());
         if (data.getRoom_list() != null)
             for (LiveRoomWrapper lane : data.getRoom_list()) {
                 LiveRoomModule module = lane.getModule_info();
@@ -42,6 +45,18 @@ public final class LiveLaneAdapter extends RecyclerView.Adapter<LiveRoomLaneView
             }
         notifyDataSetChanged();
         if (focused) RecyclerFocus.request(list, 0);
+    }
+
+    /** Bilibili puts the hot rooms at the start of the recommended lane as well. */
+    private static boolean repeated(LiveListWrapper data) {
+        if (data.getRecommend_room_list() == null || data.getRoom_list() == null) return false;
+        Set<Long> below = new HashSet<>();
+        for (LiveRoomWrapper lane : data.getRoom_list())
+            if (lane.getList() != null)
+                for (LiveRoomItem room : lane.getList()) below.add(room.getRoomid());
+        for (LiveRoomItem room : data.getRecommend_room_list())
+            if (!below.contains(room.getRoomid())) return false;
+        return true;
     }
 
     @Override

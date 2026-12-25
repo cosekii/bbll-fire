@@ -32,6 +32,9 @@ public final class LiveRoomItem implements Serializable {
     @SerializedName("cover")
     private String cover = "";
 
+    @SerializedName("keyframe")
+    private String keyframe = "";
+
     @SerializedName("link")
     private String link = "";
 
@@ -67,8 +70,10 @@ public final class LiveRoomItem implements Serializable {
         return this.broadcast_type;
     }
 
+    /** A picture of the stream stands in when the streamer has set no cover. */
     public final String getCover() {
-        return this.cover;
+        if (cover != null && !cover.isEmpty()) return cover;
+        return keyframe == null ? "" : keyframe;
     }
 
     public final String getFace() {

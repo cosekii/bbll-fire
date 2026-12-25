@@ -107,7 +107,7 @@ public final class ImageLoader {
         Intrinsics.checkNotNullParameter(url, "url");
         Intrinsics.checkNotNullParameter(imageView, "imageView");
         Glide.with(imageView)
-                .load(avatarRequest(url, small))
+                .load(url.isEmpty() ? null : avatarRequest(url, small))
                 .placeholder(R.mipmap.default_avatar)
                 .circleCrop()
                 .into(imageView);
@@ -118,7 +118,7 @@ public final class ImageLoader {
         Intrinsics.checkNotNullParameter(imageView, "imageView");
         prepareCover(imageView);
         Glide.with(imageView)
-                .load(thumbnailRequest(url, false))
+                .load(url.isEmpty() ? null : thumbnailRequest(url, false))
                 .placeholder(R.mipmap.default_video)
                 .dontTransform()
                 .into(imageView);
@@ -142,7 +142,7 @@ public final class ImageLoader {
         else if (quality == 2) normalized += "@466w_622h.webp";
         else if (quality != 3) normalized += "@480w_640h_1c.webp";
         Glide.with(imageView)
-                .load(request(normalized, true))
+                .load(url.isEmpty() ? null : request(normalized, true))
                 .placeholder(R.mipmap.default_video)
                 .dontTransform()
                 .into(imageView);
