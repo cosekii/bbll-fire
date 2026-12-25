@@ -14,6 +14,7 @@ import com.xx.blbl.platform.Look;
 final class SeekOverlay extends LinearLayout {
     private static final int SEEK_DELAY_MS = 420, SHOWN_MS = 900;
     private final MyPlayerView host;
+    private final SeekPreviewView preview;
     private final TextView movedText, time;
     private final RoundTimeBar bar;
     private final Runnable commit = this::commit, hide = this::hide;
@@ -22,9 +23,10 @@ final class SeekOverlay extends LinearLayout {
     private long target = -1, moved;
     private boolean seeking;
 
-    SeekOverlay(Context context, MyPlayerView host) {
+    SeekOverlay(Context context, MyPlayerView host, SeekPreviewView preview) {
         super(context);
         this.host = host;
+        this.preview = preview;
         setOrientation(VERTICAL);
         setBackgroundResource(R.drawable.tv_player_scrim);
         setPadding(Look.px(80), Look.px(160), Look.px(80), Look.px(48));
@@ -65,6 +67,7 @@ final class SeekOverlay extends LinearLayout {
             host.setUseController(false);
             animate().cancel();
             setAlpha(1);
+            preview.setAlpha(1);
             setVisibility(VISIBLE);
         }
         removeCallbacks(hide);
@@ -80,6 +83,7 @@ final class SeekOverlay extends LinearLayout {
         bar.setDuration(duration);
         bar.setBufferedPosition(player.getBufferedPosition());
         bar.setPosition(target);
+        preview.onScrubMove(bar, target);
         removeCallbacks(commit);
         postDelayed(commit, SEEK_DELAY_MS);
     }
@@ -100,6 +104,11 @@ final class SeekOverlay extends LinearLayout {
         removeCallbacks(hide);
         seeking = false;
         host.setUseController(true);
-        animate().alpha(0).setDuration(200).withEndAction(() -> setVisibility(GONE));
+        animate().alpha(0).setDuration(200)
+                .setUpdateListener(fade -> preview.setAlpha(getAlpha()))
+                .withEndAction(() -> {
+                    setVisibility(GONE);
+                    preview.end();
+                });
     }
 }

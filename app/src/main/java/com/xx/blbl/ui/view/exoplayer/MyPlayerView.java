@@ -49,6 +49,7 @@ public class MyPlayerView extends FrameLayout {
     private final MyPlayerControlView controller;
     private final MyPlayerSettingView settingView;
     private final SeekOverlay seekOverlay;
+    private final SeekPreviewView seekPreview;
     private final DanmakuView danmakuView;
     private final TypeFilter typeFilter = new TypeFilter();
     private final DanmakuConfig danmakuConfig = new DanmakuConfig();
@@ -125,8 +126,11 @@ public class MyPlayerView extends FrameLayout {
         controller.setId(R.id.exo_controller);
         addView(controller, matchParent());
         controller.hideImmediately();
-        seekOverlay = new SeekOverlay(context, this);
+        seekPreview = new SeekPreviewView(context);
+        controller.setSeekPreview(seekPreview);
+        seekOverlay = new SeekOverlay(context, this, seekPreview);
         addView(seekOverlay, new LayoutParams(-1, -2, Gravity.BOTTOM));
+        addView(seekPreview, matchParent());
         settingView = new MyPlayerSettingView(context, attributes);
         settingView.setOnCloseListener(
                 () -> {
@@ -387,7 +391,7 @@ public class MyPlayerView extends FrameLayout {
     }
 
     public void loadSeekPreview(long aid, long cid) {
-        ((SeekPreviewView) controller.findViewById(R.id.seek_preview)).load(aid, cid);
+        seekPreview.load(aid, cid);
     }
 
     /** Null hides the curve. */

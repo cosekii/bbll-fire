@@ -12,7 +12,6 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.util.AttributeSet;
 import android.view.View;
 
 import androidx.media3.ui.TimeBar;
@@ -50,7 +49,7 @@ public final class SeekPreviewView extends View implements TimeBar.OnScrubListen
     private final Paint picture = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
-    private RoundTimeBar bar;
+    private RoundTimeBar controllerBar, bar;
     private View[] covered;
     private volatile long cid;
     private volatile int wanted = -1;
@@ -58,16 +57,17 @@ public final class SeekPreviewView extends View implements TimeBar.OnScrubListen
     private Bitmap frame;
     private long position;
 
-    public SeekPreviewView(Context context, AttributeSet attributes) {
-        super(context, attributes);
+    SeekPreviewView(Context context) {
+        super(context);
+        setVisibility(GONE);
         paint.setTextSize(Look.px(28));
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setFontFeatureSettings("tnum");
     }
 
-    /** The preview takes the place of the covered views while it shows. */
+    /** Over the controller's bar, the preview takes the place of the covered views. */
     void attach(RoundTimeBar bar, View... covered) {
-        this.bar = bar;
+        controllerBar = bar;
         this.covered = covered;
         bar.addListener(this);
     }
@@ -94,7 +94,7 @@ public final class SeekPreviewView extends View implements TimeBar.OnScrubListen
                 post(() -> {
                     if (cid != this.cid) return;
                     sheets = found;
-                    if (bar.isShown()) prepare();
+                    if (controllerBar.isShown()) prepare();
                 });
             } catch (Exception error) {
                 PlaybackLog.print("seek preview unavailable: " + error);
@@ -117,6 +117,7 @@ public final class SeekPreviewView extends View implements TimeBar.OnScrubListen
 
     @Override
     public void onScrubMove(TimeBar bar, long at) {
+        this.bar = (RoundTimeBar) bar;
         position = at;
         invalidate();
         Sheets from = sheets;
@@ -132,19 +133,20 @@ public final class SeekPreviewView extends View implements TimeBar.OnScrubListen
         end();
     }
 
-    private void end() {
+    void end() {
         wanted = -1;
         frame = null;
         picture.setShader(null);
         setVisibility(GONE);
-        if (covered != null) for (View view : covered) view.setAlpha(1);
+        setAlpha(1);
+        for (View view : covered) view.setAlpha(1);
     }
 
     /** Fetches the sheet around the current position, so the first press already has a picture. */
     void prepare() {
         Sheets from = sheets;
         if (from == null) return;
-        int index = frame(from.starts, bar.position() / 1000);
+        int index = frame(from.starts, controllerBar.position() / 1000);
         if (index >= 0) worker.execute(() -> open(from, index));
     }
 
@@ -193,7 +195,7 @@ public final class SeekPreviewView extends View implements TimeBar.OnScrubListen
         picture.setShader(
                 new BitmapShader(decoded, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
         setVisibility(VISIBLE);
-        for (View view : covered) view.setAlpha(0);
+        if (bar == controllerBar) for (View view : covered) view.setAlpha(0);
         invalidate();
     }
 
@@ -203,7 +205,10 @@ public final class SeekPreviewView extends View implements TimeBar.OnScrubListen
         View panel = (View) bar.getParent();
         float height = Look.px(HEIGHT), width = height * frame.getWidth() / frame.getHeight();
         float left = panel.getLeft() + bar.getLeft();
-        float bottom = panel.getTop() + panel.getTranslationY() + bar.getTop() - Look.px(GAP);
+        // The skip bar keeps its labels, so the picture goes above them.
+        boolean skipping = bar != controllerBar;
+        float bottom = panel.getTop() + panel.getTranslationY() - Look.px(GAP)
+                + (skipping ? panel.getPaddingTop() : bar.getTop());
         box.left = Math.max(left, Math.min(
                 left + bar.x(position) - width / 2, left + bar.getWidth() - width));
         box.set(box.left, bottom - height, box.left + width, bottom);
@@ -212,6 +217,7 @@ public final class SeekPreviewView extends View implements TimeBar.OnScrubListen
                 new RectF(0, 0, frame.getWidth(), frame.getHeight()), box, Matrix.ScaleToFit.FILL);
         picture.getShader().setLocalMatrix(place);
         canvas.drawRoundRect(box, Look.radius, Look.radius, picture);
+        if (skipping) return;
         String time = PlayerUiLogic.formatSeconds(position / 1000);
         float half = paint.measureText(time) / 2 + Look.px(16), middle = box.centerX();
         float base = bottom - Look.px(24);

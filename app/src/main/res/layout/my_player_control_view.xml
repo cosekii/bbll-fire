@@ -37,5 +37,4 @@
             <TextView android:textSize="@dimen/px26" android:id="@id/exo_duration" style="@style/ExoStyledControls.TimeText.Duration" android:paddingRight="0px" android:fontFeatureSettings="tnum" />
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
-    <com.xx.blbl.ui.view.exoplayer.SeekPreviewView android:id="@+id/seek_preview" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
 </merge>
