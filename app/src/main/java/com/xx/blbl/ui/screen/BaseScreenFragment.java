@@ -165,10 +165,15 @@ public abstract class BaseScreenFragment extends Fragment implements ScreenEvent
                                 () -> {
                                     if (generation == viewGeneration
                                             && isAttachedToHost()
-                                            && this.screenView != null) renderCachedData(cached);
+                                            && this.screenView != null) {
+                                        renderCachedData(cached);
+                                        cachedDataRendered();
+                                    }
                                 });
                 });
     }
+
+    void cachedDataRendered() {}
 
     public abstract void bindScreen(View view);
 

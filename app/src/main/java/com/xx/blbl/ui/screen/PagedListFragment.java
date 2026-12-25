@@ -36,6 +36,7 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
     public final int prefetchDistance = 12;
     private int contentRequestGeneration;
     private boolean refreshPending;
+    private boolean firstPageMissing;
     private boolean deferHomeLoad() {
         return this instanceof com.xx.blbl.ui.home.RecommendedVideosFragment
                 || this instanceof com.xx.blbl.ui.home.PopularVideosFragment
@@ -102,6 +103,7 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
                             PagedListFragment.this.visibleItemCount = layout.getItemCount();
                             int lastVisible = layout.findLastVisibleItemPosition();
                             if (PagedListFragment.this.loadingPage
+                                    || pageNumber == 0
                                     || PagedListFragment.this.visibleItemCount
                                             > lastVisible + PagedListFragment.this.prefetchDistance
                                     || !PagedListFragment.this.hasMorePages) return;
@@ -207,12 +209,37 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
         if (listAdapter != null) listAdapter.setLoadFailed(true);
     }
 
+    /**
+     * Keeps what the cache already shows. DOWN on the last row asks for the first page again;
+     * scrolling does not, or a server that limits requests would get one for every row.
+     */
+    protected final void firstPageFailed() {
+        if (listAdapter == null || listAdapter.items.isEmpty()) {
+            firstPageMissing = true;
+            showNetworkError();
+            return;
+        }
+        pageNumber = 0;
+        setHasMore(true);
+    }
+
+    /** Offline, the request can fail before the cache has been read. */
+    @Override
+    final void cachedDataRendered() {
+        if (!firstPageMissing || listAdapter.items.isEmpty()) return;
+        firstPageMissing = false;
+        showContent();
+        firstPageFailed();
+        showLoadFailed();
+    }
+
     public final void refresh() {
         if (deferHomeLoad() && !isResumed()) {
             refreshPending = true;
             return;
         }
         refreshPending = false;
+        firstPageMissing = false;
         this.pageNumber = 1;
         if (listAdapter != null) listAdapter.setLoadFailed(false);
         loadPage(1);

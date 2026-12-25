@@ -54,12 +54,15 @@ public abstract class PagedListAdapter extends RecyclerView.Adapter<RecyclerView
     public void replaceItems(List data) {
         if (data == null) throw new NullPointerException("data");
         List snapshot = new ArrayList(data);
+        // The focused row is about to go, and the focus would fall to the first button of the window.
+        boolean focused = list != null && list.getFocusedChild() != null;
         this.lastFocusedItem = null;
         int previous = this.items.size();
         this.items.clear();
         if (previous != 0) notifyItemRangeRemoved(0, previous);
         this.items.addAll(snapshot);
         if (!snapshot.isEmpty()) notifyItemRangeInserted(0, snapshot.size());
+        if (focused && !snapshot.isEmpty()) com.xx.blbl.platform.RecyclerFocus.request(list, 0);
         // The load-more row stays, and the list would follow it down past the new rows.
         if (list != null && list.getLayoutManager() instanceof LinearLayoutManager)
             ((LinearLayoutManager) list.getLayoutManager()).scrollToPositionWithOffset(0, 0);

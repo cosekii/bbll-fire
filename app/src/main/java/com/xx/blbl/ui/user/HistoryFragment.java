@@ -33,7 +33,8 @@ public final class HistoryFragment extends PagedListFragment<HistoryVideoModel> 
 
     @Override
     public void renderCachedData(Object value) {
-        if (value instanceof List && O0 != null) O0.replaceItems((List) value);
+        if (value instanceof List && O0 != null && O0.items.isEmpty())
+            O0.replaceItems((List) value);
     }
 
     @Override
@@ -106,7 +107,7 @@ public final class HistoryFragment extends PagedListFragment<HistoryVideoModel> 
                                 error -> {
                                     this.loadingPage = false;
                                     this.pageNumber = Math.max(1, page - 1);
-                                    if (page == 1) showNetworkError();
+                                    if (page == 1) firstPageFailed();
                                     setLoading(false);
                                 }));
     }

@@ -62,6 +62,7 @@ public final class RankingFragment extends PagedListFragment<VideoModel> {
                                     if (!isCurrentPageRequest(request)) return;
                                     this.loadingPage = false;
                                     setLoading(false);
+                                    setHasMore(false);
                                     ListDataModel<VideoModel> data =
                                             response == null ? null : response.getData();
                                     ArrayList<VideoModel> items =
@@ -77,7 +78,7 @@ public final class RankingFragment extends PagedListFragment<VideoModel> {
                                     if (!isCurrentPageRequest(request)) return;
                                     this.loadingPage = false;
                                     this.pageNumber = Math.max(1, page - 1);
-                                    if (page == 1) showNetworkError();
+                                    if (page == 1) firstPageFailed();
                                     setLoading(false);
                                 }));
     }

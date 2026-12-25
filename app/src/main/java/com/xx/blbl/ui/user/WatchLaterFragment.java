@@ -30,7 +30,8 @@ public final class WatchLaterFragment extends PagedListFragment<VideoModel> {
 
     @Override
     public void renderCachedData(Object value) {
-        if (value instanceof List && O0 != null) O0.replaceItems((List) value);
+        if (value instanceof List && O0 != null && O0.items.isEmpty())
+            O0.replaceItems((List) value);
     }
 
     @Override
@@ -56,7 +57,6 @@ public final class WatchLaterFragment extends PagedListFragment<VideoModel> {
             return;
         }
         this.loadingPage = true;
-        setHasMore(false);
         loadCachedData();
         f9653P0.getValue()
                 .getLaterWatch(
@@ -65,6 +65,7 @@ public final class WatchLaterFragment extends PagedListFragment<VideoModel> {
                                 (BaseResponse<LaterWatchWrapper> response) -> {
                                     this.loadingPage = false;
                                     setLoading(false);
+                                    setHasMore(false);
                                     LaterWatchWrapper data =
                                             response == null ? null : response.getData();
                                     List<VideoModel> videos = data == null ? null : data.getList();
@@ -80,7 +81,7 @@ public final class WatchLaterFragment extends PagedListFragment<VideoModel> {
                                 error -> {
                                     this.loadingPage = false;
                                     this.pageNumber = Math.max(1, page - 1);
-                                    if (page == 1) showNetworkError();
+                                    if (page == 1) firstPageFailed();
                                     setLoading(false);
                                 }));
     }

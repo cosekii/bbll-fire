@@ -49,7 +49,7 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
 
     @Override
     public void renderCachedData(Object value) {
-        if (!(value instanceof List) || O0 == null) return;
+        if (!(value instanceof List) || O0 == null || !O0.items.isEmpty()) return;
         for (LaneItemModel item : followed((List<LaneInfoModel>) value))
             posters.put(item.getSeason_id(), item.getCover());
         O0.replaceItems(SeriesLaneAdapter.rows((List) value));
@@ -121,7 +121,7 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
                                 error -> {
                                     this.loadingPage = false;
                                     this.pageNumber = Math.max(1, page - 1);
-                                    if (page == 1) showNetworkError();
+                                    if (page == 1) firstPageFailed();
                                     setLoading(false);
                                 }));
     }
