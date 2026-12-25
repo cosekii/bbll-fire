@@ -348,7 +348,7 @@
     <string name="off">关</string>
     <string name="on">开</string>
     <string name="other_series_">%s 相关系列</string>
-    <string name="other_way_login">无法登录？尝试其他方式></string>
+    <string name="other_way_login">无法登录？尝试其他方式</string>
     <string name="password_toggle_content_description">Show password</string>
     <string name="path_password_eye">M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5c-1.73,-4.39 -6,-7.5 -11,-7.5zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z</string>
     <string name="path_password_eye_mask_strike_through">M2,4.27 L19.73,22 L22.27,19.46 L4.54,1.73 L4.54,1 L23,1 L23,23 L1,23 L1,4.27 Z</string>
@@ -418,7 +418,7 @@
     <string name="triple_action">一键三连</string>
     <string name="tuesday">周二</string>
     <string name="up_info">UP主信息</string>
-    <string name="use_blbl_scan">请在我的页面中点击右上角扫描按钮</string>
+    <string name="use_blbl_scan">打开手机上的哔哩哔哩，在“我的”页点右上角的扫一扫</string>
     <string name="user">用户</string>
     <string name="user_agree">火幕是非官方的第三方客户端，与哔哩哔哩、Amazon 和 BBLL 没有隶属关系，仅供个人学习交流。视频内容和账号数据来自哔哩哔哩，请遵守平台规则。</string>
     <string name="user_agree_title">使用前请知悉</string>
