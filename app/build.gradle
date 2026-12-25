@@ -176,12 +176,13 @@ tasks.withType(Test).configureEach {
         excludes = ['jdk.internal.*']
     }
 }
+def kotlinClasses = files(layout.buildDirectory.dir('intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes'),
+        '../domain/build/classes/kotlin/main', '../network/build/classes/kotlin/main')
 tasks.register('unitTestCoverage', JacocoReport) {
     dependsOn 'testReleaseUnitTest'
     executionData layout.buildDirectory.file('jacoco/testReleaseUnitTest.exec')
     sourceDirectories.from 'src/main/java', 'src/main/kotlin', 'src/replaced/java'
-    classDirectories.from layout.buildDirectory.dir('intermediates/javac/release/compileReleaseJavaWithJavac/classes'),
-            layout.buildDirectory.dir('intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes')
+    classDirectories.from layout.buildDirectory.dir('intermediates/javac/release/compileReleaseJavaWithJavac/classes'), kotlinClasses
     reports { xml.required = true }
 }
 // Limits for the Kotlin code only, see docs/KOTLIN-MIGRATION.md.
@@ -189,7 +190,7 @@ def limits = [Logic: [LINE: 0.90, BRANCH: 0.80], Ui: [LINE: 0.60]].collect { par
     tasks.register("unitTestCoverage${part}", JacocoCoverageVerification) {
         dependsOn 'testReleaseUnitTest'
         executionData layout.buildDirectory.file('jacoco/testReleaseUnitTest.exec')
-        classDirectories.from fileTree(layout.buildDirectory.dir('intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes')) {
+        classDirectories.from kotlinClasses.asFileTree.matching {
             if (part == 'Ui') include 'com/xx/blbl/ui/**' else exclude 'com/xx/blbl/ui/**'
         }
         violationRules {

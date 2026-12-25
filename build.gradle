@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application' version '9.3.1' apply false
     id 'com.android.library' version '9.3.1' apply false
+    id 'org.jetbrains.kotlin.jvm' version '2.2.10' apply false
 }
 
 allprojects {
@@ -10,5 +11,31 @@ allprojects {
         // The recovered messages extend GeneratedMessageLite. A full-runtime
         // protobuf-java would duplicate classes and is intentionally excluded.
         exclude group: 'com.google.protobuf', module: 'protobuf-java'
+    }
+}
+
+// The two modules without Android code.
+configure([project(':domain'), project(':network')]) {
+    apply plugin: 'java-library'
+    apply plugin: 'org.jetbrains.kotlin.jvm'
+    java {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 8
+    }
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
+            freeCompilerArgs.add('-Xjdk-release=8')
+            allWarningsAsErrors = true
+        }
+    }
+    // See the end of app/build.gradle.
+    if (providers.gradleProperty('javaOnly').isPresent()) {
+        kotlin.sourceSets.main.kotlin.srcDirs = []
+        sourceSets.main.java.srcDirs = ['src/main/java', 'src/replaced/java']
     }
 }
