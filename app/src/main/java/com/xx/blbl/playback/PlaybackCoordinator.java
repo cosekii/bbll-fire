@@ -59,6 +59,7 @@ public final class PlaybackCoordinator {
     public VideoCodecEnum playingVideoCodec;
     /** Asked for; the room may answer with another one. 10000 is the original. */
     public int liveQuality = 10000;
+    public boolean liveQualityPicked;
     public List<LiveQualityModel> liveQualities;
     public float f12271O;
     public List f12272P;

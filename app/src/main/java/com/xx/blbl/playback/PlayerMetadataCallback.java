@@ -149,9 +149,14 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
                     eVar.liveStreams = durl;
                     eVar.liveQualities = livePlayUrlDataModel.getQuality_description();
                     // A room gives less than asked for when signed out.
-                    if (livePlayUrlDataModel.getCurrent_qn() > 0)
-                        eVar.liveQuality = Math.min(
-                                eVar.liveQuality, livePlayUrlDataModel.getCurrent_qn());
+                    int given = livePlayUrlDataModel.getCurrent_qn();
+                    if (given > 0 && given < eVar.liveQuality) {
+                        eVar.liveQuality = given;
+                        if (eVar.liveQualityPicked)
+                            active.toast(eVar.settings.userId == 0
+                                    ? "没拿到这个画质，登录后再试" : "B 站没有给这个画质");
+                    }
+                    eVar.liveQualityPicked = false;
                     PlaybackFragment uVar2 = (PlaybackFragment) eVar.fragmentReference.get();
                     if (uVar2 != null) {
                         uVar2.playerView.settings().setLiveQualities(eVar.liveQualities,

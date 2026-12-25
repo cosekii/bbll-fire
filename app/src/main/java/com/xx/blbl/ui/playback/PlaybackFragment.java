@@ -1410,7 +1410,9 @@ public final class PlaybackFragment extends Fragment
         }
 
         public void onLiveQualityChange(int quality) {
-            if (PlaybackFragment.this.coordinator.video != null) askLive(quality);
+            if (coordinator.video == null) return;
+            coordinator.liveQualityPicked = true;
+            askLive(quality);
         }
 
         public void onMenuDown() {
