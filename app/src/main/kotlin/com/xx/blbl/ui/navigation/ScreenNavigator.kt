@@ -1,0 +1,124 @@
+package com.xx.blbl.ui.navigation
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.os.Bundle
+import androidx.core.os.bundleOf
+import com.xx.blbl.AppController
+import com.xx.blbl.model.video.HistoryVideoModel
+import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.platform.VideoModelMapper
+import com.xx.blbl.ui.MainActivity
+import java.io.Serializable
+import java.net.MalformedURLException
+import java.net.URL
+
+/** Opens pages by name, with the arguments that each one reads. */
+object ScreenNavigator {
+    /** For the Java click routers. */
+    @JvmField val f738a = lazy { AppController.state() }
+
+    private tailrec fun activity(context: Context?): MainActivity? = when (context) {
+        is MainActivity -> context
+        is ContextWrapper -> activity(context.baseContext)
+        else -> null
+    }
+
+    private fun MainActivity.open(page: String, tag: String, arguments: Bundle) {
+        val fragment = supportFragmentManager.fragmentFactory
+            .instantiate(classLoader, "com.xx.blbl.ui.$page")
+        fragment.arguments = arguments
+        showScreen(fragment, tag)
+    }
+
+    private fun showsDetails() = AppController.state().showVideoDetails
+
+    private fun MainActivity.openVideo(details: Boolean, arguments: Bundle) = if (details) {
+        open("catalog.VideoDetailFragment", "videoDetail", arguments)
+    } else {
+        open("playback.PlaybackFragment", "videoPlayer", arguments)
+    }
+
+    @JvmStatic
+    fun openVideo(context: Context?, model: VideoModel, showDetails: Boolean) {
+        activity(context)?.openVideo(showDetails && showsDetails(), bundleOf("model" to model))
+    }
+
+    @JvmStatic
+    fun openPlaylist(
+        context: Context?,
+        model: VideoModel,
+        list: List<VideoModel>,
+        showDetails: Boolean
+    ) {
+        val arguments = bundleOf("model" to model, "list" to list as Serializable)
+        activity(context)?.openVideo(showDetails && showsDetails(), arguments)
+    }
+
+    private fun HistoryVideoModel.url() = try {
+        URL(uri)
+    } catch (_: MalformedURLException) {
+        null
+    }
+
+    private fun HistoryVideoModel.seasonId(): Long? {
+        val name = url()?.path?.substringAfterLast('/')
+        return name?.takeIf { it.startsWith("ss") }?.removePrefix("ss")?.toLongOrNull()
+    }
+
+    /** Calls [openVideo] with whether to show the details first, unless [model] is a series. */
+    private fun openHistory(
+        context: Context?,
+        model: HistoryVideoModel,
+        openVideo: MainActivity.(details: Boolean) -> Unit
+    ) {
+        val seasonId = model.seasonId()
+        if (seasonId != null) {
+            openSeries(context, seasonId, null, model.title)
+        } else {
+            val live = model.url()?.host.orEmpty().startsWith("live")
+            activity(context)?.openVideo(showsDetails() && !live)
+        }
+    }
+
+    @JvmStatic
+    fun openHistoryVideo(context: Context?, model: HistoryVideoModel) =
+        openHistory(context, model) { details ->
+            val arguments = bundleOf("model" to VideoModelMapper.fromHistory(model))
+            if (!details) arguments.putLong("progress", model.progress * 1000L)
+            openVideo(details, arguments)
+        }
+
+    @JvmStatic
+    fun openHistoryPlaylist(
+        context: Context?,
+        model: HistoryVideoModel,
+        history: ArrayList<HistoryVideoModel>
+    ) = openHistory(context, model) { details ->
+        val arguments = bundleOf(
+            "model" to VideoModelMapper.fromHistory(model),
+            "list" to VideoModelMapper.fromHistoryList(history)
+        )
+        openVideo(details, arguments)
+    }
+
+    @JvmStatic
+    fun openSeries(context: Context?, seasonId: Long, episodeId: Long?, title: String?) {
+        val arguments = bundleOf("seasonId" to seasonId, "title" to title)
+        if (episodeId != null) arguments.putLong("episodeId", episodeId)
+        activity(context)?.open("catalog.SeriesDetailFragment", "seriesDetail", arguments)
+    }
+
+    @JvmStatic
+    fun openRelationships(type: Int, context: Context?, userId: String) {
+        val arguments = bundleOf("userId" to userId, "type" to type)
+        activity(context)
+            ?.open("user.RelationshipListFragment", "followingFollowerUser", arguments)
+    }
+
+    @JvmStatic
+    fun openUserSpace(context: Context?, mid: String, name: String, avatar: String) {
+        val arguments = bundleOf("mid" to mid, "name" to name, "avatar" to avatar)
+        activity(context)?.open("user.UserSpaceFragment", "userSpace", arguments)
+    }
+}

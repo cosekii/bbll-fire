@@ -1,0 +1,254 @@
+package com.xx.blbl.ui.screen
+
+import android.view.View
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.xx.blbl.AppController
+import com.xx.blbl.R
+import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.ApiFailure
+import com.xx.blbl.network.NetResultCallback
+import com.xx.blbl.network.response.BaseBaseResponse
+import com.xx.blbl.platform.LongPress
+import com.xx.blbl.platform.RecyclerFocus
+import com.xx.blbl.platform.RequestMessages
+import com.xx.blbl.platform.Toasts
+import com.xx.blbl.ui.adapter.CellPrefill
+import com.xx.blbl.ui.adapter.PagedListAdapter
+import com.xx.blbl.ui.home.PopularVideosFragment
+import com.xx.blbl.ui.home.RecommendedVideosFragment
+import com.xx.blbl.ui.home.SeriesLanesFragment
+import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
+
+/** The next page is asked for this many items before the end. */
+private const val PREFETCH = 12
+
+/** A list that loads page after page, and drops a row on a long press where the page allows it. */
+abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
+    @JvmField var recyclerView: RecyclerView? = null
+
+    @JvmField var listLayout: LinearLayoutManager? = null
+
+    @JvmField var listAdapter: PagedListAdapter? = null
+
+    @JvmField var loadingPage = false
+
+    /** The page asked for last; 0 when only DOWN on the last row may ask for the first one. */
+    @JvmField var pageNumber = 1
+    private var hasMorePages = true
+    private var requestGeneration = 0
+    private var refreshPending = false
+    private var firstPageMissing = false
+
+    abstract fun createAdapter(): PagedListAdapter
+
+    abstract fun loadPage(page: Int)
+
+    open fun spanCount() = 4
+
+    open fun createLayoutManager(): LinearLayoutManager =
+        WrapContentGirdLayoutManager(requireContext(), spanCount())
+
+    /** Path and form fields that remove [item] from the user's own list, or null if they can't. */
+    protected open fun removalRequest(item: MODEL): Array<String>? = null
+
+    protected fun beginPageRequest(page: Int): Int {
+        if (page == 1) requestGeneration++
+        return requestGeneration
+    }
+
+    protected fun isCurrentPageRequest(token: Int) = token == requestGeneration
+
+    override fun layoutResource() = R.layout.fragment_base_list
+
+    override fun reloadContent() = refresh()
+
+    override fun screenResumed() {
+        super.screenResumed()
+        if (refreshPending) refresh()
+    }
+
+    override fun screenHiddenChanged(hidden: Boolean) {
+        if (!hidden) listAdapter?.restoreFocus()
+    }
+
+    override fun bindScreen(view: View) {
+        val adapter = createAdapter()
+        listAdapter = adapter
+        val layout = createLayoutManager()
+        listLayout = layout
+        if (layout is WrapContentGirdLayoutManager) {
+            layout.widenLoadMoreRow(adapter)
+            layout.downAtEnd = Runnable { retryFailedPage() }
+        }
+        recyclerView = view.findViewById<RecyclerView>(R.id.recyclerView).also { list ->
+            list.adapter = adapter
+            list.layoutManager = layout
+            // Fading a row in draws it into a layer of its own, up to 100 ms of GPU time.
+            list.itemAnimator = null
+            if (this is RecommendedVideosFragment || this is PopularVideosFragment) {
+                list.setItemViewCacheSize(8)
+                list.setHasFixedSize(true)
+            }
+            if (layout is GridLayoutManager) CellPrefill.start(list)
+            LongPress.onRows(list, ::confirmRemoval)
+            list.addOnScrollListener(
+                object : RecyclerView.OnScrollListener() {
+                    override fun onScrolled(recycler: RecyclerView, dx: Int, dy: Int) =
+                        loadAhead(layout)
+                }
+            )
+        }
+        refresh()
+    }
+
+    private fun loadAhead(layout: LinearLayoutManager) {
+        val nearEnd = layout.itemCount <= layout.findLastVisibleItemPosition() + PREFETCH
+        if (nearEnd && hasMorePages && !loadingPage && pageNumber != 0) loadNextPage()
+    }
+
+    private fun confirmRemoval(position: Int): Boolean {
+        val item = listAdapter?.itemAt(position) ?: return false
+
+        @Suppress("UNCHECKED_CAST")
+        val request = removalRequest(item as MODEL) ?: return false
+        AlertDialog.Builder(requireContext())
+            .setTitle("从列表移除这一条？")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("移除") { _, _ -> remove(item, request) }
+            .show()
+        return true
+    }
+
+    // shortcut: later pages shift by one, so the next page skips one item until a refresh;
+    // reload the loaded pages here if people delete many in one go.
+    private fun remove(item: Any, request: Array<String>) {
+        val asking = screenView
+        AppController.network().postForm(
+            request,
+            object : NetResultCallback<BaseBaseResponse> {
+                override fun onResponse(value: BaseBaseResponse?) =
+                    finish(ApiFailure.fromResponse(value))
+
+                override fun onFailure(error: Throwable?) = finish(error)
+
+                private fun finish(error: Throwable?) = runOnMain {
+                    if (!isAdded || screenView !== asking) return@runOnMain
+                    if (error == null) dropItem(item)
+                    val context = requireContext()
+                    val text = error?.let { RequestMessages.error(context, it) } ?: "已移除"
+                    Toasts.makeText(context, text, Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
+    }
+
+    private fun dropItem(item: Any) {
+        val adapter = listAdapter ?: return
+        val position = adapter.items.indexOf(item)
+        if (position < 0) return
+        val left = ArrayList<Any?>(adapter.items).apply { removeAt(position) }
+        if (item is VideoModel) {
+            adapter.replaceItems(left)
+        } else {
+            adapter.items.removeAt(position)
+            adapter.notifyItemRemoved(position)
+        }
+        cacheData(left)
+        if (left.isEmpty()) {
+            showEmptyState()
+        } else {
+            recyclerView?.let { RecyclerFocus.request(it, minOf(position, left.size - 1)) }
+        }
+    }
+
+    private fun loadNextPage() {
+        listAdapter?.setLoadFailed(false)
+        loadPage(++pageNumber)
+    }
+
+    /** DOWN on the last row: nothing scrolls there, so nothing else would load the page again. */
+    protected fun retryFailedPage() {
+        if (hasMorePages && !loadingPage && listAdapter?.loadFailed() == true) loadNextPage()
+    }
+
+    fun showLoadFailed() {
+        listAdapter?.setLoadFailed(true)
+    }
+
+    /**
+     * Keeps what the cache already shows. DOWN on the last row asks for the first page again;
+     * scrolling does not, or a server that limits requests would get one for every row.
+     */
+    protected fun firstPageFailed() {
+        if (listAdapter?.items.isNullOrEmpty()) {
+            firstPageMissing = true
+            showNetworkError()
+        } else {
+            pageNumber = 0
+            setHasMore(true)
+        }
+    }
+
+    /** Offline, the request can fail before the cache has been read. */
+    override fun cachedDataRendered() {
+        if (!firstPageMissing || listAdapter?.items.isNullOrEmpty()) return
+        firstPageMissing = false
+        showContent()
+        firstPageFailed()
+        showLoadFailed()
+    }
+
+    fun refresh() {
+        val onHome = this is RecommendedVideosFragment || this is PopularVideosFragment ||
+            this is SeriesLanesFragment
+        // The home pages beside the one on screen wait until they are opened.
+        refreshPending = onHome && !isResumed
+        if (refreshPending) return
+        firstPageMissing = false
+        pageNumber = 1
+        listAdapter?.setLoadFailed(false)
+        loadPage(1)
+    }
+
+    fun refreshFromTop() {
+        listAdapter?.resetPositionOnNextUpdate()
+        refresh()
+    }
+
+    fun scrollToTop() {
+        recyclerView?.scrollToPosition(0)
+    }
+
+    fun returnToTopNavigation() {
+        val list = recyclerView ?: return
+        list.stopScroll()
+        RecyclerFocus.cancel(list)
+        listAdapter?.clearRememberedFocus()
+        listLayout?.scrollToPositionWithOffset(0, 0)
+    }
+
+    fun setHasMore(hasMore: Boolean) {
+        listAdapter?.setHasLoadMoreRow(hasMore)
+        hasMorePages = hasMore
+    }
+
+    override fun releaseScreenView() {
+        requestGeneration++
+        refreshPending = false
+        super.releaseScreenView()
+        listAdapter?.run {
+            cancelPendingUpdates()
+            lastFocusedItem = null
+            val count = items.size
+            items.clear()
+            notifyItemRangeRemoved(0, count)
+        }
+        listAdapter = null
+        listLayout = null
+        recyclerView = null
+    }
+}

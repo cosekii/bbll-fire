@@ -33,7 +33,7 @@ class ItemRouterL(private val target: Any, private val variant: Int) : ItemClick
 
     private fun openVideo(view: View?, adapter: VideoGridAdapter, position: Int) {
         val video = adapter.itemAt(position) as VideoModel? ?: return
-        val rest = adapter.playAfter(position)
+        val rest = adapter.playAfter<VideoModel>(position)
         if (rest.isEmpty()) {
             ScreenNavigator.openVideo(view?.context, video, true)
         } else {
@@ -43,7 +43,7 @@ class ItemRouterL(private val target: Any, private val variant: Int) : ItemClick
 
     private fun openHistory(view: View?, adapter: VideoGridAdapter, position: Int) {
         val video = adapter.itemAt(position) as HistoryVideoModel? ?: return
-        val rest = adapter.playAfter(position)
+        val rest = adapter.playAfter<HistoryVideoModel>(position)
         if (rest.isEmpty()) {
             ScreenNavigator.openHistoryVideo(view?.context, video)
         } else {
@@ -52,10 +52,11 @@ class ItemRouterL(private val target: Any, private val variant: Int) : ItemClick
     }
 
     /** The cards after [position], when the settings say to play them too. */
-    private fun VideoGridAdapter.playAfter(position: Int): ArrayList<Any?> {
+    private inline fun <reified T> VideoGridAdapter.playAfter(position: Int): ArrayList<T> {
         val mode = AppController.state().continuationMode
         val wanted = mode == ContinuationPlayEnum.CurrentList.order
-        return ArrayList(if (wanted) items.drop(position + 1) else emptyList())
+        val rest = if (wanted) items.drop(position + 1) else emptyList()
+        return rest.filterIsInstanceTo(ArrayList())
     }
 
     private fun select(view: View?, adapter: DynamicFeedAdapter, position: Int) {
