@@ -13,6 +13,7 @@ import com.xx.blbl.model.user.OwnerModel;
 import com.xx.blbl.model.video.VideoModel;
 import com.xx.blbl.network.NetworkManager;
 import com.xx.blbl.platform.ItemEvents;
+import com.xx.blbl.platform.Look;
 import com.xx.blbl.platform.VideoIdConverter;
 import com.xx.blbl.state.AppState;
 import com.xx.blbl.ui.adapter.ItemFocusCallback;
@@ -55,6 +56,8 @@ public final class VideoHeaderViewHolder extends RecyclerView.ViewHolder
         f586G = view.findViewById(R.id.button_coin);
         f587H = view.findViewById(R.id.button_favorite);
         f588I = view.findViewById(R.id.button_uploader);
+        // The avatar lines up with the cover; the focus pill reaches past it.
+        f588I.setTranslationX(-Look.px(15));
         View[] actions = {f601y, f602z, f586G, f587H, f588I};
         String[] tags = {"playVideo", "like", "coin", "favorite", "uploader"};
         for (int n = 0; n < actions.length; n++) {

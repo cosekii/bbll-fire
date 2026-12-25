@@ -717,6 +717,7 @@ public final class ScreenContentAdapter extends Adapter {
                             ImageLoader.loadAvatar(owner.getFace(), jVar2.f600x, false);
                         }
                         VideoStatModel stat2 = view3.getStat();
+                        jVar2.f596f.setVisibility(stat2 == null ? 8 : 0);
                         if (stat2 != null) {
                             AppCompatTextView appCompatTextView3 = jVar2.f596f;
                             Context context4 = appCompatTextView3.getContext();
