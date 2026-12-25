@@ -12,21 +12,24 @@ import com.xx.blbl.ui.playback.PlaybackFragment;
 final class InteractionCallback implements NetResultCallback<BaseResponse<InteractionModel>> {
     private final PlaybackCoordinator state;
     private final VideoModel video;
+    private final long cid;
 
     InteractionCallback(PlaybackCoordinator state, VideoModel video) {
         this.state = state;
         this.video = video;
+        this.cid = video.getCid();
     }
 
     public void onFailure(Throwable error) {}
 
     public void onResponse(BaseResponse<InteractionModel> value) {
         if (value == null || value.getData() == null) return;
+        if (state.video != video || video.getCid() != cid) return;
         state.f12306t0 = true;
         PlaybackFragment fragment = (PlaybackFragment) state.fragmentReference.get();
         if (fragment != null && fragment.q() && fragment.f9693F0 != null) {
             fragment.f9693F0.setVisibility(View.VISIBLE);
-            fragment.f9693F0.setCurrentCid(video.getCid());
+            fragment.f9693F0.setCurrentCid(cid);
             fragment.f9693F0.setModel(value.getData());
         }
     }

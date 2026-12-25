@@ -104,6 +104,7 @@ public final class PlaybackCoordinator {
     public String f12307u0;
     private List<DashMediaModel> videoTracks;
     public long f12309v0;
+    private VideoModel interactiveVideo;
     public ArrayList<DashMediaModel> audioTracks;
     public WebSocketEcho liveChat;
     public List subtitleLines;
@@ -138,6 +139,9 @@ public final class PlaybackCoordinator {
     public static final void a(PlaybackCoordinator eVar) {
         VideoModel videoModel = eVar.video;
         if (videoModel != null) {
+            // A choice belongs to the video it was made in.
+            if (eVar.interactiveVideo != videoModel) eVar.f12309v0 = 0;
+            eVar.interactiveVideo = videoModel;
             eVar.network()
                     .getInteractionVideoInfo(
                             Long.valueOf(videoModel.getAid()),
@@ -694,6 +698,8 @@ public final class PlaybackCoordinator {
     public void showSubtitles(List<SubtitleInfoModel> subtitles) {
         PlaybackFragment player = (PlaybackFragment) this.fragmentReference.get();
         if (subtitles == null || subtitles.isEmpty()) {
+            this.f12291f = null;
+            this.subtitleLines = null;
             if (player != null) player.n0(false);
             return;
         }

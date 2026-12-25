@@ -45,6 +45,11 @@ public final class PlaybackDetailsCallback implements NetResultCallback {
         this.requestCid = requestedVideo == null ? 0 : requestedVideo.getCid();
     }
 
+    private boolean currentRequest() {
+        return f12259b.video == requestedVideo
+                && (requestedVideo == null || requestedVideo.getCid() == requestCid);
+    }
+
     private final void a(Throwable th) {}
 
     private final void b(Throwable th) {}
@@ -57,7 +62,7 @@ public final class PlaybackDetailsCallback implements NetResultCallback {
         if (active == null || !active.q()) return;
         switch (this.f12258a) {
             case 1:
-                if (active.retryStart(th)) break;
+                if (!currentRequest() || active.retryStart(th)) break;
                 active.showPlaybackRequestError(
                         com.xx.blbl.platform.RequestMessages.error(active.requireContext(), th));
                 break;
@@ -130,11 +135,14 @@ public final class PlaybackDetailsCallback implements NetResultCallback {
                                     com.xx.blbl.network.ApiFailure.fromResponse(response)));
                 break;
             case 3:
+                if (!currentRequest()) return;
                 BaseResponse baseResponse2 = (BaseResponse) obj;
                 PlaybackCoordinator eVar4 = this.f12259b;
                 if (baseResponse2 != null && baseResponse2.getData() != null)
                     eVar4.resumeLastPart(
                             ((PlayerInfoDataWrapper) baseResponse2.getData()).lastPlayCid);
+                // The last watched part has just been started, and asks for itself.
+                if (!currentRequest()) return;
                 playerInfoDataWrapper2 =
                         baseResponse2 == null ? null : (PlayerInfoDataWrapper) baseResponse2.getData();
                 subtitle = playerInfoDataWrapper2 == null
@@ -264,6 +272,7 @@ public final class PlaybackDetailsCallback implements NetResultCallback {
                 }
                 break;
             default:
+                if (!currentRequest()) return;
                 BaseResponse baseResponse4 = (BaseResponse) obj;
                 if (baseResponse4 != null
                         && (watchingTotalNumberModel =

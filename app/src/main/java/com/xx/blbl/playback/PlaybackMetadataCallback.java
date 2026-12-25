@@ -47,7 +47,7 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
                 active.liveChatLost(liveGeneration, liveRoom);
                 break;
             default:
-                if (active.retryStart(th)) break;
+                if (this.f12256b.video != f12257c || active.retryStart(th)) break;
                 PlaybackCoordinator eVar = this.f12256b;
                 Context context = eVar.context;
                 if (context instanceof MainActivity) {
@@ -125,6 +125,7 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
                 }
                 break;
             default:
+                if (this.f12256b.video != f12257c) return;
                 Base2Response base2Response = (Base2Response) obj;
                 PlaybackCoordinator eVar2 = this.f12256b;
                 if (base2Response == null || base2Response.getCode() != 0) {

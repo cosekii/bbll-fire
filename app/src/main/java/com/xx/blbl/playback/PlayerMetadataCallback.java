@@ -38,17 +38,19 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
     public final /* synthetic */ PlaybackCoordinator f12261b;
     private final VideoModel requestedVideo;
     private final long requestedCid;
+    private final int requestedSubtitle;
 
     public /* synthetic */ PlayerMetadataCallback(PlaybackCoordinator eVar, int i4) {
         this.f12260a = i4;
         this.f12261b = eVar;
         this.requestedVideo = eVar.video;
         this.requestedCid = eVar.video == null ? 0 : eVar.video.getCid();
+        this.requestedSubtitle = eVar.f12264G;
     }
 
     private boolean currentPageRequest() {
-        return f12260a != 4 || (requestedVideo != null
-                && f12261b.video == requestedVideo && requestedVideo.getCid() == requestedCid);
+        return requestedVideo != null
+                && f12261b.video == requestedVideo && requestedVideo.getCid() == requestedCid;
     }
 
     private final void a(Throwable th) {}
@@ -203,6 +205,7 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
                 }
                 break;
             case 3:
+                if (this.f12261b.f12264G != requestedSubtitle) break;
                 SubtitleResponse subtitleResponse = (SubtitleResponse) obj;
                 if (subtitleResponse != null && (body = subtitleResponse.getBody()) != null) {
                     this.f12261b.subtitleLines = body;
