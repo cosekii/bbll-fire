@@ -272,7 +272,7 @@ public final class CatalogAdapter extends PagedListAdapter {
                 if ((holder instanceof SeriesCardViewHolder) && itemAt(i4) != null) {
                     Object objC6 = itemAt(i4);
                     Intrinsics.checkNotNull(objC6);
-                    ((SeriesCardViewHolder) holder).bindLaneItem((LaneItemModel) objC6);
+                    ((SeriesCardViewHolder) holder).bindLaneItem((LaneItemModel) objC6, false);
                     break;
                 }
                 break;

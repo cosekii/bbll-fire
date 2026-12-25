@@ -25,24 +25,30 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class SeriesLaneAdapter extends PagedListAdapter {
-    public static final int COLUMNS = 6;
+    private static final int WIDE_ROW = 2;
+
+    /** "猜你喜欢" comes with landscape stills, which lose their sides on a poster card. */
+    private static boolean wide(LaneInfoModel lane) {
+        return "double_feed".equals(lane.getStyle());
+    }
 
     /** One row per line of cards: a lane as one row would create all its cards at once. */
     public static List<LaneInfoModel> rows(List<LaneInfoModel> lanes) {
         List<LaneInfoModel> rows = new ArrayList<>();
         for (LaneInfoModel lane : lanes) {
             List<LaneItemModel> items = lane.getItems();
-            if (items == null || items.size() <= COLUMNS) {
+            int columns = wide(lane) ? 4 : 6;
+            if (items == null || items.size() <= columns) {
                 rows.add(lane);
                 continue;
             }
-            for (int from = 0; from < items.size(); from += COLUMNS) {
+            for (int from = 0; from < items.size(); from += columns) {
                 LaneInfoModel row = new LaneInfoModel();
                 row.setTitle(from == 0 ? lane.getTitle() : "");
                 if (from == 0) row.setHeaders(lane.getHeaders());
                 row.setStyle(lane.getStyle());
                 row.setItems(new ArrayList<>(
-                        items.subList(from, Math.min(from + COLUMNS, items.size()))));
+                        items.subList(from, Math.min(from + columns, items.size()))));
                 rows.add(row);
             }
         }
@@ -65,7 +71,7 @@ public final class SeriesLaneAdapter extends PagedListAdapter {
                         parent, "parent", R.layout.cell_lane_scrollable, parent, false);
         int i8 = SeriesLaneViewHolder.f14401f;
         Intrinsics.checkNotNull(viewInflate2);
-        return new SeriesLaneViewHolder(viewInflate2);
+        return new SeriesLaneViewHolder(viewInflate2, i4 == WIDE_ROW);
     }
 
     @Override
@@ -74,6 +80,7 @@ public final class SeriesLaneAdapter extends PagedListAdapter {
         if ((laneInfoModel != null ? laneInfoModel.getTimelineDay() : null) != null) {
             return 1;
         }
+        if (laneInfoModel != null && wide(laneInfoModel)) return WIDE_ROW;
         return super.getItemViewType(i4);
     }
 
@@ -145,6 +152,8 @@ public final class SeriesLaneAdapter extends PagedListAdapter {
             } else {
                 view.setVisibility(8);
             }
+            // A heading that opens nothing is not a stop for the remote.
+            fVar.f14403b.setFocusable(view.getVisibility() == View.VISIBLE);
         }
         if (!(holder instanceof TimelineLaneViewHolder) || itemAt(i4) == null) {
             return;

@@ -23,7 +23,7 @@ public final class SeriesLaneViewHolder extends ViewHolder implements View.OnCli
     public final LaneItemAdapter d;
     public int e;
 
-    public SeriesLaneViewHolder(View view) {
+    public SeriesLaneViewHolder(View view, boolean wide) {
         super(view);
         this.f14402a = view;
         AppCompatTextView appCompatTextView = (AppCompatTextView) view.findViewById(R.id.top_title);
@@ -32,10 +32,11 @@ public final class SeriesLaneViewHolder extends ViewHolder implements View.OnCli
         this.f14404c = viewFindViewById;
         RecyclerView recyclerView = (RecyclerView) view.findViewById(R.id.recyclerView);
         LaneItemAdapter fVar = new LaneItemAdapter(0);
+        fVar.wide = wide;
         this.d = fVar;
         this.e = -1;
         recyclerView.getContext();
-        recyclerView.setLayoutManager(new GridLayoutManager(view.getContext(), 6));
+        recyclerView.setLayoutManager(new GridLayoutManager(view.getContext(), wide ? 4 : 6));
         recyclerView.setAdapter(fVar);
         recyclerView.setItemAnimator(null);
         recyclerView.getRecycledViewPool().setMaxRecycledViews(0, 12);

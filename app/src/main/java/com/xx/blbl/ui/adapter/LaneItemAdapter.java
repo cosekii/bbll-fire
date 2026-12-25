@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.AppCompatTextView;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.recyclerview.widget.RecyclerView.Adapter;
 import androidx.recyclerview.widget.RecyclerView.ViewHolder;
 
@@ -34,6 +35,8 @@ public final class LaneItemAdapter extends Adapter {
     public final /* synthetic */ int f10344a;
     public final ArrayList f10345b;
     public final ItemClickCallback f10346c;
+    /** Lane items on 16:9 cards instead of posters. */
+    public boolean wide;
 
     public LaneItemAdapter(int i4) {
         this.f10344a = i4;
@@ -110,7 +113,7 @@ public final class LaneItemAdapter extends Adapter {
                 kotlin.jvm.internal.Intrinsics.checkNotNullParameter(holder, "holder");
                 Object obj = arrayList.get(i4);
                 kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(obj, "get(...)");
-                holder.bindLaneItem((LaneItemModel) obj);
+                holder.bindLaneItem((LaneItemModel) obj, wide);
                 break;
             case 1:
                 FavoriteFolderCardViewHolder holder2 = (FavoriteFolderCardViewHolder) e0Var;
@@ -275,6 +278,10 @@ public final class LaneItemAdapter extends Adapter {
                 kotlin.jvm.internal.Intrinsics.checkNotNull(viewE);
                 ItemRouterT onItemClick = (ItemRouterT) cVar;
                 kotlin.jvm.internal.Intrinsics.checkNotNullParameter(onItemClick, "onItemClick");
+                if (wide)
+                    ((ConstraintLayout.LayoutParams)
+                                    viewE.findViewById(R.id.cover).getLayoutParams())
+                            .dimensionRatio = "h,16:9";
                 return new SeriesCardViewHolder(viewE, onItemClick, null);
             case 1:
                 View viewE2 =

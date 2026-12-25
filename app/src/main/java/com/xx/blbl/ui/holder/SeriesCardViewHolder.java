@@ -41,13 +41,14 @@ public final class SeriesCardViewHolder extends ViewHolder {
         }
     }
 
-    public final void bindLaneItem(LaneItemModel laneItemModel) {
+    public final void bindLaneItem(LaneItemModel laneItemModel, boolean wide) {
         Drawable drawableI;
         Object obj = ImageLoader.f736a;
         String cover = laneItemModel.getCover();
         AppCompatImageView imageView = this.f14405a;
         kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(imageView, "imageView");
-        ImageLoader.loadPoster(cover, imageView);
+        if (wide) ImageLoader.loadThumbnail(cover, imageView);
+        else ImageLoader.loadPoster(cover, imageView);
         this.f14406b.setText(laneItemModel.getTitle());
         boolean zIsEmpty = TextUtils.isEmpty(laneItemModel.getDesc());
         AppCompatTextView appCompatTextView = this.f14407c;
