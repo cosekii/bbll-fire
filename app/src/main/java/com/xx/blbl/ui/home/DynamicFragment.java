@@ -235,16 +235,21 @@ public final class DynamicFragment extends TabScreenFragment {
                 new RecyclerView.OnScrollListener() {
                     @Override
                     public void onScrolled(RecyclerView list, int dx, int dy) {
-                        f9624R0 = f9619K0.getItemCount();
-                        if (!T0
-                                && f9623Q0
-                                && f9624R0 <= f9619K0.findLastVisibleItemPosition() + f9625S0) {
-                            O0++;
-                            loadVideos();
-                        }
+                        loadMoreVideos();
                     }
                 });
+        f9619K0.downAtEnd = this::loadMoreVideos;
         k0();
+    }
+
+    private void loadMoreVideos() {
+        f9624R0 = f9619K0.getItemCount();
+        if (!T0
+                && f9623Q0
+                && f9624R0 <= f9619K0.findLastVisibleItemPosition() + f9625S0) {
+            O0++;
+            loadVideos();
+        }
     }
 
     public void k0() {

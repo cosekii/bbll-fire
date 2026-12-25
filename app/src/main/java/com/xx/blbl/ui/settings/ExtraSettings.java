@@ -91,6 +91,7 @@ public final class ExtraSettings {
     private static void rename(SettingsFragment page, int row) {
         EditText field = new EditText(page.requireContext());
         field.setSingleLine();
+        com.xx.blbl.platform.FieldFocus.letLeave(field, null);
         field.setText(CastReceiver.deviceName(page.requireContext()));
         FrameLayout inset = new FrameLayout(page.requireContext());
         inset.setPadding(Look.px(40), Look.px(16), Look.px(40), 0);

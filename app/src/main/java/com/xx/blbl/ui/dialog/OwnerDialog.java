@@ -18,6 +18,7 @@ import com.xx.blbl.network.*;
 import com.xx.blbl.network.response.BaseBaseResponse;
 import com.xx.blbl.platform.ImageLoader;
 import com.xx.blbl.ui.adapter.DynamicFeedAdapter;
+import com.xx.blbl.ui.view.WrapContentGirdLayoutManager;
 
 import kotlin.Lazy;
 import kotlin.LazyKt;
@@ -35,7 +36,7 @@ public final class OwnerDialog extends AppCompatDialog {
     public boolean f12061O;
     public int f12062P = -1;
     public final RecyclerView f12063f;
-    public final GridLayoutManager f12064p;
+    public final WrapContentGirdLayoutManager f12064p;
     public final AppCompatImageView f12065v, f12069z;
     public final AppCompatTextView f12066w;
     public final DynamicFeedAdapter f12067x;
@@ -57,7 +58,8 @@ public final class OwnerDialog extends AppCompatDialog {
         f12067x = new DynamicFeedAdapter(1);
         f12063f.setAdapter(f12067x);
         com.xx.blbl.platform.RecyclerFocus.catchUpIn(this);
-        f12064p = new GridLayoutManager(context, 3);
+        f12064p = new WrapContentGirdLayoutManager(context, 3);
+        f12064p.downAtEnd = this::j;
         f12063f.setLayoutManager(f12064p);
         f12063f.addOnScrollListener(
                 new RecyclerView.OnScrollListener() {

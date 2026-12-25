@@ -186,6 +186,8 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
         CatalogAdapter aVar2 = new CatalogAdapter(5);
         aVar2.setHasLoadMoreRow(false);
         this.f9495I0 = aVar2;
+        wrapContentGirdLayoutManager.widenLoadMoreRow(aVar2);
+        wrapContentGirdLayoutManager.downAtEnd = this::loadMoreSeries;
         RecyclerView recyclerView4 = this.f9493G0;
         if (recyclerView4 == null) {
             kotlin.jvm.internal.Intrinsics.throwUninitializedPropertyAccessException(
@@ -447,14 +449,7 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
                 new RecyclerView.OnScrollListener() {
                     @Override
                     public void onScrolled(RecyclerView list, int dx, int dy) {
-                        if (f9495I0 == null || f9495I0.items.isEmpty()) return;
-                        f9505W0 = f9494H0.getItemCount();
-                        if (!f9507Y0
-                                && f9504V0
-                                && f9505W0 <= f9494H0.findLastVisibleItemPosition() + f9506X0) {
-                            f9503U0++;
-                            k0();
-                        }
+                        loadMoreSeries();
                     }
                 });
         recyclerView2 = cVar.f9493G0;
@@ -467,8 +462,20 @@ public final class SeriesBrowserFragment extends BaseScreenFragment
         }
     }
 
+    private void loadMoreSeries() {
+        if (f9495I0 == null || f9495I0.items.isEmpty()) return;
+        f9505W0 = f9494H0.getItemCount();
+        if (!f9507Y0
+                && f9504V0
+                && f9505W0 <= f9494H0.findLastVisibleItemPosition() + f9506X0) {
+            f9503U0++;
+            k0();
+        }
+    }
+
     public final void k0() {
         this.f9507Y0 = true;
+        if (f9495I0 != null) f9495I0.setLoadFailed(false);
         NetworkManager networkManager = T0.getValue();
         int i4 = this.f9503U0;
         int i7 = this.f9500Q0;

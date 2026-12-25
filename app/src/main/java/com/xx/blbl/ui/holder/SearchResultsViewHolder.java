@@ -48,17 +48,20 @@ public final class SearchResultsViewHolder extends RecyclerView.ViewHolder {
                 new RecyclerView.OnScrollListener() {
                     @Override
                     public void onScrolled(RecyclerView view, int dx, int dy) {
-                        if (loading
-                                || !hasMore
-                                || layoutManager == null
-                                || adapter == null
-                                || adapter.items.isEmpty()) return;
-                        if (layoutManager.findLastVisibleItemPosition() + 12 < adapter.items.size())
-                            return;
-                        pageNumber++;
-                        loadPage();
+                        loadMoreNearEnd();
                     }
                 });
+    }
+
+    private void loadMoreNearEnd() {
+        if (loading
+                || !hasMore
+                || layoutManager == null
+                || adapter == null
+                || adapter.items.isEmpty()) return;
+        if (layoutManager.findLastVisibleItemPosition() + 12 < adapter.items.size()) return;
+        pageNumber++;
+        loadPage();
     }
 
     public void bindSeries(SearchType type, String term, List items) {
@@ -89,6 +92,8 @@ public final class SearchResultsViewHolder extends RecyclerView.ViewHolder {
         adapter = list;
         adapter.setHasLoadMoreRow(false);
         layoutManager = new WrapContentGirdLayoutManager(itemView.getContext(), columns);
+        layoutManager.widenLoadMoreRow(adapter);
+        layoutManager.downAtEnd = this::loadMoreNearEnd;
         recyclerView.setLayoutManager(layoutManager);
         recyclerView.setAdapter(adapter);
         if (initialItems != null) adapter.replaceItems(initialItems);
@@ -108,19 +113,24 @@ public final class SearchResultsViewHolder extends RecyclerView.ViewHolder {
 
     private void failed(Throwable error) {
         loading = false;
-        hasMore = false;
-        adapter.setHasLoadMoreRow(false);
         String message = RequestMessages.error(itemView.getContext(), error);
-        if (adapter.items.isEmpty()) showStatus(message, true);
-        else
+        if (adapter.items.isEmpty()) {
+            hasMore = false;
+            showStatus(message, true);
+        } else {
+            pageNumber--;
+            adapter.setLoadFailed(true);
+            adapter.setHasLoadMoreRow(true);
             Toasts.makeText(
                             itemView.getContext(), message, android.widget.Toast.LENGTH_SHORT)
                     .show();
+        }
     }
 
     public void loadPage() {
         if (adapter == null || searchType == null) return;
         loading = true;
+        adapter.setLoadFailed(false);
         int request = ++generation;
         int requestedPage = pageNumber;
         if (adapter.items.isEmpty())

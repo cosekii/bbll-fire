@@ -84,16 +84,19 @@ public final class UserSpaceFragment extends BaseScreenFragment {
                 new RecyclerView.OnScrollListener() {
                     @Override
                     public void onScrolled(RecyclerView list, int dx, int dy) {
-                        f9522P0 = J0.getItemCount();
-                        if (!f9524R0
-                                && O0
-                                && f9522P0 <= J0.findLastVisibleItemPosition() + f9523Q0) {
-                            f9521N0++;
-                            j0();
-                        }
+                        loadMoreVideos();
                     }
                 });
+        J0.downAtEnd = this::loadMoreVideos;
         f9517H0.post(this::j0);
+    }
+
+    private void loadMoreVideos() {
+        f9522P0 = J0.getItemCount();
+        if (!f9524R0 && O0 && f9522P0 <= J0.findLastVisibleItemPosition() + f9523Q0) {
+            f9521N0++;
+            j0();
+        }
     }
 
     @Override

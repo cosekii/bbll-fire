@@ -167,6 +167,7 @@ public final class ClassicSearchFragment extends BaseScreenFragment
                                 input.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT);
                         }
                     });
+            com.xx.blbl.platform.FieldFocus.letLeave(J0, hostActivity());
             J0.setOnEditorActionListener(
                     (field, action, event) -> {
                         if (action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH

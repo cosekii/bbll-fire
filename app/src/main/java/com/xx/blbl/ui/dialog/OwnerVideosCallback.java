@@ -42,6 +42,7 @@ public final class OwnerVideosCallback implements NetResultCallback {
         List<VideoModel> list = data == null ? null : data.getArchives();
         OwnerDialog d = f12053b;
         if (list != null) {
+            if (list.isEmpty()) d.f12064p.downAtEnd = null;
             if (d.f12058K == 1) {
                 int old = d.f12067x.f10342b.size();
                 d.f12067x.f10342b.clear();

@@ -77,20 +77,10 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
         this.listAdapter = createAdapter();
         if (this.recyclerView != null) this.recyclerView.setAdapter(this.listAdapter);
         this.listLayout = createLayoutManager();
-        if (this.listLayout instanceof GridLayoutManager) {
-            GridLayoutManager grid = (GridLayoutManager) this.listLayout;
-            grid.setSpanSizeLookup(
-                    new GridLayoutManager.SpanSizeLookup() {
-                        @Override
-                        public int getSpanSize(int position) {
-                            return PagedListFragment.this.listAdapter != null
-                                            && position
-                                                    == PagedListFragment.this.listAdapter.items
-                                                            .size()
-                                    ? grid.getSpanCount()
-                                    : 1;
-                        }
-                    });
+        if (this.listLayout instanceof WrapContentGirdLayoutManager) {
+            WrapContentGirdLayoutManager grid = (WrapContentGirdLayoutManager) this.listLayout;
+            grid.widenLoadMoreRow(this.listAdapter);
+            grid.downAtEnd = this::retryFailedPage;
         }
         if (this.recyclerView != null) {
             this.recyclerView.setLayoutManager(this.listLayout);
@@ -199,17 +189,7 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
     }
 
     public LinearLayoutManager createLayoutManager() {
-        return new WrapContentGirdLayoutManager(requireContext(), spanCount()) {
-            @Override
-            public View onFocusSearchFailed(
-                    View focused,
-                    int direction,
-                    RecyclerView.Recycler recycler,
-                    RecyclerView.State state) {
-                if (direction == View.FOCUS_DOWN) retryFailedPage();
-                return super.onFocusSearchFailed(focused, direction, recycler, state);
-            }
-        };
+        return new WrapContentGirdLayoutManager(requireContext(), spanCount());
     }
 
     private void loadNextPage() {

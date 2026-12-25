@@ -179,7 +179,8 @@ public final class SearchFragment extends TabScreenFragment
                         }
                     });
         }
-        if (f9583G0 != null)
+        if (f9583G0 != null) {
+            com.xx.blbl.platform.FieldFocus.letLeave(f9583G0, hostActivity());
             f9583G0.setOnEditorActionListener(
                     (field, action, event) -> {
                         if (action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
@@ -191,6 +192,7 @@ public final class SearchFragment extends TabScreenFragment
                         }
                         return false;
                     });
+        }
         searches.loadHotWords();
         k0();
     }

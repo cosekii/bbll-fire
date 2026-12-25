@@ -117,6 +117,15 @@ public final class SeriesBrowserCallback implements NetResultCallback, ItemClick
                     throw null;
                 }
             }
+        } else if (cVar.isAttachedToHost() && cVar.f9495I0 != null) {
+            // Ask for this page again, or its titles would be missing.
+            cVar.f9503U0 = page - 1;
+            cVar.f9495I0.setLoadFailed(true);
+            com.xx.blbl.platform.Toasts.makeText(
+                            cVar.requireContext(),
+                            RequestMessages.error(cVar.requireContext(), th),
+                            android.widget.Toast.LENGTH_SHORT)
+                    .show();
         }
     }
 
@@ -183,6 +192,9 @@ public final class SeriesBrowserCallback implements NetResultCallback, ItemClick
             } else if (page == 1) {
                 cVar.replaceFirstResults(java.util.Collections.emptyList());
                 SeriesBrowserFragment.j0(cVar);
+            } else {
+                cVar.f9495I0.setHasLoadMoreRow(false);
+                cVar.f9504V0 = false;
             }
             hasData = true;
         }
