@@ -79,7 +79,7 @@ final class SettingsSnapshot {
         set(page.f9550S0, 4, bool(prefs.getBoolean("exitPlayerAfterPlay", false)));
         set(page.f9550S0, 5, bool(prefs.getBoolean("showFfRe", false)));
         for (VideoCodecEnum item : VideoCodecEnum.values())
-            if (item.getCode() == prefs.getInt("videoCodec", 1))
+            if (item.getCode() == com.xx.blbl.playback.PlaybackCoordinator.defaultVideoCodec())
                 set(page.f9550S0, 6, item.getShowName());
         set(page.f9550S0, 7, bool(prefs.getInt("showSubtitle", 0) == 1));
         set(page.f9550S0, 8, String.valueOf(prefs.getInt("subtitleTextSize", 45)));

@@ -334,6 +334,21 @@ public final class PlaybackCoordinator {
         return false;
     }
 
+    /** The saved codec or, until one is chosen, HEVC only where a chip decodes it. */
+    public static int defaultVideoCodec() {
+        int saved = AppController.instance().getSharedPreferences("BLBL", 0).getInt("videoCodec", -1);
+        if (saved >= 0) return saved;
+        try {
+            for (androidx.media3.exoplayer.mediacodec.MediaCodecInfo decoder :
+                    androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfos(
+                            "video/hevc", false, false))
+                if (decoder.hardwareAccelerated) return VideoCodecEnum.HEVC.getCode();
+        } catch (androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException broken) {
+            android.util.Log.w("BBLLPlayback", "Decoders unknown", broken);
+        }
+        return VideoCodecEnum.AVC.getCode();
+    }
+
     /** The saved quality or, until one is chosen, the best this TV can show. */
     public static int defaultResolution(android.content.Context context) {
         int saved = AppController.instance().getSharedPreferences("BLBL", 0)
@@ -379,7 +394,7 @@ public final class PlaybackCoordinator {
         this.f12294h0 = preferences.getInt("dmFilterWeight", 12);
         this.f12295i0 = preferences.getBoolean("allowVipColorfulDm", false);
         this.f12296j0 = preferences.getInt("ffSeekSecond", 10);
-        int iC = preferences.getInt("videoCodec", 1);
+        int iC = defaultVideoCodec();
         for (VideoCodecEnum videoCodecEnum : VideoCodecEnum.values()) {
             if (videoCodecEnum.getCode() == iC) {
                 this.preferredVideoCodec = videoCodecEnum;
