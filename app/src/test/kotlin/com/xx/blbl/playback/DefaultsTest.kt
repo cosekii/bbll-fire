@@ -108,21 +108,21 @@ class DefaultsTest : PlaybackTest() {
         state.settings.displayWidth = 3840
         state.loadPreferences()
         assertEquals(VideoCodecEnum.AV1, state.requestedVideoCodec)
-        assertEquals(VideoQuality.Q720P, state.f12268K)
-        assertEquals(VideoQuality.Q720P, state.f12297k0)
-        assertEquals(AudioQuality.Q64K, state.f12269L)
-        assertEquals(listOf(4, 15), listOf(state.f12294h0, state.f12296j0))
-        assertEquals(120f, state.f12305s0)
-        assertEquals(1.25f, state.f12271O)
+        assertEquals(VideoQuality.Q720P, state.videoQuality)
+        assertEquals(VideoQuality.Q720P, state.requestedQuality)
+        assertEquals(AudioQuality.Q64K, state.preferredAudio)
+        assertEquals(listOf(4, 15), listOf(state.danmakuWeight, state.seekSeconds))
+        assertEquals(120f, state.subtitleSize)
+        assertEquals(1.25f, state.speed)
         val switches = listOf(
-            state.f12284a0,
-            state.f12300n0,
-            state.f12299m0,
-            state.o0,
-            state.f12302p0,
-            state.f12292f0,
-            state.f12293g0,
-            state.f12295i0
+            state.exitAfterPlay,
+            state.showDebug,
+            state.subtitlesByDefault,
+            state.showSeekButtons,
+            state.showNextPrevious,
+            state.showProgressBar,
+            state.showDanmakuSwitch,
+            state.colorfulDanmaku
         )
         assertTrue(switches.all { it })
     }
@@ -131,19 +131,19 @@ class DefaultsTest : PlaybackTest() {
     fun hasQuietDefaults() {
         state.loadPreferences()
         assertEquals(VideoCodecEnum.AVC, state.requestedVideoCodec)
-        assertEquals(AudioQuality.DolbyAtoms, state.f12269L)
-        assertEquals(listOf(12, 10), listOf(state.f12294h0, state.f12296j0))
-        assertEquals(45f, state.f12305s0)
-        assertEquals(1f, state.f12271O)
+        assertEquals(AudioQuality.DolbyAtoms, state.preferredAudio)
+        assertEquals(listOf(12, 10), listOf(state.danmakuWeight, state.seekSeconds))
+        assertEquals(45f, state.subtitleSize)
+        assertEquals(1f, state.speed)
         val switches = listOf(
-            state.f12284a0,
-            state.f12300n0,
-            state.f12299m0,
-            state.o0,
-            state.f12302p0,
-            state.f12292f0,
-            state.f12293g0,
-            state.f12295i0
+            state.exitAfterPlay,
+            state.showDebug,
+            state.subtitlesByDefault,
+            state.showSeekButtons,
+            state.showNextPrevious,
+            state.showProgressBar,
+            state.showDanmakuSwitch,
+            state.colorfulDanmaku
         )
         assertTrue(switches.none { it })
     }
@@ -153,7 +153,7 @@ class DefaultsTest : PlaybackTest() {
         for (mode in ContinuationPlayEnum.entries) {
             state.settings.continuationMode = mode.order
             state.loadPreferences()
-            assertEquals(mode != ContinuationPlayEnum.Disable, state.f12282Z)
+            assertEquals(mode != ContinuationPlayEnum.Disable, state.autoplay)
         }
     }
 }

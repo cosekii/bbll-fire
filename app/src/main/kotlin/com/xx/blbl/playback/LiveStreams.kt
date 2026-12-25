@@ -9,15 +9,6 @@ import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.ui.dialog.VideoActionPresenter
 import com.xx.blbl.ui.playback.PlaybackFragment
 
-/**
- * [liveUrlAnswer] for PlaybackFragment, which is still Java. The number chose between several
- * answers there and is always 0 now.
- */
-class PlayerMetadataCallback(
-    state: PlaybackCoordinator,
-    @Suppress("UNUSED_PARAMETER") number: Int
-) : NetResultCallback<BaseResponse<LivePlayUrlDataModel>> by state.liveUrlAnswer()
-
 /** Starts the live stream, in the quality that Bilibili gives. */
 internal fun PlaybackCoordinator.liveUrlAnswer():
     NetResultCallback<BaseResponse<LivePlayUrlDataModel>> =
@@ -37,7 +28,7 @@ internal fun PlaybackCoordinator.liveUrlAnswer():
                     }
                 }
                 val failure = ApiFailure.fromResponse(response)
-                page.j0(RequestMessages.error(page.requireContext(), failure))
+                page.showError(RequestMessages.error(page.requireContext(), failure))
             }
         }
     )
@@ -55,6 +46,6 @@ private fun PlaybackCoordinator.onLiveStreams(page: PlaybackFragment, live: Live
         }
     }
     liveQualityPicked = false
-    page.playerView.settings().setLiveQualities(liveQualities, live.current_qn)
-    page.Z()
+    page.playerView?.settings()?.setLiveQualities(liveQualities, live.current_qn)
+    page.playLive()
 }

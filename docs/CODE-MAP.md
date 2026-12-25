@@ -22,9 +22,9 @@ git ls-files '*/PlaybackCoordinator.*'
 1. 页面调用 `ScreenNavigator` 打开 `PlaybackFragment`，后者创建 `PlaybackCoordinator`。
 2. `MediaLoader` 判断是普通视频、番剧还是直播，依次请求分 P 或剧集列表、播放地址。
 3. `OfferedStreams` 选择视频轨、音轨和备用地址，`DeviceDecoders` 判断电视能解什么。
-4. `PlaybackFragment` 用 Media3 开始播放，`ParallelRangeDataSource` 分段并行下载。
+4. `PlayerLoader` 创建 Media3 播放器并开始播放，`ParallelRangeDataSource` 分段并行下载。
 5. `VideoDetails` 请求标题、相关推荐、字幕、在线人数和互动选项。
-6. 播放中断时，`PlaybackFragment.recover` 按错误类型处理：断网就等网络恢复，地址过期就重新请求，解不了画面就换编码，直播就重新进入。
+6. 播放中断时，`PlaybackRecovery` 按错误类型处理：断网就等网络恢复，地址过期就重新请求，解不了画面就换编码，直播就重新进入。
 
 ## 播放
 
@@ -37,26 +37,18 @@ git ls-files '*/PlaybackCoordinator.*'
 | 选集列表、上一集和下一集 | `EpisodeList` | `EpisodeChoiceTest` |
 | 详情、字幕、在线人数、互动视频 | `VideoDetails`、`InteractionCallback` | `DetailsTest` |
 | 丢弃过期的回复 | `RequestedVideo` | 各播放测试 |
-| 直播地址、直播弹幕 | `PlayerMetadataCallback`、`PlaybackMetadataCallback`、`WebSocketEcho` | `LiveTest` |
-| 弹幕分段加载和转换 | `DanmakuSegmentCallback`、`DanmakuBridge` | `DanmakuSegmentTest`、`DanmakuBridgeTest` |
-| 播放页：播放器的创建、出错恢复、进度上报 | `PlaybackFragment`、`StallWatch` | `StallTest` |
+| 直播地址、直播弹幕 | `LiveChatLink`、`LiveChatCallback`、`WebSocketEcho`，地址在 `LiveStreams.kt` | `LiveTest`、`PageAwayTest` |
+| 弹幕分段加载和转换 | `DanmakuSegmentCallback`、`DanmakuBridge`、`PendingDanmaku` | `DanmakuSegmentTest`、`DanmakuBridgeTest` |
+| 播放页的生命周期、返回键、播放器事件 | `PlaybackFragment`、`PageViews` | `PageOpenTest`、`PageAwayTest` |
+| 创建播放器，开始播放，切换画质、音轨和编码 | `PlayerLoader`、`MediaSources` | `PageStreamTest` |
+| 出错恢复、卡住检测、直播重连 | `PlaybackRecovery`、`StallWatch` | `PageRecoveryTest`、`StallTest` |
+| 随播放进度更新的内容：进度条、字幕、跳过片头、下一个预告 | `PlaybackTicker` | `PageTickTest` |
+| 保存和上报进度 | `WatchProgress` | `PageTickTest`、`PageOpenTest` |
+| 标题和副标题 | `PlayerHeader` | `PageOpenTest` |
+| 播放页的按钮、选集、相关推荐、人机验证 | `PlayerButtons`、`EpisodePicker`、`RelatedPanel`、`VerificationPrompt` | `PageDialogTest`、`PageAwayTest` |
 | 分段并行下载 | `ParallelRangeDataSource` | `ParallelRangeDataSourceTest` |
 | 修正 DASH 时间轴 | `DashVideoExtractor` | `DashVideoExtractorTest` |
 | Alexa 和蓝牙遥控器 | `RemoteSession` | `RemoteSessionTest` |
-
-`PlaybackFragment` 还是 Java，方法名没有含义。常用的几个：
-
-| 方法 | 作用 |
-|---|---|
-| `q()`、`h()`、`n(id)` | 页面是否打开、所在的 Activity、取字符串 |
-| `Y(info)`、`Z()` | 开始播放视频、开始播放直播 |
-| `a0()`、`b0()`、`c0(action)` | 保存进度、处理返回键、上报进度 |
-| `d0`、`i0` | 显示当前音轨、显示字幕列表 |
-| `e0(list, reset)` | 加入弹幕 |
-| `f0`、`g0`、`h0`、`q0` | 显示标题和封面、UP 主、标题、在线人数 |
-| `j0(text)` | 显示播放错误 |
-| `l0`、`m0`、`n0` | 显示或隐藏相关推荐、推荐按钮、字幕按钮 |
-| `S`、`T`、`U`、`V`、`W` | 选择音轨、画质、编码、剧集、UP 主的视频 |
 
 ## 播放控件
 
@@ -71,11 +63,11 @@ git ls-files '*/PlaybackCoordinator.*'
 
 ## 投屏
 
-| 功能 | 类 |
-|---|---|
-| 让手机发现电视，接收播放命令 | `CastReceiver`、`Scpd` |
-| 解析手机发来的视频 | `CastRequest` |
-| 用命令控制播放页，播放队列 | `CastPlayback` |
+| 功能 | 类 | 测试 |
+|---|---|---|
+| 让手机发现电视，接收播放命令 | `CastReceiver`、`Scpd` | |
+| 解析手机发来的视频 | `CastRequest` | `CastPlaybackTest` |
+| 用命令控制播放页，播放队列 | `CastPlayback` | `CastPlaybackTest` |
 
 `tools/check_cast.py` 模拟手机，对正在运行的应用检查整个投屏流程。
 
@@ -138,7 +130,7 @@ git ls-files '*/PlaybackCoordinator.*'
 |---|---|---|
 | `System.out`，以 `BBLLDiag` 开头 | 播放接口的结果、可选轨道、解码器、首帧、缓冲、丢帧、下载速度、播放错误 | `PlaybackLog`、`PlaybackDiagnostics` |
 | `BBLLPlayback` | 播放接口的回复类型、解码器查询失败 | `MediaLoader`、`DeviceDecoders` |
-| `BBLL` | 上报进度失败、后台任务错误 | `PlaybackFragment`、`MainActivity` |
+| `BBLL` | 上报进度失败、后台任务错误 | `WatchProgress`、`MainActivity` |
 | `AndroidRuntime` | 崩溃 | 系统 |
 
 ## 按现象定位
@@ -146,10 +138,10 @@ git ls-files '*/PlaybackCoordinator.*'
 | 现象 | 先看日志里的 | 再看 |
 |---|---|---|
 | 打不开视频 | `api … http=`、`primary`、`legacy` | `MediaLoader`、`VideoPlayResponse` |
-| 有声音没画面、绿屏 | `video decoder=`、`video format` | `OfferedStreams`、`DeviceDecoders`、`PlaybackFragment.changeCodec` |
+| 有声音没画面、绿屏 | `video decoder=`、`video format` | `OfferedStreams`、`DeviceDecoders`、`PlaybackRecovery` |
 | 画质不对 | `returned quality=` | `MediaLoader`、`DeviceDecoders` |
-| 卡顿、一直缓冲 | `state=buffering`、`range done`、`dropped frames=` | `ParallelRangeDataSource`、`StallWatch` |
-| 直播弹幕不出现 | `live chat code=` | `PlaybackMetadataCallback`、`WebSocketEcho` |
+| 卡顿、一直缓冲 | `state=buffering`、`range done`、`dropped frames=` | `ParallelRangeDataSource`、`PlaybackRecovery` |
+| 直播弹幕不出现 | `live chat code=` | `LiveChatCallback`、`WebSocketEcho` |
 | 焦点丢失 | | `RecyclerFocus`、`PlayerFocusNavigator` |
 | 列表滚动掉帧 | `dumpsys gfxinfo` | `CellStash`、`CoverView`、`ImageLoader` |
 | 手机搜不到电视 | | `CastReceiver` |

@@ -35,10 +35,10 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
     fun load(collection: UgcSeriesModel?) {
         val video = state.video
         state.page?.showWaiting()
-        state.page?.f9693F0?.visibility = View.GONE
-        state.d = collection
-        state.f12287c = video?.pages
-        state.f12306t0 = false
+        state.page?.interaction?.visibility = View.GONE
+        state.collection = collection
+        state.parts = video?.pages
+        state.interactive = false
         state.subtitleLines = null
         state.kind = video?.let(::kindOf) ?: MediaKind.VIDEO
         if (video == null) return
@@ -78,7 +78,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         state.page?.showWaiting()
         val video = state.video ?: return
         if (video.epid == 0L && video.sid == 0L) return requestVideo()
-        val quality = state.f12297k0
+        val quality = state.requestedQuality
         network.getVideoPlayPgcInfo(
             video.aid,
             video.bvid,
@@ -124,10 +124,10 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         }
         val parts = response?.data.orEmpty()
         if (parts.isNotEmpty()) {
-            state.f12287c = parts
+            state.parts = parts
             // Search and dynamic feeds omit the part; history knows which one it was.
-            val asked = parts.getOrNull(state.f12290e0)?.takeIf { state.f12290e0 > 0 }
-            state.f12290e0 = 0
+            val asked = parts.getOrNull(state.startEpisode)?.takeIf { state.startEpisode > 0 }
+            state.startEpisode = 0
             if (video.cid <= 0) {
                 val part = asked?.takeIf { it.cid > 0 } ?: parts.firstOrNull { it.cid > 0 }
                 part?.let { video.cid = it.cid }
@@ -137,7 +137,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         if (video.cid > 0) {
             loadStreams()
         } else {
-            page.showPlaybackRequestError(page.n(R.string.playback_no_stream))
+            page.showPlaybackRequestError(page.getString(R.string.playback_no_stream))
         }
     }
 
@@ -176,10 +176,10 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
                 video.title = it
                 if (video.pic.isNullOrEmpty()) video.pic = series.cover
             }
-            state.f12279W = series.type
+            state.seriesType = series.type
             val episodes = series.episodes.orEmpty()
             if (episodes.isNotEmpty()) {
-                state.e = episodes
+                state.seriesEpisodes = episodes
                 val unnamed = video.bvid.isNullOrEmpty() && video.aid == 0L
                 if (unnamed || video.cid == 0L) {
                     val episode = chooseEpisode(series, episodes, video)
@@ -199,7 +199,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         video: VideoModel
     ): EpisodeModel {
         val chosen = episodes.lastOrNull { video.epid != 0L && it.id == video.epid }
-            ?: episodes.getOrNull(state.f12290e0).takeIf { state.f12290e0 > 0 }
+            ?: episodes.getOrNull(state.startEpisode).takeIf { state.startEpisode > 0 }
             ?: episodes.last()
         if (!state.resume) return chosen
         state.resume = false
@@ -226,7 +226,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         // Bilibili reports a finished episode as -1.
         val finished = position < 0 ||
             (watched.durationMs > 0 && position > watched.durationMs - NEARLY_FINISHED_MS)
-        if (!finished && (asked == null || asked === watched)) state.f12289d0 = position
+        if (!finished && (asked == null || asked === watched)) state.startPosition = position
         return asked ?: episodes.getOrNull(index + 1).takeIf { finished } ?: watched
     }
 
@@ -265,7 +265,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
             { request == streamRequests && state.video?.aid == aid && state.video?.cid == cid },
             failed = { page, error ->
                 if (!page.retryStart(error)) {
-                    page.showPlaybackRequestError(page.n(R.string.playback_request_failed))
+                    page.showPlaybackRequestError(page.getString(R.string.playback_request_failed))
                 }
             },
             done = { page, response ->
@@ -276,12 +276,12 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
                 } else {
                     onStreams(page, outcome, response?.data) {
                         response?.message?.takeUnless(TextUtils::isEmpty)
-                            ?: page.n(R.string.playback_request_failed)
+                            ?: page.getString(R.string.playback_request_failed)
                     }
                 }
             }
         )
-        val quality = state.f12297k0
+        val quality = state.requestedQuality
         val fnval = FnvalGenerator.INSTANCE.getFnval(quality)
         val fourk = FnvalGenerator.INSTANCE.getFourk(quality)
         if (legacy) {
@@ -303,7 +303,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
             outcome == VideoPlayResponse.VERIFICATION_REQUIRED -> page.showPlaybackVerification()
 
             outcome == VideoPlayResponse.MISSING_STREAMS ->
-                page.showPlaybackRequestError(page.n(R.string.playback_no_stream))
+                page.showPlaybackRequestError(page.getString(R.string.playback_no_stream))
 
             else -> page.showPlaybackRequestError(failure())
         }

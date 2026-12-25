@@ -11,7 +11,7 @@ import com.xx.blbl.recovery.DomainSupport
 internal class OfferedStreams(info: PlayInfoModel) {
     class Video(val url: String, val codec: VideoCodecEnum?, val codecs: String?)
 
-    private val audioTracks: List<DashMediaModel> = info.dash?.run {
+    private val audioQualities: List<DashMediaModel> = info.dash?.run {
         listOfNotNull(audio, dolby?.audio).flatten() + listOfNotNull(flac?.audio)
     }.orEmpty().filterNotNull()
 
@@ -50,13 +50,13 @@ internal class OfferedStreams(info: PlayInfoModel) {
             .firstNotNullOfOrNull { quality -> audioUrl(quality)?.let { quality to it } }
     }
 
-    private fun audioUrl(quality: AudioQuality) = audioTracks
+    private fun audioUrl(quality: AudioQuality) = audioQualities
         .firstOrNull { it.id == quality.code && it.playableURLs().isNotEmpty() }
         ?.playableURLs()?.first()
 
     /** All CDN addresses the server returned for the same file, without the P2P nodes. */
     fun mirrors(url: String): List<String> {
-        val tracks = (videoTracks + audioTracks).map { it.playableURLs() }.filter { url in it }
+        val tracks = (videoTracks + audioQualities).map { it.playableURLs() }.filter { url in it }
         val files = segments.filter { it.url == url }.map { listOf(url) + it.backup_url.orEmpty() }
         return (tracks + files).flatten()
             .filter { !it.isNullOrEmpty() && !DomainSupport.deprioritized(it) }

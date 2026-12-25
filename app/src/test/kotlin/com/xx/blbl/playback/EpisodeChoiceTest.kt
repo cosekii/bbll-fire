@@ -36,33 +36,33 @@ class EpisodeChoiceTest : PlaybackTest() {
     fun offersPartsBeforeTheCollection() {
         state.video = video()
         assertTrue(state.episodeChoices().isEmpty())
-        state.d = collection(section("a", 1, 2), """{"title":"empty"}""", section("b", 3))
+        state.collection = collection(section("a", 1, 2), """{"title":"empty"}""", section("b", 3))
         assertEquals(3, state.episodeChoices().size)
-        state.f12287c = parts
+        state.parts = parts
         assertSame(parts, state.episodeChoices())
         assertEquals(listOf("parts", "a", "b"), state.episodeGroups("parts").keys.toList())
     }
 
     @Test
     fun namesTheGroups() {
-        state.d = collection(section("a", 1), section("a", 2), section("", 3))
+        state.collection = collection(section("a", 1), section("a", 2), section("", 3))
         assertEquals(listOf("a", "a ", "collection"), state.episodeGroups("parts").keys.toList())
-        state.d = collection(section("only", 1))
+        state.collection = collection(section("only", 1))
         assertEquals(listOf("collection"), state.episodeGroups("parts").keys.toList())
-        state.d = json("{}")
+        state.collection = json("{}")
         assertTrue(state.episodeGroups("parts").isEmpty())
-        state.f12287c = parts
+        state.parts = parts
         assertEquals(listOf("parts"), state.episodeGroups("parts").keys.toList())
     }
 
     @Test
     fun offersTheEpisodesOfASeries() {
-        state.f12278V = 1
+        state.kind = MediaKind.SERIES
         assertTrue(state.episodeChoices().isEmpty())
-        state.e = json<List<EpisodeModel>>("""[{"cid":1},{"cid":2}]""")
-        state.d = collection(section("a", 1))
+        state.seriesEpisodes = json<List<EpisodeModel>>("""[{"cid":1},{"cid":2}]""")
+        state.collection = collection(section("a", 1))
         assertEquals(listOf("parts"), state.episodeGroups("parts").keys.toList())
-        state.f12278V = 2
+        state.kind = MediaKind.LIVE
         assertTrue(state.episodeChoices().isEmpty())
         assertNull(state.adjacentEpisode(1))
     }
@@ -74,7 +74,7 @@ class EpisodeChoiceTest : PlaybackTest() {
         assertEquals(1, state.currentEpisodeIndex(parts))
         val episodes = json<List<EpisodeModel>>("""[{"cid":1},{"cid":12}]""")
         assertEquals(1, state.currentEpisodeIndex(episodes))
-        state.d = collection(section("a", 1, 2))
+        state.collection = collection(section("a", 1, 2))
         val entries = state.collectionEpisodes()
         assertEquals("the whole video, not one part", 1, state.currentEpisodeIndex(entries))
         state.video = json("""{"bvid":"BV2"}""")
@@ -87,8 +87,8 @@ class EpisodeChoiceTest : PlaybackTest() {
 
     @Test
     fun stepsThroughPartsThenTheCollection() {
-        state.f12287c = parts
-        state.d = collection(section("a", 1, 2))
+        state.parts = parts
+        state.collection = collection(section("a", 1, 2))
         state.video = video(1, 12)
         assertSame(parts[2], state.adjacentEpisode(1))
         assertSame(parts[0], state.adjacentEpisode(-1))
@@ -96,9 +96,9 @@ class EpisodeChoiceTest : PlaybackTest() {
         assertSame(state.collectionEpisodes()[1], state.adjacentEpisode(1))
         state.video = video(2, 13)
         assertNull(state.adjacentEpisode(1))
-        state.f12278V = 1
-        state.e = json<List<EpisodeModel>>("""[{"cid":13},{"cid":14}]""")
-        assertSame(state.e?.get(1), state.adjacentEpisode(1))
+        state.kind = MediaKind.SERIES
+        state.seriesEpisodes = json<List<EpisodeModel>>("""[{"cid":13},{"cid":14}]""")
+        assertSame(state.seriesEpisodes?.get(1), state.adjacentEpisode(1))
     }
 
     @Test
@@ -124,13 +124,13 @@ class EpisodeChoiceTest : PlaybackTest() {
 
     @Test
     fun playsAVideoOfTheCollection() {
-        state.d = collection(section("a", 1, 2))
-        val all = state.d
+        state.collection = collection(section("a", 1, 2))
+        val all = state.collection
         state.video = video()
         state.playEpisode(state.collectionEpisodes()[1])
         assertEquals("entry 2", playing.title)
         assertEquals(listOf(2L, 21L), listOf(playing.aid, playing.cid))
-        assertSame(all, state.d)
+        assertSame(all, state.collection)
         assertEquals(1, asked("getVideoPv").size)
         val known = json<UgcSeriesModel>(
             """{"sections":[{"episodes":[{"aid":3,"cid":31,"arc":{"pic":"cover"}}]}]}"""
@@ -157,7 +157,7 @@ class EpisodeChoiceTest : PlaybackTest() {
     @Test
     fun goesOnByTheSetting() {
         state.video = video()
-        state.f12287c = parts
+        state.parts = parts
         continuation(ContinuationPlayEnum.Disable)
         state.playNext(false)
         assertEquals(11L, playing.cid)
@@ -173,8 +173,8 @@ class EpisodeChoiceTest : PlaybackTest() {
     @Test
     fun leavesInteractiveVideosToTheViewer() {
         state.video = video()
-        state.f12287c = parts
-        state.f12306t0 = true
+        state.parts = parts
+        state.interactive = true
         state.playNext(true)
         assertEquals(11L, playing.cid)
     }
@@ -182,41 +182,41 @@ class EpisodeChoiceTest : PlaybackTest() {
     @Test
     fun playsTheListItCameFrom() {
         continuation(ContinuationPlayEnum.CurrentList)
-        state.f12273Q = listOf(video(2, 22), video(3, 33))
-        state.f12272P = listOf(video(9, 99))
+        state.playlist = listOf(video(2, 22), video(3, 33))
+        state.related = listOf(video(9, 99))
         state.video = video()
         state.playNext(false)
         state.playNext(false)
         assertEquals(3L, playing.aid)
-        assertNull(state.f12273Q)
+        assertNull(state.playlist)
         state.playNext(false)
         assertEquals("not the recommended one", 3L, playing.aid)
-        assertEquals(List(2) { listOf<Any?>(false) }, shown("l0"))
+        assertEquals(List(2) { listOf<Any?>(false) }, shown("showRelated"))
     }
 
     @Test
     fun playsARecommendedVideo() {
         continuation(ContinuationPlayEnum.Recommend)
-        state.f12273Q = listOf(video(2, 22))
-        state.f12272P = listOf(video(9, 99))
+        state.playlist = listOf(video(2, 22))
+        state.related = listOf(video(9, 99))
         state.video = video()
         state.playNext(false)
         assertEquals(9L, playing.aid)
-        state.f12282Z = false
+        state.autoplay = false
         state.playNext(true)
         assertEquals("not while automatic play is off", 9L, playing.aid)
-        state.f12282Z = true
+        state.autoplay = true
         state.playNext(true)
         assertEquals("the list comes first", 2L, playing.aid)
-        state.f12272P = emptyList<VideoModel>()
+        state.related = emptyList<VideoModel>()
         state.playNext(true)
         assertEquals(2L, playing.aid)
     }
 
     @Test
     fun doesNotLeaveASeries() {
-        state.f12278V = 1
-        state.f12272P = listOf(video(9, 99))
+        state.kind = MediaKind.SERIES
+        state.related = listOf(video(9, 99))
         state.video = video()
         state.playNext(true)
         assertEquals(1L, playing.aid)
@@ -227,12 +227,12 @@ class EpisodeChoiceTest : PlaybackTest() {
         val activity = mock(MainActivity::class.java)
         state.video = video()
         state.playNext(true)
-        assertEquals(false, page.f9697K0)
+        assertEquals(false, page.exiting)
         preferences.edit().putBoolean("exitPlayerAfterPlay", true).apply()
         state.loadPreferences()
         state.playNext(true)
-        assertEquals(true, page.f9697K0)
-        `when`(page.h()).thenReturn(activity)
+        assertEquals(true, page.exiting)
+        `when`(page.mainActivity).thenReturn(activity)
         state.playNext(true)
         @Suppress("DEPRECATION")
         verify(activity).onBackPressed()
@@ -240,9 +240,9 @@ class EpisodeChoiceTest : PlaybackTest() {
 
     @Test
     fun worksAfterThePageIsGone() {
-        state.f12287c = parts
-        state.f12272P = listOf(video(9, 99))
-        state.f12273Q = listOf(video(8, 88))
+        state.parts = parts
+        state.related = listOf(video(9, 99))
+        state.playlist = listOf(video(8, 88))
         state.fragmentReference.clear()
         state.video = video()
         state.playEpisode(parts[2])
@@ -250,8 +250,8 @@ class EpisodeChoiceTest : PlaybackTest() {
         assertEquals(8L, playing.aid)
         state.playNext(true)
         assertEquals(9L, playing.aid)
-        state.f12272P = null
-        state.f12284a0 = true
+        state.related = null
+        state.exitAfterPlay = true
         state.playNext(true)
         assertEquals(9L, playing.aid)
     }

@@ -1,0 +1,85 @@
+package com.xx.blbl.ui.playback
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.Window
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatDialog
+import androidx.core.view.children
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.xx.blbl.R
+import com.xx.blbl.model.video.VideoPvModel
+import com.xx.blbl.platform.Look
+import com.xx.blbl.platform.RecyclerFocus
+import com.xx.blbl.playback.PlaybackCoordinator
+import com.xx.blbl.ui.adapter.EpisodeListAdapter
+
+/** Lists the parts, the collection or the series that the video belongs to. */
+internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<String, List<*>>) :
+    AppCompatDialog(page.requireContext(), R.style.DialogTheme) {
+    private val state: PlaybackCoordinator = page.coordinator
+    private val list: RecyclerView
+    private val column: LinearLayout
+
+    init {
+        Look.apply(context)
+        RecyclerFocus.catchUpIn(this)
+        requestWindowFeature(Window.FEATURE_NO_TITLE)
+        // By resource: inflating it without a parent drops the size set on its root.
+        setContentView(R.layout.dialog_choose_episode)
+        list = checkNotNull(findViewById(R.id.recyclerView))
+        column = checkNotNull(findViewById(R.id.episode_groups))
+        findViewById<TextView>(R.id.top_title)?.text =
+            state.collection?.let { it.title } ?: state.video?.title
+        val frame = list.parent as View
+        frame.clipToOutline = true
+        // A few parts fit one below the other, with the whole width for their titles.
+        val oneColumn = groups.size > 1 || groups.values.first().size <= 5
+        list.layoutManager = GridLayoutManager(page.requireContext(), if (oneColumn) 1 else 2)
+        // The height must not change with the group under the focus.
+        if (groups.size > 1) frame.minimumHeight = Look.px(615)
+        (column.parent as View).isVisible = groups.size > 1
+    }
+
+    /** Fills the list; the dialog has to be on the screen to take the focus. */
+    fun fill() {
+        val rows = groups.map { (name, entries) -> addGroup(name, entries) }
+        val playing = groups.values.indexOfFirst {
+            it.first() is VideoPvModel || state.currentEpisodeIndex(it) >= 0
+        }.coerceAtLeast(0)
+        val entries = groups.values.elementAt(playing)
+        select(rows[playing], entries)
+        focus(entries)
+    }
+
+    private fun addGroup(name: String, entries: List<*>): View {
+        val row = LayoutInflater.from(context)
+            .inflate(R.layout.cell_episode_group, column, false) as TextView
+        row.text = name.trim()
+        row.setOnFocusChangeListener { _, focused ->
+            if (focused && !row.isSelected) select(row, entries)
+        }
+        row.setOnClickListener { focus(entries) }
+        column.addView(row)
+        return row
+    }
+
+    private fun focus(entries: List<*>) =
+        RecyclerFocus.request(list, state.currentEpisodeIndex(entries).coerceAtLeast(0))
+
+    private fun select(row: View, entries: List<*>) {
+        column.children.forEach { it.isSelected = it === row }
+        val current = state.currentEpisodeIndex(entries)
+        list.adapter = EpisodeListAdapter(entries, current) { _, position ->
+            val chosen = entries.getOrNull(position) ?: return@EpisodeListAdapter
+            // Closing the dialog would go on with the old episode until the new one arrives.
+            setOnDismissListener(null)
+            state.playEpisode(chosen)
+            dismiss()
+        }
+        list.scrollToPosition(current.coerceAtLeast(0))
+    }
+}

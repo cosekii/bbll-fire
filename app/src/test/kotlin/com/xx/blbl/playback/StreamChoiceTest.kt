@@ -121,12 +121,12 @@ class StreamChoiceTest : PlaybackTest() {
             track(30280, "mp4a", "https://a/192")
         )
         state.onPlayInfo(playInfo(audio = tracks))
-        state.f12288c0 = AudioQuality.Q64K
+        state.playingAudio = AudioQuality.Q64K
         assertEquals("https://a/64", state.selectedAudioUrl())
-        state.f12288c0 = AudioQuality.Lossless
+        state.playingAudio = AudioQuality.Lossless
         assertEquals("https://a/192", state.selectedAudioUrl())
-        assertEquals(AudioQuality.Q192K, state.f12288c0)
-        assertEquals(listOf<Any?>(AudioQuality.Q192K), shown("d0").last())
+        assertEquals(AudioQuality.Q192K, state.playingAudio)
+        assertEquals(listOf<Any?>(AudioQuality.Q192K), shown("selectAudio").last())
     }
 
     @Test
@@ -135,9 +135,9 @@ class StreamChoiceTest : PlaybackTest() {
         val flac = track(30251, "fLaC", "https://a/flac")
         val both = playInfo(dash = ""","dolby":{"audio":[$dolby]},"flac":{"audio":$flac}""")
         state.onPlayInfo(both)
-        state.f12288c0 = AudioQuality.DolbyAtoms
+        state.playingAudio = AudioQuality.DolbyAtoms
         assertEquals("https://a/dolby", state.selectedAudioUrl())
-        state.f12288c0 = AudioQuality.Lossless
+        state.playingAudio = AudioQuality.Lossless
         assertEquals("https://a/flac", state.selectedAudioUrl())
         state.onPlayInfo(playInfo(dash = ""","dolby":{},"flac":{}"""))
         assertEquals("https://a/192", state.selectedAudioUrl())
@@ -147,21 +147,21 @@ class StreamChoiceTest : PlaybackTest() {
     fun changesDolbyAudioWithTheSpeed() {
         val dolby = track(30250, "ec-3", "https://a/dolby")
         assertFalse(state.speedChangesAudio(1f))
-        state.f12269L = AudioQuality.DolbyAtoms
-        state.f12288c0 = AudioQuality.DolbyAtoms
+        state.preferredAudio = AudioQuality.DolbyAtoms
+        state.playingAudio = AudioQuality.DolbyAtoms
         state.onPlayInfo(playInfo(dash = ""","dolby":{"audio":[$dolby]}"""))
         assertTrue(state.speedChangesAudio(1.5f))
-        assertEquals(AudioQuality.Q192K, state.f12288c0)
+        assertEquals(AudioQuality.Q192K, state.playingAudio)
         assertFalse(state.speedChangesAudio(2f))
         assertTrue(state.speedChangesAudio(1f))
-        assertEquals(AudioQuality.DolbyAtoms, state.f12288c0)
+        assertEquals(AudioQuality.DolbyAtoms, state.playingAudio)
     }
 
     @Test
     fun playsDolbyAtAnotherSpeedWhenNothingElseIsThere() {
         val dolby = track(30250, "ec-3", "https://a/dolby")
         state.onPlayInfo(playInfo(audio = emptyList(), dash = ""","dolby":{"audio":[$dolby]}"""))
-        state.f12271O = 2f
+        state.speed = 2f
         assertEquals("https://a/dolby", state.selectedAudioUrl())
     }
 
@@ -206,14 +206,14 @@ class StreamChoiceTest : PlaybackTest() {
         state.video = video()
         val info = playInfo()
         state.onPlayInfo(info)
-        assertEquals(listOf(listOf<Any?>(info)), shown("Y"))
-        assertEquals(listOf(listOf<Any?>(true)), shown("m0"))
+        assertEquals(listOf(listOf<Any?>(info)), shown("playVideo"))
+        assertEquals(listOf(listOf<Any?>(true)), shown("showRelatedButton"))
         assertEquals(listOf<Any?>(1L, "BV1"), asked("getVideoDetail").single().dropLast(1))
         assertEquals(listOf<Any?>(1L, "BV1", 11L), asked("getPlayerInfoWbi").single().dropLast(1))
         assertEquals(listOf<Any?>(1L, "BV1", 11L), asked("getWatchingNumber").single().dropLast(1))
-        state.f12278V = 1
+        state.kind = MediaKind.SERIES
         state.onPlayInfo(info)
-        assertEquals(listOf<Any?>(false), shown("m0").last())
+        assertEquals(listOf<Any?>(false), shown("showRelatedButton").last())
     }
 
     @Test

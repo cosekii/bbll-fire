@@ -10,15 +10,9 @@ import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.ChatRoomWrapper
 import com.xx.blbl.ui.playback.PlaybackFragment
 
-/**
- * Connects to the chat of a live room. The name and the unused number are for PlaybackFragment,
- * which is still Java.
- */
-class PlaybackMetadataCallback(
-    private val state: PlaybackCoordinator,
-    video: VideoModel,
-    @Suppress("UNUSED_PARAMETER") number: Int
-) : NetResultCallback<BaseResponse<ChatRoomWrapper>> {
+/** Connects to the chat of a live room. */
+class LiveChatCallback(private val state: PlaybackCoordinator, video: VideoModel) :
+    NetResultCallback<BaseResponse<ChatRoomWrapper>> {
     private val room = video.aid
     private val generation = state.page?.liveChatGeneration() ?: -1
 

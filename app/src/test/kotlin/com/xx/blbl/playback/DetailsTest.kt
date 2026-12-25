@@ -44,15 +44,15 @@ class DetailsTest : PlaybackTest() {
     fun showsRelatedVideos() {
         start()
         val adapter = RelatedVideosAdapter()
-        page.f9706y0 = adapter
+        page.relatedAdapter = adapter
         answer("getVideoDetail", details("""{"Related":[{"aid":7}]}"""))
-        assertEquals(1, state.f12272P?.size)
+        assertEquals(1, state.related?.size)
         assertEquals(1, adapter.itemCount)
-        assertEquals(listOf(true, true, false), shown("m0").map { it.single() })
-        page.f9706y0 = null
+        assertEquals(listOf(true, true, false), shown("showRelatedButton").map { it.single() })
+        page.relatedAdapter = null
         answer("getVideoDetail", details("""{"Related":[{"aid":7},{"aid":8}],"View":{}}"""))
-        assertEquals(2, state.f12272P?.size)
-        assertEquals(true, shown("m0").last().single())
+        assertEquals(2, state.related?.size)
+        assertEquals(true, shown("showRelatedButton").last().single())
     }
 
     @Test
@@ -61,7 +61,10 @@ class DetailsTest : PlaybackTest() {
         answer("getVideoDetail", details("""{"Related":[]}"""))
         answer("getVideoDetail", null)
         fail("getVideoDetail", IOException())
-        assertEquals(listOf(true, false, false, false, false), shown("m0").map { it.single() })
+        assertEquals(
+            listOf(true, false, false, false, false),
+            shown("showRelatedButton").map { it.single() }
+        )
     }
 
     @Test
@@ -76,7 +79,7 @@ class DetailsTest : PlaybackTest() {
             listOf<Any?>(video.title, video.pic, video.desc, video.pubdate)
         )
         assertEquals(1, state.videoParts().size)
-        assertEquals(1, state.d?.sections?.size)
+        assertEquals(1, state.collection?.sections?.size)
         verify(page).updateEpisodeHeader()
         verify(playerView).setShowHideOwnerInfo(true)
     }
@@ -84,12 +87,12 @@ class DetailsTest : PlaybackTest() {
     @Test
     fun keepsWhatTheListKnew() {
         start(video(more = ""","pic":"own""""))
-        state.f12287c = json("""[{"cid":1},{"cid":2}]""")
+        state.parts = json("""[{"cid":1},{"cid":2}]""")
         val view = """{"title":"other","pic":"other","pages":[],"ugc_season":{"sections":[]}}"""
         answer("getVideoDetail", details("""{"View":$view}"""))
         assertEquals(listOf("video 1", "own"), listOf(playing.title, playing.pic))
         assertEquals(2, state.videoParts().size)
-        assertNull(state.d)
+        assertNull(state.collection)
         verify(playerView).setShowHideOwnerInfo(false)
         page.playerView = null
         answer("getVideoDetail", details("""{"View":{"owner":{}}}"""))
@@ -100,28 +103,28 @@ class DetailsTest : PlaybackTest() {
     fun ignoresDetailsOfAnotherVideo() {
         start()
         state.video = video(2, 22)
-        val before = shown("m0").size
+        val before = shown("showRelatedButton").size
         answer("getVideoDetail", details("""{"Related":[{"aid":7}]}"""))
         fail("getVideoDetail", IOException())
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
         answer("getWatchingNumber", json<BaseResponse<Any>>("""{"data":{"total":"9"}}"""))
-        assertNull(state.f12272P)
-        assertNull(state.f12291f)
-        assertEquals("", state.f12303q0)
-        assertEquals(before, shown("m0").size)
+        assertNull(state.related)
+        assertNull(state.subtitles)
+        assertEquals("", state.watching)
+        assertEquals(before, shown("showRelatedButton").size)
     }
 
     @Test
     fun ignoresDetailsAfterThePageIsGone() {
         start()
-        val before = shown("m0").size
-        `when`(page.q()).thenReturn(false)
+        val before = shown("showRelatedButton").size
+        `when`(page.isOpen).thenReturn(false)
         answer("getVideoDetail", null)
         fail("getVideoDetail", IOException())
         state.fragmentReference.clear()
         answer("getVideoDetail", null)
         fail("getVideoDetail", IOException())
-        assertEquals(before, shown("m0").size)
+        assertEquals(before, shown("showRelatedButton").size)
     }
 
     @Test
@@ -132,8 +135,8 @@ class DetailsTest : PlaybackTest() {
         answer("getWatchingNumber", null)
         answer("getWatchingNumber", json<BaseResponse<Any>>("{}"))
         fail("getWatchingNumber", IOException())
-        assertEquals("9万", state.f12303q0)
-        verify(page).q0()
+        assertEquals("9万", state.watching)
+        verify(page).showDetails()
     }
 
     @Test
@@ -143,7 +146,7 @@ class DetailsTest : PlaybackTest() {
         start()
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
         verify(playerView).selectSubtitle(0)
-        assertEquals(1, shown("i0").size)
+        assertEquals(1, shown("showSubtitles").size)
         assertEquals("https://s/zh", asked("getSubtitle").single().first())
         answer("getSubtitle", json<SubtitleResponse>("""{"body":[{"content":"line"}]}"""))
         assertEquals(1, state.subtitleLines?.size)
@@ -158,7 +161,7 @@ class DetailsTest : PlaybackTest() {
         start()
         page.playerView = null
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
-        assertEquals(2, state.f12264G)
+        assertEquals(2, state.subtitle)
         assertTrue(asked("getSubtitle").isEmpty())
     }
 
@@ -173,10 +176,10 @@ class DetailsTest : PlaybackTest() {
         assertNull("the answer for the other language", state.subtitleLines)
         state.chooseSubtitle(1)
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
-        assertEquals(1, state.f12264G)
+        assertEquals(1, state.subtitle)
         state.chooseSubtitle(2)
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
-        assertEquals(2, state.f12264G)
+        assertEquals(2, state.subtitle)
     }
 
     @Test
@@ -199,12 +202,12 @@ class DetailsTest : PlaybackTest() {
         state.subtitleLines = emptyList<SubtitleModel>()
         answer("getPlayerInfoWbi", playerInfo("""{"subtitle":{"subtitles":[]}}"""))
         assertNull(state.subtitleLines)
-        verify(page).n0(false)
+        verify(page).showSubtitleButton(false)
         state.fragmentReference.clear()
         state.showSubtitles(null)
         state.showSubtitles(json<PlayerInfoDataWrapper>(twoLanguages).subtitle.subtitles)
-        assertEquals(2, state.f12291f?.size)
-        verify(page).n0(false)
+        assertEquals(2, state.subtitles?.size)
+        verify(page).showSubtitleButton(false)
     }
 
     @Test
@@ -214,10 +217,10 @@ class DetailsTest : PlaybackTest() {
         fail("getPlayerInfoWbi", IOException())
         assertEquals(listOf<Any?>(1L, "BV1", 11L), asked("getPlayerInfo").single().dropLast(1))
         answer("getPlayerInfo", playerInfo(twoLanguages))
-        assertEquals(2, state.f12291f?.size)
+        assertEquals(2, state.subtitles?.size)
         answer("getPlayerInfo", null)
         fail("getPlayerInfo", IOException())
-        assertNull(state.f12291f)
+        assertNull(state.subtitles)
     }
 
     @Test
@@ -227,11 +230,11 @@ class DetailsTest : PlaybackTest() {
         start()
         val interactive = playerInfo("""{"interaction":{"graph_version":"7"}}""")
         answer("getPlayerInfoWbi", interactive)
-        assertEquals(true, state.f12306t0)
+        assertEquals(true, state.interactive)
         verify(player).seekTo(0L)
         val request = asked("getInteractionVideoInfo").single().dropLast(1)
         assertEquals(listOf<Any?>(1L, "BV1", "7", 0L), request)
-        state.f12309v0 = 5
+        state.lastChoice = 5
         answer("getPlayerInfoWbi", interactive)
         assertEquals(5L, asked("getInteractionVideoInfo").last()[3])
         page.player = null
@@ -251,7 +254,7 @@ class DetailsTest : PlaybackTest() {
         val story = json<BaseResponse<InteractionModel>>("""{"data":{"title":"story"}}""")
         answer("getInteractionVideoInfo", story)
         val choices = mock(InteractionVideoHandleView::class.java)
-        page.f9693F0 = choices
+        page.interaction = choices
         answer("getInteractionVideoInfo", null)
         fail("getInteractionVideoInfo", IOException())
         verify(choices, never()).setCurrentCid(11)
@@ -259,7 +262,7 @@ class DetailsTest : PlaybackTest() {
         verify(choices).visibility = View.VISIBLE
         verify(choices).setCurrentCid(11)
         verify(choices).setModel(story.data)
-        `when`(page.q()).thenReturn(false)
+        `when`(page.isOpen).thenReturn(false)
         answer("getInteractionVideoInfo", story)
         playing.cid = 12
         answer("getInteractionVideoInfo", story)
@@ -276,7 +279,7 @@ class DetailsTest : PlaybackTest() {
         val last = playerInfo("""{"last_play_cid":12}""")
 
         fun start(more: () -> Unit = {}) {
-            state.f12287c = json("""[{"cid":11},{"cid":12}]""")
+            state.parts = json("""[{"cid":11},{"cid":12}]""")
             start(video())
             state.resumeAnyPart = true
             more()
@@ -286,10 +289,10 @@ class DetailsTest : PlaybackTest() {
         assertEquals(12L, playing.cid)
         assertEquals(true, state.resume)
         assertEquals(1, shown("toast").size)
-        start { state.f12278V = 1 }
+        start { state.kind = MediaKind.SERIES }
         assertEquals("episodes share a number", 11L, playing.cid)
-        state.f12278V = 0
-        start { state.f12287c = null }
+        state.kind = MediaKind.VIDEO
+        start { state.parts = null }
         assertEquals("unknown part", 11L, playing.cid)
         start { state.resumeAnyPart = false }
         assertEquals(11L, playing.cid)

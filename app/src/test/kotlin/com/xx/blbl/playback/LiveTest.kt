@@ -50,14 +50,14 @@ class LiveTest : PlaybackTest() {
     @Test
     fun asksForTheStreamOfARoomOnAir() {
         enter("")
-        assertEquals(2, state.f12278V)
+        assertEquals(MediaKind.LIVE, state.kind)
         assertEquals(6L, asked("getLiveRoom").single().first())
         answer("getLiveRoom", roomInfo(1))
         assertEquals("now", playing.title)
         assertEquals(listOf<Any?>(6L, 10000), asked("getLiveUrl").single().dropLast(1))
         answer("getLiveUrl", urls(10000))
         verify(settings).setLiveQualities(state.liveQualities, 10000)
-        verify(page).Z()
+        verify(page).playLive()
         assertEquals(1, state.liveStreams?.size)
         assertEquals(10000, state.liveQuality)
     }
@@ -76,7 +76,7 @@ class LiveTest : PlaybackTest() {
         enter()
         answer("getLiveRoom", roomInfo(0))
         verify(page).showLiveOffAir()
-        `when`(page.q()).thenReturn(false)
+        `when`(page.isOpen).thenReturn(false)
         answer("getLiveRoom", roomInfo(0))
         state.fragmentReference.clear()
         answer("getLiveRoom", roomInfo(0))
@@ -111,10 +111,10 @@ class LiveTest : PlaybackTest() {
         answer("getLiveRoom", roomInfo(1))
         answer("getLiveUrl", response("""{"code":-1,"message":"closed"}"""))
         assertEquals(text(R.string.play_fail_vip), lastToast())
-        assertEquals("closed（-1）", shown("j0").single().single())
+        assertEquals("closed（-1）", shown("showError").single().single())
         state.settings.premiumMember = true
         answer("getLiveUrl", null)
-        assertEquals(text(R.string.net_error), shown("j0").last().single())
+        assertEquals(text(R.string.net_error), shown("showError").last().single())
         fail("getLiveUrl", IOException())
         val error = shown("showPlaybackRequestError").single().single()
         assertEquals(text(R.string.no_connection), error)
@@ -126,7 +126,7 @@ class LiveTest : PlaybackTest() {
     @Test
     fun answersTheQualityPickedInThePlayer() {
         enter()
-        val picked = PlayerMetadataCallback(state, 0)
+        val picked = state.liveUrlAnswer()
         picked.onResponse(urls(250))
         assertEquals(250, state.liveQuality)
         state.video = video()
@@ -155,7 +155,7 @@ class LiveTest : PlaybackTest() {
     fun connectsToTheChat() = withChat { _, socket ->
         val old = mock(WebSocketEcho::class.java)
         state.liveChat = old
-        PlaybackMetadataCallback(state, playing, 0).onResponse(chat(chatRoom))
+        LiveChatCallback(state, playing).onResponse(chat(chatRoom))
         verify(old).release()
         assertSame(socket, state.liveChat)
         val lost = ArgumentCaptor.forClass(Runnable::class.java)
@@ -166,7 +166,7 @@ class LiveTest : PlaybackTest() {
 
     @Test
     fun showsWhatThePeopleInTheChatWrite() = withChat { _, socket ->
-        PlaybackMetadataCallback(state, playing, 0).onResponse(chat(chatRoom))
+        LiveChatCallback(state, playing).onResponse(chat(chatRoom))
         val listener = ArgumentCaptor.forClass(WebSocketEcho.DmListener::class.java)
         verify(socket).setOnDmListener(listener.capture())
         `when`(playerView.currentDmTimeMs).thenReturn(1000)
@@ -196,7 +196,7 @@ class LiveTest : PlaybackTest() {
 
     @Test
     fun staysWithoutAChatThatCannotBeReached() = withChat { _, _ ->
-        val request = PlaybackMetadataCallback(state, playing, 0)
+        val request = LiveChatCallback(state, playing)
         request.onResponse(null)
         request.onResponse(chat("null"))
         request.onResponse(chat("""{"token":"token"}"""))
@@ -207,7 +207,7 @@ class LiveTest : PlaybackTest() {
         assertNull(state.liveChat)
         request.onFailure(IOException())
         verify(page).liveChatLost(3, 6)
-        `when`(page.q()).thenReturn(false)
+        `when`(page.isOpen).thenReturn(false)
         request.onFailure(IOException())
         request.onResponse(chat(chatRoom))
         verify(page).liveChatLost(3, 6)

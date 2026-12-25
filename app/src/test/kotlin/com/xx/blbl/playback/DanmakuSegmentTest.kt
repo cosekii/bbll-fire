@@ -21,7 +21,7 @@ class DanmakuSegmentTest : PlaybackTest() {
         Dm.DmSegMobileReply.newBuilder().apply { lines.forEach { addElems(it) } }.build()
 
     @Suppress("UNCHECKED_CAST")
-    private fun lines() = shown("e0").last().first() as List<DanmakuItemData>
+    private fun lines() = shown("showDanmaku").last().first() as List<DanmakuItemData>
 
     private fun request(): DanmakuSegmentCallback {
         state.video = video()
@@ -43,19 +43,23 @@ class DanmakuSegmentTest : PlaybackTest() {
                 first.textColor
             )
         )
-        assertEquals("the first segment replaces the old lines", true, shown("e0").last()[1])
-        state.f12277U = 2
+        assertEquals(
+            "the first segment replaces the old lines",
+            true,
+            shown("showDanmaku").last()[1]
+        )
+        state.danmakuSegment = 2
         request().onResponse(segment())
-        assertEquals(false, shown("e0").last()[1])
+        assertEquals(false, shown("showDanmaku").last()[1])
     }
 
     @Test
     fun leavesOutUnimportantLines() {
-        state.f12294h0 = 5
+        state.danmakuWeight = 5
         request().onResponse(segment(line(4), line(5), line(6)))
         assertEquals(2, lines().size)
         for (everything in listOf(0, 11)) {
-            state.f12294h0 = everything
+            state.danmakuWeight = everything
             request().onResponse(segment(line(0), line(5)))
             assertEquals(2, lines().size)
         }
@@ -65,7 +69,7 @@ class DanmakuSegmentTest : PlaybackTest() {
     fun marksColorfulLinesWhenAllowed() {
         request().onResponse(segment(line(1, colorful = true)))
         assertEquals(0, lines().single().rank)
-        state.f12295i0 = true
+        state.colorfulDanmaku = true
         request().onResponse(segment(line(1, colorful = true), line(1)))
         assertEquals(listOf(1, 0), lines().map { it.rank })
     }
@@ -81,7 +85,7 @@ class DanmakuSegmentTest : PlaybackTest() {
         state.video = video()
         state.fragmentReference.clear()
         request.onResponse(segment(line(1)))
-        assertTrue(shown("e0").isEmpty())
+        assertTrue(shown("showDanmaku").isEmpty())
     }
 
     @Test
@@ -90,7 +94,7 @@ class DanmakuSegmentTest : PlaybackTest() {
         val request = request()
         request.onFailure(IOException())
         assertEquals(11L, asked("getDm").single().first())
-        assertEquals(true, state.f12315y0)
+        assertEquals(true, state.danmakuComplete)
         answer("getDm", listOf(DanmakuItem(1, 2, "line", 1, 25, 7)))
         assertEquals("line", lines().single().content)
         answer("getDm", null)
@@ -99,7 +103,7 @@ class DanmakuSegmentTest : PlaybackTest() {
         answer("getDm", listOf(DanmakuItem(1, 2, "late", 1, 25, 7)))
         state.video = null
         answer("getDm", listOf(DanmakuItem(1, 2, "late", 1, 25, 7)))
-        assertEquals(1, shown("e0").size)
+        assertEquals(1, shown("showDanmaku").size)
     }
 
     @Test

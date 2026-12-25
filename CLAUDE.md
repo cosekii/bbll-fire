@@ -25,7 +25,7 @@ python3 tools/check.py                 # 推送前，全部检查
 - Java 冻结在 v0.3.8：只写 Kotlin。替换完的 Java 原样移到 `src/replaced/java`。
 - Kotlin 写最小的实现：按行为重写，不逐行翻译；先用标准库和已有的函数；没有调用者的代码不写。
 - 先写测试并在 Java 版上通过，再写 Kotlin。
-- 冻结的 Java 仍在用的名字不能改。`f12278V` 这类旧字段的含义写在 `PlaybackCoordinator` 的注释里，`PlaybackFragment` 的旧方法名见代码地图。
+- 冻结的 Java 仍在用的名字不能改，最后一个 Java 读取者替换后立即改成有意义的名字。
 - Cookie、Token、账号信息、局域网地址和本机路径不写进代码、日志或提交。仓库是公开的。
 - 不绕过付费、会员和地区限制。
 

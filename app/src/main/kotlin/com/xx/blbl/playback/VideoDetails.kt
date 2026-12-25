@@ -23,7 +23,7 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
             video.bvid,
             state.answer<BaseResponse<VideoDetailModel>>(
                 requested::sameVideo,
-                failed = { page, _ -> page.m0(false) },
+                failed = { page, _ -> page.showRelatedButton(false) },
                 done = { page, response -> onDetails(page, video, response?.data) }
             )
         )
@@ -43,8 +43,8 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
                 requested::samePart
             ) { page, response ->
                 response?.data?.total?.let {
-                    state.f12303q0 = it
-                    page.q0()
+                    state.watching = it
+                    page.showDetails()
                 }
             }
         )
@@ -53,11 +53,11 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
     private fun onDetails(page: PlaybackFragment, video: VideoModel, details: VideoDetailModel?) {
         details?.related?.let { related ->
             if (related.isNotEmpty()) showRelated(page, related)
-            page.m0(related.isNotEmpty())
+            page.showRelatedButton(related.isNotEmpty())
         }
-        val known = details?.view ?: return page.m0(false)
-        if (state.f12287c.isNullOrEmpty()) known.pages?.let { state.f12287c = it }
-        if (!known.ugc_season?.sections.isNullOrEmpty()) state.d = known.ugc_season
+        val known = details?.view ?: return page.showRelatedButton(false)
+        if (state.parts.isNullOrEmpty()) known.pages?.let { state.parts = it }
+        if (!known.ugc_season?.sections.isNullOrEmpty()) state.collection = known.ugc_season
         // A video from a phone starts with nothing but its number.
         if (video.title.isNullOrEmpty()) video.title = known.title
         if (video.pic.isNullOrEmpty()) video.pic = known.pic
@@ -71,8 +71,8 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
 
     @SuppressLint("NotifyDataSetChanged") // It is another list.
     private fun showRelated(page: PlaybackFragment, related: List<VideoModel>) {
-        state.f12272P = related
-        val adapter = page.f9706y0 ?: return
+        state.related = related
+        val adapter = page.relatedAdapter ?: return
         adapter.f10350a.clear()
         adapter.f10350a.addAll(related)
         adapter.notifyDataSetChanged()
@@ -113,12 +113,12 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
         state.showSubtitles(info?.subtitle?.subtitles)
         val story = info?.interaction?.graph_version
         if (story.isNullOrEmpty()) return
-        state.f12306t0 = true
+        state.interactive = true
         state.page?.player?.seekTo(0)
         // A choice belongs to the video it was made in.
-        if (interactiveVideo !== video) state.f12309v0 = 0
+        if (interactiveVideo !== video) state.lastChoice = 0
         interactiveVideo = video
         val answer = InteractionCallback(state, video)
-        network.getInteractionVideoInfo(video.aid, video.bvid, story, state.f12309v0, answer)
+        network.getInteractionVideoInfo(video.aid, video.bvid, story, state.lastChoice, answer)
     }
 }

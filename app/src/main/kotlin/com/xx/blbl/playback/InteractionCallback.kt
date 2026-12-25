@@ -18,8 +18,8 @@ internal class InteractionCallback(
     override fun onResponse(value: BaseResponse<InteractionModel>?) {
         val interaction = value?.data ?: return
         if (state.video !== video || video.cid != cid) return
-        state.f12306t0 = true
-        val choices = state.openPage?.f9693F0 ?: return
+        state.interactive = true
+        val choices = state.openPage?.interaction ?: return
         choices.visibility = View.VISIBLE
         choices.setCurrentCid(cid)
         choices.setModel(interaction)

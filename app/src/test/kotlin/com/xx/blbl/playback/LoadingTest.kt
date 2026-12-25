@@ -30,7 +30,7 @@ class LoadingTest : PlaybackTest() {
     @Test
     fun asksForThePartsThenForTheStream() {
         play(video())
-        assertEquals(0, state.f12278V)
+        assertEquals(MediaKind.VIDEO, state.kind)
         assertEquals(listOf<Any?>(1L, "BV1"), asked("getVideoPv").single().dropLast(1))
         answer("getVideoPv", parts(11, 12))
         assertEquals(listOf(11L, 12L), state.videoParts().map { it.cid })
@@ -39,7 +39,7 @@ class LoadingTest : PlaybackTest() {
         assertEquals(listOf<Any?>(1L, "BV1", 11L, 80, 4048, 1), request)
         val dash = """{"video":[{"base_url":"https://v","codecs":"avc"}]}"""
         answerPlayInfo("getVideoPlayInfoWbi", """{"code":0,"data":{"dash":$dash}}""")
-        assertEquals(1, shown("Y").size)
+        assertEquals(1, shown("playVideo").size)
     }
 
     @Test
@@ -51,16 +51,16 @@ class LoadingTest : PlaybackTest() {
 
     @Test
     fun startsAtTheAskedPart() {
-        state.f12290e0 = 2
+        state.startEpisode = 2
         play(video(cid = 0))
         answer("getVideoPv", parts(20, 21, 22))
         assertEquals(22L, playing.cid)
-        assertEquals(0, state.f12290e0)
+        assertEquals(0, state.startEpisode)
     }
 
     @Test
     fun ignoresAPartThatDoesNotExist() {
-        state.f12290e0 = 9
+        state.startEpisode = 9
         play(video(cid = 0))
         answer("getVideoPv", parts(20, 21))
         assertEquals(20L, playing.cid)
@@ -131,7 +131,7 @@ class LoadingTest : PlaybackTest() {
     fun ignoresAnswersAfterThePageIsGone() {
         play(video())
         val late = callback("getVideoPv")
-        `when`(page.q()).thenReturn(false)
+        `when`(page.isOpen).thenReturn(false)
         late.onResponse(parts(11))
         late.onFailure(IOException())
         state.requestVodPlayback()
@@ -207,19 +207,19 @@ class LoadingTest : PlaybackTest() {
     @Test
     fun goesOnWhereTheAccountStopped() {
         fun start(cid: Long, position: Long): Long {
-            state.f12289d0 = 0
+            state.startPosition = 0
             state.resume = true
             state.video = video()
             val last = ""","last_play_cid":$cid,"last_play_time":$position"""
             state.onPlayInfo(playInfo(more = last))
-            return state.f12289d0
+            return state.startPosition
         }
         assertEquals(60_000L, start(11, 60_000))
         assertEquals(0L, start(12, 60_000))
         assertEquals(0L, start(11, 595_000))
         assertEquals(0L, start(11, 0))
         state.onPlayInfo(playInfo(more = ""","last_play_cid":11,"last_play_time":60000"""))
-        assertEquals(0L, state.f12289d0)
+        assertEquals(0L, state.startPosition)
     }
 
     @Test
@@ -236,32 +236,32 @@ class LoadingTest : PlaybackTest() {
     fun leavesTheOldVideoBehind() {
         state.video = video()
         state.playInfo = playInfo()
-        state.f12289d0 = 5
+        state.startPosition = 5
         state.resumeAnyPart = true
         state.leaveVideo()
         verify(page).stopVideo()
         assertNull(state.playInfo)
-        assertEquals(0L, state.f12289d0)
+        assertEquals(0L, state.startPosition)
         assertEquals(false, state.resumeAnyPart)
     }
 
     @Test
     fun hidesTheChoicesOfTheLastVideo() {
         val choices = mock(InteractionVideoHandleView::class.java)
-        page.f9693F0 = choices
-        state.f12306t0 = true
+        page.interaction = choices
+        state.interactive = true
         play(video())
         verify(choices).visibility = View.GONE
-        assertEquals(false, state.f12306t0)
+        assertEquals(false, state.interactive)
     }
 
     @Test
     fun keepsTheCollectionOnReload() {
         play(video(more = ""","ugc_season":{"title":"all","sections":[]}"""))
-        val collection = state.d
+        val collection = state.collection
         state.video = video()
         state.reload()
-        assertSame(collection, state.d)
+        assertSame(collection, state.collection)
         assertEquals(2, asked("getVideoPv").size)
     }
 }

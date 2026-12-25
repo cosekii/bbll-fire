@@ -26,169 +26,155 @@ import com.xx.blbl.ui.playback.CastPlayback
 import com.xx.blbl.ui.playback.PlaybackFragment
 import java.lang.ref.WeakReference
 
-/** In the order of the numbers that [PlaybackCoordinator.f12278V] has for PlaybackFragment. */
 internal enum class MediaKind { VIDEO, SERIES, LIVE }
 
 /** A position this close to the end counts as finished. */
 internal const val NEARLY_FINISHED_MS = 10_000
 
-/**
- * What the player page plays, and what comes next.
- *
- * PlaybackFragment, which is still Java, reads the fields. Their old names go when it moves.
- */
+/** What the player page plays, and what comes next. */
 class PlaybackCoordinator(page: PlaybackFragment) {
-    @JvmField val fragmentReference = WeakReference(page)
+    val fragmentReference = WeakReference(page)
 
-    @JvmField val settings: AppState = AppController.state()
+    val settings: AppState = AppController.state()
 
-    @JvmField var context: Context? = null
+    var context: Context? = null
 
-    /** The number of [kind]. */
-    @JvmField var f12278V = 0
+    internal var kind = MediaKind.VIDEO
 
     // What plays.
 
-    @JvmField var video: VideoModel? = null
+    var video: VideoModel? = null
 
     /** The parts of [video]. */
-    @JvmField var f12287c: List<VideoPvModel>? = null
+    var parts: List<VideoPvModel>? = null
 
     /** The collection that [video] belongs to. */
-    @JvmField var d: UgcSeriesModel? = null
+    var collection: UgcSeriesModel? = null
 
     /** The episodes of a series, and its type. */
-    @JvmField var e: List<EpisodeModel>? = null
+    var seriesEpisodes: List<EpisodeModel>? = null
 
-    @JvmField var f12279W = 0
+    var seriesType = 0
 
     /** The part or episode to start with. */
-    @JvmField var f12290e0 = 0
+    var startEpisode = 0
 
-    /** Only PlaybackFragment uses these two: the episode whose title it shows, and a list row. */
-    @JvmField var f12280X = 0
-
-    @JvmField var f12316z = 0
+    /** The index of the episode whose title the page shows. */
+    var shownEpisode = 0
 
     /** Related videos, and the list this video was opened from. */
-    @JvmField var f12272P: List<VideoModel>? = null
+    var related: List<VideoModel>? = null
 
-    @JvmField var f12273Q: List<VideoModel>? = null
+    var playlist: List<VideoModel>? = null
 
     /** Whether the next video may start by itself. */
-    @JvmField var f12282Z = true
+    var autoplay = true
 
     /** Where to start, in milliseconds. */
-    @JvmField var f12289d0 = 0L
+    var startPosition = 0L
 
     /** Start where the account stopped, and with [resumeAnyPart] in the part it stopped in. */
-    @JvmField var resume = false
+    var resume = false
 
-    @JvmField var resumeAnyPart = false
+    var resumeAnyPart = false
 
     /** An interactive video, and the choice made in it. */
-    @JvmField var f12306t0 = false
+    var interactive = false
 
-    @JvmField var f12309v0 = 0L
+    var lastChoice = 0L
 
-    @JvmField val f12304r0 = System.currentTimeMillis()
+    val openedAt = System.currentTimeMillis()
 
     /** How many people are watching, as Bilibili writes it. */
-    @JvmField var f12303q0 = ""
+    var watching = ""
 
     // Streams.
 
-    @JvmField var playInfo: PlayInfoModel? = null
+    var playInfo: PlayInfoModel? = null
 
     /** The files of a video without separate tracks. */
-    @JvmField var videoSegments: List<VideoSegmentModel>? = null
+    var videoSegments: List<VideoSegmentModel>? = null
 
     /** The qualities and the audio tracks on offer. */
-    @JvmField val f12265H = ArrayList<VideoQuality>()
+    val qualities = ArrayList<VideoQuality>()
 
-    @JvmField var f12266I = ArrayList<AudioQuality>()
+    var audioQualities = emptyList<AudioQuality>()
 
     /** The video quality: the playing one, and the one to ask for. */
-    @JvmField var f12268K = VideoQuality.Q1080P
+    var videoQuality = VideoQuality.Q1080P
 
-    @JvmField var f12297k0 = VideoQuality.Q1080P
+    var requestedQuality = VideoQuality.Q1080P
 
     /** The audio track: the one from the settings, and the playing one. */
-    @JvmField var f12269L = AudioQuality.Q192K
+    var preferredAudio = AudioQuality.Q192K
 
-    @JvmField var f12288c0 = AudioQuality.Q192K
+    var playingAudio = AudioQuality.Q192K
 
-    @JvmField var availableVideoCodecs: List<VideoCodecEnum> = emptyList()
+    var availableVideoCodecs: List<VideoCodecEnum> = emptyList()
 
-    @JvmField var requestedVideoCodec = VideoCodecEnum.HEVC
+    var requestedVideoCodec = VideoCodecEnum.HEVC
 
-    @JvmField var playingVideoCodec: VideoCodecEnum? = null
+    var playingVideoCodec: VideoCodecEnum? = null
 
     /** The playback speed. */
-    @JvmField var f12271O = 1f
+    var speed = 1f
 
     // Live rooms.
 
     /** Asked for; the room may answer with another one. 10000 is the original. */
-    @JvmField var liveQuality = 10000
+    var liveQuality = 10000
 
-    @JvmField var liveQualityPicked = false
+    var liveQualityPicked = false
 
-    @JvmField var liveQualities: List<LiveQualityModel>? = null
+    var liveQualities: List<LiveQualityModel>? = null
 
-    @JvmField var liveStreams: List<LiveDUrlModel>? = null
+    var liveStreams: List<LiveDUrlModel>? = null
 
-    @JvmField var liveChat: WebSocketEcho? = null
+    var liveChat: WebSocketEcho? = null
 
     // Subtitles and danmaku.
 
     /** The subtitle languages, and the index of the chosen one. The list size means off. */
-    @JvmField var f12291f: List<SubtitleInfoModel>? = null
+    var subtitles: List<SubtitleInfoModel>? = null
 
-    @JvmField var f12264G = 0
+    var subtitle = 0
 
-    @JvmField var subtitleLines: List<SubtitleModel>? = null
+    var subtitleLines: List<SubtitleModel>? = null
 
     /** The next danmaku segment, whether one is loading, and whether the old list is in use. */
-    @JvmField var f12277U = 1
+    var danmakuSegment = 1
 
-    @JvmField var f12281Y = false
+    var nextPreviewed = false
 
-    @JvmField var f12315y0 = false
+    var danmakuComplete = false
 
     // Settings, see loadPreferences().
 
-    @JvmField var f12284a0 = false
+    var exitAfterPlay = false
 
-    @JvmField var f12292f0 = false
+    var showProgressBar = false
 
-    @JvmField var f12293g0 = false
+    var showDanmakuSwitch = false
 
-    @JvmField var f12294h0 = 12
+    var danmakuWeight = 12
 
-    @JvmField var f12295i0 = false
+    var colorfulDanmaku = false
 
-    @JvmField var f12296j0 = 10
+    var seekSeconds = 10
 
-    @JvmField var f12299m0 = false
+    var subtitlesByDefault = false
 
-    @JvmField var f12300n0 = true
+    var showDebug = true
 
-    @JvmField var o0 = false
+    var showSeekButtons = false
 
-    @JvmField var f12302p0 = false
+    var showNextPrevious = false
 
-    @JvmField var f12305s0 = 45f
+    var subtitleSize = 45f
 
     internal val page: PlaybackFragment? get() = fragmentReference.get()
 
-    internal val openPage: PlaybackFragment? get() = page?.takeIf { it.q() }
-
-    internal var kind: MediaKind
-        get() = MediaKind.entries[f12278V]
-        set(value) {
-            f12278V = value.ordinal
-        }
+    internal val openPage: PlaybackFragment? get() = page?.takeIf { it.isOpen }
 
     private val loader = MediaLoader(this)
     private val details = VideoDetails(this)
@@ -204,29 +190,29 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
     fun loadPreferences() {
         val preferences = AppController.instance().getSharedPreferences("BLBL", 0)
-        f12282Z = settings.continuationMode != ContinuationPlayEnum.Disable.order
-        f12284a0 = preferences.getBoolean("exitPlayerAfterPlay", false)
-        f12300n0 = preferences.getBoolean("showDebug", false)
-        f12299m0 = preferences.getInt("showSubtitle", 0) == 1
-        o0 = preferences.getBoolean("showFfRe", false)
-        f12302p0 = preferences.getBoolean("showNextPrevious", false)
-        f12271O = preferences.getFloat("defaultPlaySpeed", 1f)
-        f12292f0 = preferences.getBoolean("showBottomProgressBar", false)
-        f12293g0 = preferences.getBoolean("showDmSwitch", false)
-        f12294h0 = preferences.getInt("dmFilterWeight", 12)
-        f12295i0 = preferences.getBoolean("allowVipColorfulDm", false)
-        f12296j0 = preferences.getInt("ffSeekSecond", 10)
-        f12305s0 = settings.displayWidth / 1920f * preferences.getInt("subtitleTextSize", 45)
+        autoplay = settings.continuationMode != ContinuationPlayEnum.Disable.order
+        exitAfterPlay = preferences.getBoolean("exitPlayerAfterPlay", false)
+        showDebug = preferences.getBoolean("showDebug", false)
+        subtitlesByDefault = preferences.getInt("showSubtitle", 0) == 1
+        showSeekButtons = preferences.getBoolean("showFfRe", false)
+        showNextPrevious = preferences.getBoolean("showNextPrevious", false)
+        speed = preferences.getFloat("defaultPlaySpeed", 1f)
+        showProgressBar = preferences.getBoolean("showBottomProgressBar", false)
+        showDanmakuSwitch = preferences.getBoolean("showDmSwitch", false)
+        danmakuWeight = preferences.getInt("dmFilterWeight", 12)
+        colorfulDanmaku = preferences.getBoolean("allowVipColorfulDm", false)
+        seekSeconds = preferences.getInt("ffSeekSecond", 10)
+        subtitleSize = settings.displayWidth / 1920f * preferences.getInt("subtitleTextSize", 45)
         val codec = defaultVideoCodec()
         VideoCodecEnum.entries.find { it.code == codec }?.let {
             preferredVideoCodec = it
             requestedVideoCodec = it
         }
         val quality = defaultResolution(context ?: AppController.instance())
-        VideoQuality.entries.find { it.code == quality }?.let { f12268K = it }
-        f12297k0 = f12268K
+        VideoQuality.entries.find { it.code == quality }?.let { videoQuality = it }
+        requestedQuality = videoQuality
         val audio = preferences.getInt("defaultAudioTrack", AudioQuality.DolbyAtoms.code)
-        AudioQuality.entries.find { it.code == audio }?.let { f12269L = it }
+        AudioQuality.entries.find { it.code == audio }?.let { preferredAudio = it }
     }
 
     fun onPlayInfo(info: PlayInfoModel) {
@@ -240,9 +226,9 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         failedVideoCodecs.clear()
         availableVideoCodecs = offered.videoCodecs
         videoSegments = info.durl
-        page?.Y(info)
-        page?.m0(kind == MediaKind.VIDEO)
-        f12281Y = false
+        page?.playVideo(info)
+        page?.showRelatedButton(kind == MediaKind.VIDEO)
+        nextPreviewed = false
         details.load()
     }
 
@@ -251,7 +237,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         if (!resume) return
         resume = false
         val started = info.lastPlayTime in 1 until info.durationMs - NEARLY_FINISHED_MS
-        if (started && info.lastPlayCid == video?.cid) f12289d0 = info.lastPlayTime
+        if (started && info.lastPlayCid == video?.cid) startPosition = info.lastPlayTime
     }
 
     fun selectedVideoUrl(): String {
@@ -277,47 +263,47 @@ class PlaybackCoordinator(page: PlaybackFragment) {
     }
 
     fun selectedAudioUrl(): String? {
-        val (quality, url) = streams?.chooseAudio(f12288c0, f12271O == 1f) ?: return null
-        f12288c0 = quality
-        page?.d0(quality)
+        val (quality, url) = streams?.chooseAudio(playingAudio, speed == 1f) ?: return null
+        playingAudio = quality
+        page?.selectAudio(quality)
         return url
     }
 
     /** Applies a speed; true when the audio track has to change with it. */
     fun speedChangesAudio(speed: Float): Boolean {
-        f12271O = speed
+        this.speed = speed
         if (streams == null) return false
-        val playing = f12288c0
-        f12288c0 = f12269L
+        val playing = playingAudio
+        playingAudio = preferredAudio
         selectedAudioUrl()
-        return f12288c0 != playing
+        return playingAudio != playing
     }
 
     fun mirrors(url: String): List<String> = streams?.mirrors(url) ?: listOf(url)
 
     fun chooseSubtitle(index: Int) {
-        f12264G = index
-        chosenSubtitle = f12291f?.getOrNull(index)?.lan.orEmpty()
+        subtitle = index
+        chosenSubtitle = subtitles?.getOrNull(index)?.lan.orEmpty()
         loadSubtitle()
     }
 
     fun showSubtitles(subtitles: List<SubtitleInfoModel>?) {
         if (subtitles.isNullOrEmpty()) {
-            f12291f = null
+            this.subtitles = null
             subtitleLines = null
-            page?.n0(false)
+            page?.showSubtitleButton(false)
             return
         }
-        f12291f = subtitles
-        f12264G = subtitleIndex(subtitles, chosenSubtitle, f12299m0)
-        page?.i0(ArrayList(subtitles))
-        openPage?.playerView?.selectSubtitle(f12264G)
+        this.subtitles = subtitles
+        subtitle = subtitleIndex(subtitles, chosenSubtitle, subtitlesByDefault)
+        page?.showSubtitles(subtitles)
+        openPage?.playerView?.selectSubtitle(subtitle)
         loadSubtitle()
     }
 
     private fun loadSubtitle() {
-        val subtitles = f12291f ?: return
-        val index = f12264G
+        val subtitles = subtitles ?: return
+        val index = subtitle
         val url = subtitles.getOrNull(index)?.subtitle_url
         if (url.isNullOrEmpty()) {
             subtitleLines = null
@@ -326,7 +312,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         val requested = RequestedVideo(this)
         network().getSubtitle(
             url,
-            answer<SubtitleResponse>({ requested.samePart() && f12264G == index }) { _, response ->
+            answer<SubtitleResponse>({ requested.samePart() && subtitle == index }) { _, response ->
                 response?.body?.let { subtitleLines = it }
             }
         )
@@ -339,20 +325,25 @@ class PlaybackCoordinator(page: PlaybackFragment) {
     fun loadVideoDetails() = loader.load(video?.ugc_season)
 
     /** Asks for the same video again, within the same collection. */
-    fun reload() = loader.load(d)
+    fun reload() = loader.load(collection)
 
     /** The next video's answer can take long or fail, and the old one must not stand in for it. */
     fun leaveVideo() {
         page?.stopVideo()
         playInfo = null
-        f12265H.clear()
-        f12289d0 = 0
+        qualities.clear()
+        startPosition = 0
         resumeAnyPart = false
     }
 
-    private val episodes get() = EpisodeList(kind, videoParts(), d, e.orEmpty())
+    private val episodes get() = EpisodeList(
+        kind,
+        videoParts(),
+        collection,
+        seriesEpisodes.orEmpty()
+    )
 
-    fun videoParts(): List<VideoPvModel> = f12287c.orEmpty()
+    fun videoParts(): List<VideoPvModel> = parts.orEmpty()
 
     fun collectionEpisodes(): List<UgcEpisodeModel> = episodes.collectionEpisodes
 
@@ -392,44 +383,44 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         }
         page?.updateEpisodeHeader()
         subtitleLines = null
-        f12291f = null
+        subtitles = null
         loadCurrentMedia()
     }
 
     /** Plays what follows, unless the settings say to stop; [manual] when the viewer asked. */
     fun playNext(manual: Boolean) {
-        if (page?.let { CastPlayback.playQueued(it.h()) } == true) return
+        if (page?.let { CastPlayback.playQueued(it.mainActivity) } == true) return
         val mode = settings.continuationMode
-        if (!manual && mode == ContinuationPlayEnum.Disable.order) return exitAfterPlay()
-        if (f12306t0) return
+        if (!manual && mode == ContinuationPlayEnum.Disable.order) return finish()
+        if (interactive) return
         adjacentEpisode(1)?.let { return playEpisode(it) }
-        if (kind == MediaKind.VIDEO && f12282Z) {
-            val queued = f12273Q?.firstOrNull()
+        if (kind == MediaKind.VIDEO && autoplay) {
+            val queued = playlist?.firstOrNull()
             if (queued != null && (manual || mode == ContinuationPlayEnum.CurrentList.order)) {
-                f12273Q = f12273Q?.drop(1)?.ifEmpty { null }
+                playlist = playlist?.drop(1)?.ifEmpty { null }
                 return playVideo(queued)
             }
-            val related = f12272P?.firstOrNull()
+            val related = related?.firstOrNull()
             if (related != null && (manual || mode == ContinuationPlayEnum.Recommend.order)) {
                 return playVideo(related)
             }
         }
-        exitAfterPlay()
+        finish()
     }
 
     private fun playVideo(next: VideoModel) {
         leaveVideo()
         video = next
         loadVideoDetails()
-        page?.l0(false)
+        page?.showRelated(false)
     }
 
-    private fun exitAfterPlay() {
+    private fun finish() {
         val page = page
-        if (!f12284a0 || page == null) return
-        page.f9697K0 = true
+        if (!exitAfterPlay || page == null) return
+        page.exiting = true
         @Suppress("DEPRECATION")
-        page.h()?.onBackPressed()
+        page.mainActivity?.onBackPressed()
     }
 
     companion object {

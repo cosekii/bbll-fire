@@ -10,7 +10,7 @@ import com.xx.blbl.network.NetResultCallback
 class DanmakuSegmentCallback(private val state: PlaybackCoordinator, video: VideoModel) :
     NetResultCallback<Dm.DmSegMobileReply> {
     private val cid = video.cid
-    private val firstSegment = state.f12277U == 1
+    private val firstSegment = state.danmakuSegment == 1
 
     override fun onFailure(error: Throwable?) {
         if (state.page?.isPlaybackActive != true || state.video?.cid != cid) return
@@ -18,24 +18,24 @@ class DanmakuSegmentCallback(private val state: PlaybackCoordinator, video: Vide
         state.network().getDm(
             cid,
             state.answer<List<DanmakuItem>>(requested::sameCid) { page, lines ->
-                lines?.let { page.e0(DanmakuBridge.convert(it), true) }
+                lines?.let { page.showDanmaku(DanmakuBridge.convert(it), true) }
             }
         )
-        state.f12315y0 = true
+        state.danmakuComplete = true
     }
 
     override fun onResponse(value: Dm.DmSegMobileReply?) {
         if (value == null || state.video?.cid != cid) return
         val page = state.page ?: return
-        val filtered = state.f12294h0 in 1..10
+        val filtered = state.danmakuWeight in 1..10
         val lines = value.elemsList
-            .filter { !filtered || it.weight >= state.f12294h0 }
+            .filter { !filtered || it.weight >= state.danmakuWeight }
             .map(::item)
-        page.e0(lines, firstSegment)
+        page.showDanmaku(lines, firstSegment)
     }
 
     private fun item(line: Dm.DanmakuElem): DanmakuItemData {
-        val colorful = state.f12295i0 && line.colorful == Dm.DmColorfulType.VipGradualColor
+        val colorful = state.colorfulDanmaku && line.colorful == Dm.DmColorfulType.VipGradualColor
         return DanmakuItemData(
             line.id,
             line.progress.toLong(),

@@ -40,7 +40,7 @@ class SeriesTest : PlaybackTest() {
     @Test
     fun readsTheEpisodeFromALink() {
         play(link("ep7"))
-        assertEquals(1, state.f12278V)
+        assertEquals(MediaKind.SERIES, state.kind)
         assertEquals(listOf<Any?>(null, 7L), asked("getVideoEpisodes").last().dropLast(1))
         play(link("ss8"))
         assertEquals(listOf<Any?>(8L, null), asked("getVideoEpisodes").last().dropLast(1))
@@ -51,9 +51,9 @@ class SeriesTest : PlaybackTest() {
         play(link("epX"))
         assertEquals(listOf<Any?>(null, null), asked("getVideoEpisodes").last().dropLast(1))
         play(json("""{"aid":1,"cid":2,"redirect_url":"no link"}"""))
-        assertEquals(0, state.f12278V)
+        assertEquals(MediaKind.VIDEO, state.kind)
         play(json("""{"aid":1,"cid":2,"redirect_url":"https://www.bilibili.com/video/BV1"}"""))
-        assertEquals(0, state.f12278V)
+        assertEquals(MediaKind.VIDEO, state.kind)
         assertEquals(2, asked("getVideoPv").size)
     }
 
@@ -64,20 +64,20 @@ class SeriesTest : PlaybackTest() {
         assertEquals(5L, playing.sid)
         assertEquals("series", playing.title)
         assertEquals("cover", playing.pic)
-        assertEquals(4, state.f12279W)
-        assertEquals(3, state.e?.size)
+        assertEquals(4, state.seriesType)
+        assertEquals(3, state.seriesEpisodes?.size)
         val request = asked("getVideoPlayPgcInfo").single().dropLast(1)
         assertEquals(listOf<Any?>(20L, "BV2", 2L, 200L, 80, 4048, 1), request)
     }
 
     @Test
     fun playsTheAskedNumberOrTheLastEpisode() {
-        state.f12290e0 = 1
+        state.startEpisode = 1
         play(json("""{"sid":5,"pic":"own"}"""))
         answer("getVideoEpisodes", series())
         assertEquals(200L, playing.cid)
         assertEquals("own", playing.pic)
-        state.f12290e0 = 0
+        state.startEpisode = 0
         play(json("""{"sid":5}"""))
         answer("getVideoEpisodes", series())
         assertEquals(300L, playing.cid)
@@ -91,11 +91,11 @@ class SeriesTest : PlaybackTest() {
     }
 
     private fun resume(video: String, more: String): Pair<Long, Long> {
-        state.f12289d0 = 0
+        state.startPosition = 0
         state.resume = true
         play(json(video))
         answer("getVideoEpisodes", series(more))
-        return playing.epid to state.f12289d0
+        return playing.epid to state.startPosition
     }
 
     @Test
@@ -182,7 +182,7 @@ class SeriesTest : PlaybackTest() {
         }
         state.video = null
         stream.onResponse(null)
-        `when`(page.q()).thenReturn(false)
+        `when`(page.isOpen).thenReturn(false)
         for (late in listOf(list, stream)) {
             late.onFailure(IOException())
             late.onResponse(null)
@@ -201,7 +201,7 @@ class SeriesTest : PlaybackTest() {
         startEpisode()
         val dash = """{"video":[{"base_url":"https://v","codecs":"avc"}]}"""
         answerStream("""{"code":0,"result":{"dash":$dash}}""")
-        assertEquals(1, shown("Y").size)
+        assertEquals(1, shown("playVideo").size)
     }
 
     @Test

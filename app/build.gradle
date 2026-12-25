@@ -204,4 +204,5 @@ tasks.register('unitTestCoverageVerification') { dependsOn limits }
 if (providers.gradleProperty('javaOnly').isPresent()) {
     android.sourceSets.main.kotlin.directories.clear()
     android.sourceSets.main.java.directories.add('src/replaced/java')
+    android.sourceSets.test.kotlin.directories.add('src/replaced/test')
 }
