@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.holder;
 
+import com.xx.blbl.platform.RequestMessages;
 import com.xx.blbl.model.series.FollowSeriesResult;
 import com.xx.blbl.network.NetResultCallback;
 import com.xx.blbl.network.response.Base2Response;
@@ -21,15 +22,13 @@ public final class SeriesFollowCallback implements NetResultCallback {
                 SeriesDetailHeaderViewHolder hVar = this.f15044b;
                 hVar.f15046G = false;
                 UiSupport.toast(
-                        hVar.f15050a.getContext(),
-                        String.valueOf(th != null ? th.getMessage() : null));
+                        hVar.f15050a.getContext(), RequestMessages.error(hVar.f15050a.getContext(), th));
                 break;
             default:
                 SeriesDetailHeaderViewHolder hVar2 = this.f15044b;
                 hVar2.f15046G = false;
                 UiSupport.toast(
-                        hVar2.f15050a.getContext(),
-                        String.valueOf(th != null ? th.getMessage() : null));
+                        hVar2.f15050a.getContext(), RequestMessages.error(hVar2.f15050a.getContext(), th));
                 break;
         }
     }

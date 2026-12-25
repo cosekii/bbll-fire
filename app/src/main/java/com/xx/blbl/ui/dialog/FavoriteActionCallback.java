@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.dialog;
 
+import com.xx.blbl.platform.RequestMessages;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.AppCompatTextView;
 
@@ -28,19 +29,19 @@ public final class FavoriteActionCallback implements NetResultCallback {
             case 1:
                 VideoActionsDialog fVar = this.f12035b;
                 VideoActionPresenter.toast(
-                        fVar.getContext(), String.valueOf(th != null ? th.getMessage() : null));
+                        fVar.getContext(), RequestMessages.error(fVar.getContext(), th));
                 fVar.getClass();
                 break;
             case 2:
                 VideoActionsDialog fVar2 = this.f12035b;
                 VideoActionPresenter.toast(
-                        fVar2.getContext(), String.valueOf(th != null ? th.getMessage() : null));
+                        fVar2.getContext(), RequestMessages.error(fVar2.getContext(), th));
                 fVar2.getClass();
                 break;
             default:
                 VideoActionsDialog fVar3 = this.f12035b;
                 VideoActionPresenter.toast(
-                        fVar3.getContext(), String.valueOf(th != null ? th.getMessage() : null));
+                        fVar3.getContext(), RequestMessages.error(fVar3.getContext(), th));
                 fVar3.getClass();
                 break;
         }
@@ -98,9 +99,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                 fVar.getClass();
                 if (baseResponse2 == null || baseResponse2.getCode() != 0) {
                     VideoActionPresenter.toast(
-                            fVar.getContext(),
-                            String.valueOf(
-                                    baseResponse2 != null ? baseResponse2.getMessage() : null));
+                            fVar.getContext(), RequestMessages.text(fVar.getContext(), baseResponse2 == null ? null : baseResponse2.getMessage()));
                     return;
                 }
                 if (fVar.f12043N) {
@@ -145,9 +144,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                 fVar.getClass();
                 if (baseResponse3 == null || baseResponse3.getCode() != 0) {
                     VideoActionPresenter.toast(
-                            fVar.getContext(),
-                            String.valueOf(
-                                    baseResponse3 != null ? baseResponse3.getMessage() : null));
+                            fVar.getContext(), RequestMessages.text(fVar.getContext(), baseResponse3 == null ? null : baseResponse3.getMessage()));
                     return;
                 }
                 fVar.f12044O = true;
@@ -187,9 +184,7 @@ public final class FavoriteActionCallback implements NetResultCallback {
                 fVar.getClass();
                 if (baseResponse4 == null || baseResponse4.getCode() != 0) {
                     VideoActionPresenter.toast(
-                            fVar.getContext(),
-                            String.valueOf(
-                                    baseResponse4 != null ? baseResponse4.getMessage() : null));
+                            fVar.getContext(), RequestMessages.text(fVar.getContext(), baseResponse4 == null ? null : baseResponse4.getMessage()));
                     return;
                 }
                 TripleActionResultModel tripleActionResultModel =

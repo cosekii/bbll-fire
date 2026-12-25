@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.home;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.widget.Toast;
 
 import com.xx.blbl.platform.Toasts;
@@ -95,11 +96,7 @@ public final class PopularVideosFragment extends PagedListFragment<VideoModel> {
                                     setLoading(false);
                                     if (getContext() != null)
                                         Toasts.makeText(
-                                                        requireContext(),
-                                                        String.valueOf(
-                                                                error == null
-                                                                        ? null
-                                                                        : error.getMessage()),
+                                                        requireContext(), RequestMessages.error(requireContext(), error),
                                                         Toast.LENGTH_SHORT)
                                                 .show();
                                 }));

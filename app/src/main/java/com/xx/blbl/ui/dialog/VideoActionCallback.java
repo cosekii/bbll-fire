@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.dialog;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.content.Context;
 
 import androidx.appcompat.widget.AppCompatImageView;
@@ -33,7 +34,7 @@ public final class VideoActionCallback implements NetResultCallback {
             case 2:
                 VideoActionsDialog fVar = this.f12033b;
                 VideoActionPresenter.toast(
-                        fVar.getContext(), String.valueOf(th != null ? th.getMessage() : null));
+                        fVar.getContext(), RequestMessages.error(fVar.getContext(), th));
                 fVar.getClass();
                 break;
             default:
@@ -45,8 +46,7 @@ public final class VideoActionCallback implements NetResultCallback {
                             "null cannot be cast to non-null type com.xx.blbl.ui.MainActivity");
                     if (!((MainActivity) context).isFinishing()) {
                         VideoActionPresenter.toast(
-                                fVar2.getContext(),
-                                String.valueOf(th != null ? th.getMessage() : null));
+                                fVar2.getContext(), RequestMessages.error(fVar2.getContext(), th));
                     }
                 }
                 fVar2.getClass();
@@ -154,9 +154,7 @@ public final class VideoActionCallback implements NetResultCallback {
                 VideoActionsDialog fVar3 = this.f12033b;
                 if (baseResponse3 == null || baseResponse3.getCode() != 0) {
                     VideoActionPresenter.toast(
-                            fVar3.getContext(),
-                            String.valueOf(
-                                    baseResponse3 != null ? baseResponse3.getMessage() : null));
+                            fVar3.getContext(), RequestMessages.text(fVar3.getContext(), baseResponse3 == null ? null : baseResponse3.getMessage()));
                     return;
                 }
                 if (fVar3.f12043N) {
@@ -209,9 +207,7 @@ public final class VideoActionCallback implements NetResultCallback {
                             return;
                         }
                         VideoActionPresenter.toast(
-                                fVar4.getContext(),
-                                String.valueOf(
-                                        baseResponse4 != null ? baseResponse4.getMessage() : null));
+                                fVar4.getContext(), RequestMessages.text(fVar4.getContext(), baseResponse4 == null ? null : baseResponse4.getMessage()));
                         return;
                     }
                     return;

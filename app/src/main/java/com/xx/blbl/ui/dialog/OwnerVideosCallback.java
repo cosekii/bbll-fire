@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.dialog;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.view.View;
 import android.widget.Toast;
 
@@ -24,8 +25,7 @@ public final class OwnerVideosCallback implements NetResultCallback {
     public void onFailure(Throwable t) {
         if (f12052a == 0) return;
         Toasts.makeText(
-                        f12053b.getContext(),
-                        t == null ? "" : String.valueOf(t.getMessage()),
+                        f12053b.getContext(), RequestMessages.error(f12053b.getContext(), t),
                         Toast.LENGTH_SHORT)
                 .show();
         finish();

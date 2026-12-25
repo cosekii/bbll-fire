@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.user;
 
+import com.xx.blbl.platform.RequestMessages;
 import com.xx.blbl.network.NetResultCallback;
 import com.xx.blbl.network.response.BaseResponse;
 import com.xx.blbl.network.response.GetFollowUserWrapper;
@@ -24,8 +25,9 @@ public final class RelationshipListCallback
                     if (!f9709b.isAttachedToHost()) return;
                     f9709b.loadingPage = false;
                     f9709b.pageNumber = Math.max(1, f9710c - 1);
+                    f9709b.showLoadFailed();
                     if (f9710c == 1)
-                        f9709b.showError(failure == null ? null : failure.getMessage());
+                        f9709b.showError(RequestMessages.error(f9709b.requireContext(), failure));
                     f9709b.setLoading(false);
                 });
     }
@@ -41,7 +43,7 @@ public final class RelationshipListCallback
                         // Bilibili shows other people's lists only in part, or not at all.
                         f9709b.setHasMore(false);
                         if (f9710c == 1)
-                            f9709b.showError(response == null ? null : response.getMessage());
+                            f9709b.showError(RequestMessages.text(f9709b.requireContext(), response == null ? null : response.getMessage()));
                         return;
                     }
                     f9709b.showContent();

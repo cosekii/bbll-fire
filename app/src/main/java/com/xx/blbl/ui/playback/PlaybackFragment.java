@@ -190,7 +190,7 @@ public final class PlaybackFragment extends Fragment
             addressRenewedAt = now;
             this.coordinator.f12289d0 = this.player.getCurrentPosition();
             this.coordinator.loadCurrentMedia();
-        } else j0(error.getMessage());
+        } else j0(getString(R.string.playback_failed, error.getErrorCodeName()));
     }
 
     private final Runnable restart = () -> {

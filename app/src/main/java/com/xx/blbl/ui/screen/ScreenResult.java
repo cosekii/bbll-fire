@@ -42,6 +42,8 @@ public final class ScreenResult {
 
             private void fail(Throwable error) {
                 failure.accept(error);
+                if (page instanceof PagedListFragment)
+                    ((PagedListFragment<?>) page).showLoadFailed();
                 // The page keeps what it already shows, or says why it is empty.
                 if (page.showsStatus())
                     page.showError(RequestMessages.error(page.requireContext(), error));

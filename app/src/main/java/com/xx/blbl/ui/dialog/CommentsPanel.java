@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.dialog;
 
+import com.xx.blbl.platform.RequestMessages;
 import com.xx.blbl.platform.Look;
 import android.content.Context;
 import android.graphics.Color;
@@ -163,8 +164,7 @@ public final class CommentsPanel extends AppCompatDialog {
         loading = false;
         if (data == null) {
             // Scrolling on tries again.
-            header.setText("评论加载失败" + (failure == null || failure.getMessage() == null
-                    ? "" : "：" + failure.getMessage()));
+            header.setText("评论加载失败：" + RequestMessages.error(getContext(), failure));
             return;
         }
         List<Comment> more = data.comments();
@@ -231,7 +231,7 @@ public final class CommentsPanel extends AppCompatDialog {
                     private void done(Throwable error) {
                         list.post(() -> {
                             if (error != null) {
-                                Toasts.makeText(getContext(), "点赞失败：" + error.getMessage(),
+                                Toasts.makeText(getContext(), "点赞失败：" + RequestMessages.error(getContext(), error),
                                         Toast.LENGTH_SHORT).show();
                                 return;
                             }

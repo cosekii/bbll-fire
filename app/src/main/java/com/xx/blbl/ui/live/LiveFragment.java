@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.live;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.view.View;
 
 import androidx.viewpager.widget.ViewPager;
@@ -66,10 +67,7 @@ public final class LiveFragment extends TabScreenFragment {
                                         () -> {
                                             if (isAttachedToHost()) {
                                                 setLoading(false);
-                                                showError(
-                                                        failure == null
-                                                                ? null
-                                                                : failure.getMessage());
+                                                showError(RequestMessages.error(requireContext(), failure));
                                             }
                                         });
                             }

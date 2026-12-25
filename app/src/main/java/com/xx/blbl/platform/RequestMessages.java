@@ -6,6 +6,8 @@ import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.network.ApiFailure;
 
+import java.io.IOException;
+
 public final class RequestMessages {
     private RequestMessages() {}
 
@@ -19,15 +21,22 @@ public final class RequestMessages {
                                 : R.string.request_limited_signed_out,
                         code);
             if (code != Integer.MIN_VALUE) {
-                String message = failure.getMessage();
-                return (message == null || message.trim().isEmpty()
-                                ? context.getString(R.string.net_error)
-                                : message)
-                        + "（"
-                        + code
-                        + "）";
+                return text(context, failure.getMessage()) + "（" + code + "）";
             }
+        } else if (failure instanceof IOException) {
+            return context.getString(R.string.no_connection);
+        } else if (failure != null
+                && ("No cookies".equals(failure.getMessage())
+                        || "Missing bilibili csrf".equals(failure.getMessage()))) {
+            return context.getString(R.string.need_sign_in);
         }
         return context.getString(R.string.net_error);
+    }
+
+    /** What Bilibili said, or a general sentence when it said nothing. */
+    public static String text(Context context, String message) {
+        return message == null || message.trim().isEmpty()
+                ? context.getString(R.string.net_error)
+                : message;
     }
 }

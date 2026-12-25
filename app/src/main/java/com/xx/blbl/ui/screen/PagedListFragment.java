@@ -115,7 +115,7 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
                                     || PagedListFragment.this.visibleItemCount
                                             > lastVisible + PagedListFragment.this.prefetchDistance
                                     || !PagedListFragment.this.hasMorePages) return;
-                            loadPage(++PagedListFragment.this.pageNumber);
+                            loadNextPage();
                         }
                     });
         }
@@ -199,7 +199,32 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
     }
 
     public LinearLayoutManager createLayoutManager() {
-        return new WrapContentGirdLayoutManager(requireContext(), spanCount());
+        return new WrapContentGirdLayoutManager(requireContext(), spanCount()) {
+            @Override
+            public View onFocusSearchFailed(
+                    View focused,
+                    int direction,
+                    RecyclerView.Recycler recycler,
+                    RecyclerView.State state) {
+                if (direction == View.FOCUS_DOWN) retryFailedPage();
+                return super.onFocusSearchFailed(focused, direction, recycler, state);
+            }
+        };
+    }
+
+    private void loadNextPage() {
+        if (listAdapter != null) listAdapter.setLoadFailed(false);
+        loadPage(++pageNumber);
+    }
+
+    /** DOWN on the last row: nothing scrolls there, so nothing else would load the page again. */
+    protected final void retryFailedPage() {
+        if (hasMorePages && !loadingPage && listAdapter != null && listAdapter.loadFailed())
+            loadNextPage();
+    }
+
+    public final void showLoadFailed() {
+        if (listAdapter != null) listAdapter.setLoadFailed(true);
     }
 
     public final void refresh() {
@@ -209,6 +234,7 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
         }
         refreshPending = false;
         this.pageNumber = 1;
+        if (listAdapter != null) listAdapter.setLoadFailed(false);
         loadPage(1);
     }
 

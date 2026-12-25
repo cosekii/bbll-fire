@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.catalog;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -122,7 +123,7 @@ public final class VideoDetailFragment extends BaseScreenFragment {
                                 },
                                 error -> {
                                     setLoading(false);
-                                    showError(error == null ? null : error.getMessage());
+                                    showError(RequestMessages.error(requireContext(), error));
                                 }));
     }
 

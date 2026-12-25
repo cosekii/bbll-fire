@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.catalog;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.content.Context;
 import android.view.View;
 
@@ -91,8 +92,8 @@ public final class SeriesBrowserCallback implements NetResultCallback, ItemClick
         if (!cVar.isCurrentResult(generation)) return;
         cVar.f9507Y0 = false;
         if (page == 1) {
-            String strValueOf = String.valueOf(th != null ? th.getMessage() : null);
             if (cVar.isAttachedToHost()) {
+                String strValueOf = RequestMessages.error(cVar.requireContext(), th);
                 View view = cVar.f9498N0;
                 if (view == null) {
                     kotlin.jvm.internal.Intrinsics.throwUninitializedPropertyAccessException(

@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.user;
 
+import com.xx.blbl.platform.RequestMessages;
 import com.xx.blbl.platform.Look;
 import android.os.Bundle;
 import android.graphics.Rect;
@@ -140,11 +141,7 @@ public final class UserSpaceFragment extends BaseScreenFragment {
                                     else if (f9518I0.f11500a.isEmpty()) showNetworkError();
                                     if (getContext() != null)
                                         Toasts.makeText(
-                                                        requireContext(),
-                                                        String.valueOf(
-                                                                error == null
-                                                                        ? null
-                                                                        : error.getMessage()),
+                                                        requireContext(), RequestMessages.error(requireContext(), error),
                                                         0)
                                                 .show();
                                 }));

@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.dialog;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.content.Context;
 import android.util.TypedValue;
 import android.widget.Toast;
@@ -63,9 +64,7 @@ public final class VideoActionPresenter {
                         AppController.state().userId,
                         new NetResultCallback<BaseResponse<FavoriteFoldersWrapper>>() {
                             public void onFailure(Throwable error) {
-                                toast(
-                                        context,
-                                        error == null ? "" : String.valueOf(error.getMessage()));
+                                toast(context, RequestMessages.error(context, error));
                             }
 
                             public void onResponse(BaseResponse<FavoriteFoldersWrapper> result) {

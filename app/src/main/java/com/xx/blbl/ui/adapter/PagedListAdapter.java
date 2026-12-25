@@ -3,6 +3,7 @@ package com.xx.blbl.ui.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -19,6 +20,7 @@ public abstract class PagedListAdapter extends RecyclerView.Adapter<RecyclerView
     private boolean hasLoadMoreRow = true;
     public View lastFocusedItem;
     private RecyclerView list;
+    private boolean loadFailed;
 
     public void appendItems(List list) {
         if (list == null) throw new NullPointerException("list");
@@ -81,6 +83,32 @@ public abstract class PagedListAdapter extends RecyclerView.Adapter<RecyclerView
         int position = this.items.size();
         if (hasMore) notifyItemInserted(position);
         else notifyItemRemoved(position);
+    }
+
+    public final boolean loadFailed() {
+        return loadFailed;
+    }
+
+    /** The last row either loads or says that it could not. */
+    public final void setLoadFailed(boolean failed) {
+        if (loadFailed == failed) return;
+        loadFailed = failed;
+        RecyclerView.ViewHolder row =
+                list == null ? null : list.findViewHolderForAdapterPosition(this.items.size());
+        if (row instanceof LoadingViewHolder) showLoadState(row);
+    }
+
+    private void showLoadState(RecyclerView.ViewHolder row) {
+        row.itemView
+                .findViewById(R.id.progressBar)
+                .setVisibility(loadFailed ? View.GONE : View.VISIBLE);
+        ((TextView) row.itemView.findViewById(R.id.text_load_more))
+                .setText(loadFailed ? R.string.load_more_failed : R.string.loading);
+    }
+
+    @Override
+    public void onViewAttachedToWindow(RecyclerView.ViewHolder holder) {
+        if (holder instanceof LoadingViewHolder) showLoadState(holder);
     }
 
     @Override

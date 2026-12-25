@@ -1,5 +1,6 @@
 package com.xx.blbl.ui;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -471,11 +472,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
                                 finishAccountRefresh(false);
                                 if (canUpdateAccount())
                                     Toasts.makeText(
-                                                    MainActivity.this,
-                                                    String.valueOf(
-                                                            error == null
-                                                                    ? null
-                                                                    : error.getMessage()),
+                                                    MainActivity.this, RequestMessages.error(MainActivity.this, error),
                                                     Toast.LENGTH_SHORT)
                                             .show();
                             }

@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.holder;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.content.Context;
 
 import androidx.appcompat.widget.AppCompatImageView;
@@ -29,15 +30,13 @@ public final class VideoCollectionCallback implements NetResultCallback {
             case 1:
                 VideoHeaderViewHolder jVar = this.f579b;
                 VideoActionPresenter.toast(
-                        jVar.f587H.getContext(),
-                        String.valueOf(th != null ? th.getMessage() : null));
+                        jVar.f587H.getContext(), RequestMessages.error(jVar.f587H.getContext(), th));
                 jVar.getClass();
                 break;
             default:
                 VideoHeaderViewHolder jVar2 = this.f579b;
                 VideoActionPresenter.toast(
-                        jVar2.f586G.getContext(),
-                        String.valueOf(th != null ? th.getMessage() : null));
+                        jVar2.f586G.getContext(), RequestMessages.error(jVar2.f586G.getContext(), th));
                 jVar2.getClass();
                 break;
         }
@@ -73,9 +72,7 @@ public final class VideoCollectionCallback implements NetResultCallback {
                 AppCompatImageView appCompatImageView3 = jVar.f587H;
                 if (baseResponse2 == null || baseResponse2.getCode() != 0) {
                     VideoActionPresenter.toast(
-                            appCompatImageView3.getContext(),
-                            String.valueOf(
-                                    baseResponse2 != null ? baseResponse2.getMessage() : null));
+                            appCompatImageView3.getContext(), RequestMessages.text(appCompatImageView3.getContext(), baseResponse2 == null ? null : baseResponse2.getMessage()));
                 } else if (!jVar.M) {
                     jVar.M = true;
                     com.xx.blbl.platform.UiSupport.tint(appCompatImageView3, true);
@@ -99,9 +96,7 @@ public final class VideoCollectionCallback implements NetResultCallback {
                     com.xx.blbl.platform.UiSupport.tint(appCompatImageView5, true);
                 } else {
                     VideoActionPresenter.toast(
-                            appCompatImageView4.getContext(),
-                            String.valueOf(
-                                    baseResponse3 != null ? baseResponse3.getMessage() : null));
+                            appCompatImageView4.getContext(), RequestMessages.text(appCompatImageView4.getContext(), baseResponse3 == null ? null : baseResponse3.getMessage()));
                 }
                 break;
         }

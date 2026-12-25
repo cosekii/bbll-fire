@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.auth;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.text.TextUtils;
@@ -104,7 +105,7 @@ public final class QrLoginFragment extends BaseScreenFragment {
                                         () -> {
                                             if (generation != requestGeneration
                                                     || !isAttachedToHost()) return;
-                                            result(failure == null ? null : failure.getMessage());
+                                            result(RequestMessages.error(requireContext(), failure));
                                             if (qrProgress != null)
                                                 qrProgress.setVisibility(View.GONE);
                                         });
@@ -121,10 +122,7 @@ public final class QrLoginFragment extends BaseScreenFragment {
                                             if (data == null) {
                                                 if (qrProgress != null)
                                                     qrProgress.setVisibility(View.GONE);
-                                                result(
-                                                        response == null
-                                                                ? null
-                                                                : response.getMessage());
+                                                result(RequestMessages.text(requireContext(), response == null ? null : response.getMessage()));
                                                 return;
                                             }
                                             J0 = data.getQrcode_key();
@@ -187,7 +185,7 @@ public final class QrLoginFragment extends BaseScreenFragment {
                                         () -> {
                                             if (generation != requestGeneration
                                                     || !isAttachedToHost()) return;
-                                            result(failure == null ? null : failure.getMessage());
+                                            result(RequestMessages.error(requireContext(), failure));
                                             schedulePoll();
                                         });
                             }

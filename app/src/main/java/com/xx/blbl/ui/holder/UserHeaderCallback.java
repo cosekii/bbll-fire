@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.holder;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.text.TextUtils;
 import android.widget.Toast;
 
@@ -27,7 +28,7 @@ public final class UserHeaderCallback<T> implements NetResultCallback<T> {
 
     @Override
     public void onFailure(Throwable error) {
-        if (f350a != 0) toast(String.valueOf(error == null ? null : error.getMessage()));
+        if (f350a != 0) toast(RequestMessages.error(f351b.f354a.getContext(), error));
     }
 
     @Override
@@ -46,7 +47,7 @@ public final class UserHeaderCallback<T> implements NetResultCallback<T> {
             if (response != null && response.getCode() == 0) {
                 f351b.f359v = f351b.f359v == 1 ? 0 : 1;
                 UserHeaderViewHolder.showRelationship(f351b, f351b.f359v == 1 ? 2 : 0);
-            } else toast(String.valueOf(response == null ? null : response.getMessage()));
+            } else toast(RequestMessages.text(f351b.f354a.getContext(), response == null ? null : response.getMessage()));
         }
     }
 }

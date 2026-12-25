@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.dialog;
 
+import com.xx.blbl.platform.RequestMessages;
 import android.content.Context;
 import android.view.*;
 import android.widget.*;
@@ -104,8 +105,7 @@ public final class OwnerDialog extends AppCompatDialog {
                         new NetResultCallback<BaseBaseResponse>() {
                             public void onFailure(Throwable t) {
                                 Toasts.makeText(
-                                                getContext(),
-                                                t == null ? "" : String.valueOf(t.getMessage()),
+                                                getContext(), RequestMessages.error(getContext(), t),
                                                 Toast.LENGTH_SHORT)
                                         .show();
                             }
@@ -114,7 +114,7 @@ public final class OwnerDialog extends AppCompatDialog {
                                 if (r != null && r.getCode() == 0)
                                     i(OwnerDialog.this, f12062P == 1 ? 0 : 2);
                                 else if (r != null)
-                                    Toasts.makeText(getContext(), r.getMessage(), Toast.LENGTH_SHORT)
+                                    Toasts.makeText(getContext(), RequestMessages.text(getContext(), r.getMessage()), Toast.LENGTH_SHORT)
                                             .show();
                             }
                         });

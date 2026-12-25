@@ -3,6 +3,8 @@ package com.xx.blbl.ui.home;
 import android.os.Bundle;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import android.view.View;
 
 import com.xx.blbl.AppController;
 import com.xx.blbl.model.lane.LaneInfoModel;
@@ -44,7 +46,17 @@ public final class SeriesLanesFragment extends PagedListFragment<LaneInfoModel> 
 
     @Override
     public LinearLayoutManager createLayoutManager() {
-        return new LinearLayoutManager(requireContext());
+        return new LinearLayoutManager(requireContext()) {
+            @Override
+            public View onFocusSearchFailed(
+                    View focused,
+                    int direction,
+                    RecyclerView.Recycler recycler,
+                    RecyclerView.State state) {
+                if (direction == View.FOCUS_DOWN) retryFailedPage();
+                return super.onFocusSearchFailed(focused, direction, recycler, state);
+            }
+        };
     }
 
     @Override

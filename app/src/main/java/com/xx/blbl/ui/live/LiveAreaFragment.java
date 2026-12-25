@@ -87,7 +87,8 @@ public final class LiveAreaFragment extends PagedListFragment<LiveRoomItem> {
                                         requireContext(), error);
                                 if (page == 1) showError(message);
                                 else {
-                                    setHasMore(false);
+                                    LiveAreaFragment.this.pageNumber = page - 1;
+                                    showLoadFailed();
                                     Toasts.makeText(requireContext(), message,
                                             android.widget.Toast.LENGTH_SHORT).show();
                                 }

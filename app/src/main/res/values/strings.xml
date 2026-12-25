@@ -339,7 +339,7 @@
     <string name="my_space">我的空间</string>
     <string name="need_sign_in">该功能需要登录后才可以使用</string>
     <string name="negative_sequence">倒序</string>
-    <string name="net_error">服务器开小差了，要重试吗？</string>
+    <string name="net_error">服务器开小差了，请稍后重试</string>
     <string name="new_series_update">新番更新表</string>
     <string name="next">接下来：</string>
     <string name="next_ep">下一集</string>
@@ -440,6 +440,9 @@
     <string name="playback_open_bilibili">在哔哩哔哩打开</string>
     <string name="playback_back_to_list">返回列表</string>
     <string name="playback_stuck">画面没有前进，可能是电视的音频输出卡住了。请重启电视后再试</string>
+    <string name="load_more_failed">没有加载出来，按下键重试</string>
+    <string name="no_connection">网络连接失败，请检查网络后重试</string>
+    <string name="playback_failed">播放失败（%1$s）</string>
     <string name="playback_reconnecting">网络断开，正在重连…</string>
     <string name="live_off_air">主播没在直播</string>
     <string name="live_reconnecting">直播中断，正在重连…</string>
