@@ -130,7 +130,7 @@ python3 tools/check.py compare          # 依次运行两版
 | 提交前 | Java 冻结、禁用写法、文件长度、格式 | `python3 tools/check.py quick`，由 `pre-commit` 运行 |
 | 推送前 | 以上各项，加上全部单元测试、覆盖率、Android lint 和 Release 构建 | `python3 tools/check.py`，由 `pre-push` 运行 |
 | 替换一组文件后 | 同一套测试在 Java 版上再跑一遍 | `python3 tools/check.py compare` |
-| 发布前 | 模拟器批量测试，并与上一个版本对比性能和内存 | 批量测试脚本 |
+| 发布前 | 模拟器批量测试，并与上一个版本对比性能和内存 | 维护者本机的脚本 |
 | 发布后 | 在电视上检查播放、投屏、登录后的页面 | 人工和脚本 |
 
 新检出的仓库要启用一次 Git 钩子：
@@ -140,6 +140,8 @@ git config core.hooksPath tools/hooks
 ```
 
 任何一项失败都不发布。
+
+模拟器批量测试的脚本依赖维护者本机的环境，没有放进仓库。其中的投屏检查可以用 [`tools/check_cast.py`](DEVELOPMENT.md#测试) 单独运行。
 
 ## 工具
 
@@ -192,7 +194,7 @@ git config core.hooksPath tools/hooks
 |---|---|
 | Java 版的隐含行为没有被发现 | 先在 Java 版上写测试，再加上模拟器批量测试 |
 | Gson 把 `null` 写进非空字段 | 模型字段可空或有默认值，用缺字段的 JSON 测试 |
-| 代码混淆删掉反射用到的 Kotlin 类 | 批量测试只用 Release 包 |
+| Release 构建删除未用代码时，误删反射用到的 Kotlin 类 | 批量测试只用 Release 包 |
 | 模拟器没有登录，也没有 HDR 和杜比 | 发布后在电视上检查，结果写进发布说明 |
 | 迁移期间出现线上问题 | 相关文件优先迁移，在 Kotlin 里修复 |
 

@@ -25,7 +25,7 @@
 python3 tools/run_gradle.py :app:assembleRelease
 ```
 
-安装包在 `app/build/outputs/apk/release/`。Release 包启用了代码混淆，功能和性能都以它为准。
+安装包在 `app/build/outputs/apk/release/`。Release 包会删除没用到的代码，功能和性能都以它为准。
 
 签名按以下顺序选择：
 
@@ -69,5 +69,5 @@ adb logcat -s System.out BBLLPlayback BBLL AndroidRuntime
 ## 发布
 
 1. 修改 `app/build.gradle` 里的版本号。
-2. 运行 `python3 tools/check.py`，再用 Release 包完成[迁移计划](KOTLIN-MIGRATION.md#每次更新前的检查)要求的批量测试。
+2. 运行 `python3 tools/check.py`，再用 Release 包完成[迁移计划](KOTLIN-MIGRATION.md#每次更新前的检查)里“发布前”一行的检查。
 3. 推送代码和标签，把安装包上传到 GitHub Releases。

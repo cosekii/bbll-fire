@@ -171,25 +171,19 @@ adb install -r huomu-bbll-fire-0.3.8.apk
 
 ## 自行构建
 
-环境要求：**JDK 21、Python 3、Android SDK Platform 36 和 Build Tools 36.0.0**。设置 `JAVA_HOME` 与 `ANDROID_HOME` 后，在项目根目录执行：
+安装 JDK 21、Python 3、Android SDK Platform 36 和 Build Tools 36.0.0，设置 `JAVA_HOME` 和 `ANDROID_HOME`，然后在项目根目录运行：
 
 ```sh
 python3 tools/run_gradle.py :app:assembleDebug
 ```
 
-输出：`app/build/outputs/apk/debug/app-debug.apk`。
+安装包是 `app/build/outputs/apk/debug/app-debug.apk`，使用本机的调试签名。首次构建需要联网下载依赖。
 
-脚本使用本机可用的 Gradle 9.5.0，或项目附带的 Gradle Wrapper。首次构建需要联网下载依赖，来源包括 Google Maven、Maven Central 和受限定的 JitPack 仓库。
+更多说明：
 
-需要非调试构建时：
-
-```sh
-python3 tools/run_gradle.py :app:assembleBenchmark
-```
-
-输出：`app/build/outputs/apk/benchmark/app-benchmark.apk`。该构建关闭调试，使用本机调试签名；若存在此前的本地验证密钥则沿用。它不等同于正式发布签名。
-
-默认包名为 `io.github.cosekii.bbllfire`。仓库不包含签名私钥，首次构建会使用本机自动生成的调试密钥；已有本地验证密钥时可继续沿用，密钥不会被提交。正式分发需要自行配置并妥善保管发布密钥。构建、测试和日志见[开发文档](docs/DEVELOPMENT.md)，功能对应的源码见[代码地图](docs/CODE-MAP.md)。
+- [开发文档](docs/DEVELOPMENT.md)：Release 构建、签名、测试、日志和发布。
+- [代码地图](docs/CODE-MAP.md)：每个功能对应的源码和测试。
+- [Kotlin 迁移计划](docs/KOTLIN-MIGRATION.md)：代码规范和迁移进度。
 
 ## 反馈问题
 
@@ -200,7 +194,7 @@ python3 tools/run_gradle.py :app:assembleBenchmark
 - 错误提示或错误码；播放问题可附公开视频链接。
 - 必要的截图或日志，并隐去账号凭据、Cookie、Token 和登录二维码。
 
-代码改进也欢迎通过 Pull Request 提交；修改前可先查看[项目来源与许可](#项目来源与许可)及开发文档。
+代码改进欢迎通过 Pull Request 提交。Java 代码已冻结，新代码用 Kotlin 编写，提交前运行[开发文档](docs/DEVELOPMENT.md#测试)里的检查。修改前请先阅读[项目来源与许可](#项目来源与许可)。
 
 ## 致谢
 
