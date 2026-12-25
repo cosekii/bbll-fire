@@ -1,6 +1,7 @@
 package com.xx.blbl.ui.view;
 
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -29,7 +30,7 @@ public final class AmbientBackground implements ViewTreeObserver.OnGlobalFocusCh
         target.setBackground(null);
         target.setScaleType(ImageView.ScaleType.FIT_XY);
         shown = Look.background < LEVELS.length
-                ? androidx.core.content.ContextCompat.getDrawable(target.getContext(), R.drawable.tv_ambient)
+                ? new BitmapDrawable(target.getResources(), untilFirstCover())
                 : new ColorDrawable(0);
         target.setImageDrawable(shown);
     }
@@ -86,8 +87,22 @@ public final class AmbientBackground implements ViewTreeObserver.OnGlobalFocusCh
             TransitionDrawable fade = new TransitionDrawable(new Drawable[] {shown, next});
             target.setImageDrawable(fade);
             fade.startTransition(FADE_MS);
+            // A finished transition still draws the old picture under the new one in every frame.
+            target.postDelayed(() -> {
+                if (shown == next) target.setImageDrawable(next);
+            }, FADE_MS);
         }
         shown = next;
+    }
+
+    /** A picture of the gradient: computing it for the whole screen takes the TV's GPU 10 ms a frame. */
+    private Bitmap untilFirstCover() {
+        Drawable gradient = androidx.core.content.ContextCompat.getDrawable(
+                target.getContext(), R.drawable.tv_ambient);
+        Bitmap picture = Bitmap.createBitmap(WIDTH * SCALE, HEIGHT * SCALE, Bitmap.Config.ARGB_8888);
+        gradient.setBounds(0, 0, picture.getWidth(), picture.getHeight());
+        gradient.draw(new Canvas(picture));
+        return picture;
     }
 
     /** Six times larger and darkened; a dark blur in 8 bits shows bands unless the rounding is random. */
