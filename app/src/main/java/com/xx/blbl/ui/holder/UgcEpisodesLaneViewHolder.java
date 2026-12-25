@@ -7,7 +7,6 @@ import android.widget.Toast;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.recyclerview.widget.*;
 
-import com.xx.blbl.platform.Look;
 import com.xx.blbl.platform.Toasts;
 import com.xx.blbl.R;
 import com.xx.blbl.model.series.UgcEpisodeModel;
@@ -34,8 +33,6 @@ public final class UgcEpisodesLaneViewHolder extends RecyclerView.ViewHolder {
         f610c = new OwnerVideosAdapter();
         f610c.f11906c = false;
         RecyclerView list = view.findViewById(R.id.recyclerView);
-        // These cards have a wider margin than episode cards; line them up with the title.
-        list.setPaddingRelative(Look.px(60), 0, Look.px(60), 0);
         list.setLayoutManager(
                 new LinearLayoutManager(view.getContext(), RecyclerView.HORIZONTAL, false));
         list.setAdapter(f610c);

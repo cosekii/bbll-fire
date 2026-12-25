@@ -7,7 +7,6 @@ import androidx.recyclerview.widget.*;
 
 import com.xx.blbl.R;
 import com.xx.blbl.model.video.VideoModel;
-import com.xx.blbl.platform.Look;
 import com.xx.blbl.ui.adapter.RelatedVideosAdapter;
 import com.xx.blbl.ui.navigation.ScreenNavigator;
 
@@ -19,8 +18,6 @@ public final class RelatedVideoLaneViewHolder extends RecyclerView.ViewHolder {
         super(view);
         f606a = new RelatedVideosAdapter();
         RecyclerView list = view.findViewById(R.id.recyclerView);
-        // These cards have a wider margin than episode cards; line them up with the title.
-        list.setPaddingRelative(Look.px(60), 0, Look.px(60), 0);
         list.setLayoutManager(
                 new LinearLayoutManager(view.getContext(), RecyclerView.HORIZONTAL, false));
         list.setAdapter(f606a);
