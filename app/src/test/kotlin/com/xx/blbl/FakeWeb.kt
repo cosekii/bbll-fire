@@ -1,0 +1,50 @@
+package com.xx.blbl
+
+import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLConnection
+import java.net.URLStreamHandler
+
+/** Answers every https address of a test. Java accepts such a factory once per process. */
+object FakeWeb {
+    class Page(val body: ByteArray = ByteArray(0), val headers: Map<String, String> = emptyMap())
+
+    class Request(url: URL, private val page: Page) : HttpURLConnection(url) {
+        var closed = false
+
+        override fun connect() = Unit
+
+        override fun usingProxy() = false
+
+        override fun disconnect() {
+            closed = true
+        }
+
+        override fun getInputStream() = ByteArrayInputStream(page.body)
+
+        override fun getHeaderField(name: String) = page.headers[name]
+
+        override fun getContentEncoding() = page.headers["Content-Encoding"]
+    }
+
+    private var pages = emptyMap<String, Page>()
+    val requests = mutableListOf<Request>()
+
+    private val handler = object : URLStreamHandler() {
+        override fun openConnection(url: URL): URLConnection {
+            val page = pages[url.toString()] ?: throw IOException("unreachable")
+            return Request(url, page).also { requests += it }
+        }
+    }
+
+    init {
+        URL.setURLStreamHandlerFactory { handler.takeIf { _ -> it == "https" } }
+    }
+
+    fun serve(vararg answers: Pair<String, Page>) {
+        pages = mapOf(*answers)
+        requests.clear()
+    }
+}

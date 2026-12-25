@@ -48,7 +48,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
             MediaKind.LIVE -> loadLive(video)
         }
         if (video.aid == 0L && !video.bvid.isNullOrEmpty()) {
-            video.aid = VideoIdConverter.toAid(video.bvid)
+            video.aid = VideoIdConverter.toAid(video.bvid) ?: 0
         } else if (video.aid != 0L && video.bvid.isNullOrEmpty()) {
             video.bvid = VideoIdConverter.toBvid(video.aid)
         }
