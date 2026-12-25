@@ -91,18 +91,24 @@ public final class CommentsPanel extends AppCompatDialog {
         header.setOnClickListener(view -> {
             if (root != null) closeReplies();
             else {
-                order = order == BY_LIKES ? BY_TIME : BY_LIKES;
+                // The first page failed: the same order again.
+                if (page > 0) order = order == BY_LIKES ? BY_TIME : BY_LIKES;
                 restart();
             }
         });
         panel.addView(header, new LinearLayout.LayoutParams(-1, -2));
         list = new RecyclerView(getContext());
         com.xx.blbl.platform.RecyclerFocus.catchUpIn(this);
-        list.setLayoutManager(new LinearLayoutManager(getContext()));
+        com.xx.blbl.ui.view.WrapContentGirdLayoutManager layout =
+                new com.xx.blbl.ui.view.WrapContentGirdLayoutManager(getContext(), 1);
+        layout.downAtEnd = this::load;
+        list.setLayoutManager(layout);
         list.setAdapter(rows);
         list.setItemAnimator(null);
         list.setPadding(0, 0, 0, Look.px(18));
         list.setClipToPadding(false);
+        // An empty list would take the focus and turn grey.
+        list.setFocusable(false);
         LongPress.onRows(list, this::like);
         panel.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(panel);
@@ -163,8 +169,10 @@ public final class CommentsPanel extends AppCompatDialog {
         if (ticket != request || !isShowing()) return;
         loading = false;
         if (data == null) {
-            // Scrolling on tries again.
-            header.setText("评论加载失败：" + RequestMessages.error(getContext(), failure));
+            String message = "评论加载失败：" + RequestMessages.error(getContext(), failure);
+            if (page == 0) header.setText(message + (root == null ? "\n按确定键重新加载" : ""));
+            // DOWN on the last comment tries again.
+            else Toasts.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
             return;
         }
         List<Comment> more = data.comments();
@@ -172,7 +180,10 @@ public final class CommentsPanel extends AppCompatDialog {
         page++;
         if (page == 1) {
             title(data.page);
-            if (end && root == null) header.setText("还没有评论，或 UP 主关闭了评论区");
+            // Bilibili sends signed-out viewers nothing in this order.
+            if (end && root == null) header.setText(order == BY_TIME && !AppController.state().signedIn
+                    ? "登录后才能看最新评论，按确定键看最热"
+                    : "还没有评论，或 UP 主关闭了评论区");
         }
         int start = shown.size();
         shown.addAll(more);

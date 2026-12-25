@@ -160,8 +160,9 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
                     PlaybackFragment uVar3 = (PlaybackFragment) eVar.fragmentReference.get();
                     if (uVar3 != null) {
                         uVar3.j0(
-                                String.valueOf(
-                                        baseResponse != null ? baseResponse.getMessage() : null));
+                                com.xx.blbl.platform.RequestMessages.error(
+                                        eVar.context,
+                                        com.xx.blbl.network.ApiFailure.fromResponse(baseResponse)));
                     }
                 }
                 break;
@@ -215,10 +216,9 @@ public final class PlayerMetadataCallback implements NetResultCallback, WebSocke
                         if (!((MainActivity) context3).isFinishing()) {
                             VideoActionPresenter.toast(
                                     eVar4.context,
-                                    String.valueOf(
-                                            baseResponse4 != null
-                                                    ? baseResponse4.getMessage()
-                                                    : null));
+                                    com.xx.blbl.platform.RequestMessages.error(
+                                            eVar4.context,
+                                            com.xx.blbl.network.ApiFailure.fromResponse(baseResponse4)));
                         }
                     }
                 }

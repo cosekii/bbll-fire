@@ -206,7 +206,9 @@ public final class DynamicFragment extends TabScreenFragment {
         f9617H0 = view.findViewById(R.id.recyclerViewRight);
         f9618I0 = new DynamicFeedAdapter(0);
         J0 = new DynamicVideoFeedAdapter();
-        f9620L0 = new LinearLayoutManager(requireContext());
+        WrapContentGirdLayoutManager authors = new WrapContentGirdLayoutManager(requireContext(), 1);
+        authors.downAtEnd = this::loadAuthorsNearEnd;
+        f9620L0 = authors;
         f9619K0 = new WrapContentGirdLayoutManager(requireContext(), 3);
         f9616G0.setAdapter(f9618I0);
         f9616G0.setLayoutManager(f9620L0);
@@ -224,11 +226,7 @@ public final class DynamicFragment extends TabScreenFragment {
                 new RecyclerView.OnScrollListener() {
                     @Override
                     public void onScrolled(RecyclerView list, int dx, int dy) {
-                        f9628W0 = f9620L0.getItemCount();
-                        if (!f9630Y0
-                                && f9631Z0
-                                && f9628W0 <= f9620L0.findLastVisibleItemPosition() + f9629X0)
-                            loadMoreAuthors();
+                        loadAuthorsNearEnd();
                     }
                 });
         f9617H0.addOnScrollListener(
@@ -328,6 +326,13 @@ public final class DynamicFragment extends TabScreenFragment {
                                 }));
     }
 
+    private void loadAuthorsNearEnd() {
+        f9628W0 = f9620L0.getItemCount();
+        if (!f9630Y0
+                && f9631Z0
+                && f9628W0 <= f9620L0.findLastVisibleItemPosition() + f9629X0) loadMoreAuthors();
+    }
+
     private void loadMoreAuthors() {
         f9630Y0 = true;
         f9632a1++;
@@ -373,6 +378,13 @@ public final class DynamicFragment extends TabScreenFragment {
                                     f9632a1--;
                                     if (f9632a1 == 0 && O0 == 1 && J0.items.isEmpty() && !T0)
                                         failed(error, true);
+                                    else if (getContext() != null)
+                                        Toasts.makeText(
+                                                        requireContext(),
+                                                        RequestMessages.error(
+                                                                requireContext(), error),
+                                                        Toast.LENGTH_SHORT)
+                                                .show();
                                 }));
     }
 

@@ -544,15 +544,16 @@ public final class ScreenContentAdapter extends Adapter {
                                     arrayList2.add(obj3);
                                 }
                             }
+                            // The last one watched can be a trailer, which this list leaves out.
                             if (arrayList2.isEmpty()) {
-                                hVar = hVar;
+                                jVar = null;
                             } else {
                                 EpisodeModel episodeModel =
                                         (EpisodeModel) CollectionsKt.first(arrayList2);
                                 hVar = hVar;
                                 hVar.f15048I = episodeModel;
+                                jVar = kotlin.Unit.INSTANCE;
                             }
-                            jVar = kotlin.Unit.INSTANCE;
                         } else {
                             jVar = null;
                         }
@@ -562,7 +563,8 @@ public final class ScreenContentAdapter extends Adapter {
                             appCompatButton2.setText(
                                     appCompatButton.getContext().getString(R.string.start_watch));
                             episodes2 = episodesDetailModel2.getEpisodes();
-                            if (episodes2 != null) {
+                            hVar.f15049J = 0;
+                            if (episodes2 != null && !episodes2.isEmpty()) {
                                 hVar.f15048I = (EpisodeModel) CollectionsKt.first(episodes2);
                             }
                         }

@@ -55,7 +55,9 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
                             context,
                             "null cannot be cast to non-null type com.xx.blbl.ui.MainActivity");
                     if (!((MainActivity) context).isFinishing()) {
-                        VideoActionPresenter.toast(eVar.context, String.valueOf(th));
+                        VideoActionPresenter.toast(
+                                eVar.context,
+                                com.xx.blbl.platform.RequestMessages.error(eVar.context, th));
                     }
                 }
                 eVar.loadCurrentMedia();
@@ -132,10 +134,9 @@ public final class PlaybackMetadataCallback implements NetResultCallback {
                         if (!((MainActivity) context).isFinishing()) {
                             VideoActionPresenter.toast(
                                     eVar2.context,
-                                    String.valueOf(
-                                            base2Response != null
-                                                    ? base2Response.getMessage()
-                                                    : null));
+                                    com.xx.blbl.platform.RequestMessages.error(
+                                            eVar2.context,
+                                            com.xx.blbl.network.ApiFailure.fromResponse(base2Response)));
                         }
                     }
                 }
