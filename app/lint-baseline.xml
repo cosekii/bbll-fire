@@ -1027,39 +1027,6 @@
     <issue
         id="WrongConstant"
         message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                view.setVisibility(0);"
-        errorLine2="                                   ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/catalog/SeriesBrowserCallback.java"
-            line="103"
-            column="36"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="        view.setVisibility(8);"
-        errorLine2="                           ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/catalog/SeriesBrowserCallback.java"
-            line="145"
-            column="28"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="            view.setVisibility(0);"
-        errorLine2="                               ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/catalog/SeriesBrowserFragment.java"
-            line="72"
-            column="32"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
         errorLine1="            appCompatTextView.setVisibility(0);"
         errorLine2="                                            ~">
         <location
@@ -1257,61 +1224,6 @@
 
     <issue
         id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                    view.setVisibility(8);"
-        errorLine2="                                       ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/adapter/SeriesLaneAdapter.java"
-            line="115"
-            column="40"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                            view.setVisibility(0);"
-        errorLine2="                                               ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/adapter/SeriesLaneAdapter.java"
-            line="123"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                            view.setVisibility(8);"
-        errorLine2="                                               ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/adapter/SeriesLaneAdapter.java"
-            line="145"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                        view.setVisibility(8);"
-        errorLine2="                                           ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/adapter/SeriesLaneAdapter.java"
-            line="149"
-            column="44"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                view.setVisibility(8);"
-        errorLine2="                                   ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/adapter/SeriesLaneAdapter.java"
-            line="153"
-            column="36"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
         message="Must be one of: RecyclerView.HORIZONTAL, RecyclerView.VERTICAL"
         errorLine1="        recyclerView.setLayoutManager(new LinearLayoutManager(view.getContext(), 0, false));"
         errorLine2="                                                                                 ~">
@@ -1428,138 +1340,6 @@
         <location
             file="src/main/java/com/xx/blbl/ui/settings/SettingsFragment.java"
             line="672"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                    appCompatImageView.setVisibility(0);"
-        errorLine2="                                                     ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="85"
-            column="54"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                    recyclerView.setVisibility(8);"
-        errorLine2="                                               ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="86"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                    appCompatImageView.setVisibility(8);"
-        errorLine2="                                                     ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="88"
-            column="54"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                    recyclerView.setVisibility(0);"
-        errorLine2="                                               ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="89"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                            appCompatImageView.setVisibility(0);"
-        errorLine2="                                                             ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="103"
-            column="62"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                            recyclerView.setVisibility(8);"
-        errorLine2="                                                       ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="104"
-            column="56"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                        appCompatImageView.setVisibility(8);"
-        errorLine2="                                                         ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="107"
-            column="58"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                        recyclerView.setVisibility(0);"
-        errorLine2="                                                   ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="108"
-            column="52"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                        appCompatImageView.setVisibility(0);"
-        errorLine2="                                                         ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="126"
-            column="58"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                        recyclerView.setVisibility(8);"
-        errorLine2="                                                   ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="127"
-            column="52"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                    appCompatImageView.setVisibility(8);"
-        errorLine2="                                                     ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="130"
-            column="54"/>
-    </issue>
-
-    <issue
-        id="WrongConstant"
-        message="Must be one of: View.VISIBLE, View.INVISIBLE, View.GONE"
-        errorLine1="                    recyclerView.setVisibility(0);"
-        errorLine2="                                               ~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/holder/TimelineLaneViewHolder.java"
-            line="131"
             column="48"/>
     </issue>
 
@@ -2121,28 +1901,6 @@
             file="src/main/java/com/xx/blbl/ui/adapter/ScreenContentAdapter.java"
             line="881"
             column="21"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="                                        f9513H0.notifyDataSetChanged();"
-        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/catalog/SeriesDetailFragment.java"
-            line="72"
-            column="41"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="                fVar2.notifyDataSetChanged();"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/adapter/SeriesLaneAdapter.java"
-            line="107"
-            column="17"/>
     </issue>
 
     <issue

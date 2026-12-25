@@ -55,6 +55,10 @@ object ScreenNavigator {
         activity(context)?.openVideo(showDetails && showsDetails(), arguments)
     }
 
+    fun resumeVideo(context: Context?, model: VideoModel, progressMs: Long) {
+        activity(context)?.openVideo(false, bundleOf("model" to model, "progress" to progressMs))
+    }
+
     private fun HistoryVideoModel.url() = try {
         URL(uri)
     } catch (_: MalformedURLException) {
@@ -107,6 +111,12 @@ object ScreenNavigator {
         val arguments = bundleOf("seasonId" to seasonId, "title" to title)
         if (episodeId != null) arguments.putLong("episodeId", episodeId)
         activity(context)?.open("catalog.SeriesDetailFragment", "seriesDetail", arguments)
+    }
+
+    /** The index of one kind of series, see `SeriesTypeEnum`. */
+    fun openSeriesIndex(context: Context?, type: Int) {
+        activity(context)
+            ?.open("catalog.SeriesBrowserFragment", "allSeries", bundleOf("seasonType" to type))
     }
 
     @JvmStatic

@@ -1,6 +1,7 @@
 package com.xx.blbl.platform
 
 import androidx.core.text.parseAsHtml
+import com.xx.blbl.model.episode.EpisodeModel
 import com.xx.blbl.model.search.SearchItemModel
 import com.xx.blbl.model.user.OwnerModel
 import com.xx.blbl.model.video.HistoryVideoModel
@@ -28,6 +29,16 @@ object VideoModelMapper {
         title = entry.title
         owner = owner(entry.author_mid, entry.author_name, entry.author_face)
         progress = entry.progress * 1000L
+    }
+
+    fun fromEpisode(episode: EpisodeModel) = VideoModel().apply {
+        title = episode.long_title
+        pic = episode.cover
+        aid = episode.aid
+        bvid = episode.bvid
+        cid = episode.cid
+        pubdate = episode.pub_time
+        redirect_url = episode.share_url
     }
 
     @JvmStatic

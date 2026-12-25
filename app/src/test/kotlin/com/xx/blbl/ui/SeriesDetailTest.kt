@@ -235,6 +235,29 @@ class SeriesDetailTest : ScreenTest() {
         assertTrue(video.size <= 1)
     }
 
+    private fun View.firstCard() = cards().run { getChildAdapterPosition(getChildAt(0)) }
+
+    @Test
+    fun keepsItsPlaceInALongList() {
+        val seasons = (1..30).joinToString { """{"season_id":$it,"title":"S$it"}""" }
+        val page = shown(
+            ""","episodes":[${(1..30).joinToString { episode(it) }}],"seasons":[$seasons]"""
+        )
+        for (position in 1..2) {
+            page.line(position).cards().scrollToPosition(20)
+            idle()
+            val first = page.line(position).firstCard()
+            assertTrue(first > 5)
+            if (position == 1) {
+                page.line(1).findViewById<View>(R.id.button_order).performClick()
+            } else {
+                checkNotNull(page.list().adapter).notifyItemChanged(position, "again")
+            }
+            idle()
+            assertEquals(first, page.line(position).firstCard())
+        }
+    }
+
     @Test
     fun listsExtrasAndOtherSeasons() {
         val clip = """{"aid":5,"bvid":"BV5","cid":6,"title":"clip","cover":"//x"}"""
