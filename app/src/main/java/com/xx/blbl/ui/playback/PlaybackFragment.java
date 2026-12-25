@@ -201,7 +201,20 @@ public final class PlaybackFragment extends Fragment
             addressRenewedAt = now;
             this.coordinator.f12289d0 = this.player.getCurrentPosition();
             this.coordinator.loadCurrentMedia();
-        } else if (!pictureFailed(error) || !changeCodec()) j0(getString(R.string.playback_failed, error.getErrorCodeName()));
+        } else if (!pictureFailed(error) || !changeCodec()) j0(failureMessage(error));
+    }
+
+    /** What to do about it, and the code for a report. Pressing play tries again. */
+    private String failureMessage(PlaybackException error) {
+        int advice = pictureFailed(error) ? R.string.decoder_stuck
+                : error.errorCode >= PlaybackException.ERROR_CODE_IO_UNSPECIFIED
+                                && error.errorCode < PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
+                        ? R.string.playback_not_loading
+                : error.errorCode >= PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
+                                && error.errorCode < PlaybackException.ERROR_CODE_DRM_UNSPECIFIED
+                        ? R.string.sound_failed
+                : R.string.playback_interrupted;
+        return getString(R.string.playback_failed, n(advice), error.errorCode);
     }
 
     private static boolean pictureFailed(PlaybackException error) {
@@ -712,7 +725,7 @@ public final class PlaybackFragment extends Fragment
             this.playerView.selectVideoCodec(null);
             this.playerView.setShowMultiWindowTimeBar(true);
         } else {
-            j0("No playable stream returned");
+            j0(n(R.string.playback_no_stream));
             return;
         }
         if (state.f12289d0 > 0) state.f12289d0 = 1;
