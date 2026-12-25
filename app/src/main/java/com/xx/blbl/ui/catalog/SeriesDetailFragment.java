@@ -45,6 +45,7 @@ public final class SeriesDetailFragment extends BaseScreenFragment {
         f9514I0.setLayoutManager(new LinearLayoutManager(requireContext()));
         f9513H0 = new ScreenContentAdapter(2);
         f9514I0.setAdapter(f9513H0);
+        if (back != null) scrollWithHeader(back, f9514I0);
         f9513H0.f10357c =
                 (ItemFocusCallback)
                         (cell, position, focused) -> {

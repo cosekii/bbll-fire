@@ -372,4 +372,22 @@ public abstract class BaseScreenFragment extends Fragment implements ScreenEvent
         CoroutineScopeKt.cancel(ioScope, null);
         super.onDestroy();
     }
+
+    /** The back button leaves with the page header instead of covering the rows below. */
+    protected static void scrollWithHeader(View back, androidx.recyclerview.widget.RecyclerView list) {
+        list.addOnScrollListener(
+                new androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+                    @Override
+                    public void onScrolled(
+                            androidx.recyclerview.widget.RecyclerView view, int dx, int dy) {
+                        androidx.recyclerview.widget.RecyclerView.ViewHolder header =
+                                view.findViewHolderForAdapterPosition(0);
+                        int top = header == null ? -back.getBottom() : header.itemView.getTop();
+                        back.setTranslationY(Math.min(0, top));
+                        // Off the screen it must not take the focus.
+                        back.setVisibility(
+                                top > -back.getBottom() ? View.VISIBLE : View.INVISIBLE);
+                    }
+                });
+    }
 }

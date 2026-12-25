@@ -76,6 +76,7 @@ public final class VideoDetailFragment extends BaseScreenFragment {
         RecyclerView recyclerView2 = this.f9527I0;
         if (recyclerView2 != null) {
             recyclerView2.setAdapter(jVar);
+            if (appCompatImageView != null) scrollWithHeader(appCompatImageView, recyclerView2);
         }
         ScreenContentAdapter jVar2 = this.f9526H0;
         if (jVar2 != null) {
