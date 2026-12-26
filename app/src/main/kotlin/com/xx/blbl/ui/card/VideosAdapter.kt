@@ -15,7 +15,8 @@ import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.platform.RecyclerFocus
 import java.util.concurrent.Executors
 
-private val worker = Executors.newSingleThreadExecutor { task ->
+/** Compares lists; tests wait for it. */
+internal val cardWorker = Executors.newSingleThreadExecutor { task ->
     val quietly = {
         Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
         task.run()
@@ -150,7 +151,7 @@ class VideosAdapter :
         nextToTop = false
         val changes = Changes(shown, next)
         if (shown.isEmpty()) return show(videos, next, DiffUtil.calculateDiff(changes))
-        worker.execute {
+        cardWorker.execute {
             if (token != generation) return@execute
             val result = DiffUtil.calculateDiff(changes)
             main.post { if (token == generation) show(videos, next, result) }

@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.playback.AppTest
+import com.xx.blbl.ui.card.cardWorker
 import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -48,8 +49,12 @@ abstract class ScreenTest : AppTest() {
         return page
     }
 
-    protected fun idle(milliseconds: Long = 500) =
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(milliseconds))
+    protected fun idle(milliseconds: Long = 500) {
+        val main = shadowOf(Looper.getMainLooper())
+        main.idle()
+        cardWorker.submit {}.get()
+        main.idleFor(Duration.ofMillis(milliseconds))
+    }
 
     /** For what a background thread brings. */
     protected fun waitFor(what: String, done: () -> Boolean) {
