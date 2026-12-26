@@ -4,6 +4,8 @@
 check_journey.py [TITLE]
 
 Opens the app, goes to a video on the recommended page, plays it, and comes back to the same card.
+Then opens it again without a network, and expects it to play once the network is back. An emulator
+that stays online skips this step.
 TITLE is the card to expect; a wrong one shows that the check can fail. Several emulators: set
 ANDROID_SERIAL. Other devices are refused.
 
@@ -187,8 +189,7 @@ def advance():
     return wait_for("the pause", lambda: (session() or [0])[0] == 2 and session(), 5)[1] - start
 
 
-def play(title):
-    press("center")
+def watch(title):
     wait_for("the first frame", lambda: any("first frame" in line for line in playback_log()))
     playing = wait_for("a media session", session)[2]
     if not playing.startswith(title):
@@ -205,6 +206,27 @@ def play(title):
     if gone < enough:
         raise Stop(FAILED, f"only {gone} ms in {PLAY_SECONDS} s with {codecs()}")
     return f"{gone} ms in {PLAY_SECONDS} s{note}, {codecs()}"
+
+
+def network(change):
+    """Older images let only root do this, and svc crashes for others."""
+    shell(f"for n in wifi data; do su 0 svc $n {change} || svc $n {change}; done >/dev/null 2>&1")
+
+
+def lose_network(title):
+    """Opens the focused video offline. None if the emulator stays online."""
+    network("disable")
+    try:
+        wait_for("offline", lambda: "Active default network: none" in shell("dumpsys connectivity"),
+                 10)
+    except Stop:
+        return None
+    shell("logcat -c -b main")  # Forgets the first playback, but keeps crashes.
+    press("center")
+    wait_for("a message about the network",
+             lambda: any("正在重连" in node.get("text", "") for node in nodes()))
+    network("enable")
+    return watch(title)
 
 
 def come_back(before):
@@ -238,10 +260,16 @@ def journey(expected=None):
             raise Stop(FAILED, f"the focus is on {chosen[0]!r}, not on {expected!r}")
         print("ok  ", step, chosen[0])
         step = "play"
-        print("ok  ", step, play(chosen[0]))
+        press("center")
+        print("ok  ", step, watch(chosen[0]))
         step = "come back"
         come_back(chosen)
         print("ok  ", step)
+        step = "lose the network"
+        played = lose_network(chosen[0])
+        if played:
+            come_back(chosen)
+        print("ok  " if played else "skip", step, played or "- this emulator stays online")
         step = "no crash"
         if PACKAGE in shell("logcat -d -b crash"):
             raise Stop(FAILED, "see adb logcat -b crash")
@@ -251,6 +279,7 @@ def journey(expected=None):
         print("kept in", keep_evidence(serial))
         raise
     finally:
+        network("enable")
         shell(f"rm -f {SCREEN}")
 
 
