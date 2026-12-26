@@ -102,7 +102,7 @@ class SeriesBrowserFragment :
             root.findViewById<TextView>(R.id.text_top_title).run {
                 if (kind != null) text = kind.showName
             }
-            back.setOnClickListener { hostActivity()?.onBackPressed() }
+            back.setOnClickListener { hostActivity()?.goBack() }
             back.post {
                 if (awaitsFirstAnswer && isVisible) back.requestFocusFromTouch()
                 filterList.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS

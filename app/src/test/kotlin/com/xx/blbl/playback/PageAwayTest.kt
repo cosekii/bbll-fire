@@ -207,7 +207,7 @@ class PageAwayTest : PageTest() {
         start()
         page.showDanmaku(emptyList(), true)
         val last = player
-        activity.onBackPressed()
+        activity.back()
         idle()
         verify(last).release()
         verify(view).destroy()
@@ -257,7 +257,7 @@ class PageAwayTest : PageTest() {
         callback("playHeartbeat").onFailure(IOException())
         answer("playHeartbeat", null)
         val listeners = players.last()
-        activity.onBackPressed()
+        activity.back()
         idle()
         listeners.each { onIsPlayingChanged(true) }
     }

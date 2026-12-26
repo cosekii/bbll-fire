@@ -2,21 +2,6 @@ package com.xx.blbl.model
 
 import java.io.Serializable
 
-/** A row of the settings; without [isReadOnly] it opens a choice. */
-class SettingModel
-@JvmOverloads
-constructor(
-    val title: String,
-    var info: String,
-    val isReadOnly: Boolean = false
-) : Serializable {
-    companion object {
-        /** A fact with nothing to choose, so its row has no arrow. */
-        @JvmStatic
-        fun fact(title: String, info: String) = SettingModel(title, info, true)
-    }
-}
-
 class CategoryModel(val id: Int, val name: String) : Serializable
 
 enum class StartPageEnum(val order: Int, val showName: String) {

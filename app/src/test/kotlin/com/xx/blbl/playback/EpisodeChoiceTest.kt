@@ -13,6 +13,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.mockingDetails
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
@@ -234,8 +235,9 @@ class EpisodeChoiceTest : PlaybackTest() {
         assertEquals(true, page.exiting)
         `when`(page.mainActivity).thenReturn(activity)
         state.playNext(true)
-        @Suppress("DEPRECATION")
-        verify(activity).onBackPressed()
+        val called = mockingDetails(activity).invocations.map { it.method.name }
+        // The Java version calls the second.
+        assertTrue(called.any { it == "goBack" || it == "onBackPressed" })
     }
 
     @Test

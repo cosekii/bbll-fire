@@ -16,10 +16,9 @@ import org.json.JSONObject
 
 /** Lets the phone's cast controls drive the normal player page. */
 class CastPlayback(private val activity: MainActivity) : CastReceiver.Player {
-    private val page
-        get() = activity.fragments().findFragmentByTag("videoPlayer") as PlaybackFragment?
-
-    private val away get() = activity.fragments().isStateSaved
+    private val pages get() = activity.supportFragmentManager
+    private val page get() = pages.findFragmentByTag("videoPlayer") as PlaybackFragment?
+    private val away get() = pages.isStateSaved
 
     override fun castPlay(request: CastRequest) {
         if (away) return activity.wake { castPlay(request) }
@@ -38,7 +37,7 @@ class CastPlayback(private val activity: MainActivity) : CastReceiver.Player {
 
     override fun queue(request: CastRequest) {
         // A video sent a moment ago may still be on its way to the screen.
-        if (!away) activity.fragments().executePendingTransactions()
+        if (!away) activity.supportFragmentManager.executePendingTransactions()
         if (page == null) return castPlay(request)
         QUEUE += request
         toast("手机加入队列：${label(request)}")
@@ -178,7 +177,9 @@ class CastPlayback(private val activity: MainActivity) : CastReceiver.Player {
 
         /** Starts the next video from phones, if there is one. */
         fun playQueued(activity: MainActivity?): Boolean {
-            if (QUEUE.isEmpty() || activity == null || activity.fragments().isStateSaved) {
+            if (QUEUE.isEmpty() || activity == null ||
+                activity.supportFragmentManager.isStateSaved
+            ) {
                 return false
             }
             val next = QUEUE.removeAt(0)

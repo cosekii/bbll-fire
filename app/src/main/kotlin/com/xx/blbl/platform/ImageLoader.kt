@@ -17,9 +17,8 @@ private val POSTERS = listOf("@160w_213h_1c.webp", "@320w_426h_1c.webp", "@466w_
 
 /** Loads pictures of Bilibili in the size that the screen needs. */
 object ImageLoader {
-    @JvmField val f736a = lazy { AppController.state() }
     private val network by lazy { AppController.network() }
-    private val quality get() = f736a.value.imageQuality
+    private val quality get() = AppController.state().imageQuality
 
     private val coverOutline = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) =

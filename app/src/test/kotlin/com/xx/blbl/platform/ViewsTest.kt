@@ -25,8 +25,7 @@ import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.playback.AppTest
 import com.xx.blbl.ui.MainActivity
-import com.xx.blbl.ui.adapter.ItemClickCallback
-import com.xx.blbl.ui.adapter.ItemFocusCallback
+import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.view.CoverView
 import java.time.Duration
 import org.junit.After
@@ -172,11 +171,12 @@ class ViewsTest : AppTest() {
             verify(manager).clear(view)
         }
         assertEquals(R.mipmap.default_avatar, shadowOf(view.drawable).createdFromResId)
-        assertSame(AppController.state(), ImageLoader.f736a.value)
     }
 
     private fun cell(layout: Int = R.layout.cell_video, parent: ViewGroup = root) =
-        UiSupport.inflate(parent, "parent", layout, parent, false)
+        object : Card<Any>(parent, layout) {
+            override fun bind(item: Any) = Unit
+        }.itemView
 
     /** A cell made ahead of time has not met its list yet. */
     private fun View.isStashed() = layoutParams !is LinearLayout.LayoutParams
@@ -196,7 +196,6 @@ class ViewsTest : AppTest() {
         assertTrue(cell().isStashed())
         assertFalse(cell(R.layout.cell_folder).isStashed())
         assertFalse(cell(parent = LinearLayout(other)).isStashed())
-        assertEquals(root, UiSupport.inflate(root, "parent", R.layout.cell_video, root, true))
         CellStash.stop(Robolectric.buildActivity(AppCompatActivity::class.java).get())
         looper.idle()
         assertTrue(cell().isStashed())
@@ -211,11 +210,6 @@ class ViewsTest : AppTest() {
         assertEquals(activity.getColor(R.color.pink), view.imageTintList?.defaultColor)
         UiSupport.tint(view, false)
         assertTrue(checkNotNull(view.imageTintList).isStateful)
-        val click = ItemClickCallback { _, _ -> }
-        val focus = ItemFocusCallback { _, _, _ -> }
-        val video = UiSupport.videoHolder(cell(), click, focus)
-        val series = UiSupport.seriesHolder(cell(R.layout.cell_movie), click, focus)
-        assertNotSame(video.itemView, series.itemView)
     }
 
     @Test
@@ -279,7 +273,7 @@ class ViewsTest : AppTest() {
         val host = mock(MainActivity::class.java)
         FieldFocus.letLeave(field, host)
         assertEquals(3, after(KeyEvent.KEYCODE_DPAD_DOWN, 1))
-        `when`(host.onKeyDown(anyInt(), any())).thenReturn(true)
+        `when`(host.onKeyDown(anyInt(), any<KeyEvent>() ?: KeyEvent(0, 0))).thenReturn(true)
         assertEquals(-1, after(KeyEvent.KEYCODE_DPAD_DOWN, 1))
         root.removeView(sides[3])
         FieldFocus.letLeave(field, null)
@@ -309,23 +303,6 @@ class ViewsTest : AppTest() {
     }
 
     private fun RecyclerView.focusedRow() = focusedChild?.let { getChildAdapterPosition(it) }
-
-    @Test
-    fun reportsTheRow() {
-        val list = list()
-        idle()
-        val holder = checkNotNull(list.findViewHolderForAdapterPosition(1))
-        val seen = mutableListOf<Any>()
-        ItemEvents.click({ _, position -> seen += position }, holder).onClick(list)
-        val focus = ItemFocusCallback { _, position, focused -> seen += position to focused }
-        ItemEvents.focus(focus, holder, false).onFocusChange(list, false)
-        ItemEvents.focus(focus, holder, true).onFocusChange(list, false)
-        ItemEvents.focus(focus, holder, true).onFocusChange(list, true)
-        assertEquals(listOf(1, 1 to false, 1 to true), seen)
-        val label = View(activity)
-        ItemEvents.selected(label).onFocusChange(list, true)
-        assertTrue(label.isSelected)
-    }
 
     @Test
     fun hearsALongPress() {

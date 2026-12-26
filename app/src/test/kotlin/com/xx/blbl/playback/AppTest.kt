@@ -1,5 +1,6 @@
 package com.xx.blbl.playback
 
+import android.app.Activity
 import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -59,6 +60,10 @@ abstract class AppTest {
     protected fun fail(method: String, error: Throwable) = callback(method).onFailure(error)
 
     protected fun lastToast(): String? = ShadowToast.getTextOfLatestToast()
+
+    /** Presses the back key. */
+    @Suppress("DEPRECATION")
+    protected fun Activity.back() = onBackPressed()
 
     protected fun text(id: Int): String = app.getString(id)
 

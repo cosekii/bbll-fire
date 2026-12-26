@@ -200,7 +200,7 @@ class VideosAdapter :
         if (card != null) card.itemView.requestFocus() else RecyclerFocus.request(list, position)
     }
 
-    override fun rememberFocusedItem(view: View?, position: Int) {
+    override fun rememberFocusedItem(view: View, position: Int) {
         atTabs = false
         lastFocusedItem = view
         val video = shown.getOrNull(position) ?: return

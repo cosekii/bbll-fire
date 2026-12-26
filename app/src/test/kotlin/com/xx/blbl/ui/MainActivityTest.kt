@@ -216,7 +216,7 @@ class MainActivityTest : ScreenTest() {
         assertEquals("SettingsFragment", checkNotNull(page("setting")).javaClass.simpleName)
         assertFalse(activity.tabBar.shown())
         assertFalse(checkNotNull(tab(0)).isVisible)
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertNull(page("setting"))
         assertTrue(activity.tabBar.shown())
@@ -256,7 +256,7 @@ class MainActivityTest : ScreenTest() {
         first.buttons[1].requestFocus()
         show(QuietPage())
         assertFalse(first.isVisible)
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertTrue(first.isVisible)
         assertTrue(first.buttons[1].isFocused)
@@ -264,10 +264,10 @@ class MainActivityTest : ScreenTest() {
         // The focused view may be gone by then.
         show(QuietPage())
         (first.buttons[1].parent as ViewGroup).removeView(first.buttons[1])
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertTrue(first.requireView().hasFocus())
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertTrue(activity.tabBar.shown())
     }
@@ -281,10 +281,10 @@ class MainActivityTest : ScreenTest() {
     @Test
     fun aPageMayUseBackItself() {
         val page = show(AskingPage())
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertTrue(page.isVisible)
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertEquals(2, page.asked)
         assertFalse(page.isAdded)
@@ -296,26 +296,26 @@ class MainActivityTest : ScreenTest() {
         idle()
         activity.tabBar.clearFocus()
         show(ButtonsPage())
-        activity.onBackPressed()
+        activity.back()
         idle()
-        if (!activity.tabBar.hasFocus()) activity.onBackPressed()
+        if (!activity.tabBar.hasFocus()) activity.back()
         assertTrue(item(R.id.button_me).isFocused)
         assertNull(lastToast())
-        activity.onBackPressed()
+        activity.back()
         assertEquals(text(R.string.app_exit), lastToast())
         assertFalse(activity.isFinishing)
-        activity.onBackPressed()
+        activity.back()
         assertTrue(activity.isFinishing)
     }
 
     @Test
     fun aTabBetweenTwoBackPressesCountsAsNew() {
         activity.tabBar.focusSelected()
-        activity.onBackPressed()
+        activity.back()
         activity.selectTab(1)
         idle()
         activity.tabBar.focusSelected()
-        activity.onBackPressed()
+        activity.back()
         assertFalse(activity.isFinishing)
     }
 

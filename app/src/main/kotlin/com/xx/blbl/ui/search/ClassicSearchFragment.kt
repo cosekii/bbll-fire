@@ -26,7 +26,7 @@ class ClassicSearchFragment : SearchScreen() {
     override fun layoutResource() = R.layout.fragment_search
 
     override fun bindScreen(view: View) {
-        part<View>(R.id.button_back_1).setOnClickListener { hostActivity()?.onBackPressed() }
+        part<View>(R.id.button_back_1).setOnClickListener { hostActivity()?.goBack() }
         hotWords.layoutManager = GridLayoutManager(view.context, 2)
         suggestions.layoutManager = LinearLayoutManager(view.context)
         for (list in listOf(hotWords, suggestions)) {

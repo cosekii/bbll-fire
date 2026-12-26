@@ -424,7 +424,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         if (!exitAfterPlay || page == null) return
         page.exiting = true
         @Suppress("DEPRECATION")
-        page.mainActivity?.onBackPressed()
+        page.mainActivity?.goBack()
     }
 
     companion object {

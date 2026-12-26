@@ -64,7 +64,7 @@ abstract class ListTest : ScreenTest() {
     protected fun View.shown(vararg ids: Int) =
         ids.map { findViewById<View>(it).visibility == View.VISIBLE }
 
-    protected fun leave() = activity.onBackPressed()
+    protected fun leave() = activity.back()
 
     protected fun signedIn(test: () -> Unit) {
         account.signedIn = true

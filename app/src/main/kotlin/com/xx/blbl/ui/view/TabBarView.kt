@@ -50,7 +50,7 @@ class TabBarView(context: Context, attributes: AttributeSet?) : FrameLayout(cont
         ).map(::findViewById)
         tabs.forEachIndexed { position, tab ->
             tab.setOnClickListener {
-                a(position)
+                select(position)
                 onTabClick?.onTabSelected(position)
             }
         }
@@ -74,7 +74,7 @@ class TabBarView(context: Context, attributes: AttributeSet?) : FrameLayout(cont
     }
 
     /** Marks a tab: home, category, dynamic, live, me or search. */
-    fun a(position: Int) {
+    fun select(position: Int) {
         selected = position
         showSelection()
     }
@@ -93,7 +93,7 @@ class TabBarView(context: Context, attributes: AttributeSet?) : FrameLayout(cont
     /** Coming from the content, focus lands on the current tab and not on the nearest one. */
     fun focusSelected() = isShown && selectedItem().requestFocusFromTouch()
 
-    fun setAccount(signedIn: Boolean, avatarUrl: String?, userAgent: String?) {
+    fun setAccount(signedIn: Boolean, avatarUrl: String?) {
         this.signedIn = signedIn
         if (!signedIn) {
             ImageLoader.loadDefaultAvatar(avatar)

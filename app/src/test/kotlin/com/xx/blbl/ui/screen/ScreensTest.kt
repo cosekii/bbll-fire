@@ -148,7 +148,7 @@ class ScreensTest : ScreenTest() {
     fun ignoresAnswersForAClosedPage() {
         val page = showHot()
         val late = callback(HOT)
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertNull(page.screenView)
         assertNull(page.listAdapter)
@@ -179,7 +179,7 @@ class ScreensTest : ScreenTest() {
         page.retry().performClick()
         idle()
         assertTrue(activity.supportFragmentManager.fragments.last() is QrLoginFragment)
-        activity.onBackPressed()
+        activity.back()
         account.signedIn = true
         page.retry().performClick()
         idle()

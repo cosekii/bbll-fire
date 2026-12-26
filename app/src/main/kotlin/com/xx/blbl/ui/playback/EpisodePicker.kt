@@ -15,7 +15,6 @@ import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.playback.PlaybackCoordinator
-import com.xx.blbl.ui.adapter.EpisodeListAdapter
 
 /** Lists the parts, the collection or the series that the video belongs to. */
 internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<String, List<*>>) :
@@ -73,8 +72,7 @@ internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<Str
     private fun select(row: View, entries: List<*>) {
         column.children.forEach { it.isSelected = it === row }
         val current = state.currentEpisodeIndex(entries)
-        list.adapter = EpisodeListAdapter(entries, current) { _, position ->
-            val chosen = entries.getOrNull(position) ?: return@EpisodeListAdapter
+        list.adapter = EpisodeListAdapter(entries, current) { chosen ->
             // Closing the dialog would go on with the old episode until the new one arrives.
             setOnDismissListener(null)
             state.playEpisode(chosen)

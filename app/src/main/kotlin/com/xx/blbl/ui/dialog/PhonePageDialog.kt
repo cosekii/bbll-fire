@@ -11,7 +11,7 @@ import com.xx.blbl.R
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.ui.MainActivity
-import com.xx.blbl.ui.auth.QrLoginFragment
+import com.xx.blbl.ui.auth.qrCode
 
 /** Shows where a phone on the same network can send links and text. */
 object PhonePageDialog {
@@ -25,7 +25,7 @@ object PhonePageDialog {
         val code = ImageView(activity).apply {
             setBackgroundResource(R.drawable.cover_shape)
             clipToOutline = true
-            setImageBitmap(QrLoginFragment.qrCode("$address/"))
+            setImageBitmap(qrCode("$address/"))
         }
         val help = "手机连同一个 Wi-Fi，扫码后可以打字搜索、投视频、换画质\n$address"
         val text = TextView(activity).apply {

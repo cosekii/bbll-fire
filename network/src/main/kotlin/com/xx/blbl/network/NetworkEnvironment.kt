@@ -24,10 +24,4 @@ interface NetworkEnvironment {
 
     /** Runs the callbacks. Null means the main thread. */
     fun callbackExecutor(): Executor? = null
-
-    companion object {
-        /** Does nothing. The Java class AppController calls it. */
-        @JvmStatic
-        fun installDefault(@Suppress("UNUSED_PARAMETER") environment: NetworkEnvironment) = Unit
-    }
 }

@@ -107,7 +107,7 @@ internal fun SettingsFragment.commonSettings() = listOf(
 private fun SettingsFragment.theme(title: String) =
     choice(title, "theme", 1, numbered(*resources.getStringArray(R.array.themes))) { _, new ->
         requireHostActivity().run {
-            onBackPressed()
+            goBack()
             selectTab(0)
             if (new) recreate()
         }

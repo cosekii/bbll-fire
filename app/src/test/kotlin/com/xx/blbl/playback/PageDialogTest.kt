@@ -173,14 +173,14 @@ class PageDialogTest : PageTest() {
         draw(list)
         return List(checkNotNull(list.adapter).itemCount) {
             val row = checkNotNull(list.findViewHolderForAdapterPosition(it))
-            (row as com.xx.blbl.ui.holder.EpisodeChoiceViewHolder).f14383b.text.toString()
+            row.itemView.requireViewById<TextView>(R.id.text_title).text.toString()
         }
     }
 
     private fun choose(index: Int) {
         draw()
         val row = checkNotNull(rows().findViewHolderForAdapterPosition(index))
-        (row as com.xx.blbl.ui.holder.EpisodeChoiceViewHolder).f14384c.performClick()
+        row.itemView.requireViewById<View>(R.id.click_view).performClick()
         idle()
     }
 

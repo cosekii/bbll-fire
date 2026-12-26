@@ -35,7 +35,7 @@ class VideoDetailFragment : BaseScreenFragment() {
 
     override fun bindScreen(view: View) {
         val back: View = view.findViewById(R.id.button_back_1)
-        back.setOnClickListener { hostActivity()?.onBackPressed() }
+        back.setOnClickListener { hostActivity()?.goBack() }
         list = view.findViewById<RecyclerView>(R.id.recyclerView).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = rows

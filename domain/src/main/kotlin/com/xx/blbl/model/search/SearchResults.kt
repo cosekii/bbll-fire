@@ -58,8 +58,3 @@ class HotWordModel : Serializable {
     var show_name: String? = ""
     var hot_id: String? = "-1"
 }
-
-class SearchCategoryItem {
-    var type: SearchType = SearchType.Video
-    var showText: String = ""
-}

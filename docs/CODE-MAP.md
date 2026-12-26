@@ -77,8 +77,10 @@ git ls-files '*/PlaybackCoordinator.*'
 
 | 页面 | 类 |
 |---|---|
-| 主界面、返回键、顶部标签 | `MainActivity`、`TabBarView` |
-| 页面跳转 | `ScreenNavigator`、`ContentClickRouter`、`CatalogClickRouter` |
+| 主界面、返回键、顶部标签 | `MainActivity`、`TabBarView`，测试在 `MainActivityTest` |
+| 启动时检查登录、打开账号 | `AccountRefresh`，测试在 `MainServicesTest` |
+| 投屏接收的开关、唤醒电视 | `CastHost`，测试在 `MainServicesTest` |
+| 页面跳转 | `ScreenNavigator`，测试在 `NavigationTest` |
 | 首页：推荐、热门、番剧影视 | `HomeFragment`、`RecommendedVideosFragment`、`PopularVideosFragment`、`SeriesLanesFragment` |
 | 动态 | `DynamicFragment` |
 | 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveCategoriesFragment`、`LiveAreaFragment`，测试在 `LivePagesTest` |
@@ -87,8 +89,8 @@ git ls-files '*/PlaybackCoordinator.*'
 | 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog`，测试在 `SearchTest`、`ClassicSearchTest` |
 | 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment`，测试在 `LibraryTest`、`PeopleTest` |
 | 首页的“继续观看” | `ContinueWatching` |
-| 登录 | `QrLoginFragment`、`BrowserLoginFragment` |
-| 设置 | `SettingsFragment`，各组设置在 `SettingGroups`，检查更新和投屏名称在 `UpdateCheck`、`ExtraSettings`，测试在 `SettingsTest` |
+| 登录 | `QrLoginFragment`、`BrowserLoginFragment`，测试在 `LoginTest` |
+| 设置 | `SettingsFragment`，各组设置在 `SettingGroups`，检查更新在 `UpdateCheck`，播放器自己读取的开关在 `ExtraSettings`，测试在 `SettingsTest` |
 | 评论、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`VideoReactions`，测试在 `CommentsTest`、`VideoActionsTest` |
 
 页面的共同部分：
@@ -96,7 +98,6 @@ git ls-files '*/PlaybackCoordinator.*'
 - `BaseScreenFragment` 处理生命周期、加载和错误提示，`PagedListFragment` 处理分页，测试在 `ScreensTest`。
 - `VideosAdapter` 显示视频列表，在后台计算差异，只更新变化的卡片，并保持焦点和滚动位置。测试在 `VideoListsTest`。
 - `CardAdapter` 显示其他列表，`ui/card` 里的类各显示一种卡片。
-- 尚未迁移的页面仍用 `ui/adapter` 和 `ui/holder` 里的 Java 类。
 - `CellStash` 和 `CellPrefill` 提前创建卡片，避免滚动时掉帧。
 - `CoverView` 显示封面和焦点效果，`AmbientBackground` 显示页面背景，`KeyboardView` 是搜索页的键盘。
 - `ui/view` 里控件的测试在 `WidgetsTest` 和 `KeyboardViewTest`，页面跳转的在 `NavigationTest`。
@@ -136,7 +137,7 @@ git ls-files '*/PlaybackCoordinator.*'
 |---|---|---|
 | `System.out`，以 `BBLLDiag` 开头 | 播放接口的结果、可选轨道、解码器、首帧、缓冲、丢帧、下载速度、播放错误 | `PlaybackLog`、`PlaybackDiagnostics` |
 | `BBLLPlayback` | 播放接口的回复类型、解码器查询失败 | `MediaLoader`、`DeviceDecoders` |
-| `BBLL` | 上报进度失败、后台任务错误 | `WatchProgress`、`MainActivity` |
+| `BBLL` | 上报进度失败、后台任务错误 | `WatchProgress`、`AccountRefresh`、`CacheMaintenance` |
 | `BBLLCast` | 投屏的端口、手机的搜索和命令、要播放的视频编号 | `CastReceiver`、`CastDiscovery`、`CastControl` |
 | `AndroidRuntime` | 崩溃 | 系统 |
 

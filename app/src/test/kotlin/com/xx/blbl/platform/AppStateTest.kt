@@ -313,13 +313,4 @@ class AppStateTest : AppTest() {
         assertTrue(first.closed && second.closed)
         assertThrows(java.io.IOException::class.java) { PublicHttp.get("https://gone/") }
     }
-
-    @Test
-    fun providesTheApp() {
-        assertSame(app, ApplicationAccessor().application())
-        val services = (6..21).filter { it <= 11 || it in listOf(18, 20, 21) }
-            .groupBy({ AppServiceProvider(this, it).invoke() }, { it })
-        assertEquals(listOf(18, 20), services[network])
-        assertEquals(listOf(6, 7, 8, 9, 10, 11, 21), services[AppController.state()])
-    }
 }

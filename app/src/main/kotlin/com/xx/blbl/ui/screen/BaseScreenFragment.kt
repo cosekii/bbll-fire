@@ -39,8 +39,6 @@ abstract class BaseScreenFragment :
 
     private var frame: Frame? = null
 
-    @JvmField var activityHost: MainActivity? = null
-
     @JvmField var screenView: View? = null
 
     @JvmField protected val mainHandler = Handler(Looper.getMainLooper())
@@ -147,26 +145,11 @@ abstract class BaseScreenFragment :
         }
     }
 
-    // Other names of Fragment's own methods, for the Java pages.
     fun hostActivity() = activity as? MainActivity
 
     fun requireHostActivity() = requireActivity() as MainActivity
 
-    fun childFragments() = childFragmentManager
-
-    fun contextOrNull() = context
-
-    fun resources() = resources
-
-    fun stringResource(resource: Int) = getString(resource)
-
-    fun isAttachedToHost() = isAdded
-
-    fun isScreenHidden() = isHidden
-
-    open fun initializeScreen(state: Bundle?) {
-        activityHost = hostActivity()
-    }
+    open fun initializeScreen(state: Bundle?) = Unit
 
     open fun screenViewCreated(view: View) = Unit
 
@@ -182,7 +165,6 @@ abstract class BaseScreenFragment :
 
     open fun releaseScreenView() {
         viewGeneration++
-        activityHost = null
         screenView = null
         frame?.content?.removeAllViews()
         frame = null
@@ -204,7 +186,7 @@ abstract class BaseScreenFragment :
         screenView = root
         frame = views
         views.toolbar.isVisible = hasToolbar()
-        views.back.setOnClickListener { hostActivity()?.onBackPressed() }
+        views.back.setOnClickListener { hostActivity()?.goBack() }
         bindScreen(inflater.inflate(layoutResource(), views.content, true))
         return root
     }

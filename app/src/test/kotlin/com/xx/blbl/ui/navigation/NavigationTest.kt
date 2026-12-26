@@ -35,8 +35,14 @@ class NavigationTest : AppTest() {
         `when`(manager.fragmentFactory).thenReturn(FragmentFactory())
         `when`(main.supportFragmentManager).thenReturn(manager)
         `when`(main.classLoader).thenReturn(javaClass.classLoader)
-        // It keeps the state of the first test.
-        put(ScreenNavigator.f738a, "_value", AppController.state())
+        // The Java version keeps the state of the first test.
+        ScreenNavigator::class.java.declaredFields.filter { it.type == Lazy::class.java }.forEach {
+            put(
+                checkNotNull(it.apply { isAccessible = true }.get(null)),
+                "_value",
+                AppController.state()
+            )
+        }
     }
 
     @After

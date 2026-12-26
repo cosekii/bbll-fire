@@ -95,7 +95,7 @@ class HomeTest : ScreenTest() {
         assertEquals(View.GONE, card.visibility)
         show(HomeFragment())
         watch(1)
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertTrue(card.isShown)
         val label = card.findViewById<TextView>(R.id.tv_resume_label).text.toString()
@@ -115,7 +115,7 @@ class HomeTest : ScreenTest() {
         val page = popular()
         page.list().row(2).requestFocus()
         show(HomeFragment())
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertEquals(2, page.list().focused())
         card.performClick()
@@ -129,7 +129,7 @@ class HomeTest : ScreenTest() {
         // Once only.
         page.list().row(2).requestFocus()
         show(HomeFragment())
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertEquals(2, page.list().focused())
     }
@@ -138,14 +138,14 @@ class HomeTest : ScreenTest() {
     fun theOfferMayBeGone() {
         watch(1)
         show(HomeFragment())
-        activity.onBackPressed()
+        activity.back()
         idle()
         app.getSharedPreferences("continue_watching", 0).edit().clear().commit()
         card.performClick()
         idle()
         assertFalse(fragments.last() is PlaybackFragment)
         show(HomeFragment())
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertEquals(View.GONE, card.visibility)
     }
@@ -158,7 +158,7 @@ class HomeTest : ScreenTest() {
         val place = top(list)
         assertNotEquals(0 to 0, place)
         show(HomeFragment())
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertEquals(13, list.focused())
         assertEquals(place, top(list))
@@ -175,10 +175,10 @@ class HomeTest : ScreenTest() {
         assertTrue(activity.tabBar.hasFocus())
         assertEquals(0, top(list).first)
         assertFalse(home.handleBack())
-        activity.onBackPressed()
+        activity.back()
         assertEquals(text(R.string.app_exit), lastToast())
         assertFalse(activity.isFinishing)
-        activity.onBackPressed()
+        activity.back()
         assertTrue(activity.isFinishing)
     }
 
@@ -199,7 +199,7 @@ class HomeTest : ScreenTest() {
         val zones = listOf(0, 1005, 1003, 1004, 1008, 1010, 1012, 1018, 1013, 160) +
             listOf(1020, 1024, 1007, 1014, 5, 1001, 177, 23, 11)
         assertEquals(zones, seen)
-        activity.onBackPressed()
+        activity.back()
         idle()
         assertEquals(null, pager.adapter)
     }

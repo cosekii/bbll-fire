@@ -20,9 +20,8 @@ object VideoIdConverter {
         return String(id.swapped())
     }
 
-    /** Never null; the type keeps the number an object for the recovered Java. */
     @JvmStatic
-    fun toAid(bvid: String): Long? {
+    fun toAid(bvid: String): Long {
         val digits = bvid.toCharArray().swapped().drop(3)
         val number = digits.fold(0L) { sum, digit -> sum * 58 + ALPHABET.indexOf(digit) }
         return number and (TOP - 1) xor MASK
@@ -39,7 +38,7 @@ object VideoIdConverter {
 internal fun VideoModel.fillIds() {
     val known = bvid.orEmpty()
     if (aid == 0L && known.isNotEmpty()) {
-        aid = VideoIdConverter.toAid(known) ?: 0
+        aid = VideoIdConverter.toAid(known)
     } else if (aid != 0L && known.isEmpty()) {
         bvid = VideoIdConverter.toBvid(aid)
     }

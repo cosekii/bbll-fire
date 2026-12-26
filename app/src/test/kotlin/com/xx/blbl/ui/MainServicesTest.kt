@@ -126,7 +126,7 @@ class MainServicesTest : ScreenTest() {
         avatar().performClick()
         // The user goes on, so nothing may open later.
         activity.tabBar.clearFocus()
-        activity.onBackPressed()
+        activity.back()
         answer(USER, nobody())
         idle()
         assertNull(login())

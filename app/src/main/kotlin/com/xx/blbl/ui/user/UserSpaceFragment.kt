@@ -39,7 +39,7 @@ class UserSpaceFragment : BaseScreenFragment() {
 
     override fun bindScreen(view: View) {
         val back: View = view.findViewById(R.id.button_back_1)
-        back.setOnClickListener { hostActivity()?.onBackPressed() }
+        back.setOnClickListener { hostActivity()?.goBack() }
         val rows = Grid(requireContext())
         rows.downAtEnd = Runnable(::loadMore)
         layout = rows

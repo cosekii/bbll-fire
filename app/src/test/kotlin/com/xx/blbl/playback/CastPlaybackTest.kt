@@ -45,7 +45,7 @@ class CastPlaybackTest : PageTest() {
         checkNotNull(CastRequest.fromShare("https://www.bilibili.com/$link"))
 
     private fun screen() =
-        activity.fragments().findFragmentByTag("videoPlayer") as PlaybackFragment?
+        activity.supportFragmentManager.findFragmentByTag("videoPlayer") as PlaybackFragment?
 
     private fun status(): List<Any> =
         cast.castStatus().let { listOf(it.state, it.positionMs, it.durationMs) }
@@ -81,7 +81,7 @@ class CastPlaybackTest : PageTest() {
         assertEquals(50L, screen()?.coordinator?.video?.aid)
     }
 
-    private fun controllerSaved() = assertTrue(activity.fragments().isStateSaved)
+    private fun controllerSaved() = assertTrue(activity.supportFragmentManager.isStateSaved)
 
     @Test
     fun linesUpVideos() {
@@ -251,7 +251,7 @@ class CastPlaybackTest : PageTest() {
     fun typesWhereTheFocusIs() {
         cast.phoneText("words")
         idle()
-        val search = checkNotNull(activity.fragments().findFragmentByTag("search"))
+        val search = checkNotNull(activity.supportFragmentManager.findFragmentByTag("search"))
         assertEquals("words", search.requireArguments().getString("keyword"))
         val field = EditText(activity)
         shadowOf(activity).setCurrentFocus(field)

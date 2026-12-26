@@ -295,7 +295,7 @@ class SeriesDetailTest : ScreenTest() {
     }
 
     private fun leave() {
-        activity.onBackPressed()
+        activity.back()
         idle()
     }
 

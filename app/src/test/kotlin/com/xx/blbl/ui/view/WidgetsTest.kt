@@ -90,9 +90,9 @@ class WidgetsTest : ScreenTest() {
             R.id.button_me, R.id.button_search, R.id.button_setting, R.id.image_avatar
         )
         ids.forEach { item(it).performClick() }
-        bar.setAccount(true, "//i/a.jpg", "agent")
+        bar.setAccount(true, "//i/a.jpg")
         item(R.id.image_avatar).performClick()
-        bar.setAccount(false, null, null)
+        bar.setAccount(false, null)
         assertEquals(
             listOf(
                 "home 0", "home 1", "home 2", "home 3", "tab 1", "tab 2", "tab 3", "tab 4",
@@ -105,7 +105,7 @@ class WidgetsTest : ScreenTest() {
         assertEquals(listOf(R.id.button_search), selected())
         bar.setHomePage(2)
         assertEquals(listOf(R.id.button_search), selected())
-        bar.a(0)
+        bar.select(0)
         assertEquals(listOf(R.id.button_home_series), selected())
         assertTrue(bar.focusSelected())
         assertTrue(item(R.id.button_home_series).isFocused)
@@ -182,7 +182,7 @@ class WidgetsTest : ScreenTest() {
             replaceItems(List(count) { it })
         }
 
-        override fun createItemHolder(parent: ViewGroup, type: Int): RecyclerView.ViewHolder {
+        override fun createItemHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val cell = focusable()
             cell.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300)
             return object : RecyclerView.ViewHolder(cell) {}

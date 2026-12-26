@@ -287,7 +287,7 @@ class PlaybackFragment :
     @Suppress("DEPRECATION")
     internal fun leave() {
         exiting = true
-        mainActivity?.onBackPressed()
+        mainActivity?.goBack()
     }
 
     override fun handleBack(): Boolean {

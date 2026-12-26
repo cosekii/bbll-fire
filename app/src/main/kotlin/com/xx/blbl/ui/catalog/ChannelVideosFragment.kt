@@ -52,7 +52,7 @@ class ChannelVideosFragment : PagedListFragment<ChannelVideoModel>() {
     private fun open(context: Context, item: ChannelVideoModel) {
         val video = VideoModel().apply {
             bvid = item.bvid
-            aid = VideoIdConverter.toAid(item.bvid.orEmpty()) ?: 0
+            aid = VideoIdConverter.toAid(item.bvid.orEmpty())
             pic = item.cover
             title = item.name
             owner = OwnerModel().apply {

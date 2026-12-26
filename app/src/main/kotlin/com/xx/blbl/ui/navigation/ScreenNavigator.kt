@@ -18,9 +18,6 @@ import java.net.URL
 
 /** Opens pages by name, with the arguments that each one reads. */
 object ScreenNavigator {
-    /** For the Java click routers. */
-    @JvmField val f738a = lazy { AppController.state() }
-
     private tailrec fun activity(context: Context?): MainActivity? = when (context) {
         is MainActivity -> context
         is ContextWrapper -> activity(context.baseContext)
