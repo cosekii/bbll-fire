@@ -1,0 +1,95 @@
+package com.xx.blbl.ui.search
+
+import android.util.TypedValue
+import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.getSystemService
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.flexbox.FlexboxLayout
+import com.xx.blbl.R
+import com.xx.blbl.model.search.HotWordModel
+import com.xx.blbl.platform.Look
+
+/** The search page that tags and the phone open, with the keyboard of the system. */
+class ClassicSearchFragment : SearchScreen() {
+    private val suggestions get() = part<RecyclerView>(R.id.recyclerViewSuggest)
+    private val hotWords get() = part<RecyclerView>(R.id.recyclerViewHotSearch)
+
+    override val fieldId = R.id.edit_search
+
+    override fun layoutResource() = R.layout.fragment_search
+
+    override fun bindScreen(view: View) {
+        part<View>(R.id.button_back_1).setOnClickListener { hostActivity()?.onBackPressed() }
+        hotWords.layoutManager = GridLayoutManager(view.context, 2)
+        suggestions.layoutManager = LinearLayoutManager(view.context)
+        for (list in listOf(hotWords, suggestions)) {
+            list.adapter = TermsAdapter(R.layout.cell_hot_word, ::choose)
+        }
+        field.doAfterTextChanged {
+            if (it.isNullOrEmpty()) {
+                cancelSuggestions()
+                suggestions.isVisible = false
+            } else {
+                suggest(it.toString())
+            }
+        }
+        field.setOnFocusChangeListener { field, focused ->
+            part<View>(R.id.image_search).isActivated = focused
+            if (focused) {
+                field.context.getSystemService<InputMethodManager>()
+                    ?.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT)
+            }
+        }
+        super.bindScreen(view)
+    }
+
+    override fun showHotWords(words: List<HotWordModel>) = (hotWords.adapter as TermsAdapter)
+        .replaceItems(words.map { Term(it.keyword.orEmpty(), "${it.pos}、${it.show_name}") })
+
+    override fun showSuggestions(terms: List<Term>) {
+        (suggestions.adapter as TermsAdapter).replaceItems(terms)
+        if (terms.isNotEmpty()) suggestions.isVisible = true
+    }
+
+    override fun showRecent(terms: List<String>) {
+        val chips: FlexboxLayout = part(R.id.view_flex_layout)
+        chips.isVisible = terms.isNotEmpty()
+        part<View>(R.id.title_recent).isVisible = terms.isNotEmpty()
+        chips.removeAllViews()
+        for (term in terms) chips.addView(chip(term))
+    }
+
+    private fun chip(term: String) = TextView(requireContext()).apply {
+        text = term
+        isFocusable = true
+        setTextColor(AppCompatResources.getColorStateList(context, R.color.tv_text))
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.px30))
+        setPadding(Look.px(20), Look.px(10), Look.px(20), Look.px(10))
+        setBackgroundResource(R.drawable.cell_background)
+        setOnClickListener { choose(term) }
+        setOnLongClickListener {
+            confirmForget(term)
+            true
+        }
+    }
+
+    override fun showResults(shown: Boolean) {
+        super.showResults(shown)
+        part<View>(R.id.view_hot_search).isVisible = !shown
+        suggestions.isVisible = false
+    }
+
+    override fun handleBack(): Boolean {
+        if (!showsResults && !suggestions.isVisible) return false
+        showResults(false)
+        loadRecent()
+        return true
+    }
+}

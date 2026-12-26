@@ -7,7 +7,7 @@ import com.xx.blbl.model.video.HistoryVideoModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.ui.navigation.ScreenNavigator
 
-private fun playsList() =
+internal fun playsList() =
     AppController.state().continuationMode == ContinuationPlayEnum.CurrentList.order
 
 /** Opens the video of a card; those [after] it play too when the settings say so. */

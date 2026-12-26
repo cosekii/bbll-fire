@@ -1,0 +1,125 @@
+package com.xx.blbl.ui
+
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.flexbox.FlexboxLayout
+import com.xx.blbl.R
+import com.xx.blbl.ui.search.ClassicSearchFragment
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+
+class ClassicSearchTest : SearchPageTest() {
+    private fun classic(keyword: String? = null) = show(
+        ClassicSearchFragment().apply {
+            if (keyword != null) arguments = bundleOf("keyword" to keyword)
+        }
+    )
+
+    private fun ClassicSearchFragment.chips(): FlexboxLayout = view(R.id.view_flex_layout)
+
+    @Test
+    fun offersTerms() {
+        recent("one", "two")
+        val page = classic()
+        hotWords()
+        val hot = listOf("1、Hot 1", "2、Hot 2", "3、Hot 3")
+        assertEquals(hot, page.words(R.id.recyclerViewHotSearch))
+        waitFor("shows the newest term first") { page.chips().childCount == 2 }
+        assertEquals("two", "${(page.chips().getChildAt(0) as TextView).text}")
+        page.chips().getChildAt(1).performLongClick()
+        idle()
+        (dialog() as AlertDialog)
+            .getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals(1, page.chips().childCount)
+        waitFor("forgets it") { keptTerms() == listOf("two") }
+        page.view<RecyclerView>(R.id.recyclerViewHotSearch).row(1).performClick()
+        idle()
+        assertEquals("hot2", page.typed(R.id.edit_search))
+        assertEquals(listOf<Any?>("hot2"), sent(ALL))
+        page.chips().getChildAt(0).performClick()
+        idle()
+        assertEquals(listOf<Any?>("two"), sent(ALL))
+        val edit: EditText = page.view(R.id.edit_search)
+        edit.setText("")
+        edit.onEditorAction(EditorInfo.IME_ACTION_SEARCH)
+        assertEquals(text(R.string.empty_keyword), lastToast())
+    }
+
+    @Test
+    fun showsResults() {
+        val page = classic("cats")
+        assertEquals("cats", page.typed(R.id.edit_search))
+        assertEquals(listOf<Any?>("cats"), sent(ALL))
+        answerAll("video" to items(1..2), "live_room" to items(1..1))
+        assertEquals(3, page.tabs().size)
+        assertEquals(listOf("v1", "v2"), page.titles())
+        assertFalse(page.sees(R.id.view_hot_search))
+        page.view<View>(R.id.button_order).performClick()
+        idle()
+        (dialog() as AlertDialog).listView.performItemClick(null, 2, 2)
+        idle()
+        assertEquals("pubdate", sent(KIND)[3])
+        page.choose(1)
+        assertFalse(page.sees(R.id.button_order))
+        page.reloadContent()
+        assertEquals(2, asked(ALL).size)
+        leave()
+        idle()
+        assertTrue(page.sees(R.id.view_hot_search))
+        assertFalse(page.sees(R.id.view_search_result))
+        assertEquals("cats", "${(page.chips().getChildAt(0) as TextView).text}")
+        page.view<View>(R.id.button_back_1).performClick()
+        idle()
+        assertFalse(page.isAdded)
+    }
+
+    @Test
+    fun suggestsWhileTyping() {
+        val kotlin = ClassicSearchFragment::class.java.isAnnotationPresent(Metadata::class.java)
+        assumeTrue("the Java version crashes", kotlin)
+        val page = classic()
+        val edit: EditText = page.view(R.id.edit_search)
+        edit.setText("ca")
+        assertEquals(listOf<Any?>("ca"), sent(SUGGEST))
+        suggest("cat", "cattle")
+        assertTrue(page.sees(R.id.recyclerViewSuggest))
+        assertEquals(listOf("cat", "cattle"), page.words(R.id.recyclerViewSuggest))
+        leave()
+        idle()
+        assertFalse(page.sees(R.id.recyclerViewSuggest))
+        assertTrue(page.isAdded)
+        edit.setText("cat")
+        suggest("cat")
+        edit.setText("")
+        assertFalse(page.sees(R.id.recyclerViewSuggest))
+        edit.setText("cat")
+        suggest("catfish")
+        page.view<RecyclerView>(R.id.recyclerViewSuggest).row(0).performClick()
+        idle()
+        assertEquals(listOf<Any?>("catfish"), sent(ALL))
+        answerAll()
+        assertFalse(page.sees(R.id.recyclerViewSuggest))
+    }
+
+    @Test
+    fun searchesTheTermItOpenedWithAfterARestart() {
+        val page = classic("cats")
+        answerAll("video" to items(1..2))
+        page.view<EditText>(R.id.edit_search).setText("dogs")
+        val state = activity.supportFragmentManager.saveFragmentInstanceState(page)
+        val again = ClassicSearchFragment().apply { arguments = page.arguments }
+        again.setInitialSavedState(state)
+        show(again)
+        assertEquals("cats", again.typed(R.id.edit_search))
+        assertEquals(listOf<Any?>("cats"), sent(ALL))
+    }
+}

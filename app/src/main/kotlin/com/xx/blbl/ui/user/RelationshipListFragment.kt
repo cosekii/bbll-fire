@@ -63,12 +63,12 @@ class RelationshipListFragment : PagedListFragment<UserInfoModel>() {
 }
 
 private class UserCard(parent: ViewGroup) : Card<UserInfoModel>(parent, R.layout.cell_user) {
-    private val name: TextView = itemView.findViewById(R.id.textView)
-    private val sign: TextView = itemView.findViewById(R.id.text_sub)
+    override fun bind(item: UserInfoModel) = itemView.showUser(item.face, item.uname, item.sign)
+}
 
-    override fun bind(item: UserInfoModel) {
-        ImageLoader.loadAvatar(item.face.orEmpty(), itemView.findViewById(R.id.imageView))
-        name.text = item.uname
-        sign.text = item.sign
-    }
+/** Fills a `cell_user`. */
+internal fun View.showUser(avatar: String?, name: String?, sign: String?) {
+    ImageLoader.loadAvatar(avatar.orEmpty(), findViewById(R.id.imageView))
+    findViewById<TextView>(R.id.textView).text = name
+    findViewById<TextView>(R.id.text_sub).text = sign
 }

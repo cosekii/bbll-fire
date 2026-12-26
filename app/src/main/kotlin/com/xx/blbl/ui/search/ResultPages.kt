@@ -1,0 +1,222 @@
+package com.xx.blbl.ui.search
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.xx.blbl.AppController
+import com.xx.blbl.R
+import com.xx.blbl.model.search.SearchAllResponseData
+import com.xx.blbl.model.search.SearchItemModel
+import com.xx.blbl.model.search.SearchType
+import com.xx.blbl.model.search.SearchVideoOrder
+import com.xx.blbl.network.ApiFailure
+import com.xx.blbl.network.NetResultCallback
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.SearchResponseWrapper
+import com.xx.blbl.platform.RequestMessages
+import com.xx.blbl.platform.Toasts
+import com.xx.blbl.platform.VideoModelMapper
+import com.xx.blbl.ui.card.CardAdapter
+import com.xx.blbl.ui.card.openVideo
+import com.xx.blbl.ui.card.playsList
+import com.xx.blbl.ui.navigation.ScreenNavigator
+import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
+
+/** Bilibili sends this many results at once. */
+private const val FULL_PAGE = 42
+private const val LOAD_AHEAD = 12
+
+private val SearchType.columns get() = when (this) {
+    SearchType.Video, SearchType.LiveRoom -> 4
+    else -> 6
+}
+
+private fun SearchType.cards() = when (this) {
+    SearchType.Video, SearchType.LiveRoom ->
+        CardAdapter(::FoundVideoCard) { context, video, after ->
+            val list = if (playsList()) after.map(VideoModelMapper::fromSearch) else emptyList()
+            openVideo(context, VideoModelMapper.fromSearch(video), list)
+        }
+
+    SearchType.Animation, SearchType.FilmAndTv ->
+        CardAdapter(::FoundSeriesCard) { context, series, _ ->
+            ScreenNavigator.openSeries(context, series.pgc_season_id, null, series.title)
+        }
+
+    SearchType.User -> CardAdapter(::FoundUserCard) { context, user, _ ->
+        ScreenNavigator.openUserSpace(
+            context,
+            user.mid.orEmpty(),
+            user.uname.orEmpty(),
+            user.upic.orEmpty()
+        )
+    }
+}
+
+/** The results of one search, with a page for every kind that it found. */
+internal class ResultPages : RecyclerView.Adapter<ResultPage>() {
+    private var term = ""
+    private var found = SearchAllResponseData()
+    private var types = emptyList<SearchType>()
+
+    /** Of the videos, which come first. */
+    var order = SearchVideoOrder.TotalRank
+        set(value) {
+            field = value
+            notifyItemChanged(0)
+        }
+
+    fun show(term: String, found: SearchAllResponseData) {
+        this.term = term
+        this.found = found
+        val before = types.size
+        types = emptyList()
+        notifyItemRangeRemoved(0, before)
+        val counts = found.pageinfo
+        types = listOf(
+            SearchType.Video to counts?.video,
+            SearchType.Animation to counts?.media_bangumi,
+            SearchType.FilmAndTv to counts?.media_ft,
+            SearchType.LiveRoom to counts?.live_room
+        ).filter { (_, count) -> count != null && count.numResults > 0 }.map { it.first } +
+            // The combined search counts 0 users even when the user search finds hundreds.
+            SearchType.User
+        notifyItemRangeInserted(0, types.size)
+    }
+
+    fun title(position: Int) = when (types[position]) {
+        SearchType.Video -> R.string.video
+        SearchType.Animation -> R.string.animation
+        SearchType.FilmAndTv -> R.string.film_and_television
+        SearchType.LiveRoom -> R.string.live
+        SearchType.User -> R.string.user
+    }
+
+    override fun getItemCount() = types.size
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = ResultPage(parent)
+
+    override fun onBindViewHolder(holder: ResultPage, position: Int) {
+        val type = types[position]
+        val first = found.result.orEmpty().takeUnless {
+            type == SearchType.LiveRoom || type == SearchType.User
+        }?.firstOrNull { it.result_type == type.value }?.data
+        val order = if (type == SearchType.Video) order else SearchVideoOrder.TotalRank
+        holder.show(type, term, order, first.orEmpty())
+    }
+}
+
+/** The results of one kind, or why there are none. */
+internal class ResultPage(parent: ViewGroup) :
+    RecyclerView.ViewHolder(
+        LayoutInflater.from(parent.context).inflate(R.layout.view_search_results, parent, false)
+    ) {
+    private val context = itemView.context
+    private val list: RecyclerView = itemView.findViewById(R.id.recyclerView)
+    private val status: TextView = itemView.findViewById(R.id.search_result_status)
+    private lateinit var cards: CardAdapter<SearchItemModel>
+    private lateinit var ask: (Int, NetResultCallback<BaseResponse<SearchResponseWrapper>>) -> Unit
+    private var loadedPages = 0
+    private var request = 0
+    private var loading = false
+    private var hasMore = true
+
+    init {
+        status.setOnClickListener { load(1) }
+        list.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) = loadMore()
+            }
+        )
+    }
+
+    fun show(
+        type: SearchType,
+        term: String,
+        order: SearchVideoOrder,
+        first: List<SearchItemModel>
+    ) {
+        ask = { page, answer ->
+            AppController.network().searchByTypeWbi(type, term, page, order.value, answer)
+        }
+        cards = type.cards()
+        cards.setHasLoadMoreRow(false)
+        val layout = WrapContentGirdLayoutManager(context, type.columns)
+        layout.widenLoadMoreRow(cards)
+        layout.downAtEnd = Runnable(::loadMore)
+        list.layoutManager = layout
+        list.adapter = cards
+        cards.replaceItems(first)
+        status.isVisible = false
+        loadedPages = 0
+        hasMore = true
+        load(1)
+    }
+
+    private fun loadMore() {
+        val last = (list.layoutManager as LinearLayoutManager).findLastVisibleItemPosition()
+        val near = cards.items.isNotEmpty() && last + LOAD_AHEAD >= cards.items.size
+        if (near && hasMore && !loading) load(loadedPages + 1)
+    }
+
+    private fun load(page: Int) {
+        val current = ++request
+        loading = true
+        cards.setLoadFailed(false)
+        if (cards.items.isEmpty()) {
+            showStatus(context.getString(R.string.search_result_loading), false)
+        }
+        ask(
+            page,
+            object : NetResultCallback<BaseResponse<SearchResponseWrapper>> {
+                override fun onResponse(value: BaseResponse<SearchResponseWrapper>?) {
+                    if (current != request) return
+                    val error = ApiFailure.fromResponse(value)
+                    if (error != null) return showFailure(error)
+                    loading = false
+                    showPage(page, value?.data)
+                }
+
+                override fun onFailure(error: Throwable?) {
+                    if (current == request) showFailure(error)
+                }
+            }
+        )
+    }
+
+    private fun showPage(page: Int, answer: SearchResponseWrapper?) {
+        loadedPages = page
+        val items = answer?.result.orEmpty()
+        val pages = answer?.numPages ?: 0
+        hasMore = items.isNotEmpty() && if (pages > 0) page < pages else items.size >= FULL_PAGE
+        cards.setHasLoadMoreRow(hasMore)
+        if (page > 1) return cards.appendItems(items)
+        cards.replaceItems(items)
+        status.isVisible = false
+        if (items.isEmpty()) showStatus(context.getString(R.string.search_empty), true)
+    }
+
+    private fun showFailure(error: Throwable?) {
+        loading = false
+        val message = RequestMessages.error(context, error)
+        if (cards.items.isEmpty()) {
+            showStatus(message, true)
+        } else {
+            cards.setLoadFailed(true)
+            cards.setHasLoadMoreRow(true)
+            Toasts.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showStatus(message: String, retry: Boolean) {
+        status.text =
+            if (retry) context.getString(R.string.search_result_retry, message) else message
+        status.isEnabled = retry
+        status.isFocusable = retry
+        status.isVisible = true
+    }
+}
