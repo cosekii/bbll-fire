@@ -95,11 +95,25 @@ class PeopleTest : ListTest() {
     }
 
     @Test
+    fun followsWithoutKnowingTheRelation() {
+        val page = space()
+        videos(1..1)
+        fail(RELATION, IOException())
+        page.button.performClick()
+        assertEquals(listOf<Any?>("5", 1), asked(FOLLOW).last().dropLast(1))
+        answer(FOLLOW, json<BaseBaseResponse>("""{"code":22014,"message":"twice"}"""))
+        idle()
+        assertEquals("was followed before", text(R.string.followed), "${page.button.text}")
+        assertEquals("nothing to complain about", null, lastToast())
+        answer(RELATION, json<BaseResponse<CheckRelationModel>>("""{"code":-352,"data":{}}"""))
+        idle()
+        assertEquals("a refusal tells nothing", text(R.string.followed), "${page.button.text}")
+    }
+
+    @Test
     fun followsAUser() {
         val page = space()
         videos(1..1)
-        page.button.performClick()
-        assertTrue("before the relation is known", asked(FOLLOW).isEmpty())
         relation(0)
         assertEquals(text(R.string.follow), "${page.button.text}")
         page.button.performClick()

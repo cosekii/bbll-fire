@@ -17,6 +17,9 @@ import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
 import com.xx.blbl.platform.fillIds
 
+/** The refusal to like twice, which happens when the state could not be read. */
+private const val ALREADY_LIKED = 65006
+
 /** What the user did with a video. [show] runs after every change. */
 class VideoReactions(
     private val context: Context,
@@ -58,7 +61,11 @@ class VideoReactions(
         show(this)
     }
 
-    fun like() = network.like(video.aid, video.bvid, if (liked) 2 else 1, done { liked = !liked })
+    fun like() {
+        val wanted = !liked
+        val answer = done<Int>(ALREADY_LIKED) { liked = wanted }
+        network.like(video.aid, video.bvid, if (wanted) 1 else 2, answer)
+    }
 
     fun giveCoin() {
         if (!coined) giveCoins(Look.prefs(context).getInt("giveCoinNumber", 2))
@@ -153,9 +160,11 @@ class VideoReactions(
         )
     }
 
-    /** An answer that changes something, or says why it did not. */
-    private fun <T> done(change: (T?) -> Unit) = answer<BaseResponse<T>>(::sayFailure) { response ->
-        if (response?.code == 0) {
+    /** An answer that changes something, or says why it did not. [same] means it was so before. */
+    private fun <T> done(same: Int = 0, change: (T?) -> Unit) = answer<BaseResponse<T>>(
+        ::sayFailure
+    ) { response ->
+        if (response?.code == 0 || response?.code == same) {
             change(response.data)
             show(this)
         } else {

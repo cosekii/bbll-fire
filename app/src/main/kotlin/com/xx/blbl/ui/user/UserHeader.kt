@@ -22,6 +22,7 @@ import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
+import com.xx.blbl.ui.dialog.ALREADY_FOLLOWED
 
 private const val FOLLOWED = 2
 private const val FRIENDS = 6
@@ -42,8 +43,7 @@ class UserHeader(
     private val sign: TextView = itemView.findViewById(R.id.text_subtitle)
     private val follow: Button = itemView.findViewById(R.id.button_follow)
 
-    /** Null until the server has told. */
-    private var follows: Boolean? = null
+    private var follows = false
 
     init {
         // The header reaches past the side padding of the list.
@@ -53,7 +53,7 @@ class UserHeader(
         }
         title.text = name
         if (!avatar.isNullOrEmpty()) ImageLoader.loadAvatar(avatar, picture)
-        follow.setOnClickListener { follows?.let { change(!it) } }
+        follow.setOnClickListener { change(!follows) }
         follow.setOnFocusChangeListener { view, hasFocus -> if (hasFocus) focused(view) }
     }
 
@@ -61,7 +61,9 @@ class UserHeader(
         val network = AppController.network()
         network.checkUserRelation(
             user,
-            answer { it: BaseResponse<CheckRelationModel>? -> showRelation(it?.data?.attribute) }
+            answer { it: BaseResponse<CheckRelationModel>? ->
+                if (it?.code == 0) showRelation(it.data?.attribute ?: 0)
+            }
         )
         network.getUserSpace(
             user,
@@ -82,7 +84,7 @@ class UserHeader(
         }
     }
 
-    private fun showRelation(relation: Int?) {
+    private fun showRelation(relation: Int) {
         val followed = relation == FOLLOWED || relation == FRIENDS
         follows = followed
         follow.setText(
@@ -101,7 +103,7 @@ class UserHeader(
         user,
         if (follow) 1 else 2,
         answer({ say(RequestMessages.error(context, it)) }) { result: BaseBaseResponse? ->
-            if (result?.code == 0) {
+            if (result?.code == 0 || (follow && result?.code == ALREADY_FOLLOWED)) {
                 showRelation(if (follow) FOLLOWED else 0)
             } else {
                 say(RequestMessages.error(context, ApiFailure.fromResponse(result)))

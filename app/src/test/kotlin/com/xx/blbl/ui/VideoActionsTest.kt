@@ -108,6 +108,18 @@ class VideoActionsTest : ListTest() {
     }
 
     @Test
+    fun aSecondLikeStaysALike() {
+        val dialog = open()
+        fail("hasLike", IOException())
+        dialog.press(R.id.button_like)
+        answer("like", state(65006))
+        assertEquals("was liked before", words(true, false, false), dialog.words())
+        assertEquals("nothing to complain about", null, lastToast())
+        dialog.press(R.id.button_like)
+        assertEquals("can be taken back", 2, asked("like").last()[2])
+    }
+
+    @Test
     fun knowsAVideoFromACollection() {
         val dialog = open(json("""{"id":170001,"title":"t"}"""))
         for (button in listOf(R.id.button_like, R.id.button_coin, R.id.button_triple)) {

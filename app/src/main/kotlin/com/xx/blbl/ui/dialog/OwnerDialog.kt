@@ -31,6 +31,9 @@ import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
 private const val FOLLOWED = 2
 private const val FRIENDS = 6
 
+/** The refusal to follow twice, which happens when the relation could not be read. */
+internal const val ALREADY_FOLLOWED = 22014
+
 /** The videos of the [owner] of the one that is [playing]. [open] gets the chosen one. */
 class OwnerDialog(
     context: Context,
@@ -46,13 +49,12 @@ class OwnerDialog(
     private var page = 1
     private var loading = false
 
-    /** Null until the server has told. */
-    private var follows: Boolean? = null
+    private var follows = false
 
     init {
         part<TextView>(R.id.text_name).text = owner.name
         ImageLoader.loadAvatar(owner.face.orEmpty(), part(R.id.image_avatar))
-        part<View>(R.id.button_follow).setOnClickListener { follows?.let { change(!it) } }
+        part<View>(R.id.button_follow).setOnClickListener { change(!follows) }
         videos.setHasLoadMoreRow(false)
         grid.downAtEnd = Runnable(::load)
         list.adapter = videos
@@ -67,7 +69,7 @@ class OwnerDialog(
         network.checkUserRelation(
             user,
             answer { response: BaseResponse<CheckRelationModel>? ->
-                showRelation(response?.data?.attribute ?: 0)
+                if (response?.code == 0) showRelation(response.data?.attribute ?: 0)
             }
         )
     }
@@ -134,7 +136,7 @@ class OwnerDialog(
         user,
         if (follow) 1 else 2,
         answer({ say(RequestMessages.error(context, it)) }) { response: BaseBaseResponse? ->
-            if (response?.code == 0) {
+            if (response?.code == 0 || (follow && response?.code == ALREADY_FOLLOWED)) {
                 showRelation(if (follow) FOLLOWED else 0)
             } else {
                 say(RequestMessages.error(context, ApiFailure.fromResponse(response)))

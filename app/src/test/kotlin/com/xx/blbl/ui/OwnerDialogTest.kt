@@ -101,11 +101,30 @@ class OwnerDialogTest : ListTest() {
     }
 
     @Test
+    fun followsWithoutKnowingTheRelation() {
+        for (refused in listOf(true, false)) {
+            val dialog = open()
+            if (refused) {
+                val answer = """{"code":-352,"message":"-352"}"""
+                answer("checkUserRelation", json<BaseResponse<CheckRelationModel>>(answer))
+            } else {
+                fail("checkUserRelation", IOException())
+            }
+            val button = dialog.requireViewById<View>(R.id.button_follow)
+            button.performClick()
+            assertEquals(listOf<Any?>("3", 1), asked(FOLLOW).last().dropLast(1))
+            changed(22014)
+            assertEquals("was followed before", text(R.string.followed), dialog.follow())
+            assertEquals("nothing to complain about", null, lastToast())
+            button.performClick()
+            assertEquals(2, asked(FOLLOW).last()[1])
+        }
+    }
+
+    @Test
     fun followsAndUnfollows() {
         val dialog = open()
         val button = dialog.requireViewById<View>(R.id.button_follow)
-        button.performClick()
-        assertEquals("not known yet", 0, asked(FOLLOW).size)
         fail("checkUserRelation", IOException())
         assertEquals("says nothing", null, lastToast())
         relation(6)
