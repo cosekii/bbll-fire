@@ -12,14 +12,11 @@ import com.xx.blbl.model.user.CheckRelationModel
 import com.xx.blbl.model.user.UserInfoModel
 import com.xx.blbl.model.user.UserSpaceInfo
 import com.xx.blbl.model.video.VideoModel
-import com.xx.blbl.model.video.channel.ChannelVideoModel
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.GetFollowUserWrapper
-import com.xx.blbl.network.response.GetVideoByChannelWrapper
 import com.xx.blbl.network.response.UserDynamicResponse
-import com.xx.blbl.ui.catalog.ChannelVideosFragment
 import com.xx.blbl.ui.playback.PlaybackFragment
 import com.xx.blbl.ui.user.RelationshipListFragment
 import com.xx.blbl.ui.user.UserSpaceFragment
@@ -33,9 +30,8 @@ private const val VIDEOS = "getUserDynamic"
 private const val RELATION = "checkUserRelation"
 private const val SPACE = "getUserSpace"
 private const val FOLLOW = "userRelationModify"
-private const val CHANNEL = "getVideosByNewChannel"
 
-/** The page of a user, the lists of users and the videos under a tag. */
+/** The page of a user and the lists of users. */
 class PeopleTest : ListTest() {
     private val opened: Fragment get() = activity.supportFragmentManager.fragments.last()
 
@@ -222,53 +218,5 @@ class PeopleTest : ListTest() {
         users(request, 1..3)
         assertFalse(page.showsStatus())
         assertFalse(page.hasMore())
-    }
-
-    private fun tagged(ids: Iterable<Int>, offset: String) {
-        val list = ids.map {
-            """{"bvid":"BV1GJ411x7h7","name":"video $it","author_id":"4","author_name":"Bob",
-            "duration":"3:20","view_count":"1万","danmaku":12345}"""
-        }
-        val answer = """{"data":{"offset":"$offset","list":$list}}"""
-        answer(CHANNEL, json<BaseResponse<GetVideoByChannelWrapper>>(answer))
-        idle()
-    }
-
-    @Test
-    fun showsTheVideosUnderATag() {
-        val page = show(
-            ChannelVideosFragment().apply {
-                arguments = bundleOf("title" to "cats", "tagId" to 9L)
-            }
-        )
-        assertEquals("cats", page.requireView().label(R.id.text_main_title))
-        assertEquals(listOf<Any?>(9L, "", 30), asked(CHANNEL).last().dropLast(1))
-        tagged(1..30, "next")
-        val card = page.list().row(0)
-        assertEquals(listOf("video 1", "Bob", "1万", "1.2万", "3:20"), card.texts())
-        page.list().scrollToPosition(29)
-        idle()
-        assertEquals("next", asked(CHANNEL).last()[1])
-        fail(CHANNEL, IOException())
-        idle()
-        assertFalse(page.showsStatus())
-        page.loadPage(++page.pageNumber)
-        tagged(31..32, "last")
-        assertEquals((1..32).map { "video $it" }, page.rows.map { (it as ChannelVideoModel).name })
-        page.list().row(1).performClick()
-        idle()
-        val video = opened.arguments?.getSerializable("model") as VideoModel
-        assertEquals("80433022, BV1GJ411x7h7, video 2", video.run { "$aid, $bvid, $title" })
-        assertEquals("4, Bob", video.owner?.run { "$mid, $name" })
-        leave()
-        idle()
-        page.reloadContent()
-        assertEquals("", asked(CHANNEL).last()[1])
-        fail(CHANNEL, IOException())
-        idle()
-        assertTrue(page.showsStatus())
-        page.reloadContent()
-        tagged(1..1, "")
-        assertFalse(page.showsStatus())
     }
 }

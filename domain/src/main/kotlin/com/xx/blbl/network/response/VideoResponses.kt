@@ -7,7 +7,6 @@ import com.xx.blbl.model.subtitle.SubtitleModel
 import com.xx.blbl.model.subtitle.SubtitleWrapper
 import com.xx.blbl.model.video.HistoryVideoModel
 import com.xx.blbl.model.video.VideoModel
-import com.xx.blbl.model.video.channel.ChannelVideoModel
 import java.io.Serializable
 
 class RecommendListDataModel<T> {
@@ -33,12 +32,6 @@ class HistoryListResponse : Serializable {
 
 class LaterWatchWrapper : Serializable {
     var list: List<VideoModel>? = null
-}
-
-class GetVideoByChannelWrapper : Serializable {
-    var list: List<ChannelVideoModel>? = null
-    var offset: String? = ""
-    val has_more get() = true
 }
 
 class FavoriteFoldersWrapper : Serializable {

@@ -37,7 +37,6 @@ import com.xx.blbl.network.response.GetAllSeriesWrapper
 import com.xx.blbl.network.response.GetFollowUserWrapper
 import com.xx.blbl.network.response.GetLaneWrapper
 import com.xx.blbl.network.response.GetTimeLineWrapper
-import com.xx.blbl.network.response.GetVideoByChannelWrapper
 import com.xx.blbl.network.response.HistoryListResponse
 import com.xx.blbl.network.response.HotWordWrapper
 import com.xx.blbl.network.response.LaterWatchWrapper
@@ -326,13 +325,6 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
 
     fun getVideoPv(aid: Long?, bvid: String?, callback: Answer<List<VideoPvModel>>) =
         api.getVideoPv(aid?.takeIf { it != 0L }, bvid?.ifEmpty { null }).answer(callback)
-
-    fun getVideosByNewChannel(
-        channel: Long,
-        offset: String,
-        size: Int,
-        callback: Answer<GetVideoByChannelWrapper>
-    ) = api.getVideosByNewChannel(channel, offset, size).answer(callback)
 
     fun getWatchingNumber(
         aid: Long?,

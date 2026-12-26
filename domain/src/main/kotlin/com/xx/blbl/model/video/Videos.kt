@@ -48,7 +48,6 @@ class BangumiModel : Serializable {
 }
 
 class TagModel : Serializable {
-    var tag_id: Long = 0
     var tag_name: String? = ""
     var tag_type: String? = ""
 }

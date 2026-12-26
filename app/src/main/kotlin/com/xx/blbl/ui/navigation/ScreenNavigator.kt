@@ -136,14 +136,8 @@ object ScreenNavigator {
     }
 
     fun openTag(context: Context?, tag: TagModel) {
-        val activity = activity(context) ?: return
-        if (tag.tag_type == "new_channel") {
-            val arguments = bundleOf("title" to tag.tag_name, "tagId" to tag.tag_id)
-            activity.open("catalog.ChannelVideosFragment", "channelDetail", arguments)
-        } else {
-            val arguments = bundleOf("keyword" to tag.tag_name)
-            activity.open("search.ClassicSearchFragment", "search", arguments)
-        }
+        val arguments = bundleOf("keyword" to tag.tag_name)
+        activity(context)?.open("search.ClassicSearchFragment", "search", arguments)
     }
 
     @JvmStatic

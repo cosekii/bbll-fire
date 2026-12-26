@@ -40,7 +40,6 @@ import com.xx.blbl.network.response.GetAllSeriesWrapper
 import com.xx.blbl.network.response.GetFollowUserWrapper
 import com.xx.blbl.network.response.GetLaneWrapper
 import com.xx.blbl.network.response.GetTimeLineWrapper
-import com.xx.blbl.network.response.GetVideoByChannelWrapper
 import com.xx.blbl.network.response.HistoryListResponse
 import com.xx.blbl.network.response.HotWordWrapper
 import com.xx.blbl.network.response.LaterWatchWrapper
@@ -315,13 +314,6 @@ internal interface ApiService {
         @Query("aid") aid: Long?,
         @Query("bvid") bvid: String?
     ): Call<BaseResponse<List<VideoPvModel>>>
-
-    @GET("x/web-interface/web/channel/featured/list?filter_type=0")
-    fun getVideosByNewChannel(
-        @Query("channel_id") channel: Long,
-        @Query("offset") offset: String,
-        @Query("page_size") size: Int
-    ): Call<BaseResponse<GetVideoByChannelWrapper>>
 
     @GET("x/player/online/total")
     fun getWatchingNumber(

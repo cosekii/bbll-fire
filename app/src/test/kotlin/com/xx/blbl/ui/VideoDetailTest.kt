@@ -16,7 +16,6 @@ import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
-import com.xx.blbl.ui.catalog.ChannelVideosFragment
 import com.xx.blbl.ui.catalog.VideoDetailFragment
 import com.xx.blbl.ui.playback.PlaybackFragment
 import com.xx.blbl.ui.screen.ScreenEvents
@@ -277,15 +276,14 @@ class VideoDetailTest : ListTest() {
             return List(box.childCount) { box.getChildAt(it) as TextView }
         }
         assertEquals(listOf("cats", "dogs"), tags().map { "${it.text}" })
-        tags()[0].performClick()
-        idle()
-        assertTrue(opened is ClassicSearchFragment)
-        assertEquals("cats", opened.requireArguments().getString("keyword"))
-        tags()[1].performClick()
-        idle()
-        assertTrue(opened is ChannelVideosFragment)
-        val channel = opened.requireArguments()
-        assertEquals("dogs" to 5L, channel.getString("title") to channel.getLong("tagId"))
+        for ((position, name) in listOf("cats", "dogs").withIndex()) {
+            tags()[position].performClick()
+            idle()
+            assertTrue(opened is ClassicSearchFragment)
+            assertEquals(name, opened.requireArguments().getString("keyword"))
+            leave()
+            idle()
+        }
     }
 
     private fun answerStates(liked: Int, coins: Int, kept: Boolean) {

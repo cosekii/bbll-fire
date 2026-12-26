@@ -163,8 +163,6 @@ class RequestsTest(private val name: String) {
 
         "getVideoPv" -> getVideoPv(0, "BV17x411w7KC", got())
 
-        "getVideosByNewChannel" -> getVideosByNewChannel(17532487, "", 20, got())
-
         "getWatchingNumber" -> getWatchingNumber(170001, "BV17x411w7KC", 279786, got())
 
         "getZoneInfo" -> getZoneInfo(got())
