@@ -77,7 +77,11 @@ private class EpisodesLane(parent: ViewGroup) : Lane<EpisodesDetailModel>(parent
         title.setText(R.string.episodes)
     }
 
-    override fun bind(item: EpisodesDetailModel) = cards.showInOrder(item.episodes.orEmpty())
+    override fun bind(item: EpisodesDetailModel) {
+        val episodes = item.episodes.orEmpty()
+        val last = item.user_status?.progress?.last_ep_id
+        cards.showInOrder(episodes, episodes.find { it.id == last })
+    }
 }
 
 private class ExtrasLane(parent: ViewGroup) : Lane<SectionModel>(parent) {

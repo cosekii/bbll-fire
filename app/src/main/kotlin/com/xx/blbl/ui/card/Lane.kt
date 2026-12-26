@@ -11,19 +11,25 @@ import com.xx.blbl.R
 /** A titled row of cards on a page of details. */
 abstract class Lane<T>(parent: ViewGroup) : Card<T>(parent, R.layout.cell_series_lane) {
     protected val title: TextView = itemView.findViewById(R.id.top_title)
+    private val list: RecyclerView = itemView.findViewById(R.id.recyclerView)
     private var newestFirst = true
 
     protected fun show(cards: CardAdapter<*>) {
         cards.setHasLoadMoreRow(false)
-        itemView.findViewById<RecyclerView>(R.id.recyclerView).run {
-            layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
-            adapter = cards
-        }
+        list.layoutManager =
+            LinearLayoutManager(list.context, LinearLayoutManager.HORIZONTAL, false)
+        list.adapter = cards
     }
 
     /** A row that comes back to the screen stays where it was scrolled to. */
-    protected fun CardAdapter<*>.showItems(new: List<Any>) {
-        if (items != new) replaceItems(new)
+    protected fun CardAdapter<*>.showItems(new: List<Any>, watched: Any? = null) {
+        if (items == new) return
+        replaceItems(new)
+        // Second from the left, where Down from the button that plays it goes.
+        val before = new.indexOf(watched) - 1
+        if (before > 0) {
+            (list.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(before, 0)
+        }
     }
 
     /** Shows the button that turns the cards round. */
@@ -36,13 +42,14 @@ abstract class Lane<T>(parent: ViewGroup) : Card<T>(parent, R.layout.cell_series
             label.setText(
                 if (newestFirst) R.string.negative_sequence else R.string.positive_sequence
             )
-            // In place, so that the list stays where it is.
             cards.items.reverse()
             cards.notifyItemRangeChanged(0, cards.itemCount)
+            // The same place in the other order is some unrelated card.
+            list.scrollToPosition(0)
         }
     }
 
     /** Items that come oldest first, the newest first until the user turns them round. */
-    protected fun CardAdapter<*>.showInOrder(new: List<Any>) =
-        showItems(if (newestFirst) new.reversed() else new)
+    protected fun CardAdapter<*>.showInOrder(new: List<Any>, watched: Any? = null) =
+        showItems(if (newestFirst) new.reversed() else new, watched)
 }

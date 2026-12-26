@@ -3,6 +3,7 @@ package com.xx.blbl.ui
 import android.view.View
 import android.widget.Button
 import androidx.core.os.bundleOf
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.series.CheckUserSeriesResult
@@ -258,13 +259,24 @@ class SeriesDetailTest : ScreenTest() {
             idle()
             val first = page.line(position).firstCard()
             assertTrue(first > 5)
-            if (position == 1) {
-                page.line(1).findViewById<View>(R.id.button_order).performClick()
-            } else {
-                checkNotNull(page.list().adapter).notifyItemChanged(position, "again")
-            }
+            checkNotNull(page.list().adapter).notifyItemChanged(position, "again")
             idle()
             assertEquals(first, page.line(position).firstCard())
+        }
+        page.line(1).findViewById<View>(R.id.button_order).performClick()
+        idle()
+        assertEquals("the other order", 0, page.line(1).firstCard())
+    }
+
+    /** The next episode comes first, and the last one watched is below the button for it. */
+    @Test
+    fun startsAtTheLastEpisodeWatched() {
+        val all = "\"episodes\":[${(1..30).joinToString { episode(it) }}]"
+        val lane = shown(",$all${progress(12, 60)}").line(1)
+        val layout = lane.cards().layoutManager as LinearLayoutManager
+        assertEquals(30 - 13, layout.findFirstCompletelyVisibleItemPosition())
+        for (newest in listOf("", progress(30, 60), progress(99, 60))) {
+            assertEquals(0, shown(",$all$newest").line(1).firstCard())
         }
     }
 
