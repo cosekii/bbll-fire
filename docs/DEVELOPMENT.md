@@ -44,9 +44,9 @@ python3 tools/run_gradle.py :app:assembleRelease
 | `python3 tools/check.py test LiveTest` | 只运行名字包含 `LiveTest` 的测试类 |
 | `python3 tools/check.py format` | 自动修正 Kotlin 格式 |
 | `python3 tools/check.py quick` | 提交前的检查：没有 Java、禁用写法、文件长度、代码地图和格式 |
-| `python3 tools/check.py` | 推送前的全部检查，另外包括覆盖率、Android lint 和 Release 构建 |
+| `python3 tools/check.py` | 推送前的全部检查，另外包括覆盖率、Android lint、Release 构建和投屏检查脚本的测试 |
 
-检查投屏时，先在设备上打开应用。脚本会模拟手机，依次检查发现、播放和控制：
+检查投屏时，先在设备上打开应用。脚本会模拟手机，依次检查发现、播放和控制。它用播放进度判断视频在播放，画面要另外看：
 
 ```sh
 python3 tools/check_cast.py

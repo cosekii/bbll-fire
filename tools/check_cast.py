@@ -104,6 +104,19 @@ def share(base, text, **headers):
 
 location = os.environ.get("BBLL_LOCATION") or discover()  # an emulator behind adb forward cannot be discovered
 base = location.rsplit("/", 1)[0]
+
+
+def look():
+    return json.load(urllib.request.urlopen(base + "/state", timeout=5))
+
+
+def until(name, test, limit=20):
+    end = time.time() + limit
+    while not test(now := look()) and time.time() < end:
+        time.sleep(.5)
+    check(name, test(now), {k: v for k, v in now.items() if k not in ("cover", "qualities")})
+
+
 if sys.argv[1:2] == ["share"]:
     check("page", "<form" in urllib.request.urlopen(base + "/").read().decode(), base)
     check("other site refused", share(base, "BV1GJ411x7h7", Origin="http://evil.example") == 403)
@@ -114,6 +127,7 @@ if sys.argv[1:2] == ["share"]:
         wait(base, "PLAYING", 30)
         info = call(base, "GetPositionInfo")
         print("    plays at", value(info, "RelTime"), "of", value(info, "TrackDuration"))
+        advances(base)
     call(base, "Stop"); wait(base, "STOPPED")
     sys.exit()
 if sys.argv[1:2] == ["remote"]:
@@ -123,15 +137,6 @@ if sys.argv[1:2] == ["remote"]:
             return urllib.request.urlopen(request, timeout=10).status
         except urllib.error.HTTPError as error:
             return error.code
-
-    def look():
-        return json.load(urllib.request.urlopen(base + "/state", timeout=5))
-
-    def until(name, test, limit=20):
-        end = time.time() + limit
-        while not test(now := look()) and time.time() < end:
-            time.sleep(.5)
-        check(name, test(now), {k: v for k, v in now.items() if k not in ("cover", "qualities")})
 
     # The TV has to look up the title itself, so this needs a video that is still listed.
     share(base, "BV1Kb411W75N")
@@ -196,7 +201,10 @@ try:
     check("foreign link refused", False)
 except urllib.error.HTTPError as error:
     check("foreign link refused", error.code == 500)
-share(base, "https://www.bilibili.com/bangumi/play/ep15660"); wait(base, "PLAYING"); check("episode plays", True)
+# The video before it may still play. Past the opening, which the TV skips: that jump would look like progress.
+share(base, "https://www.bilibili.com/bangumi/play/ep15660?t=300")
+until("episode opens", lambda s: s.get("bvid") == "BV1ix411c7z7" and s["state"] == "PLAYING" and s["position"] >= 300000)
+advances(base)
 call(base, "Stop"); wait(base, "STOPPED"); check("stop", True)
 try:
     cast(base, {"bvid": "BV1"})

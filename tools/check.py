@@ -88,7 +88,10 @@ def main(mode="all", *arguments):
         run(sys.executable, "-m", "doctest", "tools/telemetry.py")
         ktlint()
         if mode == "all":
+            cast = subprocess.Popen([sys.executable, "tools/test_check_cast.py"], cwd=ROOT)
             gradle(":app:unitTestCoverageVerification", ":app:lintRelease", ":app:assembleRelease")
+            if cast.wait():
+                sys.exit("FAILED: tools/test_check_cast.py")
     print("checks passed:", mode)
 
 

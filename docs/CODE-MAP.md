@@ -70,7 +70,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 解析手机发来的视频 | `CastRequest` | `CastRequestTest` |
 | 用命令控制播放页，播放队列 | `CastPlayback` | `CastPlaybackTest` |
 
-`tools/check_cast.py` 模拟手机，对正在运行的应用检查整个投屏流程。
+`tools/check_cast.py` 模拟手机，对正在运行的应用检查整个投屏流程。`tools/test_check_cast.py` 用假电视测试这个脚本。
 
 ## 页面
 
