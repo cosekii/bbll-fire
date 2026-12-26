@@ -37,6 +37,8 @@ class FavoriteFoldersFragment : PagedListFragment<FavoriteFolderModel>() {
         ScreenNavigator.openFavorites(context, folder)
     }
 
+    override fun itemKey(item: FavoriteFolderModel) = item.id
+
     override fun bindScreen(view: View) {
         super.bindScreen(view)
         setHasMore(false)

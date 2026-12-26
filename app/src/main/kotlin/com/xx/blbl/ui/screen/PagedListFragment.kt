@@ -19,6 +19,7 @@ import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.ui.adapter.CellPrefill
 import com.xx.blbl.ui.adapter.PagedListAdapter
+import com.xx.blbl.ui.card.VideosAdapter
 import com.xx.blbl.ui.home.PopularVideosFragment
 import com.xx.blbl.ui.home.RecommendedVideosFragment
 import com.xx.blbl.ui.home.SeriesLanesFragment
@@ -68,6 +69,9 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     /** Path and form fields that remove [item] from the user's own list, or null if they can't. */
     protected open fun removalRequest(item: MODEL): Array<String>? = null
 
+    /** Tells an item from the others in its list, also when the server sends it again. */
+    protected open fun itemKey(item: MODEL): Any? = removalRequest(item)?.toList()
+
     protected fun beginPageRequest(page: Int): Int {
         if (page == 1) requestGeneration++
         return requestGeneration
@@ -110,11 +114,14 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         if (page > 1) {
             adapter.appendItems(if (repeated > 0) newOnes(found, adapter.items) else found)
         } else {
+            val chosen = if (answered) null else focusedKey(adapter)
             answered = true
             removed = 0
             repeated = 0
             pageSize = maxOf(1, found.size)
             adapter.replaceItems(found)
+            val position = if (chosen == null) -1 else found.indexOfFirst { itemKey(it) == chosen }
+            if (position >= 0) recyclerView?.let { RecyclerFocus.request(it, position) }
             if (found.isEmpty()) showEmptyState() else cacheData(ArrayList(found))
         }
         if (found.isNotEmpty()) showContent()
@@ -123,10 +130,18 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         if (repeated > 0) recyclerView?.post { listLayout?.let(::loadAhead) }
     }
 
+    /** Of the card that the user went to in the saved list. [VideosAdapter] follows it itself. */
+    @Suppress("UNCHECKED_CAST")
+    private fun focusedKey(adapter: PagedListAdapter): Any? {
+        if (adapter is VideosAdapter) return null
+        val position = recyclerView?.run { focusedChild?.let(::getChildAdapterPosition) }
+        return position?.let(adapter::itemAt)?.let { itemKey(it as MODEL) }
+    }
+
     @Suppress("UNCHECKED_CAST")
     private fun newOnes(found: List<MODEL>, shown: List<Any?>): List<MODEL> {
-        val known = shown.mapNotNull { removalRequest(it as MODEL)?.toList() }.toSet()
-        return found.filter { removalRequest(it)?.toList() !in known }
+        val known = shown.mapNotNull { itemKey(it as MODEL) }.toSet()
+        return found.filter { itemKey(it) !in known }
     }
 
     /** A slow disk must not replace the answer of the server. */

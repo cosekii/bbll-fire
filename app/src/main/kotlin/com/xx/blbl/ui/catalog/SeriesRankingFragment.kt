@@ -27,6 +27,8 @@ class SeriesRankingFragment : PagedListFragment<LaneItemModel>() {
         }
     )
 
+    override fun itemKey(item: LaneItemModel) = item.season_id
+
     override fun bindScreen(view: View) {
         super.bindScreen(view)
         setHasMore(false)

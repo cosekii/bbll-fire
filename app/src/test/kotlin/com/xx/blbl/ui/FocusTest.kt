@@ -1,7 +1,17 @@
 package com.xx.blbl.ui
 
+import androidx.core.os.bundleOf
 import com.xx.blbl.R
+import com.xx.blbl.model.CategoryModel
 import com.xx.blbl.network.response.BaseBaseResponse
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.FavoriteFoldersWrapper
+import com.xx.blbl.network.response.GetAllSeriesWrapper
+import com.xx.blbl.network.response.MyFollowingResponseWrapper
+import com.xx.blbl.ui.catalog.SeriesRankingFragment
+import com.xx.blbl.ui.screen.PagedListFragment
+import com.xx.blbl.ui.user.FavoriteFoldersFragment
+import com.xx.blbl.ui.user.FollowedSeriesFragment
 import com.xx.blbl.ui.user.HistoryFragment
 import com.xx.blbl.ui.user.MyLibraryFragment
 import java.io.IOException
@@ -56,5 +66,62 @@ class FocusTest : ListTest() {
             idle()
             assertEquals(expected, page.focused())
         }
+    }
+
+    /** Opens a page whose saved list is already on the screen, and goes to its third card. */
+    private fun <T : PagedListFragment<*>> saved(page: T, list: List<*>?): T {
+        account.cache.write(checkNotNull(page.cacheKey()), ArrayList(checkNotNull(list)))
+        show(page)
+        waitFor("shows the saved list") { page.rows.size == list.size }
+        page.list().row(2).requestFocus()
+        return page
+    }
+
+    private fun PagedListFragment<*>.focusedPosition() =
+        list().run { focusedChild?.let(::getChildAdapterPosition) }
+
+    private fun ids(ids: IntRange, name: String) =
+        """{"data":{"list":${ids.map { """{"$name":$it,"title":"t$it"}""" }}}}"""
+
+    /** The new list has two more in front, so the third card is the fifth. */
+    @Test
+    fun theAnswerKeepsTheCardOfTheSavedList() = signedIn {
+        val history = saved(HistoryFragment(), watched((5 downTo 1).map { entry(it) }).data?.list)
+        answer(HISTORY, watched((7 downTo 1).map { entry(it) }))
+        idle()
+        assertEquals("3", history.focused())
+        history.refresh()
+        answer(HISTORY, watched((8 downTo 1).map { entry(it) }))
+        idle()
+        assertEquals("a wanted refresh starts at the top", "8", history.focused())
+
+        fun folders(ids: IntRange) = json<BaseResponse<FavoriteFoldersWrapper>>(ids(ids, "id"))
+        val folders = saved(FavoriteFoldersFragment(), folders(3..7).data?.list)
+        answer("getFavoriteFolders", folders(1..7))
+        idle()
+        assertEquals(4, folders.focusedPosition())
+
+        fun followed(ids: IntRange) =
+            json<BaseResponse<MyFollowingResponseWrapper>>(ids(ids, "season_id"))
+        val series = saved(FollowedSeriesFragment(), followed(3..7).data?.list)
+        answer("getMyFollowingSeries", followed(1..7))
+        idle()
+        assertEquals(4, series.focusedPosition())
+
+        fun films(ids: IntRange) = json<BaseResponse<GetAllSeriesWrapper>>(ids(ids, "season_id"))
+        val ranking = SeriesRankingFragment()
+        ranking.arguments = bundleOf("model" to CategoryModel(2, "name"))
+        saved(ranking, films(3..7).data?.list)
+        answer("getSeriesRanking", films(1..7))
+        idle()
+        assertEquals(4, ranking.focusedPosition())
+    }
+
+    @Test
+    fun theAnswerWithoutTheCardStartsAtTheTop() = signedIn {
+        val page = saved(HistoryFragment(), watched((5 downTo 1).map { entry(it) }).data?.list)
+        answer(HISTORY, watched((9 downTo 6).map { entry(it) }))
+        idle()
+        assertEquals("9", page.focused())
     }
 }
