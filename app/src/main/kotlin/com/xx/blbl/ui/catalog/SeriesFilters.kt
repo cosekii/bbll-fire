@@ -5,9 +5,14 @@ import com.xx.blbl.R
 import com.xx.blbl.model.series.AllSeriesFilterModel
 import com.xx.blbl.model.series.AllSeriesFilterOption
 import com.xx.blbl.model.series.SeriesTypeEnum
+import java.util.Calendar
 
 /** The filters of the index of one kind of series, in the order of the website. */
-internal class SeriesFilters(private val context: Context, private val kind: SeriesTypeEnum) {
+internal class SeriesFilters(
+    private val context: Context,
+    private val kind: SeriesTypeEnum,
+    private val thisYear: Int = Calendar.getInstance().get(Calendar.YEAR)
+) {
     fun all(): List<AllSeriesFilterModel> = when (kind) {
         SeriesTypeEnum.Anime -> listOf(
             order(),
@@ -153,14 +158,14 @@ internal class SeriesFilters(private val context: Context, private val kind: Ser
 
     /** Single years back to [oldest], then spans of years. */
     private fun years(oldest: Int, date: (Int) -> String): List<AllSeriesFilterOption> {
-        val starts = (NEWEST downTo oldest).map { "$it" to it } + listOf(
+        val starts = (thisYear downTo oldest).map { "$it" to it } + listOf(
             "${oldest - 1}-2010" to 2010,
             "2009-2005" to 2005,
             "2004-2000" to 2000,
             "90年代" to 1990,
             "80年代" to 1980
         )
-        var end = NEWEST + 1
+        var end = thisYear + 1
         val spans = starts.map { (title, start) ->
             option(title, "[${date(start)},${date(end)})").also { end = start }
         }
@@ -185,7 +190,7 @@ internal class SeriesFilters(private val context: Context, private val kind: Ser
         SeriesTypeEnum.Movie ->
             "短片=10104 剧情=10050 喜剧=10051 爱情=10052 动作=10053 恐怖=10054 科幻=10023 犯罪=10055 " +
                 "惊悚=10056 悬疑=10057 奇幻=10018 战争=10058 动画=10059 传记=10060 家庭=10061 歌舞=10062 " +
-                "历史=10033 冒险=10032 纪实=10063 灾难=10064 灾难=10064 漫画改=10011 小说改=10012"
+                "历史=10033 冒险=10032 纪实=10063 灾难=10064 漫画改=10011 小说改=10012"
 
         SeriesTypeEnum.Drama ->
             "搞笑=10021 奇幻=10018 战争=10058 武侠=10078 青春=10079 短剧=10103 都市=10080 古装=10081 " +
@@ -200,9 +205,5 @@ internal class SeriesFilters(private val context: Context, private val kind: Ser
         SeriesTypeEnum.Variety ->
             "音乐=10040 访谈=10090 脱口秀=10091 真人秀=10092 选秀=10094 美食=10045 旅游=10095 晚会=10098 " +
                 "演唱会=10096 情感=10084 喜剧=10051 亲子=10097 文化=10100 职场=10048 萌宠=10069 养成=10099"
-    }
-
-    private companion object {
-        const val NEWEST = 2023
     }
 }

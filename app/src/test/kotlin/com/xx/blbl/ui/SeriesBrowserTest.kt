@@ -7,11 +7,13 @@ import androidx.core.os.bundleOf
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.series.AllSeriesFilterModel
+import com.xx.blbl.model.series.SeriesTypeEnum
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.GetAllSeriesWrapper
 import com.xx.blbl.ui.adapter.PagedListAdapter
 import com.xx.blbl.ui.catalog.SeriesBrowserFragment
 import com.xx.blbl.ui.catalog.SeriesDetailFragment
+import com.xx.blbl.ui.catalog.SeriesFilters
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -72,10 +74,44 @@ class SeriesBrowserTest : ListTest() {
             assertEquals(kind.title, page.requireView().label(R.id.text_top_title))
             assertEquals(kind.type, asked(INDEX).last()[1])
             assertEquals(sentFilters().map { it.options?.first()?.title }, page.filterTexts())
-            sentFilters().joinToString(" ") { "${it.key}:${it.options?.size}" }
+            sentFilters().joinToString(" ") {
+                val grows = it.key == "year" || it.key == "release_date"
+                "${it.key}:${if (grows) "any" else it.options?.size}"
+            }
         }
         assertEquals(SeriesKind.entries.associateWith { it.filters }, keys)
         assertEquals("", open(9).filterTexts().joinToString())
+    }
+
+    private fun options(kind: SeriesTypeEnum, key: String, now: Int = 2026) =
+        SeriesFilters(activity, kind, now).all().single { it.key == key }.options.orEmpty()
+            .map { it.title.orEmpty() to it.value.orEmpty() }
+
+    /** The values are those that Bilibili's own index offers. */
+    @Test
+    fun yearsReachTheCurrentOne() {
+        val years = options(SeriesTypeEnum.Anime, "year")
+        assertEquals("全部年份" to "-1", years[0])
+        assertEquals("2026" to "[2026,2027)", years[1])
+        assertEquals("2015" to "[2015,2016)", years[12])
+        assertEquals("2014-2010" to "[2010,2015)", years[13])
+        assertEquals("更早" to "[,1980)", years.last())
+        assertEquals("2027" to "[2027,2028)", options(SeriesTypeEnum.Anime, "year", 2027)[1])
+        val dates = options(SeriesTypeEnum.Movie, "release_date")
+        assertEquals("2026" to "[2026-01-01 00:00:00,2027-01-01 00:00:00)", dates[1])
+        assertEquals("2015-2010" to "[2010-01-01 00:00:00,2016-01-01 00:00:00)", dates[12])
+        for (spans in listOf(years, dates).map { it.drop(1) }) {
+            val ends = spans.map { it.second.trim('[', ')').split(',') }
+            assertEquals("no gaps", ends.dropLast(1).map { it[0] }, ends.drop(1).map { it[1] })
+        }
+    }
+
+    @Test
+    fun offersEachStyleOnce() {
+        for (kind in SeriesTypeEnum.entries) {
+            val styles = options(kind, "style_id")
+            assertEquals("$kind", styles.distinct(), styles)
+        }
     }
 
     private enum class SeriesKind(val type: Int, val title: String, val filters: String) {
@@ -83,27 +119,27 @@ class SeriesBrowserTest : ListTest() {
             1,
             "番剧",
             "order:5 season_version:4 spoken_language_type:3 area:4 is_finish:3 season_status:4 " +
-                "season_month:5 year:16 style_id:39"
+                "season_month:5 year:any style_id:39"
         ),
         FILM(
             2,
             "电影",
-            "order:4 area:13 style_id:24 release_date:15 season_status:4"
+            "order:4 area:13 style_id:23 release_date:any season_status:4"
         ),
         DOCUMENTARY(
             3,
             "纪录片",
-            "order:5 style_id:19 producer_id:15 release_date:15 season_status:4"
+            "order:5 style_id:19 producer_id:15 release_date:any season_status:4"
         ),
         CHINESE(
             4,
             "国创",
-            "order:5 season_version:4 is_finish:3 season_status:4 year:16 style_id:39"
+            "order:5 season_version:4 is_finish:3 season_status:4 year:any style_id:39"
         ),
         DRAMA(
             5,
             "电视剧",
-            "order:5 area:7 style_id:23 release_date:15 season_status:4"
+            "order:5 area:7 style_id:23 release_date:any season_status:4"
         ),
         VARIETY(
             7,
