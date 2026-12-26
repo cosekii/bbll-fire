@@ -86,6 +86,7 @@ def main(mode="all", *arguments):
     else:
         run(sys.executable, "tools/check_sources.py")
         run(sys.executable, "-m", "doctest", "tools/telemetry.py")
+        run(sys.executable, "tools/test_check_journey.py")
         ktlint()
         if mode == "all":
             cast = subprocess.Popen([sys.executable, "tools/test_check_cast.py"], cwd=ROOT)

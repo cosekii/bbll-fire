@@ -91,7 +91,7 @@
 
 任何一项失败都不发布。
 
-模拟器批量测试的脚本依赖维护者本机的环境，没有放进仓库，搬进来的计划见[路线图](docs/ROADMAP.md)。其中的投屏检查可以用 [`tools/check_cast.py`](docs/DEVELOPMENT.md#测试) 单独运行。
+模拟器批量测试的脚本依赖维护者本机的环境，没有放进仓库，搬进来的计划见[路线图](docs/ROADMAP.md)。其中两项可以单独运行：观看流程 [`tools/check_journey.py`](docs/DEVELOPMENT.md#测试)和投屏 [`tools/check_cast.py`](docs/DEVELOPMENT.md#测试)。
 
 ## 工具
 

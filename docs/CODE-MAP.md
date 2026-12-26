@@ -72,6 +72,8 @@ git ls-files '*/PlaybackCoordinator.kt'
 
 `tools/check_cast.py` 模拟手机，对正在运行的应用检查整个投屏流程。`tools/test_check_cast.py` 用假电视测试这个脚本。
 
+`tools/check_journey.py` 在模拟器上用遥控器按键走一遍观看流程，`tools/test_check_journey.py` 用假模拟器测试它。
+
 ## 页面
 
 | 页面 | 类 |

@@ -59,6 +59,14 @@ adb forward tcp:38589 tcp:38589
 BBLL_LOCATION=http://127.0.0.1:38589/description.xml python3 tools/check_cast.py
 ```
 
+在模拟器上检查一次完整的观看：打开应用，在推荐页选一个视频，播放，再返回原来的卡片。先用 `adb install -r` 装好要检查的安装包：
+
+```sh
+python3 tools/check_journey.py
+```
+
+脚本只操作模拟器，不会碰电视。开着多个模拟器时，用 `ANDROID_SERIAL` 指定一个。退出码 1 表示某一步失败，2 表示没有可用的模拟器或应用，3 表示推荐页没有视频。失败时，截图和播放日志保存在 `app/build/journey/`。
+
 ## 看日志
 
 ```sh

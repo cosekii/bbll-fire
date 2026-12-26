@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Runs check_journey.py against made-up emulators: it passes the good one and fails the others."""
+import contextlib
+import io
+import itertools
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import check_journey
+
+CARDS = ["first", "second & more", "third"]
+CODES = {str(code): key for key, code in check_journey.KEYS.items()}
+
+
+class Emulator:
+    """An app with a top bar over one row of cards. [fault] is what is wrong with it."""
+
+    def __init__(self, fault=None):
+        self.fault = fault
+        self.agreed, self.accept, self.row, self.column = False, False, 0, 0
+        self.playing, self.paused = False, False
+
+    def screen(self):
+        def node(name, text="", focused=False, inside=""):
+            text = text.replace("&", "&amp;")
+            return (f'<node resource-id="x:id/{name}" text="{text}" selected="true" '
+                    f'focused="{str(focused).lower()}" bounds="{text}">{inside}</node>')
+
+        if not self.agreed:
+            return node("button1", focused=self.accept)
+        cards = [] if self.fault == "no videos" else CARDS
+        return node("button_home", focused=self.row == 0) + "".join(
+            node("click_view", title, self.row == 1 and self.column == place,
+                 node("text_duration", "1:00") + node("textView", title))
+            for place, title in enumerate(cards))
+
+    def press(self, key):
+        if not self.agreed:
+            self.agreed = self.accept and key == "center"
+            self.accept = self.accept or key == "right"
+        elif self.playing:
+            self.paused = self.paused or key == "pause"
+            if key == "back":
+                self.playing = False
+                self.column = 0 if self.fault == "forgets the card" else self.column
+        elif key == "down":
+            self.row = 1
+        elif key == "right":
+            self.column += 1
+        elif key == "center":
+            self.playing, self.paused = True, False
+
+    def adb(self, *arguments):
+        command = arguments[-1]
+        if command == "devices":
+            name = "10.0.0.9:5555" if self.fault == "is a TV" else "emulator-1"
+            return f"List of devices attached\n{name}\tdevice\n".encode()
+        if command.startswith("input"):
+            self.press(CODES[command.split()[-1]])
+        answer = ""
+        if "uiautomator" in command:
+            answer = f"<hierarchy>{self.screen()}</hierarchy>"
+        elif command.startswith("pm path") and self.fault != "has no app":
+            answer = "package:/base.apk"
+        elif command.startswith("dumpsys package"):
+            answer = "versionName=1.0"
+        elif command.startswith("dumpsys media_session") and self.playing:
+            position = 6000 if self.paused and self.fault != "stands still" else 0
+            answer = (f"BBLLFire {check_journey.PACKAGE}/x state={2 if self.paused else 3}, "
+                      f"position={position}, description={CARDS[self.column]}, owner")
+        elif command == "logcat -d -s System.out" and self.playing:
+            answer = "BBLLDiag first frame position=0\nBBLLDiag state=buffering position=0"
+        elif command == "logcat -d -b crash" and self.fault == "crashes":
+            answer = check_journey.PACKAGE
+        return answer.encode()
+
+
+def walk(fault=None, *expected):
+    """The exit code and what was printed."""
+    clock = itertools.count()
+    output = io.StringIO()
+    with tempfile.TemporaryDirectory() as folder, \
+            mock.patch.object(check_journey, "adb", Emulator(fault).adb), \
+            mock.patch.object(check_journey, "EVIDENCE", Path(folder)), \
+            mock.patch("time.sleep"), mock.patch("time.monotonic", lambda: next(clock)), \
+            mock.patch.dict(os.environ), contextlib.redirect_stdout(output):
+        os.environ.pop("ANDROID_SERIAL", None)
+        try:
+            check_journey.journey(*expected)
+            code = 0
+        except check_journey.Stop as stop:
+            code = stop.code
+    return code, output.getvalue()
+
+
+class CheckJourneyTest(unittest.TestCase):
+    def expect(self, code, step, *arguments):
+        found, output = walk(*arguments)
+        self.assertEqual(code, found, output)
+        self.assertIn(step, output)
+
+    def test_a_good_app_passes(self):
+        self.expect(0, "ok   no crash")
+        self.expect(0, "ok   no crash", None, CARDS[1])
+
+    def test_names_the_step_that_failed(self):
+        self.expect(1, "FAIL go to a card", None, "another card")
+        self.expect(1, "FAIL play", "stands still")
+        self.expect(1, "FAIL come back", "forgets the card")
+        self.expect(1, "FAIL no crash", "crashes")
+
+    def test_what_is_missing_is_not_a_failure(self):
+        self.expect(2, "", "is a TV")
+        self.expect(2, "", "has no app")
+        self.expect(3, "NONE go to a card", "no videos")
+
+
+if __name__ == "__main__":
+    unittest.main()
