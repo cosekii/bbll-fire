@@ -359,8 +359,14 @@ class CastReceiverTest : AppTest() {
         second.address()?.let { address ->
             assertTrue(Regex("http://[0-9.]+:${port(second)}").matches(address))
         }
+        val port = port(second)
         second.close()
-        assertTrue(runCatching { Socket("127.0.0.1", port(second)) }.isFailure)
+        // Linux frees the port only when the thread that waits for phones wakes up.
+        val end = System.nanoTime() + 5_000_000_000
+        while (runCatching { Socket("127.0.0.1", port).close() }.isSuccess) {
+            check(System.nanoTime() < end) { "still open" }
+            Thread.sleep(10)
+        }
     }
 
     @Test
