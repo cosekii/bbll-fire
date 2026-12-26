@@ -327,13 +327,8 @@ internal interface ApiService {
     @GET("x/web-interface/zone")
     fun getZoneInfo(): Call<BaseResponse<ZoneModel>>
 
-    @POST("x/web-interface/coin/add?select_like=1")
-    fun giveCoin(
-        @Query("aid") aid: Long?,
-        @Query("bvid") bvid: String?,
-        @Query("multiply") coins: Int,
-        @Query("csrf") token: String
-    ): Call<BaseResponse<GiveCoinResultModel>>
+    @POST("x/web-interface/coin/add")
+    fun giveCoin(@Body form: RequestBody): Call<BaseResponse<GiveCoinResultModel>>
 
     @GET("x/v2/fav/video/favoured")
     fun hasCollection(@Query("aid") aid: Long): Call<BaseResponse<CheckFavoriteModel>>
@@ -348,12 +343,7 @@ internal interface ApiService {
     fun hasLike(@Query("aid") aid: Long?, @Query("bvid") bvid: String?): Call<BaseResponse<Int>>
 
     @POST("x/web-interface/archive/like")
-    fun like(
-        @Query("aid") aid: Long?,
-        @Query("bvid") bvid: String?,
-        @Query("like") action: Int,
-        @Query("csrf") token: String
-    ): Call<BaseResponse<Int>>
+    fun like(@Body form: RequestBody): Call<BaseResponse<Int>>
 
     @POST("x/click-interface/web/heartbeat")
     fun playHeartbeat(@Body form: RequestBody): Call<BaseResponse<String>>
@@ -373,11 +363,7 @@ internal interface ApiService {
     fun signOut(@Body form: RequestBody): Call<BaseResponse<SignOutModel>>
 
     @POST("x/web-interface/archive/like/triple")
-    fun tripleAction(
-        @Query("aid") aid: Long?,
-        @Query("bvid") bvid: String?,
-        @Query("csrf") token: String
-    ): Call<BaseResponse<TripleActionResultModel>>
+    fun tripleAction(@Body form: RequestBody): Call<BaseResponse<TripleActionResultModel>>
 
     @POST("x/relation/modify")
     fun userRelationModify(@Body form: RequestBody): Call<BaseBaseResponse>

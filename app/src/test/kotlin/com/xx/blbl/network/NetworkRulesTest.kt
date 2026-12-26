@@ -79,7 +79,7 @@ class NetworkRulesTest {
         assertEquals("Missing bilibili csrf", refusal { manager.signOut(it) }.message)
         assertTrue(requests.isEmpty())
         ask { manager.like(1, null, 1, it) }
-        assertEquals("", requests.last().url.queryParameter("csrf"))
+        assertEquals("aid=1&like=1&csrf=", sent(requests.last()))
         ask { manager.followSeries(1, it) }
         assertEquals("season_id=1&csrf=", sent(requests.last()))
         ask { manager.playHeartbeat(video { aid = 1 }, 0, 1, 0, 1, 0, it) }
@@ -91,7 +91,7 @@ class NetworkRulesTest {
         environment.cookies += TestEnvironment.cookie("bili_jct", "newer")
         answer(ok)
         ask { manager.tripleAction(1, null, it) }
-        assertEquals("newer", requests.single().url.queryParameter("csrf"))
+        assertEquals("aid=1&csrf=newer", sent(requests.single()))
     }
 
     @Test

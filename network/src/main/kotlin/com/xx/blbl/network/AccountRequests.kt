@@ -112,11 +112,22 @@ abstract class AccountRequests internal constructor(private val environment: Net
     }
 
     fun giveCoin(aid: Long?, bvid: String?, coins: Int, callback: Answer<GiveCoinResultModel>) =
-        withToken(callback) { api.giveCoin(aid, bvid, coins, it) }
+        withToken(callback) {
+            api.giveCoin(
+                form(
+                    "aid" to aid,
+                    "bvid" to bvid,
+                    "multiply" to coins,
+                    "select_like" to 1,
+                    "csrf" to it
+                )
+            )
+        }
 
     /** Likes with action 1, takes it back with 2. */
-    fun like(aid: Long?, bvid: String?, action: Int, callback: Answer<Int>) =
-        withToken(callback) { api.like(aid, bvid, action, it) }
+    fun like(aid: Long?, bvid: String?, action: Int, callback: Answer<Int>) = withToken(callback) {
+        api.like(form("aid" to aid, "bvid" to bvid, "like" to action, "csrf" to it))
+    }
 
     /** Tells the account how far the video was watched, in seconds. */
     fun playHeartbeat(
@@ -164,7 +175,9 @@ abstract class AccountRequests internal constructor(private val environment: Net
 
     /** Likes, gives coins and adds to the favorites in one request. */
     fun tripleAction(aid: Long?, bvid: String?, callback: Answer<TripleActionResultModel>) =
-        withToken(callback) { api.tripleAction(aid, bvid, it) }
+        withToken(callback) {
+            api.tripleAction(form("aid" to aid, "bvid" to bvid, "csrf" to it))
+        }
 
     /** Follows with action 1, stops following with 2. */
     fun userRelationModify(
