@@ -14,6 +14,8 @@ import com.xx.blbl.network.PlaybackLog
 import com.xx.blbl.playback.DanmakuBridge
 import java.util.concurrent.Semaphore
 
+private const val SETTLE_MS = 1_000L
+
 /** The danmaku over the video. There is no engine while it is off: it would work every frame. */
 internal class PlayerDanmaku(
     private val view: DanmakuView,
@@ -23,6 +25,8 @@ internal class PlayerDanmaku(
     private val config = DanmakuConfig().apply { dataFilter = listOf(types) }
     private val received = ArrayList<DanmakuItemData>()
     private var engine: DanmakuPlayer? = null
+    private var running = false
+    private val freeze = Runnable { drawOn(null) }
 
     var player: Player? = null
 
@@ -43,6 +47,7 @@ internal class PlayerDanmaku(
         configure()
         config.update()
         engine?.updateConfig(config)
+        draw()
     }
 
     private fun switch() {
@@ -86,6 +91,8 @@ internal class PlayerDanmaku(
     /** AkDanmaku 1.0.3 leaves both of its threads, and their bitmaps, behind on release. */
     fun release() {
         val engine = engine ?: return
+        view.removeCallbacks(freeze)
+        running = false
         engine.release()
         try {
             // Its action thread waits here for a draw that never comes after release.
@@ -113,18 +120,44 @@ internal class PlayerDanmaku(
         val thinned = DanmakuBridge.thin(items)
         received += thinned
         engine?.updateData(thinned)
+        draw()
     }
 
     fun start() {
         engine?.start(config)
+        running = true
+        draw()
     }
 
     fun pause() {
         engine?.pause()
+        running = false
+        draw()
     }
 
     fun seekTo(position: Long) {
         engine?.seekTo(position.coerceAtLeast(0))
+        draw()
+    }
+
+    /** Draws while the danmaku move. Paused, it draws only long enough to show a change. */
+    private fun draw() {
+        view.removeCallbacks(freeze)
+        drawOn(view)
+        if (!running) view.postDelayed(freeze, SETTLE_MS)
+    }
+
+    /** Paused or not, AkDanmaku 1.0.3 draws every frame. Without a view it waits for one. */
+    private fun drawOn(target: DanmakuView?) {
+        val engine = engine ?: return
+        try {
+            val field = DanmakuPlayer::class.java.getDeclaredField("danmakuView")
+            field.isAccessible = true
+            field.set(engine, target)
+        } catch (error: ReflectiveOperationException) {
+            PlaybackLog.print("danmaku keep drawing: $error")
+        }
+        target?.invalidate()
     }
 
     fun setSpeed(speed: Float) {

@@ -5,6 +5,7 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.media3.common.Player
 import com.kuaishou.akdanmaku.data.DanmakuItemData
+import com.kuaishou.akdanmaku.ui.DanmakuPlayer
 import com.xx.blbl.R
 import com.xx.blbl.model.video.quality.VideoQuality
 import org.junit.Assert.assertEquals
@@ -252,6 +253,26 @@ class PlayerControlsTest : PlayerViewTest() {
         assertNull(view.player)
         view.addOneDm(comments[0])
         verify(engine, org.mockito.Mockito.never()).send(comments[0])
+    }
+
+    @Test
+    fun pausedDanmakuStopDrawingUntilSomethingChanges() {
+        view.initDmPlayer()
+        play()
+        val drawnOn = DanmakuPlayer::class.java.getDeclaredField("danmakuView")
+            .apply { isAccessible = true }
+        val engine = engines().single()
+
+        fun drawing(afterMs: Long) = idle(afterMs).let { drawnOn.get(engine) != null }
+        assertTrue(drawing(5_000))
+        view.pauseDm()
+        assertTrue(drawing(100))
+        assertFalse(drawing(5_000))
+        view.seekDmTo(1_000)
+        assertTrue(drawing(100))
+        assertFalse(drawing(5_000))
+        view.startDm()
+        assertTrue(drawing(5_000))
     }
 
     @Test
