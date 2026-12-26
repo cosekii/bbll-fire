@@ -79,6 +79,21 @@ class HomeTest : ScreenTest() {
     }
 
     @Test
+    fun aPageAsksOnlyOnceItIsOpened() {
+        val before = asked(HOT).size
+
+        fun pages() = asked(HOT).drop(before).map { it[0] }
+        val chosen = HomeFragment()
+        chosen.showPage(0)
+        show(chosen)
+        idle()
+        assertEquals(emptyList<Any?>(), pages())
+        chosen.showPage(1)
+        idle()
+        assertEquals(listOf<Any?>(1), pages())
+    }
+
+    @Test
     fun theBarShowsThePage() {
         fun chosen(id: Int) = activity.tabBar.findViewById<View>(id).isSelected
         assertTrue(chosen(R.id.button_home_hot))

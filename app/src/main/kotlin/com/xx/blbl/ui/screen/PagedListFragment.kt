@@ -157,6 +157,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     }
 
     private fun loadAhead(layout: LinearLayoutManager) {
+        if (refreshPending) return // The first page comes first.
         val nearEnd = layout.itemCount <= layout.findLastVisibleItemPosition() + PREFETCH
         if (nearEnd && hasMorePages && !loadingPage && pageNumber != 0) loadNextPage()
     }
