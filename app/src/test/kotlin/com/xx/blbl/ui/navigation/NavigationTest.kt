@@ -164,7 +164,9 @@ class NavigationTest : AppTest() {
         assertEquals(2 to "c1", ranking.count to ranking.getPageTitle(1).toString())
         assertEquals("", ranking.getPageTitle(2).toString())
         val category = mapOf("model" to ranking.pages[1])
-        assertEquals("RankingFragment" to category, describe(ranking.getItem(1)))
+        assertEquals("SeriesRankingFragment" to category, describe(ranking.getItem(1)))
+        val videos = mapOf("model" to ranking.pages[0])
+        assertEquals("RankingFragment" to videos, describe(ranking.getItem(0)))
         assertThrows(IndexOutOfBoundsException::class.java) { ranking.getItem(2) }
         val home = pager(1, 4)
         assertEquals(

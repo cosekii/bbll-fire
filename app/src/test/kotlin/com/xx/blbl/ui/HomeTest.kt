@@ -4,6 +4,7 @@ package com.xx.blbl.ui
 
 import android.view.View
 import android.widget.TextView
+import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
 import com.google.android.material.tabs.TabLayout
@@ -14,7 +15,6 @@ import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.ListDataModel
 import com.xx.blbl.platform.ContinueWatching
 import com.xx.blbl.ui.catalog.CategoryFragment
-import com.xx.blbl.ui.catalog.RankingFragment
 import com.xx.blbl.ui.home.HomeFragment
 import com.xx.blbl.ui.home.PopularVideosFragment
 import com.xx.blbl.ui.playback.PlaybackFragment
@@ -208,11 +208,11 @@ class HomeTest : ScreenTest() {
         val seen = (0 until tabs.tabCount).map { position ->
             pager.currentItem = position
             idle(100)
-            val ranking = pager.adapter?.instantiateItem(pager, position) as RankingFragment
+            val ranking = pager.adapter?.instantiateItem(pager, position) as Fragment
             (ranking.requireArguments().getSerializable("model") as CategoryModel).id
         }
         val zones = listOf(0, 1005, 1003, 1004, 1008, 1010, 1012, 1018, 1013, 160) +
-            listOf(1020, 1024, 1007, 1014, 5, 1001, 177, 23, 11)
+            listOf(1020, 1024, 1007, 1014, 1002, 1001, 3, 2, 5)
         assertEquals(zones, seen)
         activity.back()
         idle()

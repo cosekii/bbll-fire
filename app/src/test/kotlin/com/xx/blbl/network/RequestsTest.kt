@@ -133,6 +133,8 @@ class RequestsTest(private val name: String) {
 
         "getSearchSuggest" -> getSearchSuggest("海贼 王", got())
 
+        "getSeriesRanking" -> getSeriesRanking(2, got())
+
         "getSeriesTimeLine" -> getSeriesTimeLine(got())
 
         "getSubtitle" -> getSubtitle("https://example.com/subtitle", got())

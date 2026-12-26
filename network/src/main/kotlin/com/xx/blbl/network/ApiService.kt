@@ -251,6 +251,9 @@ internal interface ApiService {
     @GET("$SEARCH/suggest?main_ver=v1")
     fun getSearchSuggest(@Query("term") term: String): Call<Base2Response<SearchSuggestWrapper>>
 
+    @GET("pgc/season/rank/web/list?day=3")
+    fun getSeriesRanking(@Query("season_type") type: Int): Call<BaseResponse<GetAllSeriesWrapper>>
+
     @GET("pgc/web/timeline?types=1&before=6&after=6")
     fun getSeriesTimeLine(): Call<GetTimeLineWrapper>
 

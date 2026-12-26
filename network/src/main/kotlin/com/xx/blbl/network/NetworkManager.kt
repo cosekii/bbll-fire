@@ -220,6 +220,10 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
     fun getSearchSuggest(term: String, callback: SeriesAnswer<SearchSuggestWrapper>) =
         api.getSearchSuggest(term).answer(callback)
 
+    /** Films, series or documentaries, by the number of SeriesTypeEnum. */
+    fun getSeriesRanking(type: Int, callback: Answer<GetAllSeriesWrapper>) =
+        api.getSeriesRanking(type).answer(callback)
+
     fun getSeriesTimeLine(callback: NetResultCallback<GetTimeLineWrapper>) =
         api.getSeriesTimeLine().answer(callback)
 

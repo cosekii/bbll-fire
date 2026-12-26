@@ -9,6 +9,7 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentStatePagerAdapter
 import com.xx.blbl.model.CategoryModel
 import com.xx.blbl.model.live.LiveAreaCategoryParent
+import com.xx.blbl.model.series.SeriesTypeEnum
 
 /** The pages of a tab: 0 ranking, 1 home, 2 live, 3 the user's own lists. */
 class TabPagerAdapter(private val manager: FragmentManager, private val kind: Int) :
@@ -35,7 +36,11 @@ class TabPagerAdapter(private val manager: FragmentManager, private val kind: In
         val page = pages[position]
         val type = bundleOf("type" to if (position == 2) 1 else 2)
         return when (kind) {
-            0 -> create("catalog.RankingFragment", bundleOf("model" to page))
+            0 -> {
+                val series = SeriesTypeEnum.entries.any { it.type == (page as CategoryModel).id }
+                val name = if (series) "SeriesRankingFragment" else "RankingFragment"
+                create("catalog.$name", bundleOf("model" to page))
+            }
 
             1 -> when (position) {
                 0 -> create("home.RecommendedVideosFragment")

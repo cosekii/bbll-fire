@@ -4,9 +4,11 @@ import android.view.View
 import com.google.android.material.tabs.TabLayout
 import com.xx.blbl.R
 import com.xx.blbl.model.CategoryModel
+import com.xx.blbl.model.series.SeriesTypeEnum
 import com.xx.blbl.ui.screen.TabScreenFragment
 
 /** The numbers under which the server ranks each category. */
+// Films and series have a ranking of their own, by the number of SeriesTypeEnum.
 private val ZONES = listOf(
     0 to R.string.allWeb,
     1005 to R.string.cartoon,
@@ -22,11 +24,11 @@ private val ZONES = listOf(
     1024 to R.string.pet,
     1007 to R.string.kichiku,
     1014 to R.string.fashion,
-    5 to R.string.entainment,
+    1002 to R.string.entainment,
     1001 to R.string.film_and_television,
-    177 to R.string.documentary,
-    23 to R.string.movie,
-    11 to R.string.series
+    SeriesTypeEnum.Documentary.type to R.string.documentary,
+    SeriesTypeEnum.Movie.type to R.string.movie,
+    SeriesTypeEnum.Drama.type to R.string.series
 )
 
 /** A ranking for each category. */

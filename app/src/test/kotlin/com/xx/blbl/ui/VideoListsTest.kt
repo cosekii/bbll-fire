@@ -8,10 +8,13 @@ import com.xx.blbl.model.CategoryModel
 import com.xx.blbl.model.ContinuationPlayEnum
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.GetAllSeriesWrapper
 import com.xx.blbl.network.response.ListDataModel
 import com.xx.blbl.network.response.RecommendListDataModel
 import com.xx.blbl.platform.DisplayFormat
 import com.xx.blbl.ui.catalog.RankingFragment
+import com.xx.blbl.ui.catalog.SeriesDetailFragment
+import com.xx.blbl.ui.catalog.SeriesRankingFragment
 import com.xx.blbl.ui.home.PopularVideosFragment
 import com.xx.blbl.ui.home.RecommendedVideosFragment
 import com.xx.blbl.ui.navigation.ScreenNavigator
@@ -31,6 +34,7 @@ private const val HOT = "getHotVideos"
 private const val RECOMMENDED = "getRecommendVideos"
 private const val HISTORY = "getHistory"
 private const val RANKING = "getRanking"
+private const val FILMS = "getSeriesRanking"
 
 /** The cards of videos, and the recommended, popular and ranked ones. */
 class VideoListsTest : ListTest() {
@@ -316,8 +320,28 @@ class VideoListsTest : ListTest() {
     }
 
     @Test
+    fun ranksTheFilms() {
+        val page = SeriesRankingFragment()
+        page.arguments = bundleOf("model" to CategoryModel(2, "name"))
+        show(page)
+        assertEquals(2, asked(FILMS).last()[0])
+        val films = (1..100).map { """{"season_id":$it,"title":"s$it","desc":"line"}""" }
+        answer(FILMS, json<BaseResponse<GetAllSeriesWrapper>>("""{"data":{"list":$films}}"""))
+        idle()
+        assertEquals(100, page.listAdapter?.items?.size)
+        waitFor("saves the list") { account.cache.read("seriesRankingCacheList2") != null }
+        page.followsEvents(FILMS, "clickTab1")
+        checkNotNull(page.recyclerView?.findViewHolderForAdapterPosition(2)).itemView.performClick()
+        idle()
+        val opened = activity.supportFragmentManager.fragments.last() as SeriesDetailFragment
+        assertEquals(3L, opened.requireArguments().getLong("seasonId"))
+    }
+
+    @Test
     fun aRankingNeedsItsCategory() {
         show(RankingFragment())
         assertEquals(0, asked(RANKING).size)
+        show(SeriesRankingFragment())
+        assertEquals(0, asked(FILMS).size)
     }
 }

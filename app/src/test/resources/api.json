@@ -73,6 +73,8 @@
   "response": {"list": [{"pos": 2, "keyword": "keyword 示例", "show_name": "show_name 示例", "hot_id": 288715}]}},
 "getSearchSuggest": {"request": "GET https://s.search.bilibili.com/main/suggest?main_ver=v1&term=海贼 王",
   "response": {"code": 0, "result": {"tag": [{"value": "value 示例", "name": "name 示例"}]}}},
+"getSeriesRanking": {"request": "GET https://api.bilibili.com/pgc/season/rank/web/list?day=3&season_type=2",
+  "response": {"code": 0, "data": {"list": [{"season_id": 317366, "title": "title 示例", "cover": "https://example.com/cover", "desc": "desc 示例", "badge_info": {"text": "大会员", "bg_color_night": "#D44E7D"}}]}, "message": "success"}},
 "getSeriesTimeLine": {"request": "GET https://api.bilibili.com/pgc/web/timeline?after=6&before=6&types=1",
   "response": {"result": [{"day_of_week": 6, "episodes": [{"episode_id": 8972075, "season_id": 396182, "cover": "https://example.com/cover", "delay_reason": "本周停更", "pub_index": "pub_index 示例", "pub_time": "10:00", "title": "title 示例"}], "is_today": 1}]}},
 "getSubtitle": {"request": "GET https://example.com/subtitle?",

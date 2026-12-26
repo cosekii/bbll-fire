@@ -83,7 +83,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 首页：推荐、热门、番剧影视 | `HomeFragment`、`RecommendedVideosFragment`、`PopularVideosFragment`、`SeriesLanesFragment` |
 | 动态 | `DynamicFragment` |
 | 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveCategoriesFragment`、`LiveAreaFragment`，测试在 `LivePagesTest` |
-| 分区、排行榜 | `CategoryFragment`、`RankingFragment` |
+| 分区、排行榜 | `CategoryFragment`、`RankingFragment`（视频）、`SeriesRankingFragment`（电影、电视剧、纪录片） |
 | 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment`，视频详情的测试在 `VideoDetailTest` |
 | 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog`，测试在 `SearchTest`、`ClassicSearchTest` |
 | 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment`，测试在 `LibraryTest`、`PeopleTest` |
@@ -122,6 +122,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 接口没有公开文档，以下结论来自实际请求：
 
 - **`-352` 是风控。** 未登录请求排行榜等接口时，同一请求可能先成功再返回 `-352`，签名正确也会发生。登录后通常恢复。
+- **停用的分区号仍返回成功。** 排行榜对旧分区号照样给出列表，内容停在停用那天。新增或修改分区号时要看视频的发布日期。
 - **番剧播放地址用 `pgc/player/web/v2/playurl`。** 旧接口返回 `-351`。新接口的结果在 `result.video_info` 里，`VideoPlayResponse.kt` 里的 `readEpisode()` 负责取出；不能播放时，外层仍可能返回成功。
 - **直播分区列表用 `room/v3/area/getRoomList`，并且要带 `sort_type`。** 不带时可能返回空列表。旧的 `second/getList` 返回 `-352`。
 - **直播地址用 `xlive/web-room/v2/index/getRoomPlayInfo`。** 旧的 `room/v1/Room/playUrl` 登录后也只给“超清”。`VideoPlayResponse.kt` 里的 `readLive()` 负责取出地址和可选画质。
