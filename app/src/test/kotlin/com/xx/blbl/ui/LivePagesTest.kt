@@ -106,6 +106,24 @@ class LivePagesTest : ListTest() {
         idle()
     }
 
+    /** The row of tabs is wide, so a button of the top bar may be nearer to the first card. */
+    @Test
+    fun upFromTheFirstRowGoesToTheTabs() {
+        activity.findViewById<View>(R.id.button_live).performClick()
+        idle()
+        val areas = """{"data":[{"name":"games","list":[]}]}"""
+        answer(AREAS, json<BaseResponse<List<LiveAreaCategoryParent>>>(areas))
+        idle()
+        lanes(1..4)
+        val page = opened.childFragmentManager.fragments.first { it is LiveRecommendationsFragment }
+        val tabs: View = opened.requireView().findViewById(R.id.tabLayout)
+        repeat(4) {
+            val card = page.line(0).cards().row(it)
+            assertTrue(card.requestFocus())
+            assertEquals("column $it", tabs, card.focusSearch(View.FOCUS_UP))
+        }
+    }
+
     @Test
     fun showsLanesOfFourRooms() {
         val page = show(LiveRecommendationsFragment())
