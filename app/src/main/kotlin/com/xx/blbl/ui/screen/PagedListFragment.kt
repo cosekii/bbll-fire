@@ -40,6 +40,17 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     /** The page asked for last; 0 when only DOWN on the last row may ask for the first one. */
     var pageNumber = 1
     private var hasMorePages = true
+
+    /** Rows removed since the last page. The server moves later ones up into pages already here. */
+    private var removed = 0
+    private var pageSize = 1
+
+    /** How many pages were asked for again because of that. */
+    private var repeated = 0
+
+    /** The number of the page for a server that counts pages. */
+    protected val serverPage get() = pageNumber - repeated
+
     private var requestGeneration = 0
     private var refreshPending = false
     private var firstPageMissing = false
@@ -97,14 +108,25 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         val adapter = listAdapter ?: return
         val found = items.orEmpty()
         if (page > 1) {
-            adapter.appendItems(found)
+            adapter.appendItems(if (repeated > 0) newOnes(found, adapter.items) else found)
         } else {
             answered = true
+            removed = 0
+            repeated = 0
+            pageSize = maxOf(1, found.size)
             adapter.replaceItems(found)
             if (found.isEmpty()) showEmptyState() else cacheData(ArrayList(found))
         }
         if (found.isNotEmpty()) showContent()
         setHasMore(more)
+        // A repeated page may bring too little to scroll, and scrolling asks for the next one.
+        if (repeated > 0) recyclerView?.post { listLayout?.let(::loadAhead) }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun newOnes(found: List<MODEL>, shown: List<Any?>): List<MODEL> {
+        val known = shown.mapNotNull { removalRequest(it as MODEL)?.toList() }.toSet()
+        return found.filter { removalRequest(it)?.toList() !in known }
     }
 
     /** A slow disk must not replace the answer of the server. */
@@ -175,8 +197,8 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         return true
     }
 
-    // shortcut: later pages shift by one, so the next page skips one item until a refresh;
-    // reload the loaded pages here if people delete many in one go.
+    // shortcut: a page that is on its way while the server removes a row may skip one item until
+    // a refresh; ask for that page again if people run into it.
     private fun remove(item: Any, request: Array<String>) {
         val asking = screenView
         AppController.network().postForm(
@@ -202,6 +224,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         val adapter = listAdapter ?: return
         val position = adapter.items.indexOf(item)
         if (position < 0) return
+        removed++
         val left = ArrayList<Any?>(adapter.items).apply { removeAt(position) }
         if (item is VideoModel) {
             adapter.replaceItems(left)
@@ -219,7 +242,10 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
 
     private fun loadNextPage() {
         listAdapter?.setLoadFailed(false)
-        loadPage(++pageNumber)
+        pageNumber++
+        if (removed > 0 && pageNumber > 1) repeated += (removed + pageSize - 1) / pageSize
+        removed = 0
+        loadPage(pageNumber)
     }
 
     /** DOWN on the last row: nothing scrolls there, so nothing else would load the page again. */

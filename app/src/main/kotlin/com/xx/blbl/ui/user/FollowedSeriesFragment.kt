@@ -40,7 +40,7 @@ class FollowedSeriesFragment : PagedListFragment<SeriesModel>() {
         if (!applicationState().signedIn) return showSignIn()
         load(page, {
             AppController.network()
-                .getMyFollowingSeries(type, page, PAGE, applicationState().userId, it)
+                .getMyFollowingSeries(type, serverPage, PAGE, applicationState().userId, it)
         }) { answer: MyFollowingResponseWrapper? ->
             val series = answer?.list ?: return@load
             showItems(page, series, series.size >= PAGE)

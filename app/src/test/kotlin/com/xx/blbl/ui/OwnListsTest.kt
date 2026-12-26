@@ -99,6 +99,27 @@ class OwnListsTest : ListTest() {
     }
 
     @Test
+    fun historyGoesOnAfterARemoval() = signedIn {
+        val page = show(HistoryFragment())
+        answer(HISTORY, watched((60 downTo 41).map { entry(it, ""","covers":["c"]""") }))
+        answer(HISTORY, watched((40 downTo 21).map { entry(it) }))
+        idle()
+        assertTrue(remove(page, 0))
+        answer("postForm", json<BaseBaseResponse>("""{"code":0}"""))
+        idle()
+        page.list().scrollToPosition(18)
+        idle()
+        answer(HISTORY, watched((20 downTo 1).map { entry(it) }))
+        idle()
+        page.list().scrollToPosition(38)
+        idle()
+        assertEquals(1L, asked(HISTORY).last()[0])
+        answer(HISTORY, watched(emptyList()))
+        idle()
+        assertEquals((39 downTo 1).map { "$it" }, page.titles())
+    }
+
+    @Test
     fun ownListsFollowTheAccount() = signedIn {
         val history = show(HistoryFragment())
         answer(HISTORY, watched((30 downTo 11).map { entry(it) }))

@@ -47,7 +47,7 @@ class FavoriteFolderFragment : PagedListFragment<HistoryVideoModel>() {
     override fun loadPage(page: Int) {
         if (!applicationState().signedIn) return showSignIn()
         load(page, {
-            AppController.network().getFavoriteFolderDetail(folder, page, PAGE, it)
+            AppController.network().getFavoriteFolderDetail(folder, serverPage, PAGE, it)
         }, { if (page == 1) showNetworkError() }) { answer: FavoriteFolderDetailWrapper? ->
             val videos = answer?.medias.orEmpty()
             showItems(page, videos, videos.size >= PAGE)

@@ -22,6 +22,7 @@ import com.xx.blbl.ui.auth.QrLoginFragment
 import com.xx.blbl.ui.catalog.SeriesDetailFragment
 import com.xx.blbl.ui.dialog.AccountDialog
 import com.xx.blbl.ui.playback.PlaybackFragment
+import com.xx.blbl.ui.screen.PagedListFragment
 import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.user.FavoriteFolderFragment
 import com.xx.blbl.ui.user.FavoriteFoldersFragment
@@ -260,6 +261,64 @@ class LibraryTest : ListTest() {
         fail(SERIES, IOException())
         idle()
         assertTrue(anime.showsStatus())
+    }
+
+    /** Loads [page] to its end from a server that closes the gap when a row is removed. */
+    private fun removeWhileLoading(
+        page: PagedListFragment<*>,
+        request: String,
+        send: (List<Int>) -> Unit,
+        ids: () -> List<Int>
+    ) {
+        val left = (1..85).toMutableList()
+        var served = asked(request).size - 1
+
+        fun serve() {
+            while (served < asked(request).size) {
+                val number = asked(request)[served++][1] as Int
+                send(left.drop((number - 1) * 20).take(20))
+            }
+        }
+
+        fun toTheEnd() {
+            page.list().scrollToPosition(page.rows.lastIndex)
+            idle()
+        }
+
+        fun remove(position: Int) {
+            left -= ids()[position]
+            assertTrue(remove(page, position))
+            answer("postForm", json<BaseBaseResponse>("""{"code":0}"""))
+            idle()
+        }
+        serve()
+        remove(1)
+        toTheEnd()
+        fail(request, IOException())
+        served = asked(request).size
+        idle()
+        page.list().scrollToPosition(0)
+        idle()
+        toTheEnd()
+        serve()
+        assertEquals("after the first page", left.take(ids().size), ids())
+        repeat(21) { remove(0) }
+        repeat(8) {
+            toTheEnd()
+            serve()
+        }
+        assertEquals(left, ids())
+        assertFalse(page.hasMore())
+    }
+
+    @Test
+    fun removingSkipsNothing() = signedIn {
+        val folder = openFolder()
+        removeWhileLoading(folder, FOLDER, { saved(it) }) { folder.titles().map { it.toInt() } }
+        val series = openSeries(1)
+        removeWhileLoading(series, SERIES, ::followed) {
+            series.rows.map { (it as SeriesModel).season_id.toInt() }
+        }
     }
 
     @Test
