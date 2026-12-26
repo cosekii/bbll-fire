@@ -47,5 +47,5 @@ class ExtraCard(parent: ViewGroup) : ClipCard<EpisodeModel>(parent) {
         showOnlyTitle()
     }
 
-    override fun bind(item: EpisodeModel) = show(item.cover, item.title)
+    override fun bind(item: EpisodeModel) = show(item.cover, item.fullTitle)
 }

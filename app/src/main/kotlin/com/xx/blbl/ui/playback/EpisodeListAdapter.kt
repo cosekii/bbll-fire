@@ -12,7 +12,7 @@ import com.xx.blbl.model.episode.EpisodeModel
 import com.xx.blbl.model.series.UgcEpisodeModel
 import com.xx.blbl.model.video.VideoPvModel
 
-/** The episodes of a series, the parts of a video, or the videos of a collection, numbered. */
+/** The episodes of a series, or the numbered parts of a video or videos of a collection. */
 internal class EpisodeListAdapter(
     private val entries: List<*>,
     private var current: Int,
@@ -52,7 +52,8 @@ internal class EpisodeListAdapter(
         val playing = position == current
         row.icon.isVisible = playing
         // Its own view, so that the number stays while a long title scrolls.
-        row.number.text = if (entries.size == 1) "" else "${position + 1}、"
+        val numbered = entries.size > 1 && entries[position] !is EpisodeModel
+        row.number.text = if (numbered) "${position + 1}、" else ""
         row.title.text = title(entries[position])
         row.button.isSelected = playing
     }
@@ -64,9 +65,9 @@ internal class EpisodeListAdapter(
 
         is EpisodeModel ->
             if (entry.badge.isNullOrEmpty()) {
-                entry.long_title
+                entry.fullTitle
             } else {
-                "(${entry.badge})${entry.long_title}"
+                "(${entry.badge})${entry.fullTitle}"
             }
 
         else -> null

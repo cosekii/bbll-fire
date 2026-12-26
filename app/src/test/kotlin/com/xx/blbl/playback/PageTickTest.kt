@@ -226,9 +226,9 @@ class PageTickTest : PageTest() {
         assertEquals("b", announce(ContinuationPlayEnum.PlayEpisode))
         state.kind = MediaKind.SERIES
         state.seriesEpisodes = json(
-            """[{"cid":11,"long_title":"one"},{"cid":12,"long_title":"two"}]"""
+            """[{"cid":11,"title":"1"},{"cid":12,"title":"2","long_title":"","show_title":"2"}]"""
         )
-        assertEquals("two", announce(ContinuationPlayEnum.PlayEpisode))
+        assertEquals("2", announce(ContinuationPlayEnum.PlayEpisode))
         state.interactive = true
         assertEquals("a story ends with a choice", null, announce(ContinuationPlayEnum.PlayEpisode))
     }

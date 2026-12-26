@@ -68,7 +68,7 @@ internal class PlayerHeader(private val page: PlaybackFragment) {
         val current = page.coordinator.currentEpisodeIndex(entries)
         page.coordinator.shownEpisode = current
         val title = when (val entry = entries.getOrNull(current)) {
-            is EpisodeModel -> entry.long_title?.ifEmpty { null } ?: entry.title
+            is EpisodeModel -> entry.fullTitle
 
             is UgcEpisodeModel -> entry.title
 

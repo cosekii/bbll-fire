@@ -132,7 +132,7 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
         }.takeIf { state.kind == MediaKind.VIDEO && state.autoplay }
         when (val next = state.adjacentEpisode(1) ?: list?.firstOrNull()) {
             is VideoModel -> announce(next.title, next.pic)
-            is EpisodeModel -> announce(next.long_title)
+            is EpisodeModel -> announce(next.fullTitle)
             is VideoPvModel -> announce(next.part)
             is UgcEpisodeModel -> announce(next.title, next.arc?.pic)
         }

@@ -168,12 +168,12 @@ class PageDialogTest : PageTest() {
         list.layout(0, 0, 2000, 2000)
     }
 
-    private fun titles(): List<String> {
+    private fun titles(id: Int = R.id.text_title): List<String> {
         val list = rows()
         draw(list)
         return List(checkNotNull(list.adapter).itemCount) {
             val row = checkNotNull(list.findViewHolderForAdapterPosition(it))
-            row.itemView.requireViewById<TextView>(R.id.text_title).text.toString()
+            row.itemView.requireViewById<TextView>(id).text.toString()
         }
     }
 
@@ -193,6 +193,7 @@ class PageDialogTest : PageTest() {
         val shown = checkNotNull(dialog)
         assertEquals("video 1", shown.findViewById<TextView>(R.id.top_title).text)
         assertEquals(listOf("one", "two", "three"), titles())
+        assertEquals(listOf("1、", "2、", "3、"), titles(R.id.text_number))
         assertEquals(View.GONE, (groups().parent as View).visibility)
         assertEquals(1, (rows().layoutManager as GridLayoutManager).spanCount)
         choose(1)
@@ -255,10 +256,12 @@ class PageDialogTest : PageTest() {
         assertTrue("no episodes yet", closed { buttons.onMenuDown() })
         assertTrue(fake.playWhenReady)
         state.seriesEpisodes = json(
-            """[{"cid":11,"long_title":"one"},{"cid":12,"long_title":"two","id":5}]"""
+            """[{"cid":11,"title":"1","long_title":"one","show_title":"第1话 one"},
+            {"cid":12,"title":"2","long_title":"","show_title":"2","badge":"会员","id":5}]"""
         )
         buttons.onMenuDown()
-        assertEquals(listOf("one", "two"), titles())
+        assertEquals(listOf("第1话 one", "(会员)2"), titles())
+        assertEquals("the names have numbers", listOf("", ""), titles(R.id.text_number))
         choose(1)
         assertEquals(5L, state.video?.epid)
     }

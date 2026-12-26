@@ -17,7 +17,11 @@ class EpisodeModel : Serializable {
     var cover: String? = ""
     var long_title: String? = ""
     var share_url: String? = ""
+    var show_title: String? = null
     var title: String? = ""
+
+    /** Number and title together. Uploads by users only have a title. */
+    val fullTitle: String? get() = show_title ?: title
 }
 
 class EpisodeStatModel : Serializable {
