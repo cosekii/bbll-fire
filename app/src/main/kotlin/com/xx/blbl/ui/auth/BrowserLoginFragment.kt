@@ -48,7 +48,10 @@ class BrowserLoginFragment :
                 if (!signedIn && ".$host".endsWith(".bilibili.com")) takeCookies(url)
             }
         }
-        page.loadUrl("https://passport.bilibili.com/login")
+        // The cookies of the last sign-in would count as a new one.
+        CookieManager.getInstance().removeAllCookies {
+            web?.loadUrl("https://passport.bilibili.com/login")
+        }
     }
 
     private fun takeCookies(url: String) {

@@ -244,6 +244,19 @@ class LoginTest : ScreenTest() {
         assertFalse(page.isAdded)
     }
 
+    @Test
+    fun theLastSignInOnTheWebsiteDoesNotCount() {
+        val login = "https://passport.bilibili.com/login"
+        CookieManager.getInstance().setCookie(login, "bili_jct=old")
+        val (page, web) = browser()
+        assertEquals(login, shadowOf(web).lastLoadedUrl)
+        shadowOf(web).webViewClient.onPageFinished(web, login)
+        idle()
+        assertTrue(page.isAdded)
+        assertFalse("signIn" in events)
+        assertTrue(saved().isEmpty())
+    }
+
     private companion object {
         const val CODE = "getQRLoginInfo"
         const val CHECK = "checkSignInResult"
