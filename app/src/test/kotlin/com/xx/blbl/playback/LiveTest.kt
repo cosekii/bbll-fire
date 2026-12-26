@@ -4,6 +4,7 @@ import com.kuaishou.akdanmaku.data.DanmakuItemData
 import com.xx.blbl.R
 import com.xx.blbl.model.dm.DmModel
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.chat.WebSocketEcho
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.ui.view.exoplayer.MyPlayerSettingView
@@ -126,6 +127,32 @@ class LiveTest : PlaybackTest() {
         state.loadLiveStreams()
         fail("getLiveUrl", SocketException())
         assertEquals(1, shown("showPlaybackRequestError").size)
+    }
+
+    /** Picks two qualities in a row; [late] answers the first request after the second. */
+    private fun pickTwice(late: NetResultCallback<Any?>.() -> Unit) {
+        enter()
+        answer("getLiveRoom", roomInfo(1))
+        state.liveQuality = 400
+        state.loadLiveStreams()
+        val first = callback("getLiveUrl")
+        state.liveQuality = 250
+        state.loadLiveStreams()
+        answer("getLiveUrl", urls(250))
+        first.late()
+    }
+
+    @Test
+    fun playsTheQualityThatWasPickedLast() {
+        pickTwice { onResponse(urls(400)) }
+        assertEquals(listOf(250), calls(settings, "setLiveQualities").map { it.last() })
+        verify(page).playLive()
+    }
+
+    @Test
+    fun ignoresTheFailureOfAnEarlierPick() {
+        pickTwice { onFailure(IOException()) }
+        assertTrue(shown("showPlaybackRequestError").isEmpty())
     }
 
     @Test

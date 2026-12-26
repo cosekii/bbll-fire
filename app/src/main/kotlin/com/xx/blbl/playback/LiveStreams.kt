@@ -11,7 +11,8 @@ import com.xx.blbl.ui.playback.PlaybackFragment
 /** Starts the live stream, in the quality that Bilibili gives. */
 internal fun PlaybackCoordinator.loadLiveStreams() {
     val room = video ?: return
-    requests.start { page ->
+    liveRequest?.cancel()
+    liveRequest = requests.start { page ->
         requests.ask<BaseResponse<LivePlayUrlDataModel>> {
             network().getLiveUrl(room.aid, liveQuality, it)
         }.onSuccess { response ->

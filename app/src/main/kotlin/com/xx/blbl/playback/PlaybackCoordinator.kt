@@ -25,6 +25,7 @@ import com.xx.blbl.state.AppState
 import com.xx.blbl.ui.playback.CastPlayback
 import com.xx.blbl.ui.playback.PlaybackFragment
 import java.lang.ref.WeakReference
+import kotlinx.coroutines.Job
 
 internal enum class MediaKind { VIDEO, SERIES, LIVE }
 
@@ -131,6 +132,9 @@ class PlaybackCoordinator(page: PlaybackFragment) {
     var liveQuality = 10000
 
     var liveQualityPicked = false
+
+    /** Only the last one may start the player. */
+    internal var liveRequest: Job? = null
 
     var liveQualities: List<LiveQualityModel>? = null
 
