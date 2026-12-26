@@ -43,9 +43,6 @@
 
 从 [Releases](https://github.com/cosekii/bbll-fire/releases/latest) 下载 `huomu-bbll-fire-*.apk`。所有设备使用同一个安装包。
 
-> [!WARNING]
-> 当前发布的 0.3.8 无法播放番剧和影视，普通视频和直播不受影响。源码里已经修复，下一个版本会包含。
-
 **在 Fire TV 上安装：**
 
 1. 在 Fire TV 的应用商店安装 **Downloader**。
@@ -56,7 +53,7 @@
 
 ```sh
 adb connect <电视的 IP>
-adb install -r huomu-bbll-fire-0.3.8.apk
+adb install -r huomu-bbll-fire-0.3.9.apk
 ```
 
 **其他安卓电视、盒子、手机和平板：** 把 APK 传到设备上，允许对应的安装来源后打开。

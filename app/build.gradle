@@ -4,7 +4,7 @@ plugins {
 }
 
 def standaloneApplicationId = providers.gradleProperty('validationApplicationId').getOrElse('io.github.cosekii.bbllfire')
-def standaloneVersionCode = providers.gradleProperty('validationVersionCode').map { Integer.parseInt(it) }.getOrElse(11)
+def standaloneVersionCode = providers.gradleProperty('validationVersionCode').map { Integer.parseInt(it) }.getOrElse(12)
 // Keep an existing local validation installation upgradeable without publishing its key.
 // A fresh checkout uses AGP's automatically generated per-machine debug keystore.
 def localValidationKeystore = rootProject.file('keys/reconstruction-debug.keystore')
@@ -24,7 +24,7 @@ android {
         minSdk = 21
         targetSdk = 35
         versionCode = standaloneVersionCode
-        versionName = '0.3.8'
+        versionName = '0.3.9'
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
