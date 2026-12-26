@@ -73,7 +73,8 @@ class SeriesLanesFragment : PagedListFragment<LaneInfoModel>() {
 
     private fun showLanes(page: Int, modules: List<LaneInfoModel>, more: Boolean) {
         val adapter = lanes ?: return
-        val found = modules.filter { !it.items.isNullOrEmpty() }
+        val sent = modules.filter { !it.items.isNullOrEmpty() }
+        val found = if (page == 1) sent else withoutRepeats(sent)
         when {
             modules.isEmpty() -> if (page == 1 && adapter.items.isEmpty()) showEmptyState()
 
@@ -93,7 +94,18 @@ class SeriesLanesFragment : PagedListFragment<LaneInfoModel>() {
 
             else -> addLanes(found)
         }
-        setHasMore(more && modules.isNotEmpty())
+        setHasMore(more && found.isNotEmpty())
+    }
+
+    /** Bilibili mixes the feed anew for each page, and starts over once all of it was sent. */
+    private fun withoutRepeats(found: List<LaneInfoModel>): List<LaneInfoModel> {
+        val rows = lanes?.rows.orEmpty()
+        val start = rows.indexOfLast { !it.title.isNullOrEmpty() }
+        val next = found.firstOrNull()
+        if (start < 0 || next?.title != rows[start].title) return found
+        val shown = rows.drop(start).flatMap { it.items.orEmpty() }.map { it.season_id }.toSet()
+        next?.items = next.items?.filter { it.season_id !in shown }
+        return found.filter { !it.items.isNullOrEmpty() }
     }
 
     /** A page after the first mostly brings more of the last lane, which goes on without a gap. */

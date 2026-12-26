@@ -209,6 +209,28 @@ class SeriesLanesTest : ListTest() {
         assertFalse(page.hasMore())
     }
 
+    /** Bilibili mixes the feed anew for each page, and starts over after some of them. */
+    @Test
+    fun showsEachSeriesOfTheFeedOnce() {
+        val page = open()
+        answer(LANES, page(lane("a", series(11..12)), feed(11..16), more = 1))
+        idle()
+
+        fun feedTitles() = page.lanes.drop(1).flatMap { it.items.orEmpty() }.map { it.title }
+        page.line(page.lanes.lastIndex)
+        answer(LANES, page(feed(15..18), more = 1))
+        idle()
+        assertEquals((11..18).map { "s$it" }, feedTitles())
+        page.line(page.lanes.lastIndex)
+        val sent = asked(LANES).size
+        answer(LANES, page(feed(11..14), more = 1))
+        idle()
+        assertEquals((11..18).map { "s$it" }, feedTitles())
+        page.line(0)
+        page.line(page.lanes.lastIndex)
+        assertEquals("it started over, so that was all", sent, asked(LANES).size)
+    }
+
     @Test
     fun startsAnotherLaneBelowTheLast() {
         val page = open(2)
