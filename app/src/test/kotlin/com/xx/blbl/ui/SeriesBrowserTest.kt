@@ -106,6 +106,26 @@ class SeriesBrowserTest : ListTest() {
         }
     }
 
+    /**
+     * Bilibili ignores a value that its index does not offer and answers with everything.
+     * The file holds the answers of /pgc/season/index/condition from 2026-12-26, without years.
+     */
+    @Test
+    fun offersWhatTheServerKnows() {
+        val known = checkNotNull(javaClass.getResource("/series-index-values.txt")).readText()
+            .trim().lines().map { it.split(' ') }
+            .associate { (it[0] to it[1]) to it.drop(2) }
+        val offered = SeriesTypeEnum.entries.flatMap { kind ->
+            SeriesFilters(activity, kind).all().map { filter ->
+                val values = filter.options.orEmpty().map { it.value.orEmpty() }
+                (kind.name to filter.key.orEmpty()) to values.sorted()
+            }
+        }.filter { it.first.second !in setOf("year", "release_date") }.toMap()
+        assertEquals(known.keys, offered.keys)
+        val wrong = known.keys.filter { known[it] != offered[it] }
+        assertEquals(emptyMap<Any, Any>(), wrong.associateWith { offered[it] })
+    }
+
     @Test
     fun offersEachStyleOnce() {
         for (kind in SeriesTypeEnum.entries) {
@@ -129,22 +149,22 @@ class SeriesBrowserTest : ListTest() {
         DOCUMENTARY(
             3,
             "纪录片",
-            "order:5 style_id:19 producer_id:15 release_date:any season_status:4"
+            "order:5 style_id:19 producer_id:18 release_date:any season_status:3"
         ),
         CHINESE(
             4,
             "国创",
-            "order:5 season_version:4 is_finish:3 season_status:4 year:any style_id:39"
+            "order:5 season_version:4 is_finish:3 season_status:4 year:any style_id:40"
         ),
         DRAMA(
             5,
             "电视剧",
-            "order:5 area:7 style_id:23 release_date:any season_status:4"
+            "order:5 area:6 style_id:17 release_date:any season_status:3"
         ),
         VARIETY(
             7,
             "综艺",
-            "order:5 season_status:4 style_id:17"
+            "order:5 season_status:3 style_id:17"
         )
     }
 
