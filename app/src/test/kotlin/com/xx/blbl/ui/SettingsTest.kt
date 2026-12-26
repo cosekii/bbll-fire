@@ -135,6 +135,8 @@ class SettingsTest : ListTest() {
         assertEquals(20, lines.size)
         saves("默认画质", "720P", "defaultResolution", 64)
         assertEquals(null, lastToast())
+        saves("默认画质", "1080P", "defaultResolution", 80)
+        assertEquals(text(R.string.change_resolution_need_login), lastToast())
         saves("默认画质", "Dolby Vision", "defaultResolution", 126)
         assertEquals(text(R.string.change_resolution_need_vip), lastToast())
         saves("默认音轨", "Hi-Res", "defaultAudioTrack", 30251)

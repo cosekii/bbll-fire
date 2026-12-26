@@ -82,6 +82,7 @@
     <string name="cancel">取消</string>
     <string name="cartoon">动画</string>
     <string name="change_resolution_need_vip">这个画质需要大会员</string>
+    <string name="change_resolution_need_login">这个画质需要登录</string>
     <string name="character_counter_content_description">Characters entered %1$d of %2$d</string>
     <string name="character_counter_overflowed_content_description">Character limit exceeded %1$d of %2$d</string>
     <string name="character_counter_pattern">%1$d/%2$d</string>

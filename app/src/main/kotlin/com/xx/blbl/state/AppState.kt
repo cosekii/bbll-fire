@@ -2,6 +2,8 @@ package com.xx.blbl.state
 
 import androidx.core.content.edit
 import com.xx.blbl.AppController
+import com.xx.blbl.R
+import com.xx.blbl.model.video.quality.VideoQuality
 import com.xx.blbl.platform.CacheFacade
 import java.io.File
 
@@ -39,6 +41,13 @@ class AppState {
     var displayWidth = 1920
 
     var displayHeight = 1080
+
+    /** What to say when this account does not get the quality with this code, or null. */
+    fun qualityNeeds(code: Int): Int? = when {
+        code > VideoQuality.Q1080P.code && !premiumMember -> R.string.change_resolution_need_vip
+        code > VideoQuality.Q720P.code && !signedIn -> R.string.change_resolution_need_login
+        else -> null
+    }
 
     fun clearAccount() {
         // Also called on each start without an account, whose cached pages are worth keeping.

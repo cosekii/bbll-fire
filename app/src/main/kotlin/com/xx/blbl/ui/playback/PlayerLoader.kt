@@ -193,9 +193,7 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         state.videoQuality = quality
         state.requestedQuality = quality
         page.player?.let { state.startPosition = it.currentPosition }
-        if (quality.code > VideoQuality.Q720P.code && !state.settings.premiumMember) {
-            page.toast(page.getString(R.string.change_resolution_need_vip))
-        }
+        state.settings.qualityNeeds(quality.code)?.let { page.toast(page.getString(it)) }
         state.loadCurrentMedia()
     }
 

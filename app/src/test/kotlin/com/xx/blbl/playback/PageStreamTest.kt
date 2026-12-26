@@ -25,6 +25,7 @@ import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.mockito.Mockito.withSettings
+import org.robolectric.shadows.ShadowToast
 
 /** From the answer with the streams to a player that plays. */
 class PageStreamTest : PageTest() {
@@ -270,6 +271,26 @@ class PageStreamTest : PageTest() {
         panel.onVideoQualityChange(0)
         assertEquals(app.getString(R.string.change_resolution_need_vip), lastToast())
         assertEquals(before + 2, asked("getVideoPlayInfoWbi").size)
+    }
+
+    @Test
+    fun saysWhatAQualityNeeds() {
+        val vip = app.getString(R.string.change_resolution_need_vip)
+        val login = app.getString(R.string.change_resolution_need_login)
+        start(playInfo(more = ""","accept_quality":[120,80,74,64]"""))
+
+        fun said(index: Int): String? {
+            ShadowToast.reset()
+            panel.onVideoQualityChange(index)
+            return lastToast()
+        }
+        state.settings.signedIn = false
+        state.settings.premiumMember = false
+        assertEquals("signed out", listOf(vip, login, login, null), List(4, ::said))
+        state.settings.signedIn = true
+        assertEquals("no member", listOf(vip, null, null, null), List(4, ::said))
+        state.settings.premiumMember = true
+        assertEquals("member", listOf(null, null, null, null), List(4, ::said))
     }
 
     /** The old picture goes on, and can be moved, until the new streams are there. */

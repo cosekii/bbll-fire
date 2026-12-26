@@ -138,8 +138,8 @@ internal fun SettingsFragment.playerSettings(): List<Setting> {
             // Not always the saved one: without a decoder for 8K it is lower.
             current = { PlaybackCoordinator.defaultResolution(requireContext()) }
         ) { quality, _ ->
-            if (quality > VideoQuality.Q720P.code && !applicationState().premiumMember) {
-                UiSupport.toast(requireContext(), getString(R.string.change_resolution_need_vip))
+            applicationState().qualityNeeds(quality)?.let {
+                UiSupport.toast(requireContext(), getString(it))
             }
         },
         choice(
