@@ -5,10 +5,8 @@ import java.io.Serializable
 
 class HistoryVideoModel : Serializable {
     /** Favourites only: the resource and its kind, 2 being a video. */
-    @JvmField
     var id: Long = 0
 
-    @JvmField
     var type: Int = 0
     var cnt_info: FolderStatModel? = null
     var covers: ArrayList<String>? = null

@@ -7,12 +7,10 @@ private val NUMBER = Regex("""[-+]?\d+(\.\d+)?""")
 
 /** The conditions and assignments that the choices of an interactive video carry. */
 object InteractionLogic {
-    @JvmStatic
     fun find(variables: List<InteractionVariableModel>, id: String) =
         variables.find { it.id_v2 == id }
 
     /** Such as "$a>=2". One that cannot be read holds. */
-    @JvmStatic
     fun condition(variables: List<InteractionVariableModel>, expression: String): Boolean {
         val operator = listOf(">=", "<=", "==", "<", ">").find { it in expression } ?: return true
         val right = expression.substringAfter(operator).substringBefore(operator)
@@ -29,7 +27,6 @@ object InteractionLogic {
     }
 
     /** Such as "$a=$a+1". False when it is not an assignment. */
-    @JvmStatic
     fun assign(variables: List<InteractionVariableModel>, expression: String?): Boolean {
         if (expression == null || '=' !in expression) return false
         val value = evaluate(variables, expression.substringAfter('='))
@@ -54,7 +51,6 @@ object InteractionLogic {
     }
 
     /** Where a choice goes in a view that shows the whole picture; y counts from the bottom. */
-    @JvmStatic
     fun choicePosition(
         x: Int,
         y: Int,

@@ -9,7 +9,6 @@ private val FIELDS =
 /** The log of playback. It names the cookies but never shows their values. */
 object PlaybackLog {
     /** Android writes what goes to System.out into its log. */
-    @JvmStatic
     fun print(message: String) = println("BBLLDiag $message")
 
     internal fun api(request: Request, response: Response) {

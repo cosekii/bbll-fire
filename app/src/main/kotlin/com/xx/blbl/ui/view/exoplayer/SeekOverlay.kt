@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import com.xx.blbl.R
+import com.xx.blbl.platform.DisplayFormat
 import com.xx.blbl.platform.Look
 import kotlin.math.abs
 import kotlin.math.roundToLong
@@ -96,9 +97,9 @@ internal class SeekOverlay(
     private fun describe(forward: Boolean, duration: Long) {
         val by = (abs(moved) / 1000f).roundToLong()
         movedText.text = (if (forward) "+" else "−") +
-            if (by < 60) "$by 秒" else PlayerUiLogic.formatSeconds(by)
-        time.text = PlayerUiLogic.formatSeconds(target / 1000) +
-            if (duration > 0) " / ${PlayerUiLogic.formatSeconds(duration / 1000)}" else ""
+            if (by < 60) "$by 秒" else DisplayFormat.time(by)
+        time.text = DisplayFormat.time(target / 1000) +
+            if (duration > 0) " / ${DisplayFormat.time(duration / 1000)}" else ""
     }
 
     /** Seeks and leaves at once, for a key that does something else. */

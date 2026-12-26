@@ -8,7 +8,6 @@ import java.io.IOException
 
 /** What to tell the viewer about a failed request. */
 object RequestMessages {
-    @JvmStatic
     fun error(context: Context, failure: Throwable?): String {
         val code = (failure as? ApiFailure)?.code
         return when {
@@ -38,12 +37,10 @@ object RequestMessages {
     }
 
     /** Bilibili turned the request away, which says nothing about the content itself. */
-    @JvmStatic
     fun limited(failure: Throwable?) =
         failure is ApiFailure && failure.code in listOf(-351, -352, -412)
 
     /** What Bilibili said, or a general sentence when it said nothing. */
-    @JvmStatic
     fun text(context: Context, message: String?): String =
         if (message.isNullOrBlank()) context.getString(R.string.net_error) else message
 }

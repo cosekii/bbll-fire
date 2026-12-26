@@ -114,7 +114,7 @@ class DynamicFragment : BaseScreenFragment() {
                     } else {
                         showAuthors(recent)
                         val saved = ArrayList(recent)
-                        runIo { applicationState().cache.b(SAVED_AUTHORS, saved) }
+                        runIo { applicationState().cache.write(SAVED_AUTHORS, saved) }
                         startAuthorPages()
                         loadNewest()
                     }
@@ -158,7 +158,7 @@ class DynamicFragment : BaseScreenFragment() {
     private fun showSavedAuthors() {
         val request = reloads
         runIo {
-            val saved = applicationState().cache.a(SAVED_AUTHORS) as? List<*> ?: return@runIo
+            val saved = applicationState().cache.read(SAVED_AUTHORS) as? List<*> ?: return@runIo
             runOnMain {
                 if (request == reloads && screenView != null && authorCount() == 1) {
                     showAuthors(saved.filterIsInstance<FollowingProfileModelWrapper>())

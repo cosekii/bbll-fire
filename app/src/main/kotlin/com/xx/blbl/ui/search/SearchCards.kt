@@ -60,7 +60,7 @@ internal class FoundVideoCard(parent: ViewGroup) :
     private fun text(id: Int): TextView = itemView.findViewById(id)
 
     private fun showCount(text: Int, icon: Int, count: Long) {
-        text(text).showText(if (count == 0L) null else DisplayFormat.f(count))
+        text(text).showText(if (count == 0L) null else DisplayFormat.count(count))
         itemView.findViewById<View>(icon).isVisible = count != 0L
     }
 }

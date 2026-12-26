@@ -94,9 +94,9 @@ abstract class SearchPageTest : ListTest() {
         idle()
     }
 
-    protected fun recent(vararg terms: String) = account.cache.b(RECENT, arrayListOf(*terms))
+    protected fun recent(vararg terms: String) = account.cache.write(RECENT, arrayListOf(*terms))
 
-    protected fun keptTerms() = account.cache.a(RECENT) as? List<*>
+    protected fun keptTerms() = account.cache.read(RECENT) as? List<*>
 
     protected fun Fragment.typed(id: Int = R.id.edit_text) = "${view<EditText>(id).text}"
 }

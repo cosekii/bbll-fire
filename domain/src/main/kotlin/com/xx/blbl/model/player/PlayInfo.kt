@@ -11,15 +11,12 @@ class PlayInfoModel : Serializable {
 
     /** Where this account stopped, on any device; milliseconds. */
     @SerializedName("last_play_time")
-    @JvmField
     var lastPlayTime: Long = 0
 
     @SerializedName("last_play_cid")
-    @JvmField
     var lastPlayCid: Long = 0
 
     @SerializedName("timelength")
-    @JvmField
     var durationMs: Long = 0
     var dash: DashInfoModel? = null
     var durl: ArrayList<VideoSegmentModel>? = null
@@ -32,13 +29,10 @@ class PlayInfoModel : Serializable {
 
     /** Opening and ending of a series episode. */
     class Clip : Serializable {
-        @JvmField
         var start: Double = 0.0
 
-        @JvmField
         var end: Double = 0.0
 
-        @JvmField
         var clipType: String? = null
     }
 }

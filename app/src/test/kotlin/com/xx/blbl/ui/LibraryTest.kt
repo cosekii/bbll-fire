@@ -173,7 +173,7 @@ class LibraryTest : ListTest() {
         saved(1..2, """$counts,"duration":65,"fav_time":1500000000""")
         val card = page.list().row(0)
         assertEquals(
-            listOf("video 1", "收藏于：" + DisplayFormat.g(1_500_000_000), "1.2万", "6", "01:05"),
+            listOf("video 1", "收藏于：" + DisplayFormat.ago(1_500_000_000), "1.2万", "6", "01:05"),
             card.texts()
         )
         assertEquals(listOf(false), card.shown(R.id.image_avatar))

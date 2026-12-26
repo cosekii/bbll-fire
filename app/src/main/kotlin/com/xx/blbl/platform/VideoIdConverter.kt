@@ -8,7 +8,6 @@ private const val TOP = 1L shl 51
 
 /** Converts between the two numbers of a video, such as av170001 and BV17x411w7KC. */
 object VideoIdConverter {
-    @JvmStatic
     fun toBvid(aid: Long): String {
         val id = "BV1000000000".toCharArray()
         var rest = (TOP or aid) xor MASK
@@ -20,7 +19,6 @@ object VideoIdConverter {
         return String(id.swapped())
     }
 
-    @JvmStatic
     fun toAid(bvid: String): Long {
         val digits = bvid.toCharArray().swapped().drop(3)
         val number = digits.fold(0L) { sum, digit -> sum * 58 + ALPHABET.indexOf(digit) }

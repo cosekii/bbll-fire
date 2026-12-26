@@ -128,7 +128,7 @@ abstract class SearchScreen :
         if (recent.isNotEmpty()) return showRecent(recent.asReversed())
         val asking = screenView
         runIo {
-            val kept = applicationState().cache.a(RECENT) as? List<*>
+            val kept = applicationState().cache.read(RECENT) as? List<*>
             runOnMain {
                 if (asking != null && screenView === asking) {
                     if (recent.isEmpty()) recent += kept.orEmpty().filterIsInstance<String>()
@@ -140,7 +140,7 @@ abstract class SearchScreen :
 
     private fun saveRecent() {
         val terms = ArrayList(recent)
-        runIo { applicationState().cache.b(RECENT, terms) }
+        runIo { applicationState().cache.write(RECENT, terms) }
     }
 
     protected fun confirmForget(term: String) {

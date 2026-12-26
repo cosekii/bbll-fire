@@ -163,10 +163,10 @@ adb install -r huomu-bbll-fire-0.3.8.apk
 
 ## 技术栈
 
-- **语言**：Java，正在按[迁移计划](docs/KOTLIN-MIGRATION.md)逐步换成 Kotlin。
+- **语言**：Kotlin。
 - **界面**：AndroidX、RecyclerView、ViewPager2。
 - **视频与弹幕**：Media3（ExoPlayer）、AkDanmaku。
-- **网络与数据**：Retrofit、OkHttp、Gson、Protobuf Lite、RxJava。
+- **网络与数据**：Retrofit、OkHttp、Gson、Protobuf Lite、Kotlin 协程。
 - **图片与登录**：Glide、ZXing。
 
 ## 自行构建
@@ -194,13 +194,13 @@ python3 tools/run_gradle.py :app:assembleDebug
 - 错误提示或错误码；播放问题可附公开视频链接。
 - 必要的截图或日志，并隐去账号凭据、Cookie、Token 和登录二维码。
 
-代码改进欢迎通过 Pull Request 提交。Java 代码已冻结，新代码用 Kotlin 编写，提交前运行[开发文档](docs/DEVELOPMENT.md#测试)里的检查。修改前请先阅读[项目来源与许可](#项目来源与许可)。
+代码改进欢迎通过 Pull Request 提交。代码用 Kotlin 编写，提交前运行[开发文档](docs/DEVELOPMENT.md#测试)里的检查。修改前请先阅读[项目来源与许可](#项目来源与许可)。
 
 ## 致谢
 
 - [leowang-evo/BBLLTV](https://github.com/leowang-evo/BBLLTV)：火幕的直接上游。
 - [xiaye13579/BBLL](https://github.com/xiaye13579/BBLL)：本项目的功能重建来源，感谢原作者的大屏界面与操作设计。
-- AndroidX、Media3、AkDanmaku、Glide、OkHttp、Retrofit、RxJava、ZXing、PersistentCookieJar、ASimpleCache 等项目：提供播放器、界面、网络、弹幕与缓存组件。具体版本见[应用依赖](app/build.gradle)、[网络依赖](network/build.gradle)和[数据模型依赖](domain/build.gradle)。
+- AndroidX、Media3、AkDanmaku、Glide、OkHttp、Retrofit、ZXing、PersistentCookieJar 等项目：提供播放器、界面、网络、弹幕与缓存组件。具体版本见[应用依赖](app/build.gradle)、[网络依赖](network/build.gradle)和[数据模型依赖](domain/build.gradle)。
 - [Noto Sans SC](https://github.com/notofonts/noto-cjk)：界面字体，采用 [SIL Open Font License 1.1](app/src/main/assets/licenses/NotoSansSC-OFL.txt)。
 - 提供设备测试、复现步骤和使用反馈的用户。
 
@@ -210,6 +210,6 @@ BBLLTV 有权按本条款授权的内容采用 [MIT + NO CLAUDE License（MITNC-
 
 本项目包含基于 BBLL 恢复或重新实现的业务代码。涉及 BBLL 权利的部分仍受其适用授权约束。
 
-第三方依赖及上游源码遵循各自许可证。ASimpleCache 的来源和许可记录见 [provenance.json](vendor/asimplecache/provenance.json) 与 [LICENSE](vendor/asimplecache/LICENSE)。火幕的图标和横幅由 [huomu_icon.py](docs/branding/huomu_icon.py) 生成。
+第三方依赖及上游源码遵循各自许可证。火幕的图标和横幅由 [huomu_icon.py](docs/branding/huomu_icon.py) 生成。
 
 火幕与哔哩哔哩、Amazon、BBLL 原作者及 BBLLTV 作者没有官方隶属关系。视频、账号及互动数据来自哔哩哔哩，使用时请遵守平台规则与内容授权。

@@ -7,35 +7,18 @@ plugins {
 allprojects {
     group = 'com.damon.bbll'
     version = '0.1-source-recovery'
-    configurations.configureEach {
-        // The recovered messages extend GeneratedMessageLite. A full-runtime
-        // protobuf-java would duplicate classes and is intentionally excluded.
-        exclude group: 'com.google.protobuf', module: 'protobuf-java'
-    }
 }
 
 // The two modules without Android code.
 configure([project(':domain'), project(':network')]) {
     apply plugin: 'java-library'
     apply plugin: 'org.jetbrains.kotlin.jvm'
-    java {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-    tasks.withType(JavaCompile).configureEach {
-        options.encoding = 'UTF-8'
-        options.release = 8
-    }
+    java { targetCompatibility = JavaVersion.VERSION_1_8 }
     kotlin {
         compilerOptions {
             jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
             freeCompilerArgs.add('-Xjdk-release=8')
             allWarningsAsErrors = true
         }
-    }
-    // See the end of app/build.gradle.
-    if (providers.gradleProperty('javaOnly').isPresent()) {
-        kotlin.sourceSets.main.kotlin.srcDirs = []
-        sourceSets.main.java.srcDirs = ['src/main/java', 'src/replaced/java']
     }
 }

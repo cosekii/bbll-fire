@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Every check of docs/KOTLIN-MIGRATION.md.
+"""Every check of docs/DEVELOPMENT.md.
 
 check.py                    before a push: all of them
 check.py quick              before a commit: sources and format
 check.py format             fix the format
-check.py compare            the same tests on the frozen Java, then on Kotlin
-check.py test [CLASS] [-PjavaOnly]
-                            unit tests, why they failed, and the lines of Kotlin they missed
+check.py test [CLASS]       unit tests, why they failed, and the lines they missed
 """
 import hashlib
 import subprocess
@@ -42,11 +40,9 @@ def ktlint(*arguments):
 
 
 def test(*arguments):
-    classes = [a for a in arguments if not a.startswith("-")] or ["*"]
-    options = [a for a in arguments if a.startswith("-")]
-    filters = [part for name in classes for part in ("--tests", f"*{name}*")]
+    filters = [part for name in arguments or ["*"] for part in ("--tests", f"*{name}*")]
     command = [sys.executable, "tools/run_gradle.py", "--quiet", ":app:testReleaseUnitTest",
-               *filters, ":app:unitTestCoverage", *options]
+               *filters, ":app:unitTestCoverage"]
     results = ROOT / "app/build/test-results/testReleaseUnitTest"
     for old in results.glob("*.xml"):
         old.unlink()
@@ -67,22 +63,19 @@ def test(*arguments):
         missed = [int(line.get("nr")) for line in lines if line.get("ci") == "0"]
         starts = [n for n in missed if n - 1 not in missed]
         ends = [n for n in missed if n + 1 not in missed]
-        if source.get("name").endswith(".kt") and lines:
+        if lines:
             covered = 100 * (len(lines) - len(missed)) // len(lines)
             print(f"{covered:3}% {source.get('name')}", *(f"{a}-{b}" for a, b in zip(starts, ends)))
     print(f"{count} tests passed")
 
 
 def main(mode="all", *arguments):
-    if mode not in ("all", "quick", "format", "compare", "test") or arguments and mode != "test":
+    if mode not in ("all", "quick", "format", "test") or arguments and mode != "test":
         sys.exit(__doc__)
     if mode == "test":
         return test(*arguments)
     if mode == "format":
         ktlint("--format")
-    elif mode == "compare":
-        gradle(":app:testReleaseUnitTest", "-PjavaOnly")
-        gradle(":app:testReleaseUnitTest")
     else:
         run(sys.executable, "tools/check_sources.py")
         ktlint()

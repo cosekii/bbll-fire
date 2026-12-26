@@ -104,7 +104,7 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
     private fun VideoModel.facts(): String? {
         val counts = stat ?: return null
 
-        fun count(label: Int, number: Long) = context.getString(label, DisplayFormat.f(number))
+        fun count(label: Int, number: Long) = context.getString(label, DisplayFormat.count(number))
         val date = context.getString(R.string.publish_at, date(pubdate * 1000))
         val views = count(R.string.view_, counts.view)
         val danmaku = count(R.string.dm_, counts.danmaku)

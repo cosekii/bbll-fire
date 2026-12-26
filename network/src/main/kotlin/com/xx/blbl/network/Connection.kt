@@ -14,7 +14,6 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import retrofit2.converter.protobuf.ProtoConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 
 private const val WEBSITE = "https://www.bilibili.com"
@@ -39,7 +38,7 @@ internal fun apiService(environment: NetworkEnvironment, userAgent: () -> String
         .baseUrl(environment.baseUrl())
         .client(client)
         .addConverterFactory(ScalarsConverterFactory.create())
-        .addConverterFactory(ProtoConverterFactory.create())
+        .addConverterFactory(DanmakuSegment.Reader)
         .addConverterFactory(GsonConverterFactory.create())
     environment.callbackExecutor()?.let(retrofit::callbackExecutor)
     return retrofit.build().create(ApiService::class.java)

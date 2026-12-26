@@ -29,7 +29,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockConstruction
@@ -89,24 +88,24 @@ class AppStateTest : AppTest() {
         assertEquals(1.5f, state.coinBalance)
 
         state.premiumMember = true
-        state.cache.b("historyCacheList", "private")
-        state.cache.b("other", "public")
+        state.cache.write("historyCacheList", "private")
+        state.cache.write("other", "public")
         state.clearAccount()
         assertFalse(state.signedIn || state.premiumMember)
         assertEquals(listOf("", "", ""), listOf(state.avatar, state.nickname, state.vipLabel))
         assertEquals(listOf(1920, 1080, 2, 3, 0), state.numbers())
         assertEquals(listOf(0L, 7L), listOf(state.userId, state.defaultFavoriteId))
         assertEquals(0f, state.coinBalance)
-        assertNull(state.cache.a("historyCacheList"))
-        assertEquals("public", state.cache.a("other"))
+        assertNull(state.cache.read("historyCacheList"))
+        assertEquals("public", state.cache.read("other"))
         assertFalse("cookies" in preferences)
         assertFalse(AppState().signedIn)
 
-        state.cache.b("historyCacheList", "signed out")
+        state.cache.write("historyCacheList", "signed out")
         state.clearAccount()
-        assertEquals("signed out", state.cache.a("historyCacheList"))
+        assertEquals("signed out", state.cache.read("historyCacheList"))
         state.cache.clear()
-        assertNull(state.cache.a("other"))
+        assertNull(state.cache.read("other"))
     }
 
     @Test
@@ -201,8 +200,8 @@ class AppStateTest : AppTest() {
 
         val cache = AppController.state().cache
 
-        fun cached() = cache.a("key") != null
-        cache.b("key", "value")
+        fun cached() = cache.read("key") != null
+        cache.write("key", "value")
 
         fun limit(megabytes: Int) {
             preferences.edit().putInt("cacheLimit", megabytes).commit()
@@ -212,7 +211,7 @@ class AppStateTest : AppTest() {
         limit(500)
         limit(1)
         waitFor { !cached() }
-        cache.b("key", "value")
+        cache.write("key", "value")
         var done = false
         CacheMaintenance.clear(app) { done = true }
         waitFor { done }
@@ -273,8 +272,6 @@ class AppStateTest : AppTest() {
 
     @Test
     fun looksLikeABrowser() {
-        val kotlin = AndroidNetworkEnvironment::class.java.isAnnotationPresent(Metadata::class.java)
-        assumeTrue("the Java version sends an agent that no browser has", kotlin)
         preferences.edit().remove("currentUA").commit()
         val environment = AndroidNetworkEnvironment(app)
         val first = environment.userAgent()

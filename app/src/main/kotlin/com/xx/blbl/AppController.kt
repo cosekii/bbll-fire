@@ -22,16 +22,12 @@ class AppController : Application() {
     companion object {
         @Volatile private var current: AppController? = null
 
-        @JvmStatic
         fun instance() = checkNotNull(current) { "Application has not started" }
 
-        @JvmStatic
         fun network() = instance().network
 
-        @JvmStatic
         fun state() = instance().state
 
-        @JvmStatic
         fun clearCookies() = instance().environment.clearCookies()
     }
 }

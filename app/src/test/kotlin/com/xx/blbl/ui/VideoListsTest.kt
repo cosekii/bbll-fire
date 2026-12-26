@@ -55,10 +55,13 @@ class VideoListsTest : ListTest() {
         idle()
         val card = page.list().row(0)
         val byline = DisplayFormat.byline("up", 1000)
-        assertEquals(listOf("video 1", byline, DisplayFormat.f(12345), "6", "01:23"), card.texts())
+        assertEquals(
+            listOf("video 1", byline, DisplayFormat.count(12345), "6", "01:23"),
+            card.texts()
+        )
         assertEquals(listOf(true), card.shown(R.id.image_avatar))
         val other = page.list().row(1)
-        val nobody = listOf("episode", DisplayFormat.g(0), "—", "—", DisplayFormat.h(0))
+        val nobody = listOf("episode", DisplayFormat.ago(0), "—", "—", DisplayFormat.time(0))
         assertEquals(nobody, other.texts())
         assertEquals(listOf(false), other.shown(R.id.image_avatar))
     }
@@ -211,7 +214,7 @@ class VideoListsTest : ListTest() {
     @Test
     fun aSlowCacheDoesNotReplaceTheAnswer() {
         val cache = account.cache
-        cache.b("hotCacheList", arrayListOf(video(7)))
+        cache.write("hotCacheList", arrayListOf(video(7)))
         val page = show(PopularVideosFragment())
         page.shows(7)
         answer(HOT, hot(1..2))
@@ -238,7 +241,7 @@ class VideoListsTest : ListTest() {
         assertEquals((1..22).map { "$it" }, page.titles())
         assertTrue("a full answer, although two were dropped", page.hasMore())
         waitFor("saves them") {
-            (account.cache.a("recommendCacheList") as? List<*>).orEmpty().size >= 22
+            (account.cache.read("recommendCacheList") as? List<*>).orEmpty().size >= 22
         }
         page.list().scrollToPosition(21)
         idle()
@@ -305,7 +308,7 @@ class VideoListsTest : ListTest() {
         idle()
         assertEquals(100, page.titles().size)
         assertFalse(page.hasMore())
-        waitFor("saves the list") { account.cache.a("categoryCacheList1005") != null }
+        waitFor("saves the list") { account.cache.read("categoryCacheList1005") != null }
         page.followsEvents(RANKING, "clickTab1")
         answer(RANKING, hot())
         idle()

@@ -9,9 +9,6 @@
 -keep class com.kuaishou.akdanmaku.** { *; }
 -keep class com.badlogic.** { *; }
 
-# Protobuf lite finds message fields by name.
--keep class * extends com.google.protobuf.GeneratedMessageLite { *; }
-
 # The app excludes kxml2 and uses the platform's XMLPull.
 -dontwarn org.kxml2.**
 -dontwarn org.xmlpull.**

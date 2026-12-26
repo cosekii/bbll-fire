@@ -13,7 +13,6 @@ import com.xx.blbl.ui.dialog.VideoActionsDialog
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -92,8 +91,6 @@ class VideoActionsTest : ListTest() {
 
     @Test
     fun saysWhyALikeFailed() {
-        val kotlin = VideoActionsDialog::class.java.isAnnotationPresent(Metadata::class.java)
-        assumeTrue("the Java version says nothing", kotlin)
         open().press(R.id.button_like)
         fail("like", IOException())
         assertEquals(text(R.string.no_connection), lastToast())

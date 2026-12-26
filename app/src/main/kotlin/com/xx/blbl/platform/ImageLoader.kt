@@ -44,43 +44,34 @@ object ImageLoader {
         return GlideUrl(address + size, headers.build())
     }
 
-    @JvmStatic
     fun avatarRequest(url: String, small: Boolean) =
         request(url, if (small) "@96w_96h_1c_1s.webp" else "@240w_240h_1c_1s.webp")
 
     /** A [large] cover is one step above the chosen quality. */
-    @JvmStatic
     fun thumbnailRequest(url: String, large: Boolean): GlideUrl {
         val step = (if (quality in 0..3) quality else 1) + if (large) 1 else 0
         return request(url, COVERS.getOrElse(step) { "" })
     }
 
     /** A comment picture, no larger than the screen. */
-    @JvmStatic
     fun pictureRequest(url: String) = request(url, "@1920w_1080h.webp")
 
     /** Wide enough to read a phone's screenshot. */
-    @JvmStatic
     fun tallPictureRequest(url: String) = request(url, "@1200w_4096h.webp")
 
-    @JvmStatic
     fun emoteRequest(url: String) = request(url, "@96w_96h.webp")
 
     /** A sheet of seek previews at its own size, because its cells are cut out by pixel. */
-    @JvmStatic
     fun sheetRequest(url: String) = request(url, "")
 
     private fun ImageView.load(request: GlideUrl?, placeholder: Int) =
         Glide.with(this).load(request).placeholder(placeholder)
 
-    @JvmStatic
-    @JvmOverloads
     fun loadAvatar(url: String, imageView: ImageView, small: Boolean = false) {
         val request = if (url.isEmpty()) null else avatarRequest(url, small)
         imageView.load(request, R.mipmap.default_avatar).circleCrop().into(imageView)
     }
 
-    @JvmStatic
     fun loadDefaultAvatar(imageView: ImageView) {
         if (imageView.getTag(R.id.glide_custom_view_target_tag) != null) {
             Glide.with(imageView.context.applicationContext).clear(imageView)
@@ -88,11 +79,9 @@ object ImageLoader {
         imageView.setImageResource(R.mipmap.default_avatar)
     }
 
-    @JvmStatic
     fun loadThumbnail(url: String, imageView: ImageView) =
         loadCover(imageView, if (url.isEmpty()) null else thumbnailRequest(url, false))
 
-    @JvmStatic
     fun loadPoster(url: String, imageView: ImageView) {
         val size = POSTERS.getOrElse(quality) { "@480w_640h_1c.webp" }
         loadCover(imageView, if (url.isEmpty()) null else request(url, size))

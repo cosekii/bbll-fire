@@ -33,14 +33,14 @@ class VideoCard(parent: ViewGroup) : Card<VideoModel>(parent, R.layout.cell_vide
         avatar.isVisible = video.owner != null
         owner.text = video.owner.let {
             if (it == null) {
-                DisplayFormat.g(video.pubdate)
+                DisplayFormat.ago(video.pubdate)
             } else {
                 DisplayFormat.byline(it.name, video.pubdate)
             }
         }
-        views.text = video.stat?.let { DisplayFormat.f(it.view) } ?: "—"
-        danmaku.text = video.stat?.let { DisplayFormat.f(it.danmaku) } ?: "—"
-        duration.text = DisplayFormat.h(video.duration)
+        views.text = video.stat?.let { DisplayFormat.count(it.view) } ?: "—"
+        danmaku.text = video.stat?.let { DisplayFormat.count(it.danmaku) } ?: "—"
+        duration.text = DisplayFormat.time(video.duration)
     }
 }
 

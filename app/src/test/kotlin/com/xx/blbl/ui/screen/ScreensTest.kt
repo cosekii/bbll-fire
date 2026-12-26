@@ -193,7 +193,7 @@ class ScreensTest : ScreenTest() {
     @Test
     fun keepsTheSavedListOffline() {
         account.signedIn = true
-        account.cache.b("watchLaterCacheList", ArrayList(videos(1, 3)))
+        account.cache.write("watchLaterCacheList", ArrayList(videos(1, 3)))
         val page = show(WatchLaterFragment())
         fail(LATER, IOException())
         waitFor("the saved list") { page.titles().size == 3 && page.adapter().loadFailed() }
@@ -204,7 +204,7 @@ class ScreensTest : ScreenTest() {
         idle()
         assertEquals(listOf("1", "2"), page.titles())
         waitFor("saves the new list") {
-            (account.cache.a("watchLaterCacheList") as? List<*>)?.size == 2
+            (account.cache.read("watchLaterCacheList") as? List<*>)?.size == 2
         }
     }
 

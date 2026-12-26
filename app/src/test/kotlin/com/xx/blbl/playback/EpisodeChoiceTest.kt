@@ -236,8 +236,7 @@ class EpisodeChoiceTest : PlaybackTest() {
         `when`(page.mainActivity).thenReturn(activity)
         state.playNext(true)
         val called = mockingDetails(activity).invocations.map { it.method.name }
-        // The Java version calls the second.
-        assertTrue(called.any { it == "goBack" || it == "onBackPressed" })
+        assertTrue("goBack" in called)
     }
 
     @Test

@@ -40,7 +40,7 @@ class WatchedCard(parent: ViewGroup) : Card<HistoryVideoModel>(parent, R.layout.
         watched.text = when {
             item.history?.business == "live" -> item.badge
             finished -> itemView.context.getString(R.string.watched)
-            else -> DisplayFormat.h(item.progress) + "/" + DisplayFormat.h(item.duration)
+            else -> DisplayFormat.time(item.progress) + "/" + DisplayFormat.time(item.duration)
         }
         ImageLoader.loadThumbnail(item.cover.orEmpty(), itemView.findViewById(R.id.imageView))
     }

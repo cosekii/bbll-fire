@@ -8,7 +8,7 @@ object DanmakuBridge {
     private const val REPEAT_MS = 5_000
     private const val PER_SECOND = 15
 
-    fun convert(source: List<DanmakuItem>): List<DanmakuItemData> = source.map {
+    fun convert(source: List<DanmakuItem>, colorful: Boolean = false) = source.map {
         DanmakuItemData(
             it.id,
             it.positionMillis,
@@ -18,7 +18,7 @@ object DanmakuBridge {
             it.color,
             0,
             DanmakuItemData.DANMAKU_STYLE_NONE,
-            0,
+            if (colorful && it.colorful) 1 else 0,
             null,
             0
         )
@@ -32,7 +32,6 @@ object DanmakuBridge {
      * Shows a line repeated within five seconds once, as "text ×N", and at most fifteen lines a
      * second. A wall of one line at fifty a second took the TV longer than a frame to lay out.
      */
-    @JvmStatic
     fun thin(source: List<DanmakuItemData>): List<DanmakuItemData> {
         val kept = mutableListOf<Shown>()
         val latest = HashMap<String, Shown>()

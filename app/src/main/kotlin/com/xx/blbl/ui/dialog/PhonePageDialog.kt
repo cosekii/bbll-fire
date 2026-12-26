@@ -15,7 +15,6 @@ import com.xx.blbl.ui.auth.qrCode
 
 /** Shows where a phone on the same network can send links and text. */
 object PhonePageDialog {
-    @JvmStatic
     fun show(activity: MainActivity) {
         val address = activity.castReceiver()?.address()
         if (address == null) {

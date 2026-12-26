@@ -26,25 +26,22 @@ object Look {
     const val NO_ARTWORK = 3
 
     // Set by apply(); read by every cover on screen.
-    @JvmField var background = 0
+    var background = 0
 
-    @JvmField var focus = 0
+    var focus = 0
 
-    @JvmField var radius = RADII[0]
+    var radius = RADII[0]
 
-    @JvmField var reduceMotion = false
+    var reduceMotion = false
 
     private var scale = 1f
 
     /** A length of the 1920-wide design on this screen, by the same table as the px dimens. */
-    @JvmStatic
     fun px(length: Int) = (length * scale).roundToInt()
 
-    @JvmStatic
     fun prefs(context: Context): SharedPreferences = context.getSharedPreferences("BLBL", 0)
 
     /** A dialog has its own theme, so it needs this call as well as the activity. */
-    @JvmStatic
     fun apply(context: Context) {
         val prefs = prefs(context)
         // Sticks with 1 GB start without the blurred background; 外观设置 can turn it on.

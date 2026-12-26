@@ -13,7 +13,6 @@ import com.xx.blbl.ui.search.ClassicSearchFragment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class ClassicSearchTest : SearchPageTest() {
@@ -84,8 +83,6 @@ class ClassicSearchTest : SearchPageTest() {
 
     @Test
     fun suggestsWhileTyping() {
-        val kotlin = ClassicSearchFragment::class.java.isAnnotationPresent(Metadata::class.java)
-        assumeTrue("the Java version crashes", kotlin)
         val page = classic()
         val edit: EditText = page.view(R.id.edit_search)
         edit.setText("ca")

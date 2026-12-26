@@ -14,7 +14,7 @@ import com.xx.blbl.model.live.LiveAreaCategoryParent
 class TabPagerAdapter(private val manager: FragmentManager, private val kind: Int) :
     FragmentStatePagerAdapter(manager, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT) {
     /** A [CategoryModel] for each page, or a [LiveAreaCategoryParent] for live. */
-    @JvmField var pages = ArrayList<Any>()
+    var pages = ArrayList<Any>()
 
     fun refreshPages() = notifyDataSetChanged()
 

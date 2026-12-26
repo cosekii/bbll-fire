@@ -8,6 +8,7 @@ import com.xx.blbl.network.PlaybackLog
 import com.xx.blbl.network.chat.WebSocketEcho
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.ChatRoomWrapper
+import com.xx.blbl.network.shownMode
 import com.xx.blbl.ui.playback.PlaybackFragment
 
 /** Connects to the chat of a live room. */
@@ -46,7 +47,7 @@ class LiveChatCallback(private val state: PlaybackCoordinator, video: VideoModel
                 System.currentTimeMillis(),
                 line.progress.toLong(),
                 line.content,
-                danmakuMode(line.mode),
+                shownMode(line.mode),
                 25,
                 line.color,
                 0,

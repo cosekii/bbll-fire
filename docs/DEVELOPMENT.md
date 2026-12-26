@@ -3,7 +3,7 @@
 构建、测试、看日志和发布的方法。相关文档：
 
 - [代码地图](CODE-MAP.md)：每个功能对应的类、测试和日志，以及按现象定位问题。
-- [Kotlin 迁移计划](KOTLIN-MIGRATION.md)：代码规范、测试要求和迁移进度。
+- [Kotlin 迁移计划](KOTLIN-MIGRATION.md)：代码规范、测试要求和迁移结果。
 
 以下命令都在项目根目录运行。
 
@@ -38,11 +38,10 @@ python3 tools/run_gradle.py :app:assembleRelease
 
 | 命令 | 作用 |
 |---|---|
-| `python3 tools/check.py test` | 全部单元测试，列出失败原因和 Kotlin 中没有覆盖的行 |
+| `python3 tools/check.py test` | 全部单元测试，列出失败原因和没有覆盖的行 |
 | `python3 tools/check.py test LiveTest` | 只运行名字包含 `LiveTest` 的测试类 |
-| `python3 tools/check.py compare` | 同一套测试先在冻结的 Java 版上运行，再在 Kotlin 版上运行 |
 | `python3 tools/check.py format` | 自动修正 Kotlin 格式 |
-| `python3 tools/check.py quick` | 提交前的检查：冻结规则、禁用写法、代码地图和格式 |
+| `python3 tools/check.py quick` | 提交前的检查：没有 Java、禁用写法、文件长度、代码地图和格式 |
 | `python3 tools/check.py` | 推送前的全部检查，另外包括覆盖率、Android lint 和 Release 构建 |
 
 检查投屏时，先在设备上打开应用。脚本会模拟手机，依次检查发现、播放和控制：

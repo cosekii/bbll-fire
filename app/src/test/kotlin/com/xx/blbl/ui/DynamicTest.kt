@@ -220,7 +220,7 @@ class DynamicTest : ListTest() {
     fun showsTheAuthorsOfLastTime() = signedIn {
         open()
         recent(1, 2)
-        waitFor("saves them") { account.cache.a("dynamicUserCacheList") != null }
+        waitFor("saves them") { account.cache.read("dynamicUserCacheList") != null }
         leave()
         idle()
         val page = open()

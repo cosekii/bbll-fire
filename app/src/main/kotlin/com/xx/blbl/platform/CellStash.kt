@@ -55,14 +55,12 @@ class CellStash private constructor(private val activity: Activity) {
         private var current: CellStash? = null
 
         /** Call once the activity has its theme; main thread only, like the other two. */
-        @JvmStatic
         fun start(activity: Activity) {
             // AndroidX sets up fonts without a lock; on Android 5 and 6 the thread would crash it.
             ResourcesCompat.getFont(activity, R.font.tv_text)
             current = CellStash(activity)
         }
 
-        @JvmStatic
         fun stop(activity: Activity) {
             val stash = current?.takeIf { it.activity === activity } ?: return
             stash.thread.quit()

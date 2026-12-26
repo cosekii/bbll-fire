@@ -80,7 +80,7 @@ class HomeFragment :
         val video = ContinueWatching.load()
         card.isVisible = video != null
         if (video == null) return
-        val position = DisplayFormat.h(video.progress / 1000)
+        val position = DisplayFormat.time(video.progress / 1000)
         card.findViewById<TextView>(R.id.tv_resume_title).text = video.title
         card.findViewById<TextView>(R.id.tv_resume_label).text =
             getString(R.string.resume_at, position)

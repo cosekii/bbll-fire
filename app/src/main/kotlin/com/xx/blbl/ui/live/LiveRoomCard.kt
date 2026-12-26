@@ -34,7 +34,7 @@ class LiveRoomCard(parent: ViewGroup) : Card<LiveRoomItem>(parent, R.layout.cell
         owner.text = item.uname
         owner.isVisible = !item.uname.isNullOrEmpty()
         avatar.isVisible = owner.isVisible
-        viewers.text = DisplayFormat.f(item.online)
+        viewers.text = DisplayFormat.count(item.online)
     }
 }
 

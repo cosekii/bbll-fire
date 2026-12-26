@@ -39,9 +39,9 @@ abstract class BaseScreenFragment :
 
     private var frame: Frame? = null
 
-    @JvmField var screenView: View? = null
+    var screenView: View? = null
 
-    @JvmField protected val mainHandler = Handler(Looper.getMainLooper())
+    protected val mainHandler = Handler(Looper.getMainLooper())
 
     @Volatile private var cacheLoaded = false
     private var viewGeneration = 0
@@ -73,7 +73,7 @@ abstract class BaseScreenFragment :
 
     fun cacheData(value: Serializable) {
         val key = cacheKey() ?: return
-        runIo { applicationState().cache.b(key, value) }
+        runIo { applicationState().cache.write(key, value) }
     }
 
     fun loadCachedData() {
@@ -81,7 +81,7 @@ abstract class BaseScreenFragment :
         val key = cacheKey() ?: return
         val generation = viewGeneration
         runIo {
-            val cached = applicationState().cache.a(key)
+            val cached = applicationState().cache.read(key)
             cacheLoaded = true
             if (cached != null) {
                 runOnMain {
@@ -231,19 +231,16 @@ abstract class BaseScreenFragment :
         super.onDestroy()
     }
 
-    companion object {
-        /** The back button leaves with the page header instead of covering the rows below. */
-        @JvmStatic
-        protected fun scrollWithHeader(back: View, list: RecyclerView) = list.addOnScrollListener(
-            object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) {
-                    val header = view.findViewHolderForAdapterPosition(0)?.itemView
-                    val top = header?.top ?: -back.bottom
-                    back.translationY = minOf(0, top).toFloat()
-                    // Off the screen it must not take the focus.
-                    back.isInvisible = top <= -back.bottom
-                }
+    /** The back button leaves with the page header instead of covering the rows below. */
+    protected fun scrollWithHeader(back: View, list: RecyclerView) = list.addOnScrollListener(
+        object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) {
+                val header = view.findViewHolderForAdapterPosition(0)?.itemView
+                val top = header?.top ?: -back.bottom
+                back.translationY = minOf(0, top).toFloat()
+                // Off the screen it must not take the focus.
+                back.isInvisible = top <= -back.bottom
             }
-        )
-    }
+        }
+    )
 }

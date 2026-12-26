@@ -85,15 +85,15 @@ private class SavedCard(parent: ViewGroup) :
 
     override fun bind(item: HistoryVideoModel) {
         title.text = item.title
-        val time = "收藏于：${DisplayFormat.g(item.fav_time)}"
+        val time = "收藏于：${DisplayFormat.ago(item.fav_time)}"
         savedAt.text = time
         ImageLoader.loadThumbnail(item.cover.orEmpty(), itemView.findViewById(R.id.imageView))
         duration.isVisible = item.duration > 0
-        duration.text = DisplayFormat.h(item.duration)
+        duration.text = DisplayFormat.time(item.duration)
         counts.forEach { it.isVisible = item.cnt_info != null }
         item.cnt_info?.let {
-            views.text = DisplayFormat.f(it.play)
-            danmaku.text = DisplayFormat.f(it.danmaku)
+            views.text = DisplayFormat.count(it.play)
+            danmaku.text = DisplayFormat.count(it.danmaku)
         }
     }
 }

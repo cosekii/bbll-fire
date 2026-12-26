@@ -14,7 +14,7 @@ open class WrapContentGirdLayoutManager(context: Context, spanCount: Int) :
      * Runs on DOWN from the last row, where focus then stays. Nothing scrolls there, so a page that
      * failed to load would not be asked for again.
      */
-    @JvmField var downAtEnd: Runnable? = null
+    var downAtEnd: Runnable? = null
     private var loadMoreAdapter: PagedListAdapter? = null
 
     override fun onInterceptFocusSearch(focused: View, direction: Int): View? {

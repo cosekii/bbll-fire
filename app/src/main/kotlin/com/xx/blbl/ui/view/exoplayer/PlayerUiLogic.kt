@@ -10,17 +10,6 @@ private val TEXT_SCALES = floatArrayOf(
 
 /** Seeking steps, and what the numbers in the settings mean. */
 object PlayerUiLogic {
-    @JvmStatic
-    fun formatSeconds(seconds: Long): String {
-        if (seconds <= 0) return "00:00"
-        val hours = seconds / 3600
-        val rest = "${twoDigits(seconds % 3600 / 60)}:${twoDigits(seconds % 60)}"
-        return if (hours == 0L) rest else "${twoDigits(hours)}:$rest"
-    }
-
-    private fun twoDigits(number: Long) = number.toString().padStart(2, '0')
-
-    @JvmStatic
     fun danmakuDuration(setting: Int): Long = when (setting) {
         1 -> 7000
         2 -> 6000
@@ -33,7 +22,6 @@ object PlayerUiLogic {
         else -> 3800
     }
 
-    @JvmStatic
     fun danmakuArea(setting: Int) = when (setting) {
         -1 -> .125f
         0 -> .16f
@@ -43,11 +31,9 @@ object PlayerUiLogic {
         else -> 1f
     }
 
-    @JvmStatic
     fun danmakuTextScale(setting: Int) = TEXT_SCALES.getOrElse(setting - 30) { 1.14f }
 
     /** The left third of the picture goes back and the right third goes forward. */
-    @JvmStatic
     fun seekDirection(
         playbackState: Int,
         position: Long,
@@ -62,23 +48,19 @@ object PlayerUiLogic {
     }
 
     /** Holding a key crosses any video in about ten seconds. */
-    @JvmStatic
     fun timeBarStep(repeat: Int, duration: Long, step: Long): Long {
         val single = minOf(step, duration / 20).coerceAtLeast(1000)
         return if (repeat < 10) single else maxOf(single, duration / if (repeat < 40) 400 else 150)
     }
 
     /** One press skips the chosen step. A held key speeds up as it does on the time bar. */
-    @JvmStatic
     fun skipStep(repeat: Int, duration: Long, step: Long) =
         if (repeat == 0 || duration <= 0) step else timeBarStep(repeat, duration, step)
 
     /** The best of a room's qualities below the given one. */
-    @JvmStatic
     fun lowerLiveQuality(qualities: List<LiveQualityModel>?, below: Int) =
         qualities?.filter { it.qn < below }?.maxByOrNull { it.qn }
 
-    @JvmStatic
     fun clampSeek(position: Long, duration: Long) = when {
         position <= 0 -> 0L
         duration in 0..position -> duration

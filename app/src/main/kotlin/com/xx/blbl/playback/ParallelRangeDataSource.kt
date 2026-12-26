@@ -318,7 +318,6 @@ class ParallelRangeDataSource private constructor(
         private fun node(url: String) = NODES.getOrPut(hostOf(url)) { Node() }
 
         /** [window] is the number of pieces to fetch at a time. */
-        @JvmStatic
         fun factory(urls: List<String>, window: Int, http: HttpDataSource.Factory) =
             DataSource.Factory { ParallelRangeDataSource(urls, window, http) }
     }

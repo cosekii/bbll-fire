@@ -1,13 +1,14 @@
 package com.xx.blbl.network
 
+import com.google.protobuf.CodedOutputStream
 import com.xx.blbl.model.WbiImage
 import com.xx.blbl.model.player.PlayInfoModel
-import com.xx.blbl.model.proto.Dm
 import com.xx.blbl.model.search.SearchType
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URLEncoder
 import java.security.MessageDigest
@@ -365,17 +366,42 @@ class NetworkRulesTest {
         assertEquals("offline", refusal { manager.getDm(1, it) }.message)
     }
 
+    /** A protobuf message with [fields] under their numbers. */
+    private fun message(vararg fields: Pair<Int, Any>): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        val output = CodedOutputStream.newInstance(bytes)
+        for ((number, value) in fields) {
+            when (value) {
+                is ByteArray -> output.writeByteArray(number, value)
+                is String -> output.writeString(number, value)
+                is Number -> output.writeInt64(number, value.toLong())
+            }
+        }
+        output.flush()
+        return bytes.toByteArray()
+    }
+
     @Test
     fun readsASegmentOfDanmaku() {
-        val segment = Dm.DmSegMobileReply.newBuilder()
-            .addElems(Dm.DanmakuElem.newBuilder().setId(5).setContent("你好")).build()
-        answerBytes(segment::toByteArray)
-        val read = ask { manager.getVideoCommentWbi(11, 22, 3, it) }
-        assertEquals(segment, read)
+        val line = message(
+            1 to 5_000_000_000, 2 to 61_000, 3 to 5, 4 to 25, 5 to 0xffffff, 6 to "sender",
+            7 to "你好", 8 to 1_700_000_000, 9 to 11, 12 to "5", 22 to "animation", 24 to 60001
+        )
+        val segment = message(1 to line, 2 to 1, 1 to message(3 to 6, 24 to 1), 5 to line)
+        answerBytes { segment }
+        val lines = ask { manager.getVideoCommentWbi(11, 22, 3, it) }?.lines.orEmpty()
+        val shown = lines.map {
+            listOf(it.id, it.positionMillis, it.content, it.mode, it.textSize, it.color)
+        }
+        val special = listOf<Any>(5_000_000_000, 61_000L, "你好", 5, 25, 0xffffff)
+        assertEquals(listOf(special, listOf<Any>(0L, 0L, "", 1, 0, 0)), shown)
+        assertEquals(listOf(11 to true, 0 to false), lines.map { it.weight to it.colorful })
         val url = "/x/v2/dm/web/seg.so" to listOf("11", "22", "3", "1")
         val asked = requests.single().url
         val query = listOf("oid", "pid", "segment_index", "type").map(asked::queryParameter)
         assertEquals(url, asked.encodedPath to query)
+        answerBytes { segment.copyOf(segment.size - 1) }
+        assertTrue(refusal { manager.getVideoCommentWbi(11, 22, 3, it) } is IOException)
     }
 
     @Test

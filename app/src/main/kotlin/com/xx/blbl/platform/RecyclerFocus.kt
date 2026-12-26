@@ -18,7 +18,6 @@ object RecyclerFocus {
      * smoothly; the focused card then lies outside the list, the next layout removes it, and the
      * focus falls to the first button of the window.
      */
-    @JvmStatic
     fun catchUp(focused: View?) {
         val behind = generateSequence(focused?.parent) { it.parent }
             .filterIsInstance<RecyclerView>()
@@ -30,13 +29,11 @@ object RecyclerFocus {
     }
 
     /** [catchUp] for the lists of a dialog, which has its own window. */
-    @JvmStatic
     fun catchUpIn(dialog: Dialog) = dialog.setOnKeyListener { _, _, event ->
         if (event.action == KeyEvent.ACTION_DOWN) catchUp(dialog.currentFocus)
         false
     }
 
-    @JvmStatic
     fun request(recycler: RecyclerView, position: Int) {
         cancel(recycler)
         if (position !in 0 until (recycler.adapter?.itemCount ?: 0)) return
@@ -48,7 +45,6 @@ object RecyclerFocus {
         recycler.post(request)
     }
 
-    @JvmStatic
     fun cancel(recycler: RecyclerView) {
         pending[recycler]?.get()?.cancel()
     }

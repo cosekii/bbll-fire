@@ -16,12 +16,10 @@ object CacheMaintenance {
         Thread(work, "bbll-cache-maintenance").apply { isDaemon = true }
     }
 
-    @JvmStatic
     fun size(context: Context): Long =
         listOf(context.cacheDir, File(context.applicationInfo.dataDir, "app_webview"))
             .sumOf { folder -> folder.walkTopDown().filter { it.isFile }.sumOf { it.length() } }
 
-    @JvmStatic
     fun enforceLimit(context: Context) {
         val app = context.applicationContext
         worker.execute {
@@ -30,7 +28,6 @@ object CacheMaintenance {
         }
     }
 
-    @JvmStatic
     fun clear(context: Context, completed: Runnable?) {
         val app = context.applicationContext
         worker.execute { clearNow(app, completed) }

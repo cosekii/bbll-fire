@@ -26,12 +26,11 @@ import org.robolectric.shadows.ShadowToast
 
 /**
  * The playback state between a fake network and a fake player page. Tests answer requests and look
- * at what the page is told, so they run unchanged against the Java and the Kotlin version.
+ * at what the page is told.
  */
 abstract class PlaybackTest : AppTest() {
     protected val page: PlaybackFragment = mock(PlaybackFragment::class.java) {
-        // The Java version has its own method for this.
-        if (it.method.name in setOf("getString", "n")) {
+        if (it.method.name == "getString") {
             app.getString(it.getArgument(0))
         } else {
             RETURNS_DEFAULTS.answer(it)
@@ -52,19 +51,7 @@ abstract class PlaybackTest : AppTest() {
     }
 
     /** Arguments of every call the page got of [method]. */
-    protected fun shown(method: String): List<List<Any?>> =
-        calls(page, method) + javaNames[method]?.let { calls(page, it) }.orEmpty()
-
-    /** The methods of the page that have another name in the Java version. */
-    private val javaNames = mapOf(
-        "playVideo" to "Y",
-        "selectAudio" to "d0",
-        "showDanmaku" to "e0",
-        "showSubtitles" to "i0",
-        "showError" to "j0",
-        "showRelated" to "l0",
-        "showRelatedButton" to "m0"
-    )
+    protected fun shown(method: String): List<List<Any?>> = calls(page, method)
 
     protected val playing get() = checkNotNull(state.video)
 

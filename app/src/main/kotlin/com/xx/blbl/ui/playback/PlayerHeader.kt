@@ -32,7 +32,7 @@ internal class PlayerHeader(private val page: PlaybackFragment) {
     fun showSubtitle(owner: String?, suffix: String?, views: Long = 0, published: Long = 0) {
         val parts = listOfNotNull(
             owner?.ifEmpty { null },
-            if (views > 0) page.getString(R.string.view_, DisplayFormat.f(views)) else null,
+            if (views > 0) page.getString(R.string.view_, DisplayFormat.count(views)) else null,
             if (published > 0) page.getString(R.string.publish_at, dateOf(published)) else null,
             suffix
         )

@@ -45,7 +45,6 @@ internal object UpdateCheck {
     }
 
     /** "v0.3.10" is newer than "0.3.9 (12)". */
-    @JvmStatic
     fun newer(tag: String, current: String): Boolean {
         val theirs = numbers(tag.removePrefix("v"))
         val ours = numbers(current.substringBefore(' '))

@@ -10,7 +10,6 @@ object LongPress {
         fun onLongPress(position: Int): Boolean
     }
 
-    @JvmStatic
     fun onRows(recycler: RecyclerView, listener: Listener) {
         recycler.addOnChildAttachStateChangeListener(
             object : RecyclerView.OnChildAttachStateChangeListener {

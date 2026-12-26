@@ -15,7 +15,6 @@ object VideoModelMapper {
         it.face = face
     }
 
-    @JvmStatic
     fun fromHistory(entry: HistoryVideoModel) = VideoModel().apply {
         bvid = entry.bvid
         entry.history?.let {
@@ -41,10 +40,8 @@ object VideoModelMapper {
         redirect_url = episode.share_url
     }
 
-    @JvmStatic
     fun fromHistoryList(entries: List<HistoryVideoModel>) = ArrayList(entries.map(::fromHistory))
 
-    @JvmStatic
     fun fromSearch(item: SearchItemModel): VideoModel {
         // The adapter reads these again.
         if (item.roomid != 0L) {

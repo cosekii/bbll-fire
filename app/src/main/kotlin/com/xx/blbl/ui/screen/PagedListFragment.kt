@@ -29,16 +29,16 @@ private const val PREFETCH = 12
 
 /** A list that loads page after page, and drops a row on a long press where the page allows it. */
 abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
-    @JvmField var recyclerView: RecyclerView? = null
+    var recyclerView: RecyclerView? = null
 
-    @JvmField var listLayout: LinearLayoutManager? = null
+    var listLayout: LinearLayoutManager? = null
 
-    @JvmField var listAdapter: PagedListAdapter? = null
+    var listAdapter: PagedListAdapter? = null
 
-    @JvmField var loadingPage = false
+    var loadingPage = false
 
     /** The page asked for last; 0 when only DOWN on the last row may ask for the first one. */
-    @JvmField var pageNumber = 1
+    var pageNumber = 1
     private var hasMorePages = true
     private var requestGeneration = 0
     private var refreshPending = false

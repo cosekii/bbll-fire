@@ -46,7 +46,6 @@ class HeatBarView(context: Context, attributes: AttributeSet) : View(context, at
 
     companion object {
         /** Seconds of every comment in the public pool, from the network. Null without them. */
-        @JvmStatic
         fun load(cid: Long): FloatArray? = try {
             times(PublicHttp.get("https://api.bilibili.com/x/v1/dm/list.so?oid=$cid"))
         } catch (error: IOException) {
@@ -54,7 +53,6 @@ class HeatBarView(context: Context, attributes: AttributeSet) : View(context, at
             null
         }
 
-        @JvmStatic
         fun times(xml: String): FloatArray {
             // Regex.findAll makes a matcher for every match, and each one copies the text.
             val found = COMMENT.matcher(xml)
@@ -64,7 +62,6 @@ class HeatBarView(context: Context, attributes: AttributeSet) : View(context, at
         }
 
         /** Smoothed density, or null when there are too few comments to say anything. */
-        @JvmStatic
         fun levels(seconds: FloatArray?, durationMs: Long): FloatArray? {
             if (seconds == null || seconds.size < MIN_COMMENTS || durationMs <= 0) return null
             val counts = FloatArray(BUCKETS)

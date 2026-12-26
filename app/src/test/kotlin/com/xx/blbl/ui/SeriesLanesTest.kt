@@ -209,7 +209,7 @@ class SeriesLanesTest : ListTest() {
     fun startsWithTheLanesOfTheLastTime() {
         open(2)
         lanes(lane("kept", series(1..8)))
-        waitFor("the lanes are saved") { account.cache.a("laneCacheList2") != null }
+        waitFor("the lanes are saved") { account.cache.read("laneCacheList2") != null }
         val page = open(2)
         waitFor("shows the saved lanes") { page.names() == listOf("kept", "") }
     }

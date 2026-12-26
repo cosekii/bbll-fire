@@ -6,10 +6,8 @@ import java.io.Serializable
 class LiveRoomModel : Serializable {
     /** 1 on air; 0 off air; 2 repeats old videos, which have no live address. */
     @SerializedName("live_status")
-    @JvmField
     var status: Int = 0
 
-    @JvmField
     var title: String? = null
 }
 

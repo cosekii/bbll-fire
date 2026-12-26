@@ -9,38 +9,38 @@ import java.io.File
 class AppState {
     private val preferences = AppController.instance().getSharedPreferences("BLBL", 0)
 
-    @JvmField val cache = CacheFacade(File(AppController.instance().cacheDir, "BBLLCache"))
+    val cache = CacheFacade(File(AppController.instance().cacheDir, "BBLLCache"))
 
-    @JvmField var avatar: String? = preferences.getString("avatar", "")
+    var avatar: String? = preferences.getString("avatar", "")
 
-    @JvmField var nickname: String? = preferences.getString("nickname", "")
+    var nickname: String? = preferences.getString("nickname", "")
 
-    @JvmField var vipLabel: String? = preferences.getString("user_vip", "")
+    var vipLabel: String? = preferences.getString("user_vip", "")
 
-    @JvmField var userId = preferences.getLong("user_mid", 0)
+    var userId = preferences.getLong("user_mid", 0)
 
-    @JvmField var userLevel = preferences.getInt("user_level", 0)
+    var userLevel = preferences.getInt("user_level", 0)
 
-    @JvmField var coinBalance = preferences.getFloat("coinMoney", 0f)
+    var coinBalance = preferences.getFloat("coinMoney", 0f)
 
     // Until the account refresh says otherwise; it can fail when the network is not up yet.
-    @JvmField var signedIn = userId != 0L
+    var signedIn = userId != 0L
 
-    @JvmField var premiumMember = false
+    var premiumMember = false
 
-    @JvmField var defaultFavoriteId = preferences.getLong("defaultFavoriteId", 0)
+    var defaultFavoriteId = preferences.getLong("defaultFavoriteId", 0)
 
-    @JvmField var continuationMode = preferences.getInt("continuationPlayType", 0)
+    var continuationMode = preferences.getInt("continuationPlayType", 0)
 
-    @JvmField var imageQuality = preferences.getInt("imageQualityLevel", 1)
+    var imageQuality = preferences.getInt("imageQualityLevel", 1)
 
-    @JvmField var showVideoDetails = preferences.getBoolean("showVideoDetail", false)
+    var showVideoDetails = preferences.getBoolean("showVideoDetail", false)
 
-    @JvmField var simpleRemoteKeys = preferences.getBoolean("simpleKeyPress", false)
+    var simpleRemoteKeys = preferences.getBoolean("simpleKeyPress", false)
 
-    @JvmField var displayWidth = 1920
+    var displayWidth = 1920
 
-    @JvmField var displayHeight = 1080
+    var displayHeight = 1080
 
     fun clearAccount() {
         // Also called on each start without an account, whose cached pages are worth keeping.

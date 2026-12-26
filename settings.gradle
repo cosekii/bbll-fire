@@ -14,5 +14,3 @@ dependencyResolutionManagement {
 }
 rootProject.name = 'BBLLStandalone'
 include ':domain', ':network', ':app'
-include ':asimplecache'
-project(':asimplecache').projectDir = file('vendor/asimplecache')

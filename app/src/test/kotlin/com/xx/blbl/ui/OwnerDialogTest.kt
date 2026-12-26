@@ -23,8 +23,6 @@ private const val FOLLOW = "userRelationModify"
 class OwnerDialogTest : ListTest() {
     private val owner = json<OwnerModel>("""{"mid":"3","name":"Ann","face":"//f"}""")
 
-    /** Robolectric runs the posts of the Java version before the layout that they wait for. */
-    private val kotlin = OwnerDialog::class.java.isAnnotationPresent(Metadata::class.java)
     private val chosen = mutableListOf<Long>()
 
     private fun open(playing: VideoModel = video(2)) =
@@ -74,12 +72,12 @@ class OwnerDialogTest : ListTest() {
         assertTrue(dialog.waits())
         page(1..5)
         assertFalse(dialog.waits())
-        if (kotlin) assertEquals(1, dialog.focused())
+        assertEquals(1, dialog.focused())
         dialog.list.row(3).findViewById<View>(R.id.click_view).performClick()
         assertEquals(listOf(4L), chosen)
         val other = open(video(99))
         page(1..5)
-        if (kotlin) assertEquals("the last one of the page", 4, other.focused())
+        assertEquals("the last one of the page", 4, other.focused())
     }
 
     @Test

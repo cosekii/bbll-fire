@@ -70,7 +70,7 @@ internal class CommentRow(context: Context) : RecyclerView.ViewHolder(LinearLayo
         val pictures = comment.pictures().size
         numbers.text = listOfNotNull(
             DisplayFormat.relative(comment.ctime, System.currentTimeMillis()),
-            (if (comment.action == 1) "已赞 " else "赞 ") + DisplayFormat.f(comment.like),
+            (if (comment.action == 1) "已赞 " else "赞 ") + DisplayFormat.count(comment.like),
             "回复 ${comment.rcount}".takeIf { comment.rcount > 0 },
             "图片 $pictures".takeIf { pictures > 0 }
         ).joinToString("　")

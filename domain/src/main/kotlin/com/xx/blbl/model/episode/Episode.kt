@@ -6,7 +6,6 @@ import java.io.Serializable
 
 class EpisodeModel : Serializable {
     @SerializedName("duration")
-    @JvmField
     var durationMs: Long = 0
     var aid: Long = 0
     var badge_info: BadgeInfoModel? = null

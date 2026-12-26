@@ -15,7 +15,6 @@ import com.xx.blbl.model.live.LivePlayUrlDataModel
 import com.xx.blbl.model.live.LiveRoomModel
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.player.WatchingTotalNumberModel
-import com.xx.blbl.model.proto.Dm
 import com.xx.blbl.model.search.SearchAllResponseData
 import com.xx.blbl.model.series.CheckUserSeriesResult
 import com.xx.blbl.model.series.EpisodesDetailModel
@@ -273,7 +272,7 @@ internal interface ApiService {
     fun getUserStat(): Call<BaseResponse<UserStatModel>>
 
     @GET("x/v2/dm/web/seg.so")
-    fun getVideoCommentWbi(@QueryMap query: Map<String, String>): Call<Dm.DmSegMobileReply>
+    fun getVideoCommentWbi(@QueryMap query: Map<String, String>): Call<DanmakuSegment>
 
     @GET("x/web-interface/view/detail")
     fun getVideoDetail(

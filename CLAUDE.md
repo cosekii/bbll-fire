@@ -1,11 +1,11 @@
 # 火幕（BBLL Fire）开发规则
 
-Android TV 上的 B 站客户端，正在从 Java 迁移到 Kotlin。
+Android TV 上的 B 站客户端，全部用 Kotlin 编写。
 
 ## 先看哪里
 
 - 找功能、改代码、定位问题：先查 [docs/CODE-MAP.md](docs/CODE-MAP.md)，它给出功能对应的类、测试和日志，不用通读代码。
-- 迁移代码、写 Kotlin 或测试：遵守 [docs/KOTLIN-MIGRATION.md](docs/KOTLIN-MIGRATION.md)，做完更新其中的进度。
+- 写 Kotlin 或测试：遵守 [docs/KOTLIN-MIGRATION.md](docs/KOTLIN-MIGRATION.md) 里的规范。已知问题也在其中，修复后从表里删除。
 - 构建、测试和看日志：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
 
 ## 命令
@@ -16,16 +16,14 @@ Android TV 上的 B 站客户端，正在从 Java 迁移到 Kotlin。
 python3 tools/check.py test LiveTest   # 只跑一个测试类，列出失败原因和没覆盖的行
 python3 tools/check.py format          # 自动修正 Kotlin 格式
 python3 tools/check.py quick           # 提交前，几秒
-python3 tools/check.py compare         # 同一套测试先跑 Java 版，再跑 Kotlin 版
 python3 tools/check.py                 # 推送前，全部检查
 ```
 
 ## 规则
 
-- Java 冻结在 v0.3.8：只写 Kotlin。替换完的 Java 原样移到 `src/replaced/java`。
-- Kotlin 写最小的实现：按行为重写，不逐行翻译；先用标准库和已有的函数；没有调用者的代码不写。
-- 先写测试并在 Java 版上通过，再写 Kotlin。
-- 冻结的 Java 仍在用的名字不能改，最后一个 Java 读取者替换后立即改成有意义的名字。
+- 只写 Kotlin，写最小的实现：先用标准库和已有的函数；没有调用者的代码不写。
+- 修错误之前，先写一个会失败的测试。
+- 升级安装必须保留登录状态、设置和最近搜索。页面缓存的文件名由 `CacheFacade` 决定，不能改。
 - Cookie、Token、账号信息、局域网地址和本机路径不写进代码、日志或提交。仓库是公开的。
 - 不绕过付费、会员和地区限制。
 

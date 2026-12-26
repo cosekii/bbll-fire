@@ -27,7 +27,7 @@ import retrofit2.Call
 abstract class AppTest {
     protected val app: AppController = RuntimeEnvironment.getApplication() as AppController
 
-    /** Every request that the Kotlin version sends. The Java version returns nothing. */
+    /** Every request that the app sends. */
     protected val request: Call<*> = mock(Call::class.java)
     protected val network: NetworkManager = mock(NetworkManager::class.java) {
         when {

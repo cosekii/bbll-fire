@@ -13,7 +13,6 @@ object FieldFocus {
      *
      * @param host the activity whose top bar the field sits under, or null in a dialog
      */
-    @JvmStatic
     fun letLeave(field: EditText, host: MainActivity?) {
         field.setOnKeyListener { _, key, event ->
             val direction = field.wayOut(key)

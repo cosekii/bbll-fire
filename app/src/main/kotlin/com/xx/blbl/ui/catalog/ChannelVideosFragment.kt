@@ -76,7 +76,7 @@ private class ChannelVideoCard(parent: ViewGroup) :
         title.text = item.name
         author.text = item.author_name
         views.text = item.view_count
-        danmaku.text = DisplayFormat.f(item.danmaku)
+        danmaku.text = DisplayFormat.count(item.danmaku)
         duration.text = item.duration
         ImageLoader.loadThumbnail(item.cover.orEmpty(), itemView.findViewById(R.id.imageView))
     }

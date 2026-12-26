@@ -51,7 +51,6 @@ class FavoriteFolderDetailWrapper : Serializable {
 
 class PlayerInfoDataWrapper : Serializable {
     @SerializedName("last_play_cid")
-    @JvmField
     var lastPlayCid: Long = 0
     var interaction: InteractionInfo? = null
     var subtitle: SubtitleWrapper? = null

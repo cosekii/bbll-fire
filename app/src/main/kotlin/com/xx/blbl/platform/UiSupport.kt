@@ -11,7 +11,6 @@ import com.xx.blbl.R
 /** Small view helpers. */
 object UiSupport {
     /** Pink for an action already taken, otherwise the text colour that follows focus. */
-    @JvmStatic
     fun tint(view: ImageView, active: Boolean) {
         val context = view.context
         view.imageTintList = if (active) {
@@ -21,7 +20,6 @@ object UiSupport {
         }
     }
 
-    @JvmStatic
     fun toast(context: Context, message: String?) =
         Toasts.makeText(context, message, Toast.LENGTH_SHORT).show()
 }

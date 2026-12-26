@@ -18,7 +18,7 @@ class DisplayFormatTest {
             129_999L to "12.9万", 100_000_000L to "10000万", 100_000_001L to "1亿",
             250_000_000L to "2.5亿"
         )
-        counts.forEach { (count, text) -> assertEquals(text, DisplayFormat.f(count)) }
+        counts.forEach { (count, text) -> assertEquals(text, DisplayFormat.count(count)) }
     }
 
     @Test
@@ -36,7 +36,7 @@ class DisplayFormatTest {
     @Test
     fun leavesOutAMissingDate() {
         val recent = System.currentTimeMillis() / 1000
-        assertEquals("刚刚", DisplayFormat.g(recent))
+        assertEquals("刚刚", DisplayFormat.ago(recent))
         assertEquals("UP · 刚刚", DisplayFormat.byline("UP", recent))
         assertEquals("UP", DisplayFormat.byline("UP", 0))
     }
@@ -57,14 +57,17 @@ class DisplayFormatTest {
 
     @Test
     fun writesDurations() {
-        assertEquals("00:00", DisplayFormat.h(-1))
-        assertEquals("01:05", DisplayFormat.h(65))
-        assertEquals("01:00:09", DisplayFormat.h(3609))
-        assertEquals("100:00:00", DisplayFormat.h(360_000))
+        assertEquals("00:00", DisplayFormat.time(-1))
+        assertEquals("01:05", DisplayFormat.time(65))
+        assertEquals("59:59", DisplayFormat.time(3599))
+        assertEquals("01:00:00", DisplayFormat.time(3600))
+        assertEquals("01:00:09", DisplayFormat.time(3609))
+        assertEquals("100:00:00", DisplayFormat.time(360_000))
         assertEquals("03:08", DisplayFormat.duration("3:8"))
         assertEquals("05:55:26", DisplayFormat.duration("355:26"))
         assertEquals("01:02:03", DisplayFormat.duration("1:2:3"))
         assertEquals("直播", DisplayFormat.duration("直播"))
+        assertEquals("", DisplayFormat.duration(""))
         assertNull(DisplayFormat.duration(null))
     }
 

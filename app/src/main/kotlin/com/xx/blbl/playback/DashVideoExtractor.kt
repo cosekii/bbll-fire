@@ -69,7 +69,6 @@ class DashVideoExtractor private constructor() :
         private const val FLAC_INFO_START = 8
         private const val FLAC_INFO_BYTES = 34
 
-        @JvmField
         val FACTORY = object : ExtractorsFactory {
             private val defaults = DefaultExtractorsFactory()
 

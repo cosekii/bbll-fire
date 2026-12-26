@@ -25,7 +25,7 @@ import org.junit.runners.Parameterized
 
 /**
  * Every request of the app: what it asks for, and that the model holds what Bilibili answered.
- * api.json holds the requests of the Java version and answers without personal data.
+ * api.json holds the requests of version 0.3.8 and answers without personal data.
  */
 @RunWith(Parameterized::class)
 class RequestsTest(private val name: String) {

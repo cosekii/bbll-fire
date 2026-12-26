@@ -428,17 +428,13 @@ class PlaybackCoordinator(page: PlaybackFragment) {
     }
 
     companion object {
-        @JvmStatic
         fun decodes8K() = DeviceDecoders.decodes8K()
 
-        @JvmStatic
         fun defaultVideoCodec() = DeviceDecoders.defaultVideoCodec()
 
-        @JvmStatic
         fun defaultResolution(context: Context) = DeviceDecoders.defaultResolution(context)
 
         /** The list size means off. Without the chosen language, the setting decides. */
-        @JvmStatic
         fun subtitleIndex(
             list: List<SubtitleInfoModel>,
             chosen: String?,

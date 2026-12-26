@@ -10,7 +10,6 @@ object ScreenResult {
         fun accept(value: T)
     }
 
-    @JvmStatic
     fun <T> bind(
         page: BaseScreenFragment,
         success: Action<T>,

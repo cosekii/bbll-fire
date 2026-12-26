@@ -1,9 +1,9 @@
 # 代码地图
 
-按功能查找类、测试和日志。类名在 Java 和 Kotlin 里相同，用类名搜索即可找到文件：
+按功能查找类、测试和日志。用类名搜索即可找到文件：
 
 ```sh
-git ls-files '*/PlaybackCoordinator.*'
+git ls-files '*/PlaybackCoordinator.kt'
 ```
 
 `tools/check_sources.py` 检查本文提到的类是否存在，类改名或删除后要同步修改本文。
@@ -13,9 +13,8 @@ git ls-files '*/PlaybackCoordinator.*'
 | 模块 | 内容 |
 |---|---|
 | `app` | 界面、播放、投屏和 Android 适配 |
-| `network` | B 站接口、签名、Cookie、直播弹幕连接。不依赖 Android |
-| `domain` | 接口返回的数据模型和弹幕协议。`model/proto` 是生成的代码 |
-| `vendor/asimplecache` | 第三方缓存库 |
+| `network` | B 站接口、签名、Cookie、弹幕协议、直播弹幕连接。不依赖 Android |
+| `domain` | 接口返回的数据模型 |
 
 ## 播放一个视频的过程
 
@@ -38,7 +37,7 @@ git ls-files '*/PlaybackCoordinator.*'
 | 详情、字幕、在线人数、互动视频 | `VideoDetails` | `DetailsTest` |
 | 播放页发出的请求，换视频时取消 | `PlaybackRequests` | `LoadingTest` |
 | 直播地址、直播弹幕 | `LiveChatLink`、`LiveChatCallback`、`WebSocketEcho`，地址在 `LiveStreams.kt` | `LiveTest`、`LiveChatTest`、`PageAwayTest` |
-| 弹幕分段加载和转换 | `DanmakuSegmentCallback`、`DanmakuBridge`、`PendingDanmaku` | `DanmakuSegmentTest`、`DanmakuBridgeTest` |
+| 弹幕分段加载、解析和转换 | `DanmakuSegmentCallback`、`DanmakuSegment`、`DanmakuBridge`、`PendingDanmaku` | `DanmakuSegmentTest`、`DanmakuBridgeTest` |
 | 播放页的生命周期、返回键、播放器事件 | `PlaybackFragment`、`PageViews` | `PageOpenTest`、`PageAwayTest` |
 | 创建播放器，开始播放，切换画质、音轨和编码 | `PlayerLoader`、`MediaSources` | `PageStreamTest` |
 | 出错恢复、卡住检测、直播重连 | `PlaybackRecovery`、`StallWatch` | `PageRecoveryTest`、`StallTest` |
@@ -59,7 +58,7 @@ git ls-files '*/PlaybackCoordinator.*'
 | 播放中的设置面板 | `MyPlayerSettingView`、`PlayerUiLogic` | `SettingsPanelTest`、`PlayerUiLogicTest` |
 | 左右键快进、进度条、预览图 | `SeekOverlay`、`RoundTimeBar`、`SeekPreviewView` | `SeekPreviewViewTest`、`SeekPreviewTest` |
 | 弹幕热度曲线 | `HeatBarView` | `HeatBarTest` |
-| 互动视频的选项 | `InteractionVideoHandleView`、`InteractionLogic` | `InteractionViewTest`、`RecoveredWidgetLogicTest` |
+| 互动视频的选项 | `InteractionVideoHandleView`、`InteractionLogic` | `InteractionViewTest`、`InteractionLogicTest` |
 
 ## 投屏
 

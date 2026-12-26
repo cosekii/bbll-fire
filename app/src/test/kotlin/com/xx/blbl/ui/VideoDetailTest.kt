@@ -234,11 +234,9 @@ class VideoDetailTest : ListTest() {
         val lane = page.line(1)
         assertEquals("All", lane.label(R.id.top_title))
         val newest = listOf("part 3", "part 2", "part 1")
-        val nothing = lane.titles().size - 3
-        assertEquals(newest, lane.titles().drop(nothing))
-        lane.choose(nothing + 2)
+        assertEquals(newest, lane.titles())
+        lane.choose(2)
         assertEquals(text(R.string.series_already_open), lastToast())
-        assertTrue("only the Java version shows what cannot be opened", nothing <= 1)
         val order: View = lane.findViewById(R.id.button_order)
         order.performClick()
         idle()

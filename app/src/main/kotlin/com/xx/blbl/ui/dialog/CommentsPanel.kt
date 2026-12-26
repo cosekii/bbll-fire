@@ -134,7 +134,7 @@ class CommentsPanel(context: Context, private val aid: Long) :
     }
 
     private fun showTitle(counts: CommentPage.Page?) {
-        val count = counts?.let { " " + DisplayFormat.f(maxOf(it.count, it.acount).toLong()) }
+        val count = counts?.let { " " + DisplayFormat.count(maxOf(it.count, it.acount).toLong()) }
             .orEmpty()
         header.text = if (root != null) {
             "‹ 回复$count"

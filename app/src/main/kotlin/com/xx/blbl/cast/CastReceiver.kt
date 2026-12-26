@@ -311,7 +311,6 @@ class CastReceiver private constructor(private val context: Context, private val
         private val preferences get() = AppController.instance().getSharedPreferences("BLBL", 0)
 
         /** Starts the receiver, or returns null when it cannot listen. */
-        @JvmStatic
         fun start(context: Context, player: Player): CastReceiver? = try {
             CastReceiver(context.applicationContext, player)
         } catch (failure: IOException) {
@@ -319,7 +318,6 @@ class CastReceiver private constructor(private val context: Context, private val
             null
         }
 
-        @JvmStatic
         fun deviceName(context: Context): String {
             val chosen = preferences.getString(NAME, "")
             if (!chosen.isNullOrEmpty()) return chosen
@@ -332,7 +330,6 @@ class CastReceiver private constructor(private val context: Context, private val
         }
 
         /** Finds the video in what a phone sent; asks the network for short links. */
-        @JvmStatic
         fun shared(sent: String): CastRequest? {
             // Shortcuts may send plain text, a form or JSON.
             var text = sent.replace("\\/", "/")

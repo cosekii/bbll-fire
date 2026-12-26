@@ -13,7 +13,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.mock
@@ -208,8 +207,6 @@ class LoadingTest : PlaybackTest() {
 
     @Test
     fun cancelsTheRequestsOfTheVideoItLeaves() {
-        val cancels = NetworkManager::class.java.methods.any { it.returnType == Call::class.java }
-        assumeTrue("the Java version ignores late answers instead", cancels)
         play(video())
         verify(request, never()).cancel()
         state.video = video(2, 22)

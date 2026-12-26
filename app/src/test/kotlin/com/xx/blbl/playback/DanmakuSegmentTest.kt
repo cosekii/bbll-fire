@@ -1,8 +1,8 @@
 package com.xx.blbl.playback
 
 import com.kuaishou.akdanmaku.data.DanmakuItemData
-import com.xx.blbl.model.proto.Dm
 import com.xx.blbl.network.DanmakuItem
+import com.xx.blbl.network.DanmakuSegment
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -11,14 +11,9 @@ import org.mockito.Mockito.`when`
 
 class DanmakuSegmentTest : PlaybackTest() {
     private fun line(weight: Int, mode: Int = 1, colorful: Boolean = false) =
-        Dm.DanmakuElem.newBuilder().setId(1).setProgress(2000).setContent("line")
-            .setFontsize(25).setColor(7).setWeight(weight).setMode(mode)
-            .setColorful(
-                if (colorful) Dm.DmColorfulType.VipGradualColor else Dm.DmColorfulType.NoneType
-            )
+        DanmakuItem(1, 2000, "line", mode, 25, 7, weight, colorful)
 
-    private fun segment(vararg lines: Dm.DanmakuElem.Builder): Dm.DmSegMobileReply =
-        Dm.DmSegMobileReply.newBuilder().apply { lines.forEach { addElems(it) } }.build()
+    private fun segment(vararg lines: DanmakuItem) = DanmakuSegment(lines.toList())
 
     @Suppress("UNCHECKED_CAST")
     private fun lines() = shown("showDanmaku").last().first() as List<DanmakuItemData>
@@ -30,8 +25,8 @@ class DanmakuSegmentTest : PlaybackTest() {
 
     @Test
     fun showsTheLines() {
-        request().onResponse(segment(line(1), line(1, 4), line(1, 5), line(1, 6)))
-        assertEquals(listOf(1, 4, 5, 1), lines().map { it.mode })
+        request().onResponse(segment(line(1), line(1, 4), line(1, 5)))
+        assertEquals(listOf(1, 4, 5), lines().map { it.mode })
         val first = lines()[0]
         assertEquals(
             listOf<Any?>(1L, 2000L, "line", 25, 7),

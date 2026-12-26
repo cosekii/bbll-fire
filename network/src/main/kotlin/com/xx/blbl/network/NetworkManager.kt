@@ -12,7 +12,6 @@ import com.xx.blbl.model.live.LivePlayUrlDataModel
 import com.xx.blbl.model.live.LiveRoomModel
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.player.WatchingTotalNumberModel
-import com.xx.blbl.model.proto.Dm
 import com.xx.blbl.model.search.SearchAllResponseData
 import com.xx.blbl.model.search.SearchType
 import com.xx.blbl.model.series.AllSeriesFilterModel
@@ -243,7 +242,7 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         cid: Long,
         aid: Long,
         segment: Int,
-        callback: NetResultCallback<Dm.DmSegMobileReply>
+        callback: NetResultCallback<DanmakuSegment>
     ) = api.getVideoCommentWbi(
         signed("type" to 1, "oid" to cid, "pid" to aid, "segment_index" to segment)
     ).answer(callback)

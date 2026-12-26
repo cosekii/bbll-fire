@@ -19,6 +19,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.TimeBar
 import com.bumptech.glide.Glide
 import com.xx.blbl.network.PlaybackLog
+import com.xx.blbl.platform.DisplayFormat
 import com.xx.blbl.platform.ImageLoader
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.PublicHttp
@@ -209,7 +210,7 @@ internal class SeekPreviewView(context: Context) :
     }
 
     private fun Canvas.drawTime(middle: Float, base: Float) {
-        val time = PlayerUiLogic.formatSeconds(position / 1000)
+        val time = DisplayFormat.time(position / 1000)
         val half = paint.measureText(time) / 2 + Look.px(16)
         val round = Look.px(22).toFloat()
         paint.color = 0xB3000000.toInt()
@@ -228,7 +229,6 @@ internal class SeekPreviewView(context: Context) :
 
     companion object {
         /** starts[0] is padding: picture i begins at starts[i + 1]. Negative without pictures. */
-        @JvmStatic
         fun frame(starts: IntArray, seconds: Long): Int {
             val found = starts.binarySearch(seconds.coerceIn(0, Int.MAX_VALUE.toLong()).toInt())
             val last = if (found >= 0) found else -found - 2

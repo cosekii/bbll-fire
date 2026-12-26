@@ -72,8 +72,8 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
     private fun EpisodesDetailModel.facts() = listOfNotNull(
         new_ep?.desc?.ifEmpty { null },
         rating?.score?.let { "${it}分" },
-        stat?.let { "${DisplayFormat.f(it.views)}次观看" },
-        stat?.let { "${DisplayFormat.f(it.danmakus)}条弹幕" }
+        stat?.let { "${DisplayFormat.count(it.views)}次观看" },
+        stat?.let { "${DisplayFormat.count(it.danmakus)}条弹幕" }
     ).joinToString(" · ")
 
     private fun showProgress() {

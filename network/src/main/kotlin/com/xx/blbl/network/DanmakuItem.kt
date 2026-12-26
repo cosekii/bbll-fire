@@ -5,14 +5,16 @@ import kotlin.math.roundToLong
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 
-/** One line of the old danmaku list. */
+/** One line of danmaku. */
 class DanmakuItem(
     val id: Long,
     val positionMillis: Long,
     val content: String,
     val mode: Int,
     val textSize: Int,
-    val color: Int
+    val color: Int,
+    val weight: Int = 0,
+    val colorful: Boolean = false
 )
 
 /** Reads lines like `<d p="seconds,mode,size,color,and,five,more,values,…">text</d>`. */
@@ -29,10 +31,13 @@ internal fun readDanmaku(xml: String?): List<DanmakuItem> {
             lines.size + 1L,
             (values[0].toDouble() * 1000).roundToLong(),
             text,
-            values[1].toInt().let { if (it == 4 || it == 5) it else 1 },
+            shownMode(values[1].toInt()),
             values[2].toInt(),
             values[3].toInt()
         )
     }
     return lines
 }
+
+/** Lines at the bottom (4) and at the top (5) stay where they are. Everything else scrolls. */
+fun shownMode(mode: Int) = if (mode == 4 || mode == 5) mode else 1

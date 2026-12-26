@@ -27,7 +27,6 @@ import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 @Suppress("DEPRECATION")
@@ -210,8 +209,6 @@ class SearchTest : SearchPageTest() {
 
     @Test
     fun anEmptyPageIsTheLast() {
-        val kotlin = SearchFragment::class.java.isAnnotationPresent(Metadata::class.java)
-        assumeTrue("the Java version keeps asking", kotlin)
         val page = search("video" to emptyList())
         answerKind(emptyList(), 5)
         assertEquals(0, page.found().adapter?.itemCount)
