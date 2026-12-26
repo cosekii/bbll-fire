@@ -237,6 +237,7 @@
     <string name="fullscreen_app_tip">下次启动时生效</string>
     <string name="game">游戏</string>
     <string name="give_coin">投币</string>
+    <string name="triple_incomplete">一键三连没有全部完成，可能是硬币不足</string>
     <string name="give_coin_">已投币</string>
     <string name="give_coin_number">默认投币数</string>
     <string name="give_coin_number_tip">按投币按钮时投几个硬币，不含一键三连</string>

@@ -90,6 +90,26 @@ class VideoActionsTest : ListTest() {
     }
 
     @Test
+    fun knowsAVideoFromACollection() {
+        val dialog = open(json("""{"id":170001,"title":"t"}"""))
+        for (button in listOf(R.id.button_like, R.id.button_coin, R.id.button_triple)) {
+            dialog.press(button)
+        }
+        val requests = listOf("hasLike", "hasGiveCoin", "like", "giveCoin", "tripleAction")
+        for (request in requests) {
+            assertEquals(request, listOf(170001L, "BV17x411w7KC"), asked(request).last().take(2))
+        }
+    }
+
+    @Test
+    fun saysWhenTripleDidNothing() {
+        open().press(R.id.button_triple)
+        val nothing = """{"data":{"like":false,"coin":false,"fav":false}}"""
+        answer("tripleAction", json<BaseResponse<TripleActionResultModel>>(nothing))
+        assertEquals(text(R.string.triple_incomplete), lastToast())
+    }
+
+    @Test
     fun saysWhyALikeFailed() {
         open().press(R.id.button_like)
         fail("like", IOException())

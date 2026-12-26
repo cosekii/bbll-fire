@@ -16,10 +16,10 @@ import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
 import com.xx.blbl.platform.fillIds
 
-/** What the user did with a [video]. [show] runs after every change. */
+/** What the user did with a video. [show] runs after every change. */
 class VideoReactions(
     private val context: Context,
-    private val video: VideoModel,
+    private val given: VideoModel,
     private val show: (VideoReactions) -> Unit
 ) {
     var liked = false
@@ -30,6 +30,13 @@ class VideoReactions(
         private set
 
     private val network = AppController.network()
+
+    /** Collections send the number under another name. */
+    private val video
+        get() = given.apply {
+            if (aid == 0L) aid = id
+            fillIds()
+        }
 
     fun check() {
         network.hasLike(video.aid, video.bvid, checked<Int> { liked = it == 1 })
@@ -102,12 +109,8 @@ class VideoReactions(
             .show()
     }
 
-    private fun keepIn(folders: String, add: Boolean) {
-        // Collections send the number under another name.
-        if (video.aid == 0L) video.aid = video.id
-        video.fillIds()
+    private fun keepIn(folders: String, add: Boolean) =
         network.collection(video.aid, add, folders, done { kept = !kept })
-    }
 
     fun doAll() {
         if (liked && coined && kept) return
@@ -118,6 +121,9 @@ class VideoReactions(
                 liked = liked || result?.like == true
                 coined = coined || result?.coin == true
                 kept = kept || result?.fav == true
+                if (!liked || !coined || !kept) {
+                    UiSupport.toast(context, context.getString(R.string.triple_incomplete))
+                }
             }
         )
     }
