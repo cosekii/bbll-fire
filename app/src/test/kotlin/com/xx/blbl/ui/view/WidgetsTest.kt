@@ -126,6 +126,7 @@ class WidgetsTest : ScreenTest() {
         add(column)
         tabs.focusWhenShown()
         idle()
+        assertFalse("the empty row does not show that it has the focus", tabs.isFocused)
         repeat(3) { tabs.addTab(tabs.newTab().setText("tab $it")) }
         tabs.selectTab(tabs.getTabAt(2))
         idle()

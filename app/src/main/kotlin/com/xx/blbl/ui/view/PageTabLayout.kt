@@ -8,6 +8,11 @@ import com.google.android.material.tabs.TabLayout
 
 /** Tabs that focus enters at the page on screen, and not at the tab nearest to the last focus. */
 class PageTabLayout(context: Context, attributes: AttributeSet?) : TabLayout(context, attributes) {
+    init {
+        // Without tabs the row itself would take the focus, and it does not show that.
+        isFocusable = false
+    }
+
     private fun selectedTab(): View? = getTabAt(selectedTabPosition)?.view
 
     /** For a page that just appeared under the viewer, whose last focus is gone. */
