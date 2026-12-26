@@ -13,6 +13,7 @@ import com.xx.blbl.model.lane.LaneItemModel
 import com.xx.blbl.model.series.SeriesTypeEnum
 import com.xx.blbl.model.series.timeline.SeriesTimeLineModel
 import com.xx.blbl.model.series.timeline.TimeLineADayModel
+import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.ui.adapter.PagedListAdapter
 import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.card.CardAdapter
@@ -58,6 +59,24 @@ class SeriesLanesAdapter : PagedListAdapter() {
     @Suppress("UNCHECKED_CAST")
     val rows get() = items as MutableList<LaneInfoModel>
 
+    /** The row and the series that get the focus once that row is on the screen. */
+    private var chosen: Pair<LaneInfoModel, Long>? = null
+
+    /** Shows new lanes. The focus stays with its series, best in the same row. */
+    fun replaceRows(next: List<LaneInfoModel>, list: RecyclerView) {
+        val position = list.focusedChild?.let(list::getChildAdapterPosition) ?: -1
+        val row = list.findViewHolderForAdapterPosition(position) as? SeriesRow
+        val series = row?.focusedSeries()
+        replaceItems(next)
+
+        fun has(row: LaneInfoModel) = row.items.orEmpty().any { it.season_id == series }
+        val kept = next.getOrNull(position)?.takeIf(::has) ?: next.firstOrNull(::has)
+        if (series == null || kept == null) return
+        RecyclerFocus.cancel(list)
+        chosen = kept to series
+        list.scrollToPosition(next.indexOf(kept))
+    }
+
     override fun getItemViewType(position: Int): Int {
         val row = rows.getOrNull(position)
         return when {
@@ -73,7 +92,14 @@ class SeriesLanesAdapter : PagedListAdapter() {
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {
             is Timeline -> holder.bind(rows[position])
-            is SeriesRow -> holder.bind(rows[position])
+
+            is SeriesRow -> {
+                holder.bind(rows[position])
+                chosen?.takeIf { it.first === rows[position] }?.let {
+                    chosen = null
+                    holder.focus(it.second)
+                }
+            }
         }
     }
 }
@@ -83,13 +109,14 @@ class SeriesRow(parent: ViewGroup, wide: Boolean) :
     Card<LaneInfoModel>(parent, R.layout.cell_lane_scrollable) {
     private val title: TextView = itemView.findViewById(R.id.top_title)
     private val more: View = itemView.findViewById(R.id.button_more)
+    private val list: RecyclerView = itemView.findViewById(R.id.recyclerView)
     private var type: Int? = null
     private val cards = CardAdapter({ SeriesCard(it, wide) }) { context, series, _ ->
         ScreenNavigator.openSeries(context, series.season_id, null, series.title)
     }
 
     init {
-        itemView.findViewById<RecyclerView>(R.id.recyclerView).showGrid(if (wide) 4 else 6, cards)
+        list.showGrid(if (wide) 4 else 6, cards)
         for (heading in listOf(title, more)) {
             heading.setOnClickListener { view ->
                 type?.let { ScreenNavigator.openSeriesIndex(view.context, it) }
@@ -106,6 +133,14 @@ class SeriesRow(parent: ViewGroup, wide: Boolean) :
         title.isFocusable = type != null
         cards.replaceItems(item.items.orEmpty())
     }
+
+    fun focusedSeries() = list.focusedChild?.let(list::getChildAdapterPosition)
+        ?.let(cards::itemAt)?.let { (it as LaneItemModel).season_id }
+
+    fun focus(series: Long) = RecyclerFocus.request(
+        list,
+        cards.items.indexOfFirst { (it as LaneItemModel).season_id == series }
+    )
 
     /** Redraws the cards in place, because a rebound row would lose the focus. */
     fun coversChanged() = cards.notifyItemRangeChanged(0, cards.itemCount, "cover")

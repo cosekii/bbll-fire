@@ -244,6 +244,49 @@ class SeriesLanesTest : ListTest() {
         waitFor("shows the saved lanes") { page.names() == listOf("kept", "") }
     }
 
+    private fun focusedTitle() = activity.window.decorView.findFocus().label(R.id.textView)
+
+    /** Opens a page whose saved lanes are on the screen, and goes to "s24" in the third one. */
+    private fun openSaved(): SeriesLanesFragment {
+        open(1)
+        val names = listOf("a", "b", "c")
+        lanes(lane("a", series(1..6)), lane("b", series(11..16)), lane("c", series(21..26)))
+        waitFor("the lanes are saved") {
+            val saved = account.cache.read("laneCacheList1") as? List<*>
+            saved.orEmpty().map { (it as LaneInfoModel).title } == names
+        }
+        val page = open(1)
+        waitFor("shows the saved lanes") { page.names() == names }
+        page.line(2).cards().row(3).requestFocus()
+        return page
+    }
+
+    @Test
+    fun theAnswerKeepsTheChosenSeries() {
+        val page = openSaved()
+        val top = lane("a", series(1..6))
+        lanes(top, lane("new", series(24..25)), lane("c", series(20..25)))
+        assertEquals("s24", focusedTitle())
+        val row = page.list().run { getChildAdapterPosition(checkNotNull(focusedChild)) }
+        assertEquals("in the lane where it was", 2, row)
+        answer(TIMELINE, timeline())
+        idle()
+        assertEquals("s24", focusedTitle())
+        page.refresh()
+        lanes(top, lane("d", series(23..24)))
+        assertEquals("a wanted refresh starts at the top", "s1", focusedTitle())
+    }
+
+    @Test
+    fun theChosenSeriesMayMoveOrGo() {
+        openSaved()
+        lanes(lane("a", series(1..6)), lane("d", series(23..24)))
+        assertEquals("in another lane", "s24", focusedTitle())
+        openSaved()
+        lanes(lane("a", series(1..6)))
+        assertEquals("gone", "s1", focusedTitle())
+    }
+
     private fun followed(ids: IntRange): BaseResponse<MyFollowingResponseWrapper> =
         json("""{"data":{"list":${ids.map { """{"season_id":$it,"cover":"//poster/$it"}""" }}}}""")
 

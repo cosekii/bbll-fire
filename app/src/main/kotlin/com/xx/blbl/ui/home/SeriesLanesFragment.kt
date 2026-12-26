@@ -24,6 +24,9 @@ class SeriesLanesFragment : PagedListFragment<LaneInfoModel>() {
     private val lanes get() = listAdapter as? SeriesLanesAdapter
     private var cursor = 0L
 
+    /** The lanes on the screen are those of the last time. */
+    private var saved = false
+
     /** By season, for the lane of followed series. */
     private val posters = mutableMapOf<Long, String>()
 
@@ -54,6 +57,7 @@ class SeriesLanesFragment : PagedListFragment<LaneInfoModel>() {
         val cached = value.filterIsInstance<LaneInfoModel>()
         for (series in cached.followed()) posters[series.season_id] = series.cover.orEmpty()
         super.renderCachedData(cached.toRows())
+        saved = true
     }
 
     override fun loadPage(page: Int) {
@@ -76,7 +80,13 @@ class SeriesLanesFragment : PagedListFragment<LaneInfoModel>() {
             page == 1 -> {
                 showContent()
                 usePosters(found)
-                adapter.replaceItems(found.toRows())
+                val list = recyclerView?.takeIf { saved }
+                saved = false
+                if (list == null) {
+                    adapter.replaceItems(found.toRows())
+                } else {
+                    adapter.replaceRows(found.toRows(), list)
+                }
                 cacheData(ArrayList(found))
                 loadPosters(found, 1, found.followed().map { it.season_id })
             }
