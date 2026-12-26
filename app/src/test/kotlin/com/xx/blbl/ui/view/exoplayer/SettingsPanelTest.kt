@@ -2,6 +2,7 @@ package com.xx.blbl.ui.view.exoplayer
 
 import android.view.KeyEvent.KEYCODE_BACK
 import android.view.View
+import androidx.core.view.children
 import com.kuaishou.akdanmaku.DanmakuConfig
 import com.xx.blbl.R
 import com.xx.blbl.model.live.LiveQualityModel
@@ -52,6 +53,37 @@ class SettingsPanelTest : PlayerViewTest() {
         idle(400)
         assertFalse(settings.isShown)
         assertFalse(settings.hasFocus())
+    }
+
+    /** The buttons of the player lie behind a short page. */
+    @Test
+    fun keepsTheFocus() {
+        play()
+        view.setQualities(listOf(VideoQuality.Q1080P, VideoQuality.Q720P))
+        view.showController()
+        open()
+        val directions =
+            listOf(View.FOCUS_UP, View.FOCUS_DOWN, View.FOCUS_LEFT, View.FOCUS_RIGHT)
+
+        fun check(page: String) {
+            for (row in list.children.filter { it.hasFocusable() } + settings.getChildAt(0)) {
+                assertTrue(row.requestFocus())
+                for (direction in directions) {
+                    val next = checkNotNull(view.findFocus()).focusSearch(direction)
+                        ?: continue
+                    assertTrue(
+                        "$page: $direction goes to $next",
+                        generateSequence(next.parent) { it.parent }.any { it == settings }
+                    )
+                }
+            }
+        }
+        check("main")
+        for (position in listOf(1, 2, 6, 7)) {
+            choose(position)
+            check("page $position")
+            settings.onBack()
+        }
     }
 
     @Test

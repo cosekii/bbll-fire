@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.StateListDrawable
 import android.util.AttributeSet
+import android.view.FocusFinder
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -218,6 +219,10 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
             if (danmakuRows[index + 1].showValue != value) danmakuRows.show(index + 1, value)
         }
     }
+
+    /** The buttons behind the panel would otherwise be next below a short page. */
+    override fun focusSearch(focused: View?, direction: Int): View? =
+        FocusFinder.getInstance().findNextFocus(this, focused, direction)
 
     /** The clock sits where the panel opens. */
     override fun onVisibilityChanged(changed: View, visibility: Int) {
