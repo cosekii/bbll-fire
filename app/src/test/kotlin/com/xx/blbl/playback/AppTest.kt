@@ -94,5 +94,5 @@ abstract class AppTest {
     }
 
     protected inline fun <reified T> json(text: String): T =
-        Gson().fromJson(text, object : TypeToken<T>() {}.type)
+        Gson().fromJson(text, object : TypeToken<T>() {}.type) // allow: tests are not shrunk
 }

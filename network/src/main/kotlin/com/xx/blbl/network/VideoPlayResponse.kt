@@ -37,7 +37,8 @@ enum class VideoPlayResponse {
 /** Brings the streams of an episode, and what Bilibili says instead of them, to one form. */
 internal fun readEpisode(body: JsonObject?, gson: Gson): Base2Response<PlayInfoModel>? {
     if (body == null) return null
-    val type = object : TypeToken<Base2Response<PlayInfoModel>>() {}.type
+    val type =
+        TypeToken.getParameterized(Base2Response::class.java, PlayInfoModel::class.java).type
     val response: Base2Response<PlayInfoModel> = gson.fromJson(body, type)
     val result = body.child("result")
     val info = result?.child("video_info")

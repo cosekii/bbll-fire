@@ -10,6 +10,7 @@ NOT_CLASSES = {"BLBL", "BBLL", "BBLLDiag", "BBLLPlayback", "BBLLCast", "AndroidR
                "RequestedVideo"}
 BANNED = {
     r"!!": "handle the missing value instead of !!",
+    r"object : TypeToken<": "use TypeToken.getParameterized; the release build drops this type",
     r"\bGlobalScope\b": "use the scope of the video or the screen",
 }
 
@@ -35,7 +36,7 @@ def code_map(text, files):
 
 
 def self_test():
-    assert len(list(kotlin("a.kt", "a!!.b\nGlobalScope.launch {}"))) == 2
+    assert len(list(kotlin("a.kt", "a!!.b\nGlobalScope.launch {}\nobject : TypeToken<A>() {}"))) == 3
     assert not list(kotlin("a.kt", 'print("no!!") // or!!\na!!.b // allow: checked above\na != b'))
     assert len(list(kotlin("a.kt", "a\n" * (MAX_LINES + 1)))) == 1
     assert len(list(code_map("`Here.run` `Gone` `gone`", ["a/Here.kt"]))) == 1

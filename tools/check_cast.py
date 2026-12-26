@@ -196,6 +196,7 @@ try:
     check("foreign link refused", False)
 except urllib.error.HTTPError as error:
     check("foreign link refused", error.code == 500)
+share(base, "https://www.bilibili.com/bangumi/play/ep15660"); wait(base, "PLAYING"); check("episode plays", True)
 call(base, "Stop"); wait(base, "STOPPED"); check("stop", True)
 try:
     cast(base, {"bvid": "BV1"})
