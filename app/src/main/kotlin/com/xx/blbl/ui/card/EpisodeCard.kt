@@ -8,7 +8,6 @@ import androidx.core.view.updateLayoutParams
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.episode.EpisodeModel
-import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.platform.ImageLoader
 
 /** A still with a title, five to a screen. */
@@ -43,10 +42,10 @@ class EpisodeCard(parent: ViewGroup) : ClipCard<EpisodeModel>(parent) {
 }
 
 /** A trailer or another video that belongs to a series. */
-class ExtraCard(parent: ViewGroup) : ClipCard<VideoModel>(parent) {
+class ExtraCard(parent: ViewGroup) : ClipCard<EpisodeModel>(parent) {
     init {
         showOnlyTitle()
     }
 
-    override fun bind(item: VideoModel) = show(item.cover, item.title)
+    override fun bind(item: EpisodeModel) = show(item.cover, item.title)
 }

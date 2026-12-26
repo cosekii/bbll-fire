@@ -91,6 +91,21 @@ class SeriesTest : PlaybackTest() {
         assertEquals(42L, playing.cid)
     }
 
+    /** Trailers and clips are episodes too, in lists of their own. */
+    @Test
+    fun playsAnExtraAmongItsOwnKind() {
+        val upload = """{"id":8,"aid":80,"cid":0}"""
+        val more = ""","section":[{},{"episodes":[$upload]},
+            {"episodes":[${episode(7)},${episode(8)}]}]"""
+        for (asked in listOf("""{"epid":8}""", """{"epid":8,"aid":80,"cid":800}""")) {
+            play(json(asked))
+            answer("getVideoEpisodes", series(more))
+            assertEquals(800L, playing.cid)
+            assertEquals(8L, playing.epid)
+            assertEquals(listOf(7L, 8L), state.seriesEpisodes?.map { it.id })
+        }
+    }
+
     private fun resume(video: String, more: String): Pair<Long, Long> {
         state.startPosition = 0
         state.resume = true

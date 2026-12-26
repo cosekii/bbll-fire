@@ -140,6 +140,9 @@ class SeriesDetailTest : ScreenTest() {
         ScreenEvents.post("playEpisode|3|3725000|3")
         idle()
         assertEquals("上次观看到第3集 62:05", page.line(0).label(R.id.text_watch_info))
+        ScreenEvents.post("playEpisode|9|1000|clip")
+        idle()
+        assertEquals("a clip", "上次观看到第3集 62:05", page.line(0).label(R.id.text_watch_info))
         page.play.performClick()
         idle()
         assertEquals(3_725_000L, played().second)
@@ -266,7 +269,9 @@ class SeriesDetailTest : ScreenTest() {
 
     @Test
     fun listsExtrasAndOtherSeasons() {
-        val clip = """{"aid":5,"bvid":"BV5","cid":6,"title":"clip","cover":"//x"}"""
+        val link = "https://www.bilibili.com/bangumi/play/ep4"
+        val clip = """{"id":4,"aid":5,"bvid":"BV5","cid":6,"title":"clip","cover":"//x",
+            "share_url":"$link"}"""
         val seasons = (7..8).map {
             """{"season_id":$it,"season_title":"S$it","progress":"p","badge_info":{"text":"b"}}"""
         }
@@ -297,7 +302,10 @@ class SeriesDetailTest : ScreenTest() {
         leave()
         page.line(1).cards().row(0).performClick()
         idle()
-        assertEquals(5L, played().first[0])
+        assertEquals(listOf<Any?>(5L, 6L, "BV5", "clip", "//x"), played().first)
+        @Suppress("DEPRECATION")
+        val video = opened().requireArguments().getSerializable("model") as VideoModel
+        assertEquals("the link says that it is an episode", link, video.redirect_url)
     }
 
     private fun leave() {

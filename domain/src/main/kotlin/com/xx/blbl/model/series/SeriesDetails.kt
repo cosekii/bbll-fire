@@ -3,7 +3,6 @@ package com.xx.blbl.model.series
 import com.xx.blbl.model.episode.EpisodeModel
 import com.xx.blbl.model.episode.EpisodeStatModel
 import com.xx.blbl.model.episode.NewEpisodeInfoModel
-import com.xx.blbl.model.video.VideoModel
 import java.io.Serializable
 
 class EpisodesDetailModel : Serializable {
@@ -28,7 +27,7 @@ class EpisodesRatingModel : Serializable {
 }
 
 class SectionModel : Serializable {
-    var episodes: List<VideoModel>? = null
+    var episodes: List<EpisodeModel>? = null
     var title: String? = ""
 }
 

@@ -185,7 +185,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
                 if (video.pic.isNullOrEmpty()) video.pic = series.cover
             }
             state.seriesType = series.type
-            val episodes = series.episodes.orEmpty()
+            val episodes = episodesAround(video, series)
             if (episodes.isNotEmpty()) {
                 state.seriesEpisodes = episodes
                 val unnamed = video.bvid.isNullOrEmpty() && video.aid == 0L
@@ -199,6 +199,16 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         }
         page.updateEpisodeHeader()
         loadStreams()
+    }
+
+    /** The list with this video: the series itself, or a section with trailers or clips. */
+    private fun episodesAround(video: VideoModel, series: EpisodesDetailModel): List<EpisodeModel> {
+        val lists = listOf(series.episodes) + series.section.orEmpty().map { it.episodes }
+
+        // Uploads by users have no part here, and their ids are of another kind.
+        fun EpisodeModel.isPlaying() = cid != 0L && (id == video.epid || cid == video.cid)
+        return lists.firstOrNull { list -> list.orEmpty().any { it.isPlaying() } }
+            ?: series.episodes.orEmpty()
     }
 
     private fun chooseEpisode(

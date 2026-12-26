@@ -31,7 +31,7 @@ object VideoModelMapper {
     }
 
     fun fromEpisode(episode: EpisodeModel) = VideoModel().apply {
-        title = episode.long_title
+        title = episode.long_title?.ifEmpty { null } ?: episode.title
         pic = episode.cover
         aid = episode.aid
         bvid = episode.bvid

@@ -42,7 +42,9 @@ class SeriesDetailAdapter(private val headerFocused: () -> Unit) :
         notifyItemRangeInserted(0, rows.size)
     }
 
+    /** A trailer or clip leaves the place in the series as it was. */
     fun showProgress(progress: EpisodeProgressModel) {
+        if (detail?.episodes.orEmpty().none { it.id == progress.last_ep_id }) return
         detail?.user_status?.progress = progress
         if (rows.isNotEmpty()) notifyItemChanged(0)
     }
@@ -79,8 +81,8 @@ private class EpisodesLane(parent: ViewGroup) : Lane<EpisodesDetailModel>(parent
 }
 
 private class ExtrasLane(parent: ViewGroup) : Lane<SectionModel>(parent) {
-    private val cards = CardAdapter(::ExtraCard) { context, video, _ ->
-        ScreenNavigator.openVideo(context, video, false)
+    private val cards = CardAdapter(::ExtraCard) { context, extra, _ ->
+        ScreenNavigator.openVideo(context, VideoModelMapper.fromEpisode(extra), false)
     }
 
     init {
