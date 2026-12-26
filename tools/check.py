@@ -16,11 +16,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KTLINT = ROOT / ".gradle-user-home/ktlint-2.0.0"
 KTLINT_URL = "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint"
+RESULTS = ROOT / "app/build/test-results/testReleaseUnitTest"
 KTLINT_SHA256 = "863fb449dff3d682a28eef9d00efec86e7da80228a413a11d235eda7472478e5"
+
+
+def print_failures():
+    """Say why unit tests failed, and count them all."""
+    count = 0
+    for file in RESULTS.glob("*.xml"):
+        for case in ElementTree.parse(file).iter("testcase"):
+            count += 1
+            for failure in case.iter("failure"):
+                lines = failure.text.splitlines()
+                print(f"\n{case.get('classname')}: {case.get('name')}\n  {lines[0]}")
+                print("\n".join("  " + x.strip() for x in lines if "at com.xx.blbl" in x))
+    return count
 
 
 def run(*command):
     if subprocess.run(command, cwd=ROOT).returncode:
+        print_failures()
         sys.exit("FAILED: " + " ".join(map(str, command)))
 
 
@@ -43,18 +58,10 @@ def test(*arguments):
     filters = [part for name in arguments or ["*"] for part in ("--tests", f"*{name}*")]
     command = [sys.executable, "tools/run_gradle.py", "--quiet", ":app:testReleaseUnitTest",
                *filters, ":app:unitTestCoverage"]
-    results = ROOT / "app/build/test-results/testReleaseUnitTest"
-    for old in results.glob("*.xml"):
+    for old in RESULTS.glob("*.xml"):
         old.unlink()
     failed = subprocess.run(command, cwd=ROOT).returncode
-    count = 0
-    for file in results.glob("*.xml"):
-        for case in ElementTree.parse(file).iter("testcase"):
-            count += 1
-            for failure in case.iter("failure"):
-                lines = failure.text.splitlines()
-                print(f"\n{case.get('classname')}: {case.get('name')}\n  {lines[0]}")
-                print("\n".join("  " + x.strip() for x in lines if "at com.xx.blbl" in x))
+    count = print_failures()
     if failed:
         sys.exit(f"FAILED: {count} tests ran")
     report = ROOT / "app/build/reports/jacoco/unitTestCoverage/unitTestCoverage.xml"
