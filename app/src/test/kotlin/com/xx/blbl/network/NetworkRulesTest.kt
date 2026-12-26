@@ -360,7 +360,7 @@ class NetworkRulesTest {
             """<?xml version="1.0" encoding="UTF-8"?><i><chatid>1</chatid>
             <d p="1.2345,1,25,16777215,0,0,user,1,0">a &amp; b</d>
             <d p="2.5,4,18,255,0,0,user,2,0">bottom</d><d p="3,5,30,1,0,0,user,3,0">top</d>
-            <d p="4,7,30,1,0,0,user,3,0"/><d p="4,1,30">short</d></i>"""
+            <d p="4,6,30,1,0,0,user,3,0"/><d p="4,1,30">short</d></i>"""
         )
         val lines = ask { manager.getDm(123, it) }.orEmpty()
         val expected = listOf(
@@ -385,6 +385,18 @@ class NetworkRulesTest {
         }
         manager.answerWith { throw IOException("offline") }
         assertEquals("offline", refusal { manager.getDm(1, it) }.message)
+    }
+
+    @Test
+    fun leavesOutDanmakuMadeOfCode() {
+        val lines = (1..9).joinToString("") { """<d p="1,$it,25,7,0,0,user,1,0">$it</d>""" }
+        answer("<i>$lines</i>")
+        val shown = listOf("1" to 1, "2" to 1, "3" to 1, "4" to 4, "5" to 5, "6" to 1)
+        assertEquals(shown, ask { manager.getDm(1, it) }?.map { it.content to it.mode })
+        val segment = (1..9).map { 1 to message(3 to it, 7 to "$it") }.toTypedArray()
+        answerBytes { message(*segment) }
+        val read = ask { manager.getVideoCommentWbi(11, 22, 3, it) }?.lines
+        assertEquals(shown, read?.map { it.content to it.mode })
     }
 
     /** A protobuf message with [fields] under their numbers. */

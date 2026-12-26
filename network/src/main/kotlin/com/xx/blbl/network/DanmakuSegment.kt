@@ -34,13 +34,15 @@ private fun readLines(reply: ByteArray): List<DanmakuItem> {
         val tag = input.readTag()
         when (tag) {
             0 -> return lines
-            bytes(1) -> lines += readLine(CodedInputStream.newInstance(input.readByteArray()))
+            bytes(1) -> readLine(input.readByteArray())?.let(lines::add)
             else -> input.skipField(tag)
         }
     }
 }
 
-private fun readLine(input: CodedInputStream): DanmakuItem {
+/** Null for a line made of code. */
+private fun readLine(line: ByteArray): DanmakuItem? {
+    val input = CodedInputStream.newInstance(line)
     var id = 0L
     var position = 0
     var mode = 0
@@ -64,5 +66,6 @@ private fun readLine(input: CodedInputStream): DanmakuItem {
             else -> input.skipField(tag)
         }
     }
+    if (isCode(mode)) return null
     return DanmakuItem(id, position.toLong(), text, shownMode(mode), size, color, weight, colorful)
 }

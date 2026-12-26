@@ -26,7 +26,7 @@ internal fun readDanmaku(xml: String?): List<DanmakuItem> {
         if (parser.eventType != XmlPullParser.START_TAG || parser.name != "d") continue
         val values = parser.getAttributeValue(null, "p").split(",")
         val text = parser.nextText()
-        if (values.size <= 8) continue
+        if (values.size <= 8 || isCode(values[1].toInt())) continue
         lines += DanmakuItem(
             lines.size + 1L,
             (values[0].toDouble() * 1000).roundToLong(),
@@ -38,6 +38,9 @@ internal fun readDanmaku(xml: String?): List<DanmakuItem> {
     }
     return lines
 }
+
+/** Positioned (7), scripted (8) and BAS (9) danmaku hold code instead of text. */
+internal fun isCode(mode: Int) = mode in 7..9
 
 /** Lines at the bottom (4) and at the top (5) stay where they are. Everything else scrolls. */
 fun shownMode(mode: Int) = if (mode == 4 || mode == 5) mode else 1
