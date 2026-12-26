@@ -19,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.shadows.ShadowToast
 
 private const val FOLLOWS = "getFollowing"
 private const val EVERYBODY = "getAllDynamic"
@@ -206,9 +207,11 @@ class DynamicTest : ListTest() {
         page.reloadContent()
         assertFalse(page.showsStatus())
         recent(1)
+        ShadowToast.reset()
         fail(EVERYBODY, IOException())
         idle()
         assertTrue(page.showsStatus())
+        assertEquals("once is enough", null, lastToast())
         page.reloadContent()
         fail(FOLLOWS, refused)
         fail(FOLLOWS, IOException())

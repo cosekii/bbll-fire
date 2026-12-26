@@ -1,11 +1,9 @@
 package com.xx.blbl.playback
 
-import com.xx.blbl.R
 import com.xx.blbl.model.live.LivePlayUrlDataModel
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.RequestMessages
-import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.ui.playback.PlaybackFragment
 
 /** Starts the live stream, in the quality that Bilibili gives. */
@@ -18,11 +16,6 @@ internal fun PlaybackCoordinator.loadLiveStreams() {
         }.onSuccess { response ->
             response?.data?.let { onLiveStreams(page, it) }
             if (response?.code != 0) {
-                if (!settings.premiumMember) {
-                    context?.let {
-                        UiSupport.toast(it, it.getString(R.string.play_fail_vip))
-                    }
-                }
                 val failure = ApiFailure.fromResponse(response)
                 page.showError(RequestMessages.error(page.requireContext(), failure))
             }

@@ -37,9 +37,7 @@ class LiveAreaFragment : PagedListFragment<LiveRoomItem>() {
             )
     }, { error ->
         val context = requireContext()
-        if (page == 1) {
-            showNetworkError()
-        } else {
+        if (!showsStatus()) {
             UiSupport.toast(context, RequestMessages.error(context, error))
         }
     }) { answer: LiveCategoryDetailListWrapper? ->

@@ -126,6 +126,7 @@ class ScreensTest : ScreenTest() {
         assertTrue(page.showsStatus())
         val failure = page.message().toString()
         assertTrue(failure.isNotEmpty())
+        assertEquals("once is enough", null, lastToast())
         assertTrue(page.retry().isFocused)
         page.retry().performClick()
         idle()

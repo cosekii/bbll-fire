@@ -23,8 +23,10 @@ class PopularVideosFragment : PagedListFragment<VideoModel>() {
         showItems(page, videos, videos.size >= PAGE)
     }
 
-    private fun tell(error: Throwable?) =
+    private fun tell(error: Throwable?) {
+        if (showsStatus()) return // It says why.
         UiSupport.toast(requireContext(), RequestMessages.error(requireContext(), error))
+    }
 
     override fun onMessageEvent(event: String) {
         if (event in setOf("clickTab0", "clickTopTab1", "keyMenuPress") && !isHidden) {

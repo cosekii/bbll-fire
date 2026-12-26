@@ -144,6 +144,7 @@ class PeopleTest : ListTest() {
         fail(VIDEOS, IOException())
         idle()
         assertTrue(page.showsStatus())
+        assertEquals("once is enough", null, lastToast())
         val sent = asked(SPACE).size
         page.reloadContent()
         videos(1..3)

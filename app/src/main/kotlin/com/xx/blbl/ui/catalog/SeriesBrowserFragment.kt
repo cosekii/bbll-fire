@@ -9,6 +9,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -67,6 +68,7 @@ class SeriesBrowserFragment :
         private val filterList: RecyclerView = root.findViewById(R.id.recyclerViewFilter)
         private val panel: View = root.findViewById(R.id.viewFilter)
         private val info: View = root.findViewById(R.id.view_info)
+        private val message: TextView = root.findViewById(R.id.text_info)
         private val layout = WrapContentGirdLayoutManager(requireContext(), 6)
 
         private var pageNumber = 1
@@ -107,6 +109,13 @@ class SeriesBrowserFragment :
                 if (awaitsFirstAnswer && isVisible) back.requestFocusFromTouch()
                 filterList.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
             }
+
+            message.setOnClickListener {
+                if (loading) return@setOnClickListener
+                awaitsFirstAnswer = true
+                load()
+            }
+            message.setOnFocusChangeListener { _, focused -> if (focused) showFilters(false) }
 
             // Until the first answer, the focus of the page before would choose a lower poster.
             list.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
@@ -155,7 +164,9 @@ class SeriesBrowserFragment :
             val answered = ScreenResult.Action<BaseResponse<GetAllSeriesWrapper>> { answer ->
                 if (asked == generation) {
                     loading = false
+                    if (message.isFocused) back.requestFocus()
                     info.isVisible = false
+                    list.isVisible = true
                     show(page, answer.data?.list)
                 }
             }
@@ -176,7 +187,7 @@ class SeriesBrowserFragment :
 
         private fun show(page: Int, found: List<LaneItemModel>?) {
             if (page == 1 && found.isNullOrEmpty()) {
-                showInfo(R.mipmap.empty, getString(R.string.empty_data))
+                showInfo(R.mipmap.empty, getString(R.string.empty_data), false)
             }
             if (found == null) return
             if (page == 1) replace(found) else series.appendItems(found)
@@ -184,21 +195,25 @@ class SeriesBrowserFragment :
             series.setHasLoadMoreRow(hasMore)
         }
 
-        private fun showFailure(page: Int, message: String?) {
+        private fun showFailure(page: Int, reason: String) {
             if (page == 1) {
-                showInfo(R.mipmap.net_error, message)
+                showInfo(R.mipmap.net_error, getString(R.string.search_result_retry, reason), true)
+                if (isVisible && !filtersOpen) message.requestFocus()
             } else {
                 // Ask for this page again, or its titles would be missing.
                 pageNumber = page - 1
                 series.setLoadFailed(true)
-                UiSupport.toast(requireContext(), message)
+                UiSupport.toast(requireContext(), reason)
             }
         }
 
-        private fun showInfo(image: Int, message: String?) {
+        private fun showInfo(image: Int, text: String, retry: Boolean) {
             info.isVisible = true
+            list.isInvisible = true // Its posters would take the focus.
             info.findViewById<ImageView>(R.id.image_info).setImageResource(image)
-            info.findViewById<TextView>(R.id.text_info).text = message
+            message.text = text
+            message.isFocusable = retry
+            message.isEnabled = retry
         }
 
         private fun replace(found: List<LaneItemModel>) {
@@ -248,7 +263,11 @@ class SeriesBrowserFragment :
         fun closeFilters(): Boolean {
             if (!filtersOpen) return false
             showFilters(false)
-            series.restoreFocus()
+            if (message.isFocusable && info.isVisible) {
+                message.requestFocus()
+            } else {
+                series.restoreFocus()
+            }
             return true
         }
 

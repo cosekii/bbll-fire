@@ -137,15 +137,13 @@ class UserSpaceFragment : BaseScreenFragment() {
                 { error ->
                     loading = false
                     setLoading(false)
-                    if (page > 1) {
-                        page--
-                    } else if (videos.items.isEmpty()) {
-                        showNetworkError()
+                    val message = RequestMessages.error(requireContext(), error)
+                    if (page > 1) page--
+                    if (videos.items.isEmpty()) {
+                        showError(message)
+                    } else {
+                        UiSupport.toast(requireContext(), message)
                     }
-                    UiSupport.toast(
-                        requireContext(),
-                        RequestMessages.error(requireContext(), error)
-                    )
                 }
             )
         )

@@ -219,11 +219,64 @@ class SeriesBrowserTest : ListTest() {
         assertEquals(null, page.message())
         fail(INDEX, IOException())
         idle()
-        assertEquals(text(R.string.no_connection), page.message())
+        assertEquals(retryText(), page.message())
         answer(INDEX, json<BaseResponse<GetAllSeriesWrapper>>("""{"data":{}}"""))
         idle()
         assertEquals(text(R.string.empty_data), page.message())
         assertEquals(3, page.count())
+    }
+
+    private fun retryText() =
+        app.getString(R.string.search_result_retry, text(R.string.no_connection))
+
+    @Test
+    fun okTriesAgainAfterAFailure() {
+        val page = open()
+        val message = page.view(R.id.text_info)
+        repeat(2) {
+            fail(INDEX, IOException())
+            idle()
+            assertEquals(retryText(), page.message())
+            assertTrue(message.isFocused)
+            val sent = asked(INDEX).size
+            message.performClick()
+            message.performClick()
+            assertEquals("one at a time", sent + 1, asked(INDEX).size)
+        }
+        answer(1..24)
+        assertEquals(null, page.message())
+        assertEquals(0, page.focusedCard())
+    }
+
+    @Test
+    fun aFailedFilterCanBeTriedAgain() {
+        val page = open()
+        answer(1..24)
+        val row = page.filters().row(3)
+        row.requestFocus()
+        row.performClick()
+        idle()
+        choose(2)
+        fail(INDEX, IOException())
+        idle()
+        assertTrue("the focus stays at the filters", page.filters().hasFocus())
+        assertFalse("no hidden poster takes the focus", page.list().isShown)
+        assertTrue(page.handleBack())
+        val message = page.view(R.id.text_info)
+        assertTrue(message.isFocused)
+        message.performClick()
+        answer(emptyList())
+        assertEquals(text(R.string.empty_data), page.message())
+        assertFalse(message.isFocusable)
+        assertTrue(page.view(R.id.button_back_1).isFocused)
+        val again = page.filters().row(3)
+        again.requestFocus()
+        again.performClick()
+        idle()
+        choose(0)
+        answer(1..3)
+        assertTrue(page.list().isShown)
+        assertTrue(page.filters().hasFocus())
     }
 
     @Test

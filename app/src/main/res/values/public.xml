@@ -5790,7 +5790,6 @@
     <public type="string" name="play" id="0x7f12019b" />
     <public type="string" name="playLine" id="0x7f12019c" />
     <public type="string" name="playSpeed" id="0x7f12019d" />
-    <public type="string" name="play_fail_vip" id="0x7f12019e" />
     <public type="string" name="play_finish_exit_player" id="0x7f12019f" />
     <public type="string" name="play_order" id="0x7f1201a0" />
     <public type="string" name="play_pause" id="0x7f1201a1" />

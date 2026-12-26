@@ -113,9 +113,8 @@ class LiveTest : PlaybackTest() {
         enter()
         answer("getLiveRoom", roomInfo(1))
         answer("getLiveUrl", response("""{"code":-1,"message":"closed"}"""))
-        assertEquals(text(R.string.play_fail_vip), lastToast())
+        assertEquals("the player says it", null, lastToast())
         assertEquals("closed（-1）", shown("showError").single().single())
-        state.settings.premiumMember = true
         state.loadLiveStreams()
         answer("getLiveUrl", null)
         assertEquals(text(R.string.net_error), shown("showError").last().single())

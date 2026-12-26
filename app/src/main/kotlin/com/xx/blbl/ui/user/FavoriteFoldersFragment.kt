@@ -49,9 +49,6 @@ class FavoriteFoldersFragment : PagedListFragment<FavoriteFolderModel>() {
         setLoading(true)
         load(page, {
             AppController.network().getFavoriteFolders(applicationState().userId, null, it)
-        }, {
-            setHasMore(false)
-            showNetworkError()
         }) { answer: FavoriteFoldersWrapper? ->
             val folders = answer?.list ?: return@load
             val covers = Look.prefs(requireContext())

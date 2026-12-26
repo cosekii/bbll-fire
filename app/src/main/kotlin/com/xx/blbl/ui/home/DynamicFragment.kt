@@ -283,10 +283,11 @@ class DynamicFragment : BaseScreenFragment() {
     private fun failed(error: Throwable?, first: Boolean) {
         loadingVideos = false
         setLoading(false)
-        say(error)
         // Whatever the page already shows stays.
         if (first && videos.items.isEmpty()) {
             showError(RequestMessages.error(requireContext(), error))
+        } else {
+            say(error)
         }
     }
 

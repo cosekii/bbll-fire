@@ -362,7 +362,6 @@
     <string name="play">播放</string>
     <string name="playLine">播放线路</string>
     <string name="playSpeed">播放速度</string>
-    <string name="play_fail_vip">播放失败</string>
     <string name="play_finish_exit_player">都播完后退出播放器</string>
     <string name="play_order">播放顺序</string>
     <string name="play_pause">播放/暂停</string>
