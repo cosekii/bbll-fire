@@ -45,6 +45,10 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         view.showHideLiveSettingButton(false)
         view.showSettingButton(true)
         offerQualities(view, info)
+        // The viewer may have moved on while the new streams were asked for.
+        if (page.loaded() && !state.interactive) {
+            page.player?.let { state.startPosition = it.currentPosition }
+        }
         val videoUrl = state.selectedVideoUrl()
         val audioUrl = if (videoUrl.isEmpty()) null else state.selectedAudioUrl()
         val segments = state.videoSegments.orEmpty()

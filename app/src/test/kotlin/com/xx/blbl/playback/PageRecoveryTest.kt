@@ -90,6 +90,16 @@ class PageRecoveryTest : PageTest() {
     }
 
     @Test
+    fun goesOnWhereTheViewerMovedToWithTheNewAddress() {
+        start()
+        fake.position = 7000
+        crash(failure(PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS))
+        fake.position = 60_000
+        state.onPlayInfo(playInfo())
+        assertEquals(listOf<Any?>(60_000L), calls(player, "seekTo").map { it.single() })
+    }
+
+    @Test
     fun namesWhatFailed() {
         start(playInfo(video = listOf(track(80, "avc1", "https://v/avc"))))
         val decoding = PlaybackException.ERROR_CODE_DECODING_FAILED

@@ -272,6 +272,18 @@ class PageStreamTest : PageTest() {
         assertEquals(before + 2, asked("getVideoPlayInfoWbi").size)
     }
 
+    /** The old picture goes on, and can be moved, until the new streams are there. */
+    @Test
+    fun changesTheQualityWhereThePlayerIsByThen() {
+        start(playInfo(more = ""","accept_quality":[116,64]"""))
+        fake.position = 7000
+        panel.onVideoQualityChange(1)
+        fake.position = 60_000
+        state.onPlayInfo(playInfo())
+        assertEquals(2, sources().size)
+        assertEquals(listOf<Any?>(60_000L), calls(player, "seekTo").map { it.single() })
+    }
+
     @Test
     fun changesSubtitlesSpeedAndSize() {
         start()
