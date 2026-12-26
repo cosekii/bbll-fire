@@ -1,8 +1,12 @@
 package com.xx.blbl.network
 
 import com.google.gson.Gson
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
+import com.xx.blbl.model.live.LiveDUrlModel
+import com.xx.blbl.model.live.LivePlayUrlDataModel
+import com.xx.blbl.model.live.LiveQualityModel
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.network.response.BaseResponse
@@ -66,6 +70,37 @@ internal fun readEpisode(body: JsonObject?, gson: Gson): Base2Response<PlayInfoM
     }
     return response
 }
+
+/** Brings the stream of a room to one address for each server, and the qualities it has. */
+internal fun readLive(body: JsonObject?, gson: Gson): BaseResponse<LivePlayUrlDataModel>? {
+    if (body == null) return null
+    val play = body.child("data")?.child("playurl_info")?.child("playurl")
+    val stream = play?.items("stream")?.firstOrNull()?.items("format")?.firstOrNull()
+        ?.items("codec")?.firstOrNull()
+    return BaseResponse<LivePlayUrlDataModel>().apply {
+        code = body["code"].asInt
+        message = body.value("message")?.asString
+        if (stream != null) {
+            val offered = stream["accept_qn"].asJsonArray.map { it.asInt }
+            data = LivePlayUrlDataModel().apply {
+                current_qn = stream["current_qn"].asInt
+                durl = stream.items("url_info").map {
+                    val parts = listOf(it["host"], stream["base_url"], it["extra"])
+                    LiveDUrlModel().apply { url = parts.joinToString("") { it.asString } }
+                }
+                quality_description = play.items("g_qn_desc")
+                    .map { gson.fromJson(it, LiveQualityModel::class.java) }
+                    .filter { it.qn in offered }
+            }
+        } else if (code == 0) {
+            code = -1
+            message = "这个直播间没有给出直播流"
+        }
+    }
+}
+
+private fun JsonObject.items(name: String) =
+    (this[name] as? JsonArray)?.map { it.asJsonObject }.orEmpty()
 
 private fun JsonObject.child(name: String) = this[name] as? JsonObject
 

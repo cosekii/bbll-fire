@@ -25,7 +25,8 @@ import org.junit.runners.Parameterized
 
 /**
  * Every request of the app: what it asks for, and that the model holds what Bilibili answered.
- * api.json holds the requests of version 0.3.8 and answers without personal data.
+ * api.json holds the requests, and answers without personal data. "understood" is there where the
+ * app brings an answer to another form.
  */
 @RunWith(Parameterized::class)
 class RequestsTest(private val name: String) {
@@ -219,7 +220,7 @@ class RequestsTest(private val name: String) {
         manager.call(name)
         val value = answered.get(20, TimeUnit.SECONDS)
         assertEquals(expected["request"]?.asString, requests.single())
-        assertHolds(answer, Gson().toJsonTree(value), name)
+        assertHolds(expected["understood"] ?: answer, Gson().toJsonTree(value), name)
     }
 
     /** The model may hold more than the sample: its defaults. */

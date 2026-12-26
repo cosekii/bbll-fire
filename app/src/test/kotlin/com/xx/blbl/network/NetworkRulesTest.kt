@@ -2,6 +2,7 @@ package com.xx.blbl.network
 
 import com.google.protobuf.CodedOutputStream
 import com.xx.blbl.model.WbiImage
+import com.xx.blbl.model.live.LivePlayUrlDataModel
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.search.SearchType
 import com.xx.blbl.model.video.VideoModel
@@ -277,6 +278,26 @@ class NetworkRulesTest {
                 manager.getVideoPlayPgcInfo(1, "BV1", 2, 3, 80, 16, 0, it)
             }
         }
+    }
+
+    private fun live(body: String): BaseResponse<LivePlayUrlDataModel>? {
+        answer(body)
+        return ask<BaseResponse<LivePlayUrlDataModel>> { manager.getLiveUrl(6, 10000, it) }
+    }
+
+    @Test
+    fun saysWhenARoomGivesNoStream() {
+        val empty = listOf(
+            """{"code":0,"data":null}""",
+            """{"code":0,"data":{"playurl_info":null}}""",
+            """{"code":0,"data":{"playurl_info":{"playurl":{"stream":null}}}}"""
+        )
+        for (body in empty) {
+            val response = live(body)
+            assertEquals(body, -1 to "这个直播间没有给出直播流", response?.code to response?.message)
+        }
+        val refused = live("""{"code":60004,"message":"gone","data":null}""")
+        assertEquals(60004 to "gone", refused?.code to refused?.message)
     }
 
     private fun outcome(body: String): VideoPlayResponse {

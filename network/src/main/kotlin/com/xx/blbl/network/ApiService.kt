@@ -11,7 +11,6 @@ import com.xx.blbl.model.favorite.FolderDetailModel
 import com.xx.blbl.model.interaction.CommentPage
 import com.xx.blbl.model.interaction.InteractionModel
 import com.xx.blbl.model.live.LiveAreaCategoryParent
-import com.xx.blbl.model.live.LivePlayUrlDataModel
 import com.xx.blbl.model.live.LiveRoomModel
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.player.WatchingTotalNumberModel
@@ -197,11 +196,11 @@ internal interface ApiService {
     @GET("$LIVE/room/v1/Room/get_info")
     fun getLiveRoom(@Query("room_id") room: Long): Call<BaseResponse<LiveRoomModel>>
 
-    @GET("$LIVE/room/v1/Room/playUrl?platform=web")
-    fun getLiveUrl(
-        @Query("cid") room: Long,
-        @Query("qn") quality: Int
-    ): Call<BaseResponse<LivePlayUrlDataModel>>
+    /** Asks for FLV with H.264, which every device plays. */
+    @GET(
+        "$LIVE/xlive/web-room/v2/index/getRoomPlayInfo?platform=web&protocol=0&format=0&codec=0"
+    )
+    fun getLiveUrl(@Query("room_id") room: Long, @Query("qn") quality: Int): Call<JsonObject>
 
     @GET("https://www.bilibili.com/")
     fun getMainPage(): Call<String>

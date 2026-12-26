@@ -176,7 +176,7 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         api.getLiveRoom(room).answer(callback)
 
     fun getLiveUrl(room: Long, quality: Int, callback: Answer<LivePlayUrlDataModel>) =
-        api.getLiveUrl(room, quality).answer(callback)
+        api.getLiveUrl(room, quality).answer(callback) { readLive(it, gson) }
 
     fun getMyFollowingSeries(
         type: Int,
