@@ -79,6 +79,8 @@ python3 tools/telemetry.py off      # 停止记录
 
 `on` 和 `off` 会关闭正在运行的火幕。连接了多台设备时，先设置 `ANDROID_SERIAL`。
 
+每个版本和设备分开汇总。版本名相同的不同安装包分不开，比较前先把记录按时间截成两个文件，再用 `report FILE` 分别汇总。
+
 汇总的内容：
 
 | 项目 | 说明 |
