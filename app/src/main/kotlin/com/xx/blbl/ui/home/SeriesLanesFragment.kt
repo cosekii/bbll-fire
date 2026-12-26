@@ -14,7 +14,6 @@ import com.xx.blbl.network.response.MyFollowingResponseWrapper
 import com.xx.blbl.ui.screen.PagedListFragment
 import com.xx.blbl.ui.screen.ScreenResult
 
-private const val PAGE = 20
 private const val POSTER_PAGE = 30
 private const val ANIME = 1
 private const val CINEMA = 2
@@ -64,11 +63,11 @@ class SeriesLanesFragment : PagedListFragment<LaneInfoModel>() {
         }) { answer: GetLaneWrapper? ->
             if (answer != null) cursor = answer.next_cursor
             if (type == ANIME && page == 1) loadTimeline()
-            showLanes(page, answer?.modules.orEmpty())
+            showLanes(page, answer?.modules.orEmpty(), answer?.has_next == 1)
         }
     }
 
-    private fun showLanes(page: Int, modules: List<LaneInfoModel>) {
+    private fun showLanes(page: Int, modules: List<LaneInfoModel>, more: Boolean) {
         val adapter = lanes ?: return
         val found = modules.filter { !it.items.isNullOrEmpty() }
         when {
@@ -82,9 +81,36 @@ class SeriesLanesFragment : PagedListFragment<LaneInfoModel>() {
                 loadPosters(found, 1, found.followed().map { it.season_id })
             }
 
-            else -> adapter.appendItems(found.toRows())
+            else -> addLanes(found)
         }
-        setHasMore(modules.size >= PAGE)
+        setHasMore(more && modules.isNotEmpty())
+    }
+
+    /** A page after the first mostly brings more of the last lane, which goes on without a gap. */
+    private fun addLanes(found: List<LaneInfoModel>) {
+        val adapter = lanes ?: return
+        val last = adapter.rows.lastOrNull()
+        val heading = adapter.rows.lastOrNull { !it.title.isNullOrEmpty() }?.title
+        val next = found.firstOrNull()
+        if (last != null && next?.title == heading && next?.style == last.style) {
+            val cards = next?.items.orEmpty()
+            val filling = cards.take(last.columns - last.items.orEmpty().size)
+            if (filling.isNotEmpty()) {
+                last.items = last.items.orEmpty() + filling
+                val position = adapter.rows.lastIndex
+                val shown = recyclerView?.findViewHolderForAdapterPosition(position) as? SeriesRow
+                if (shown !=
+                    null
+                ) {
+                    shown.cardsAdded(filling)
+                } else {
+                    adapter.notifyItemChanged(position)
+                }
+            }
+            next?.title = ""
+            next?.items = cards.drop(filling.size)
+        }
+        adapter.appendItems(found.toRows())
     }
 
     private fun List<LaneInfoModel>.followed() =

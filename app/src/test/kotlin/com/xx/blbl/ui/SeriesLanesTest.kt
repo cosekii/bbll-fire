@@ -39,14 +39,10 @@ class SeriesLanesTest : ListTest() {
     private fun lane(title: String, items: List<String>, more: String = "") =
         """{"title":"$title","items":$items$more}"""
 
-    private fun page(vararg lanes: String, cursor: Int = 5): BaseResponse<GetLaneWrapper> =
-        json("""{"data":{"next_cursor":$cursor,"modules":${lanes.toList()}}}""")
+    private fun page(vararg lanes: String, more: Int = 0): BaseResponse<GetLaneWrapper> =
+        json("""{"data":{"next_cursor":5,"has_next":$more,"modules":${lanes.toList()}}}""")
 
-    /** Enough lanes that another page may follow. */
-    private fun fullPage(vararg first: String) = page(
-        *first,
-        *Array(20 - first.size) { lane("lane $it", series(100 + it..100 + it)) }
-    )
+    private fun feed(ids: IntRange) = lane("feed", series(ids), ""","style":"double_feed"""")
 
     private fun lanes(vararg lanes: String) {
         answer(LANES, page(*lanes))
@@ -168,7 +164,8 @@ class SeriesLanesTest : ListTest() {
     @Test
     fun loadsPageAfterPage() {
         val page = open(2)
-        answer(LANES, fullPage())
+        val lanes = Array(20) { lane("lane $it", series(100 + it..100 + it)) }
+        answer(LANES, page(*lanes, more = 1))
         idle()
         assertTrue(page.hasMore())
         page.line(19).cards().row(0).requestFocus()
@@ -189,6 +186,39 @@ class SeriesLanesTest : ListTest() {
         assertEquals("2, 0, 0", asks(LANES))
         lanes()
         assertEquals("the page keeps what it shows", 21, page.rows.size)
+    }
+
+    /** Bilibili sends few lanes, and after them more and more of the last one. */
+    @Test
+    fun goesOnWithTheLastLane() {
+        val page = open(2)
+        answer(LANES, page(lane("a", series(1..2)), feed(11..16), more = 1))
+        idle()
+        assertTrue(page.hasMore())
+        page.line(1).cards().row(0).requestFocus()
+        idle()
+        assertEquals("2, 1, 5", asks(LANES))
+        val short = page.line(2).cards()
+        short.row(1).requestFocus()
+        lanes(feed(17..19))
+        assertTrue("the focus stays", short.row(1).isFocused)
+        assertEquals(listOf("s15", "s16", "s17", "s18"), page.line(2).titles())
+        assertEquals("one heading", listOf("a", "feed", "", ""), page.names())
+        val ids = page.lanes.drop(1).map { row -> row.items?.map { it.season_id.toInt() } }
+        assertEquals("no gap", listOf((11..14).toList(), (15..18).toList(), listOf(19)), ids)
+        assertFalse(page.hasMore())
+    }
+
+    @Test
+    fun startsAnotherLaneBelowTheLast() {
+        val page = open(2)
+        answer(LANES, page(lane("a", series(1..2)), feed(11..16), more = 1))
+        idle()
+        page.line(1).cards().row(0).requestFocus()
+        idle()
+        lanes(lane("b", series(3..4)))
+        assertEquals(listOf("a", "feed", "", "b"), page.names())
+        assertEquals(listOf(2, 4, 2, 2), page.lanes.map { it.items?.size })
     }
 
     @Test

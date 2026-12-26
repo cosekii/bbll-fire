@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.lane.LaneInfoModel
+import com.xx.blbl.model.lane.LaneItemModel
 import com.xx.blbl.model.series.SeriesTypeEnum
 import com.xx.blbl.model.series.timeline.SeriesTimeLineModel
 import com.xx.blbl.model.series.timeline.TimeLineADayModel
@@ -39,7 +40,7 @@ private val days = listOf(
 
 /** "猜你喜欢" comes with landscape stills, which lose their sides on a poster card. */
 private val LaneInfoModel.isWide get() = style == "double_feed"
-private val LaneInfoModel.columns get() = if (isWide) 4 else 6
+internal val LaneInfoModel.columns get() = if (isWide) 4 else 6
 
 /** One row per line of cards: a lane as one row would create all its cards at once. */
 internal fun List<LaneInfoModel>.toRows() = flatMap { lane ->
@@ -108,6 +109,9 @@ class SeriesRow(parent: ViewGroup, wide: Boolean) :
 
     /** Redraws the cards in place, because a rebound row would lose the focus. */
     fun coversChanged() = cards.notifyItemRangeChanged(0, cards.itemCount, "cover")
+
+    /** Fills up the line, also without a rebound. */
+    fun cardsAdded(more: List<LaneItemModel>) = cards.appendItems(more)
 
     private fun LaneInfoModel.indexType(): Int? {
         val url = headers?.firstOrNull()?.url.orEmpty()

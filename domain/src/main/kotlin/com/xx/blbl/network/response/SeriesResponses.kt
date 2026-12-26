@@ -9,6 +9,9 @@ import java.io.Serializable
 class GetLaneWrapper : Serializable {
     var modules: List<LaneInfoModel>? = null
     var next_cursor: Long = 0
+
+    /** 1 when another page follows. */
+    var has_next: Int = 0
 }
 
 class GetTimeLineWrapper : Serializable {
