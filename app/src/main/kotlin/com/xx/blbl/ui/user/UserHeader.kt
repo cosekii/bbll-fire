@@ -14,6 +14,7 @@ import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.user.CheckRelationModel
 import com.xx.blbl.model.user.UserSpaceInfo
+import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.ImageLoader
@@ -103,7 +104,7 @@ class UserHeader(
             if (result?.code == 0) {
                 showRelation(if (follow) FOLLOWED else 0)
             } else {
-                say(RequestMessages.text(context, result?.message))
+                say(RequestMessages.error(context, ApiFailure.fromResponse(result)))
             }
         }
     )

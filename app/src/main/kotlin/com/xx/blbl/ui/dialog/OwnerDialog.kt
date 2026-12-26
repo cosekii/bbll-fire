@@ -14,6 +14,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.user.CheckRelationModel
 import com.xx.blbl.model.user.OwnerModel
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.UserDynamicResponse
@@ -136,7 +137,7 @@ class OwnerDialog(
             if (response?.code == 0) {
                 showRelation(if (follow) FOLLOWED else 0)
             } else {
-                say(RequestMessages.text(context, response?.message))
+                say(RequestMessages.error(context, ApiFailure.fromResponse(response)))
             }
         }
     )

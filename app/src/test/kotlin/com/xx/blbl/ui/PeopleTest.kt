@@ -118,7 +118,7 @@ class PeopleTest : ListTest() {
         assertEquals(text(R.string.no_connection), lastToast())
         answer(FOLLOW, json<BaseBaseResponse>("""{"code":22,"message":"not now"}"""))
         idle()
-        assertEquals("not now", lastToast())
+        assertEquals("not now（22）", lastToast())
         assertEquals(text(R.string.followed), "${page.button.text}")
         relation(6)
         assertEquals(text(R.string.follow_as_friend), "${page.button.text}")

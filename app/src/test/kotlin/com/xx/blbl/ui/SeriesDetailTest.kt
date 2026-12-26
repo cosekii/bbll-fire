@@ -188,13 +188,19 @@ class SeriesDetailTest : ScreenTest() {
         followed("followSeries", 0, "没有成功")
         assertEquals(text(R.string.follow_animation), page.follow.text)
         page.follow.performClick()
+        val refusal = """{"code":-403,"message":"访问权限不足"}"""
+        answer("followSeries", json<Base2Response<FollowSeriesResult>>(refusal))
+        idle()
+        assertEquals("访问权限不足（-403）", lastToast())
+        assertEquals(text(R.string.follow_animation), page.follow.text)
+        page.follow.performClick()
         fail("followSeries", IOException())
         idle()
         assertEquals(text(R.string.no_connection), lastToast())
         page.follow.performClick()
         followed("followSeries", 1, "追番成功")
         assertEquals(text(R.string.followed_animation), page.follow.text)
-        assertEquals(4, asked("followSeries").size + 1)
+        assertEquals(4, asked("followSeries").size)
     }
 
     @Test

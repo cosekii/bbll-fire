@@ -14,6 +14,7 @@ import com.xx.blbl.model.series.CheckUserSeriesResult
 import com.xx.blbl.model.series.EpisodesDetailModel
 import com.xx.blbl.model.series.FollowSeriesResult
 import com.xx.blbl.model.series.SeriesTypeEnum
+import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.platform.DisplayFormat
@@ -127,7 +128,8 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
         object : NetResultCallback<Base2Response<T>> {
             override fun onResponse(value: Base2Response<T>?) {
                 busy = false
-                value?.result?.let(shown)
+                val refusal = ApiFailure.fromResponse(value)
+                if (refusal == null) value?.result?.let(shown) else failed(refusal)
             }
 
             override fun onFailure(error: Throwable?) {

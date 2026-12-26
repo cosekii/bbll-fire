@@ -8,6 +8,7 @@ import com.xx.blbl.model.common.CheckFavoriteModel
 import com.xx.blbl.model.common.CheckGiveCoinModel
 import com.xx.blbl.model.favorite.FavoriteFolderModel
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.platform.Look
@@ -90,6 +91,7 @@ class VideoReactions(
     fun chooseFolders() = network.getFavoriteFolders(
         AppController.state().userId,
         answer(::sayFailure) { response: BaseResponse<FavoriteFoldersWrapper>? ->
+            ApiFailure.fromResponse(response)?.let(::sayFailure)
             val folders = response?.data?.list.orEmpty()
             if (folders.isNotEmpty()) choose(folders, !kept)
         }
@@ -134,7 +136,7 @@ class VideoReactions(
             change(response.data)
             show(this)
         } else {
-            UiSupport.toast(context, RequestMessages.text(context, response?.message))
+            sayFailure(ApiFailure.fromResponse(response))
         }
     }
 

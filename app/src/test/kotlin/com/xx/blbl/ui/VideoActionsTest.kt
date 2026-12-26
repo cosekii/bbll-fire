@@ -114,8 +114,10 @@ class VideoActionsTest : ListTest() {
         open().press(R.id.button_like)
         fail("like", IOException())
         assertEquals(text(R.string.no_connection), lastToast())
-        answer("like", state(1))
-        assertTrue("refused" in lastToast().orEmpty())
+        answer("like", state(-403))
+        assertEquals("refused（-403）", lastToast())
+        answer("like", state(-352))
+        assertEquals(text(R.string.request_limited_message).format(-352), lastToast())
     }
 
     @Test
@@ -170,6 +172,8 @@ class VideoActionsTest : ListTest() {
         keep.requestFocus()
         dialog.onKeyLongPress(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent(0, 23))
         assertEquals(1, asked("getFavoriteFolders").size)
+        answer("getFavoriteFolders", state(-403))
+        assertEquals("refused（-403）", lastToast())
         dialog.onKeyLongPress(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent(0, 21))
         assertEquals(1, asked("getFavoriteFolders").size)
     }
