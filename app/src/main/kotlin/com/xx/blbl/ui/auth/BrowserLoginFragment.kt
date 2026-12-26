@@ -68,7 +68,7 @@ class BrowserLoginFragment :
     }
 
     override fun handleBack(): Boolean {
-        val page = web?.takeIf { it.canGoBack() } ?: return false
+        val page = web?.takeIf { !signedIn && it.canGoBack() } ?: return false
         page.goBack()
         return true
     }

@@ -231,6 +231,19 @@ class LoginTest : ScreenTest() {
         assertEquals(1, asked("loadCookie").size)
     }
 
+    @Suppress("DEPRECATION")
+    @Test
+    fun closesAfterSigningInDespiteTheHistoryOfTheWebsite() {
+        val (page, web) = browser()
+        val home = "https://www.bilibili.com/"
+        shadowOf(web).setCanGoBack(true)
+        CookieManager.getInstance().setCookie(home, "bili_jct=c")
+        shadowOf(web).webViewClient.onPageFinished(web, home)
+        idle()
+        assertEquals(0, shadowOf(web).goBackInvocations)
+        assertFalse(page.isAdded)
+    }
+
     private companion object {
         const val CODE = "getQRLoginInfo"
         const val CHECK = "checkSignInResult"
