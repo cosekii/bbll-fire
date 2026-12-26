@@ -171,6 +171,7 @@ tasks.withType(Test).configureEach {
     systemProperty 'robolectric.offline', 'true'
     systemProperty 'robolectric.dependency.dir', layout.buildDirectory.dir('robolectric').get().asFile.path
     maxHeapSize = '2g'
+    maxParallelForks = 2
     jacoco {
         includeNoLocationClasses = true
         excludes = ['jdk.internal.*']

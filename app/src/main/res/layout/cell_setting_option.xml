@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="@dimen/px82" android:background="@drawable/tv_setting_row" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:paddingStart="@dimen/px24" android:paddingEnd="@dimen/px24">
+    <TextView android:id="@id/text_view_primary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:duplicateParentState="true" android:textColor="@color/tv_on_dark" android:textSize="@dimen/px29" />
+    <TextView android:id="@+id/text_mark" android:layout_width="@dimen/px46" android:layout_height="wrap_content" android:duplicateParentState="true" android:gravity="center" android:text="@string/check_mark" android:textColor="@color/tv_on_dark" android:textSize="@dimen/px26" />
+</LinearLayout>

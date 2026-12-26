@@ -235,7 +235,7 @@ class ScreensTest : ScreenTest() {
         idle()
         assertEquals("已移除", lastToast())
         assertTrue(refused != lastToast())
-        assertEquals(listOf("1"), page.titles())
+        waitFor("one row left") { page.titles() == listOf("1") }
         page.remove(0).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         idle()
         answer("postForm", json<BaseBaseResponse>("""{"code":0}"""))

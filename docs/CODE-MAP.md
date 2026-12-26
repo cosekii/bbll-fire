@@ -88,7 +88,7 @@ git ls-files '*/PlaybackCoordinator.*'
 | 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment`，测试在 `LibraryTest`、`PeopleTest` |
 | 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment` |
-| 设置 | `SettingsFragment`、`AppearanceSettings`、`ExtraSettings`、`PreferenceChoiceHandler` |
+| 设置 | `SettingsFragment`，各组设置在 `SettingGroups`，检查更新和投屏名称在 `UpdateCheck`、`ExtraSettings`，测试在 `SettingsTest` |
 | 评论、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`VideoReactions`，测试在 `CommentsTest`、`VideoActionsTest` |
 
 页面的共同部分：
@@ -113,7 +113,7 @@ git ls-files '*/PlaybackCoordinator.*'
 | 判断错误类型、转成提示文字 | `ApiFailure`、`VideoPlayResponse`、`RequestMessages` | `NetworkRulesTest`、`LoadingTest` |
 | Cookie 保存 | `AndroidNetworkEnvironment` | `AppStateTest` |
 | 账号和播放设置 | `AppState` | `AppStateTest` |
-| 设置的读取和显示 | `SettingsSnapshot`、`PlaybackPreferenceHandler` | |
+| 设置的读取和显示 | `SettingGroups`、`TvSettingsDialog` | `SettingsTest` |
 
 设置存放在名为 `BLBL` 的 SharedPreferences 里。
 

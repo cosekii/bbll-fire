@@ -23,7 +23,7 @@ import org.robolectric.shadows.ShadowDialog
 /** Pages in the real activity, on a 1080p screen. */
 @Config(qualifiers = "w960dp-h540dp-land-xhdpi")
 abstract class ScreenTest : AppTest() {
-    private lateinit var controller: ActivityController<MainActivity>
+    protected lateinit var controller: ActivityController<MainActivity>
     protected val activity: MainActivity get() = controller.get()
     protected val account get() = AppController.state()
 

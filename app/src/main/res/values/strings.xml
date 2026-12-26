@@ -463,4 +463,5 @@
     <string name="search_result_retry">%1$s\n按确定键重试</string>
     <string name="search_result_loading">正在加载…</string>
     <string name="resume_at">继续观看\u0020\u0020%1$s</string>
+    <string name="check_mark" translatable="false">✓</string>
 </resources>
