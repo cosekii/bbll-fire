@@ -1,12 +1,16 @@
 package com.xx.blbl.ui
 
+import android.view.View
 import androidx.core.os.bundleOf
+import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.CategoryModel
+import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.network.response.GetAllSeriesWrapper
+import com.xx.blbl.network.response.ListDataModel
 import com.xx.blbl.network.response.MyFollowingResponseWrapper
 import com.xx.blbl.ui.catalog.SeriesRankingFragment
 import com.xx.blbl.ui.screen.PagedListFragment
@@ -16,9 +20,11 @@ import com.xx.blbl.ui.user.HistoryFragment
 import com.xx.blbl.ui.user.MyLibraryFragment
 import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private const val HOT = "getHotVideos"
 private const val HISTORY = "getHistory"
 
 /** An answer that comes late must not take the focus from where the user is by now. */
@@ -51,6 +57,22 @@ class FocusTest : ListTest() {
         idle()
         val open = page.childFragmentManager.fragments.first { it is HistoryFragment }
         assertEquals("on screen it may", open.view?.findViewById(R.id.button_retry), focused())
+    }
+
+    /** Hiding the focused button would send the focus to the first one of the window. */
+    @Test
+    fun aRetryThatWorksGoesToTheFirstCard() {
+        fail(HOT, IOException())
+        idle()
+        val retry = activity.findViewById<View>(R.id.button_retry)
+        assertTrue(retry.isShown && retry.requestFocus())
+        retry.performClick()
+        val videos = """{"data":{"list":[${plain(1)},${plain(2)}]}}"""
+        answer(HOT, json<BaseResponse<ListDataModel<VideoModel>>>(videos))
+        idle()
+        assertFalse(retry.isShown)
+        val list = focused()?.let { it.parent as? RecyclerView }
+        assertEquals(0, list?.run { getChildAdapterPosition(focusedChild) })
     }
 
     @Test

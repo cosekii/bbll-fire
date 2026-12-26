@@ -106,8 +106,10 @@ abstract class BaseScreenFragment :
 
     fun showContent() {
         shownFrame()?.run {
-            status.isVisible = false
             content.isVisible = true
+            // Hiding a focused button would send the focus to the first one of the window.
+            if (status.hasFocus()) content.requestFocus()
+            status.isVisible = false
         }
     }
 
