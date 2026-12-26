@@ -224,6 +224,8 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         val adapter = listAdapter ?: return
         val position = adapter.items.indexOf(item)
         if (position < 0) return
+        // By now the user may have moved on.
+        val focused = recyclerView?.run { focusedChild?.let(::getChildAdapterPosition) }
         removed++
         val left = ArrayList<Any?>(adapter.items).apply { removeAt(position) }
         if (item is VideoModel) {
@@ -235,7 +237,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         cacheData(left)
         if (left.isEmpty()) {
             showEmptyState()
-        } else {
+        } else if (focused == position) {
             recyclerView?.let { RecyclerFocus.request(it, minOf(position, left.size - 1)) }
         }
     }

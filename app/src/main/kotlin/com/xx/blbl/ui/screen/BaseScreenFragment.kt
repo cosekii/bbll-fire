@@ -120,7 +120,8 @@ abstract class BaseScreenFragment :
             statusText.text = message
             retry.setText(R.string.retry)
             retry.setOnClickListener { reloadContent() }
-            retry.requestFocus()
+            // Not from behind or beside the page on screen. Without a view it is just being opened.
+            if (view == null || (isResumed && retry.isShown)) retry.requestFocus()
             content.isVisible = false
         }
     }

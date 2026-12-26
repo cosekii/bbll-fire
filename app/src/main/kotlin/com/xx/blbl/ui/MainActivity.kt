@@ -439,7 +439,7 @@ class MainActivity :
         if (manager.backStackEntryCount == 0) showTabBar(true)
         val page = manager.fragments.lastOrNull { it.isVisible }?.view ?: return
         val focused = page.getTag(R.id.container) as View?
-        val back = focused?.isAttachedToWindow == true && focused.requestFocus()
+        val back = focused?.isShown == true && focused.requestFocus()
         if (!back) page.requestFocus()
     }
 

@@ -98,14 +98,8 @@ class SeriesLanesFragment : PagedListFragment<LaneInfoModel>() {
             if (filling.isNotEmpty()) {
                 last.items = last.items.orEmpty() + filling
                 val position = adapter.rows.lastIndex
-                val shown = recyclerView?.findViewHolderForAdapterPosition(position) as? SeriesRow
-                if (shown !=
-                    null
-                ) {
-                    shown.cardsAdded(filling)
-                } else {
-                    adapter.notifyItemChanged(position)
-                }
+                val row = recyclerView?.findViewHolderForAdapterPosition(position) as? SeriesRow
+                if (row != null) row.cardsAdded(filling) else adapter.notifyItemChanged(position)
             }
             next?.title = ""
             next?.items = cards.drop(filling.size)
