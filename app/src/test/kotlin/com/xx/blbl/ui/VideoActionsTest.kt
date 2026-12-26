@@ -119,12 +119,37 @@ class VideoActionsTest : ListTest() {
         assertEquals("can be taken back", 2, asked("like").last()[2])
     }
 
+    /** Coins do not come back. */
+    @Test
+    fun aSecondPressDoesNotPayAgain() {
+        val dialog = open()
+        dialog.press(R.id.button_coin)
+        dialog.press(R.id.button_coin)
+        dialog.press(R.id.button_triple)
+        assertEquals("one is on its way", 1, asked("giveCoin").size)
+        assertEquals("this gives coins too", 0, asked("tripleAction").size)
+        fail("giveCoin", IOException())
+        dialog.press(R.id.button_triple)
+        dialog.press(R.id.button_triple)
+        dialog.press(R.id.button_coin)
+        assertEquals("after a failure", 1, asked("tripleAction").size)
+        assertEquals(1, asked("giveCoin").size)
+        answer("tripleAction", state(-403))
+        dialog.press(R.id.button_coin)
+        assertEquals("after a refusal", 2, asked("giveCoin").size)
+        answer("giveCoin", state(0))
+        assertEquals(words(true, true, false), dialog.words())
+        dialog.press(R.id.button_triple)
+        assertEquals("after a success", 2, asked("tripleAction").size)
+    }
+
     @Test
     fun knowsAVideoFromACollection() {
         val dialog = open(json("""{"id":170001,"title":"t"}"""))
-        for (button in listOf(R.id.button_like, R.id.button_coin, R.id.button_triple)) {
-            dialog.press(button)
-        }
+        dialog.press(R.id.button_like)
+        dialog.press(R.id.button_coin)
+        fail("giveCoin", IOException())
+        dialog.press(R.id.button_triple)
         val requests = listOf("hasLike", "hasGiveCoin", "like", "giveCoin", "tripleAction")
         for (request in requests) {
             assertEquals(request, listOf(170001L, "BV17x411w7KC"), asked(request).last().take(2))

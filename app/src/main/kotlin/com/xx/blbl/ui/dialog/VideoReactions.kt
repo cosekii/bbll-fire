@@ -6,9 +6,11 @@ import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.common.CheckFavoriteModel
 import com.xx.blbl.model.common.CheckGiveCoinModel
+import com.xx.blbl.model.common.GiveCoinResultModel
 import com.xx.blbl.model.favorite.FavoriteFolderModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.ApiFailure
+import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.platform.Look
@@ -32,6 +34,9 @@ class VideoReactions(
         private set
     var kept = false
         private set
+
+    /** Coins are on their way. A second press would give more, and they do not come back. */
+    private var paying = false
 
     private val network = AppController.network()
 
@@ -82,15 +87,14 @@ class VideoReactions(
             .show()
     }
 
-    private fun giveCoins(amount: Int) = network.giveCoin(
-        video.aid,
-        video.bvid,
-        amount,
-        done {
+    private fun giveCoins(amount: Int) {
+        if (paying) return
+        val answer = paid<GiveCoinResultModel> {
             coined = true
             liked = true
         }
-    )
+        network.giveCoin(video.aid, video.bvid, amount, answer)
+    }
 
     /** Into the default folder, which is the first, or out of the one that holds the video. */
     fun keep() = withFolders { folders, add ->
@@ -145,11 +149,11 @@ class VideoReactions(
     }
 
     fun doAll() {
-        if (liked && coined && kept) return
+        if (paying || (liked && coined && kept)) return
         network.tripleAction(
             video.aid,
             video.bvid,
-            done { result ->
+            paid { result ->
                 liked = liked || result?.like == true
                 coined = coined || result?.coin == true
                 kept = kept || result?.fav == true
@@ -169,6 +173,19 @@ class VideoReactions(
             show(this)
         } else {
             sayFailure(ApiFailure.fromResponse(response))
+        }
+    }
+
+    /** [done], and coins may be given again. */
+    private fun <T> paid(change: (T?) -> Unit): NetResultCallback<BaseResponse<T>> {
+        paying = true
+        val done = done<T>(change = change)
+        return answer({
+            paying = false
+            done.onFailure(it)
+        }) {
+            paying = false
+            done.onResponse(it)
         }
     }
 
