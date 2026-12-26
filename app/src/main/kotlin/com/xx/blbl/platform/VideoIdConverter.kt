@@ -1,5 +1,7 @@
 package com.xx.blbl.platform
 
+import com.xx.blbl.model.video.VideoModel
+
 private const val ALPHABET = "FcwAPNKTMug3GV5Lj7EJnHpWsx4tb8haYeviqBz6rkCy12mUSDQX9RdoZf"
 private const val MASK = 23442827791579L
 private const val TOP = 1L shl 51
@@ -30,5 +32,15 @@ object VideoIdConverter {
     private fun CharArray.swapped() = apply {
         this[3] = this[9].also { this[9] = this[3] }
         this[4] = this[7].also { this[7] = this[4] }
+    }
+}
+
+/** Lists send either number of a video; the requests want both. */
+internal fun VideoModel.fillIds() {
+    val known = bvid.orEmpty()
+    if (aid == 0L && known.isNotEmpty()) {
+        aid = VideoIdConverter.toAid(known) ?: 0
+    } else if (aid != 0L && known.isEmpty()) {
+        bvid = VideoIdConverter.toBvid(aid)
     }
 }

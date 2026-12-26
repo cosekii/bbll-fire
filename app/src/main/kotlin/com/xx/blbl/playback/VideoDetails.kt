@@ -1,6 +1,5 @@
 package com.xx.blbl.playback
 
-import android.annotation.SuppressLint
 import android.view.View
 import com.xx.blbl.model.interaction.InteractionModel
 import com.xx.blbl.model.player.WatchingTotalNumberModel
@@ -59,13 +58,9 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
         page.playerView?.setShowHideOwnerInfo(!known.owner?.mid.isNullOrEmpty())
     }
 
-    @SuppressLint("NotifyDataSetChanged") // It is another list.
     private fun showRelated(page: PlaybackFragment, related: List<VideoModel>) {
         state.related = related
-        val adapter = page.relatedAdapter ?: return
-        adapter.f10350a.clear()
-        adapter.f10350a.addAll(related)
-        adapter.notifyDataSetChanged()
+        page.relatedAdapter?.replaceItems(related)
     }
 
     private suspend fun CoroutineScope.loadPlayerInfo(video: VideoModel) {

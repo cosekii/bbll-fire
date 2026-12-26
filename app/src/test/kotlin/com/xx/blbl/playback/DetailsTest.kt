@@ -11,7 +11,7 @@ import com.xx.blbl.model.video.detail.VideoDetailModel
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.PlayerInfoDataWrapper
 import com.xx.blbl.network.response.SubtitleResponse
-import com.xx.blbl.ui.adapter.RelatedVideosAdapter
+import com.xx.blbl.ui.card.VideosAdapter
 import com.xx.blbl.ui.view.interaction.InteractionVideoHandleView
 import java.io.IOException
 import org.junit.Assert.assertEquals
@@ -22,6 +22,7 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
+import org.robolectric.shadows.ShadowLooper
 
 /** What arrives after the stream: details, subtitles, viewers and the choices of a story. */
 class DetailsTest : PlaybackTest() {
@@ -46,11 +47,13 @@ class DetailsTest : PlaybackTest() {
     @Test
     fun showsRelatedVideos() {
         start()
-        val adapter = RelatedVideosAdapter()
+        val adapter = VideosAdapter()
+        val before = adapter.itemCount
         page.relatedAdapter = adapter
         answer("getVideoDetail", details("""{"Related":[{"aid":7}]}"""))
+        ShadowLooper.idleMainLooper()
         assertEquals(1, state.related?.size)
-        assertEquals(1, adapter.itemCount)
+        assertEquals(before + 1, adapter.itemCount)
         assertEquals(listOf(true, true, false), shown("showRelatedButton").map { it.single() })
         page.relatedAdapter = null
         ask()

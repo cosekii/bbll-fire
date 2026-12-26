@@ -15,9 +15,9 @@ import com.xx.blbl.network.VideoPlayResponse
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.RequestMessages
-import com.xx.blbl.platform.VideoIdConverter
+import com.xx.blbl.platform.UiSupport
+import com.xx.blbl.platform.fillIds
 import com.xx.blbl.ui.MainActivity
-import com.xx.blbl.ui.dialog.VideoActionPresenter
 import com.xx.blbl.ui.playback.PlaybackFragment
 import java.net.MalformedURLException
 import java.net.URL
@@ -52,12 +52,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
             MediaKind.SERIES -> loadSeries(video)
             MediaKind.LIVE -> loadLive(video)
         }
-        val bvid = video.bvid.orEmpty()
-        if (video.aid == 0L && bvid.isNotEmpty()) {
-            video.aid = VideoIdConverter.toAid(bvid) ?: 0
-        } else if (video.aid != 0L && bvid.isEmpty()) {
-            video.bvid = VideoIdConverter.toBvid(video.aid)
-        }
+        video.fillIds()
     }
 
     private fun kindOf(video: VideoModel): MediaKind {
@@ -123,7 +118,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
                 video.cid <= 0 -> page.showPlaybackRequestError(message)
 
                 else -> {
-                    VideoActionPresenter.toast(page.requireContext(), message)
+                    UiSupport.toast(page.requireContext(), message)
                     loadStreams()
                 }
             }
@@ -305,6 +300,6 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
     private fun toastInApp(error: Throwable?) {
         val activity = state.context as? MainActivity ?: return
         if (activity.isFinishing) return
-        VideoActionPresenter.toast(activity, RequestMessages.error(activity, error))
+        UiSupport.toast(activity, RequestMessages.error(activity, error))
     }
 }

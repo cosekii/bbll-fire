@@ -1,0 +1,226 @@
+package com.xx.blbl.ui
+
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.xx.blbl.model.interaction.CommentPage
+import com.xx.blbl.network.response.BaseBaseResponse
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.ui.dialog.CommentsPanel
+import java.io.IOException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val COMMENTS = "comments"
+
+/** The comments beside the video. */
+class CommentsTest : ListTest() {
+    private fun open() = CommentsPanel(activity, 1).apply {
+        show()
+        idle()
+    }
+
+    private val CommentsPanel.panel
+        get() = requireViewById<ViewGroup>(android.R.id.content).getChildAt(0).let(::column)
+
+    @Suppress("DEPRECATION")
+    private fun CommentsPanel.back() = onBackPressed()
+
+    /** AppCompat may wrap the view in one of its own. */
+    private fun column(view: View): ViewGroup =
+        (view as ViewGroup).takeIf { it.childCount == 2 } ?: column(view.getChildAt(0))
+
+    private val CommentsPanel.header get() = panel.getChildAt(0) as TextView
+    private val CommentsPanel.list get() = panel.getChildAt(1) as RecyclerView
+
+    private fun CommentsPanel.size() = checkNotNull(list.adapter).itemCount
+
+    /** Name, text and numbers of a comment. */
+    private fun CommentsPanel.words(position: Int): List<String> {
+        val column = (list.row(position) as ViewGroup).getChildAt(1) as ViewGroup
+        return List(3) { (column.getChildAt(it) as TextView).text.toString() }
+    }
+
+    private fun comment(id: Int, more: String = "", content: String = "") =
+        """{"rpid":$id,"like":12,"ctime":1,"member":{"uname":"user $id",
+        "level_info":{"current_level":4}},"content":{"message":" text $id "$content}$more}"""
+
+    private fun page(comments: List<String>, more: String = "", count: Int = 30) {
+        val data = """{"data":{"page":{"num":1,"count":$count},"replies":$comments$more}}"""
+        answer(COMMENTS, json<BaseResponse<CommentPage>>(data))
+        idle()
+    }
+
+    private fun sent() = asked(COMMENTS).last().dropLast(1)
+
+    private fun CommentsPanel.press() {
+        header.performClick()
+        idle()
+    }
+
+    @Test
+    fun showsTheComments() {
+        val panel = open()
+        assertEquals(listOf<Any?>(1L, 0L, 1, 1), sent())
+        assertTrue(panel.header.isFocused)
+        val pinned = comment(9, ""","action":1,"rcount":3""", ""","pictures":[{"img_src":"//p"}]""")
+        page(listOf(comment(1), comment(2)), ""","upper":{"top":$pinned}""")
+        assertEquals("评论 30　最热 ⇄", panel.header.text.toString())
+        val (name, words, numbers) = panel.words(0)
+        assertEquals("置顶 · user 9  LV4", name)
+        assertEquals("text 9", words)
+        assertTrue(numbers, numbers.endsWith("　已赞 12　回复 3　图片 1"))
+        assertEquals("user 1  LV4", panel.words(1)[0])
+        assertTrue(panel.words(1)[2].endsWith("　赞 12"))
+    }
+
+    @Test
+    fun loadsPagesInEitherOrder() {
+        val panel = open()
+        page(List(20) { comment(it) })
+        assertEquals("not yet", 1, asked(COMMENTS).size)
+        panel.list.row(19)
+        assertEquals(listOf<Any?>(1L, 0L, 1, 2), sent())
+        fail(COMMENTS, IOException())
+        idle()
+        assertTrue(lastToast().orEmpty().startsWith("评论加载失败："))
+        panel.list.row(0)
+        panel.list.row(19)
+        page(listOf(comment(50)))
+        assertEquals(21, panel.size())
+        panel.press()
+        assertEquals("by time", listOf<Any?>(1L, 0L, 0, 1), sent())
+        assertEquals(0, panel.size())
+        page(listOf(comment(1)))
+        assertEquals("评论 30　最新 ⇄", panel.header.text.toString())
+        page(emptyList())
+        val count = asked(COMMENTS).size
+        panel.list.row(0)
+        assertEquals("that was the end", count, asked(COMMENTS).size)
+    }
+
+    @Test
+    fun saysWhyThereAreNone() {
+        val panel = open()
+        fail(COMMENTS, IOException())
+        idle()
+        assertTrue(panel.header.text.endsWith("\n按确定键重新加载"))
+        panel.press()
+        assertEquals("the same order", listOf<Any?>(1L, 0L, 1, 1), sent())
+        answer(COMMENTS, json<BaseResponse<CommentPage>>("""{"code":-1,"message":"closed"}"""))
+        idle()
+        assertTrue("closed" in panel.header.text)
+        panel.press()
+        page(emptyList())
+        assertEquals("还没有评论，或 UP 主关闭了评论区", panel.header.text.toString())
+        panel.press()
+        page(emptyList())
+        assertEquals("登录后才能看最新评论，按确定键看最热", panel.header.text.toString())
+    }
+
+    @Test
+    fun opensTheReplies() {
+        val panel = open()
+        page(List(3) { comment(it, ""","rcount":2""") })
+        page(emptyList())
+        panel.list.row(1).performClick()
+        idle()
+        assertEquals(listOf<Any?>(1L, 1L, 1, 1), sent())
+        page(listOf(comment(7)), count = 2)
+        assertEquals("‹ 回复 2", panel.header.text.toString())
+        assertEquals(listOf("text 1", "text 7"), List(2) { panel.words(it)[1] })
+        assertTrue(panel.header.isFocused)
+        panel.list.row(1).performClick()
+        idle()
+        assertEquals("replies have none", 2, panel.size())
+        val late = callback(COMMENTS)
+        panel.back()
+        idle()
+        assertEquals("评论 30　最热 ⇄", panel.header.text.toString())
+        assertEquals(3, panel.size())
+        assertTrue(panel.list.row(1).isFocused)
+        late.onFailure(IOException())
+        idle()
+        assertEquals("评论 30　最热 ⇄", panel.header.text.toString())
+        panel.list.row(0).performClick()
+        idle()
+        panel.press()
+        assertEquals(3, panel.size())
+        panel.back()
+        assertFalse(panel.isShowing)
+    }
+
+    @Test
+    fun likesAComment() {
+        val panel = open()
+        page(listOf(comment(1), comment(2)))
+        panel.list.row(1).performLongClick()
+        val form = "x/v2/reply/action type 1 oid 1 rpid 2 action"
+
+        fun form() = (asked("postForm").last()[0] as Array<*>).joinToString(" ")
+        assertEquals("$form 1", form())
+        fail("postForm", IOException())
+        idle()
+        assertTrue(lastToast().orEmpty().startsWith("点赞失败："))
+        answer("postForm", BaseBaseResponse())
+        idle()
+        assertTrue(panel.words(1)[2].endsWith("　已赞 13"))
+        panel.list.row(1).performLongClick()
+        assertEquals("$form 0", form())
+        answer("postForm", BaseBaseResponse())
+        idle()
+        assertTrue(panel.words(1)[2].endsWith("　赞 12"))
+    }
+
+    private val pictures = ""","pictures":[{"img_src":"//a"},{"img_src":"//b"}]"""
+
+    private fun showsPictures() = dialog()?.javaClass?.simpleName == "PictureViewer"
+
+    @Test
+    fun opensThePictures() {
+        val panel = open()
+        page(listOf(comment(1, content = pictures), comment(2, ""","rcount":1""", pictures)))
+        panel.list.row(0).performClick()
+        idle()
+        assertTrue(showsPictures())
+        checkNotNull(dialog()).dismiss()
+        panel.list.row(1).performClick()
+        idle()
+        assertEquals("the replies first", 2L, sent()[1])
+        page(emptyList())
+        panel.list.row(0).performClick()
+        idle()
+        assertTrue(showsPictures())
+    }
+
+    private fun words(view: View): List<String> = when (view) {
+        is TextView -> listOf("${view.text}").filter { view.visibility == View.VISIBLE }
+        is ViewGroup -> (0 until view.childCount).flatMap { words(view.getChildAt(it)) }
+        else -> emptyList()
+    }
+
+    @Test
+    fun turnsThePictures() {
+        val panel = open()
+        page(listOf(comment(1, content = pictures)))
+        panel.list.row(0).performClick()
+        idle()
+        val viewer = checkNotNull(dialog())
+
+        fun words() = words(checkNotNull(viewer.window).decorView).single()
+
+        fun press(key: Int) = viewer.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
+        assertTrue(words(), words().startsWith("1 / 2"))
+        assertTrue(press(KeyEvent.KEYCODE_DPAD_RIGHT))
+        assertTrue(words(), words().startsWith("2 / 2"))
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue("the last one", words().startsWith("2 / 2"))
+        press(KeyEvent.KEYCODE_DPAD_LEFT)
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertTrue(words(), words().startsWith("1 / 2"))
+    }
+}

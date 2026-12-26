@@ -8,6 +8,7 @@ import com.xx.blbl.AppController
 import com.xx.blbl.model.favorite.FavoriteFolderModel
 import com.xx.blbl.model.live.LiveAreaCategory
 import com.xx.blbl.model.video.HistoryVideoModel
+import com.xx.blbl.model.video.TagModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.platform.VideoModelMapper
 import com.xx.blbl.ui.MainActivity
@@ -135,6 +136,17 @@ object ScreenNavigator {
     fun openFavorites(context: Context?, folder: FavoriteFolderModel) {
         val arguments = bundleOf("id" to folder.id, "title" to folder.title)
         activity(context)?.open("user.FavoriteFolderFragment", "favoriteDetail", arguments)
+    }
+
+    fun openTag(context: Context?, tag: TagModel) {
+        val activity = activity(context) ?: return
+        if (tag.tag_type == "new_channel") {
+            val arguments = bundleOf("title" to tag.tag_name, "tagId" to tag.tag_id)
+            activity.open("catalog.ChannelVideosFragment", "channelDetail", arguments)
+        } else {
+            val arguments = bundleOf("keyword" to tag.tag_name)
+            activity.open("search.ClassicSearchFragment", "search", arguments)
+        }
     }
 
     @JvmStatic

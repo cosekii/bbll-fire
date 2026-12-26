@@ -4,6 +4,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.platform.DisplayFormat
@@ -44,3 +46,9 @@ class VideoCard(parent: ViewGroup) : Card<VideoModel>(parent, R.layout.cell_vide
 
 /** An episode has a cover of its own. */
 internal fun VideoModel.shownCover() = bangumi.let { if (it == null) pic else it.cover }
+
+/** Five to a screen. */
+internal fun laneVideoCard(parent: ViewGroup) = VideoCard(parent).apply {
+    itemView.findViewById<View>(R.id.click_view)
+        .updateLayoutParams { width = AppController.state().displayWidth / 5 }
+}

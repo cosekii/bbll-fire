@@ -33,7 +33,7 @@ import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.playback.PlaybackCoordinator
 import com.xx.blbl.playback.RemoteSession
 import com.xx.blbl.ui.MainActivity
-import com.xx.blbl.ui.adapter.RelatedVideosAdapter
+import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.view.exoplayer.MyPlayerView
 import com.xx.blbl.ui.view.interaction.InteractionVideoHandleView
@@ -54,7 +54,7 @@ class PlaybackFragment :
     var interaction: InteractionVideoHandleView? = null
 
     @JvmField
-    var relatedAdapter: RelatedVideosAdapter? = null
+    var relatedAdapter: CardAdapter<VideoModel>? = null
 
     /** The next back press leaves, whatever is open. */
     @JvmField

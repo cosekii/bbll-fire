@@ -1465,50 +1465,6 @@
     </issue>
 
     <issue
-        id="InflateParams"
-        message="Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout&apos;s root element)"
-        errorLine1="        View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_user_info, null);"
-        errorLine2="                                                                                         ~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/AccountDialog.java"
-            line="45"
-            column="90"/>
-    </issue>
-
-    <issue
-        id="InflateParams"
-        message="Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout&apos;s root element)"
-        errorLine1="        View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_owner_detail, null);"
-        errorLine2="                                                                                            ~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/OwnerDialog.java"
-            line="49"
-            column="93"/>
-    </issue>
-
-    <issue
-        id="InflateParams"
-        message="Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout&apos;s root element)"
-        errorLine1="        View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_action, null);"
-        errorLine2="                                                                                      ~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/VideoActionsDialog.java"
-            line="37"
-            column="87"/>
-    </issue>
-
-    <issue
-        id="InflateParams"
-        message="Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout&apos;s root element)"
-        errorLine1="        View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_video_info, null);"
-        errorLine2="                                                                                          ~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/VideoInfoDialog.java"
-            line="28"
-            column="91"/>
-    </issue>
-
-    <issue
         id="LeanbackUsesWifi"
         message="Requiring Wifi permissions limits app availability on TVs that support only Ethernet"
         errorLine1="    &lt;uses-permission android:name=&quot;android.permission.CHANGE_WIFI_MULTICAST_STATE&quot;/>"
@@ -1763,28 +1719,6 @@
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        rows.notifyDataSetChanged();"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/CommentsPanel.java"
-            line="130"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        rows.notifyDataSetChanged();"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/CommentsPanel.java"
-            line="213"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
         errorLine1="        notifyDataSetChanged();"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
@@ -1846,28 +1780,6 @@
             file="src/main/java/com/xx/blbl/ui/holder/UgcEpisodesLaneViewHolder.java"
             line="44"
             column="21"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="                                        f9526H0.notifyDataSetChanged();"
-        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/catalog/VideoDetailFragment.java"
-            line="122"
-            column="41"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        f9526H0.notifyDataSetChanged();"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/catalog/VideoDetailFragment.java"
-            line="147"
-            column="9"/>
     </issue>
 
     <issue
@@ -2977,50 +2889,6 @@
             file="build/generated/standalone-res/layout/notification_template_media_custom.xml"
             line="15"
             column="6"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="            if (page == 0) header.setText(message + (root == null ? &quot;\n按确定键重新加载&quot; : &quot;&quot;));"
-        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/CommentsPanel.java"
-            line="169"
-            column="43"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="            row.name.setText((comment.pinned ? &quot;置顶 · &quot; : &quot;&quot;) + comment.name() + &quot;  LV&quot; + level);"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/CommentsPanel.java"
-            line="315"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="            row.name.setText((comment.pinned ? &quot;置顶 · &quot; : &quot;&quot;) + comment.name() + &quot;  LV&quot; + level);"
-        errorLine2="                                                                                ~~~~~~">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/CommentsPanel.java"
-            line="315"
-            column="81"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="            row.numbers.setText(DisplayFormat.relative(comment.ctime, System.currentTimeMillis())"
-        errorLine2="                                ^">
-        <location
-            file="src/main/java/com/xx/blbl/ui/dialog/CommentsPanel.java"
-            line="321"
-            column="33"/>
     </issue>
 
     <issue

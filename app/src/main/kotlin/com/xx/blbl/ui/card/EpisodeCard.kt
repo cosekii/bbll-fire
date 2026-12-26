@@ -21,6 +21,13 @@ abstract class ClipCard<T>(parent: ViewGroup) : Card<T>(parent, R.layout.cell_ep
             .updateLayoutParams { width = AppController.state().displayWidth / 5 }
     }
 
+    /** A clip without an episode number. */
+    protected fun showOnlyTitle() {
+        number.isVisible = false
+        badge.isVisible = false
+        itemView.findViewById<View>(R.id.view_cover).isVisible = false
+    }
+
     protected fun show(cover: String?, title: String?) {
         ImageLoader.loadThumbnail(cover.orEmpty(), itemView.findViewById(R.id.imageView))
         itemView.findViewById<TextView>(R.id.text_title).showText(title)
@@ -38,9 +45,7 @@ class EpisodeCard(parent: ViewGroup) : ClipCard<EpisodeModel>(parent) {
 /** A trailer or another video that belongs to a series. */
 class ExtraCard(parent: ViewGroup) : ClipCard<VideoModel>(parent) {
     init {
-        number.isVisible = false
-        badge.isVisible = false
-        itemView.findViewById<View>(R.id.view_cover).isVisible = false
+        showOnlyTitle()
     }
 
     override fun bind(item: VideoModel) = show(item.cover, item.title)

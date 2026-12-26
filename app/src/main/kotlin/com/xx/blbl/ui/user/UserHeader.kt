@@ -14,13 +14,13 @@ import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.user.CheckRelationModel
 import com.xx.blbl.model.user.UserSpaceInfo
-import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.ImageLoader
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.UiSupport
+import com.xx.blbl.platform.answer
 
 private const val FOLLOWED = 2
 private const val FRIENDS = 6
@@ -109,11 +109,4 @@ class UserHeader(
     )
 
     private fun say(message: String) = UiSupport.toast(context, message)
-
-    private fun <T> answer(failed: (Throwable?) -> Unit = {}, shown: (T?) -> Unit) =
-        object : NetResultCallback<T> {
-            override fun onResponse(value: T?) = shown(value)
-
-            override fun onFailure(error: Throwable?) = failed(error)
-        }
 }

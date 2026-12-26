@@ -1,14 +1,9 @@
 package com.xx.blbl.ui.playback
 
 import com.xx.blbl.R
-import com.xx.blbl.model.video.VideoModel
-import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.playback.MediaKind
-import com.xx.blbl.ui.adapter.ItemClickCallback
 import com.xx.blbl.ui.dialog.CommentsPanel
-import com.xx.blbl.ui.dialog.FavoriteActionCallback
 import com.xx.blbl.ui.dialog.OwnerDialog
-import com.xx.blbl.ui.dialog.VideoActionCallback
 import com.xx.blbl.ui.dialog.VideoActionsDialog
 import com.xx.blbl.ui.dialog.VideoInfoDialog
 import com.xx.blbl.ui.view.exoplayer.OnPlayerSettingChange
@@ -31,15 +26,13 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
 
             OWNER -> showOwner()
 
-            ACTIONS -> video?.let(::showActions)
+            ACTIONS -> video?.let {
+                page.pauseFor(VideoActionsDialog(page.requireContext(), it))
+            }
 
             COMMENTS -> video?.let { CommentsPanel(page.requireContext(), it.aid).show() }
 
-            INFORMATION -> video?.let {
-                val dialog = VideoInfoDialog(page.requireContext())
-                dialog.i(it)
-                dialog.show()
-            }
+            INFORMATION -> video?.let { VideoInfoDialog(page.requireContext(), it).show() }
         }
     }
 
@@ -73,35 +66,16 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
         val video = state.video
         val owner = video?.owner
         if (!page.isOpen || owner == null) return
-        val dialog = OwnerDialog(page.requireContext())
-        dialog.bindOwner(owner, video)
-        dialog.f12067x.d = ItemClickCallback { _, position ->
-            val chosen = dialog.f12067x.f10342b[position]
-            if (chosen is VideoModel) {
-                state.leaveVideo()
-                dialog.setOnDismissListener(null)
-                state.video = chosen
-                state.loadVideoDetails()
-                dialog.dismiss()
-            }
+        lateinit var dialog: OwnerDialog
+        dialog = OwnerDialog(page.requireContext(), owner, video) {
+            state.leaveVideo()
+            dialog.setOnDismissListener(null)
+            state.video = it
+            state.loadVideoDetails()
+            dialog.dismiss()
         }
         page.pauseFor(dialog)
     }
-
-    private fun showActions(video: VideoModel) {
-        val dialog = VideoActionsDialog(page.requireContext())
-        dialog.f12042L = video
-        dialog.j().run {
-            hasLike(video.aid, video.bvid, VideoActionCallback(dialog, 1).typed())
-            hasCollection(video.aid, video.bvid, FavoriteActionCallback(dialog, 0).typed())
-            hasGiveCoin(video.aid, video.bvid, VideoActionCallback(dialog, 0).typed())
-        }
-        page.pauseFor(dialog)
-    }
-
-    /** The Java callbacks do not say which answer they take. */
-    @Suppress("UNCHECKED_CAST")
-    private fun <T> NetResultCallback<*>.typed() = this as NetResultCallback<T>
 
     override fun onLiveQualityChange(quality: Int) {
         if (state.video == null) return

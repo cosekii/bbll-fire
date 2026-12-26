@@ -1,10 +1,6 @@
 package com.xx.blbl.ui.catalog
 
-import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
-import androidx.core.view.isVisible
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.series.EpisodeProgressModel
@@ -16,6 +12,7 @@ import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.card.EpisodeCard
 import com.xx.blbl.ui.card.ExtraCard
+import com.xx.blbl.ui.card.Lane
 import com.xx.blbl.ui.card.SeasonCard
 import com.xx.blbl.ui.navigation.ScreenNavigator
 
@@ -66,51 +63,19 @@ class SeriesDetailAdapter(private val headerFocused: () -> Unit) :
         (holder as Card<Any>).bind(rows[position].item)
 }
 
-private abstract class Lane<T>(parent: ViewGroup) : Card<T>(parent, R.layout.cell_series_lane) {
-    protected val title: TextView = itemView.findViewById(R.id.top_title)
-    protected val list: RecyclerView = itemView.findViewById(R.id.recyclerView)
-
-    protected fun <I> show(cards: CardAdapter<I>) {
-        cards.setHasLoadMoreRow(false)
-        list.layoutManager =
-            LinearLayoutManager(list.context, LinearLayoutManager.HORIZONTAL, false)
-        list.adapter = cards
-    }
-
-    /** A row that comes back to the screen stays where it was scrolled to. */
-    protected fun CardAdapter<*>.showItems(new: List<Any>) {
-        if (items != new) replaceItems(new)
-    }
-}
-
 /** The episodes, the newest first until the user turns them round. */
 private class EpisodesLane(parent: ViewGroup) : Lane<EpisodesDetailModel>(parent) {
     private val cards = CardAdapter(::EpisodeCard) { context, episode, _ ->
         ScreenNavigator.openVideo(context, VideoModelMapper.fromEpisode(episode), false)
     }
-    private var newestFirst = true
 
     init {
         show(cards)
+        letReverse(cards)
         title.setText(R.string.episodes)
-        val order: View = itemView.findViewById(R.id.button_order)
-        val label: TextView = itemView.findViewById(R.id.text_order)
-        order.isVisible = true
-        order.setOnClickListener {
-            newestFirst = !newestFirst
-            label.setText(
-                if (newestFirst) R.string.negative_sequence else R.string.positive_sequence
-            )
-            // In place, so that the list stays where it is.
-            cards.items.reverse()
-            cards.notifyItemRangeChanged(0, cards.itemCount)
-        }
     }
 
-    override fun bind(item: EpisodesDetailModel) {
-        val episodes = item.episodes.orEmpty()
-        cards.showItems(if (newestFirst) episodes.reversed() else episodes)
-    }
+    override fun bind(item: EpisodesDetailModel) = cards.showInOrder(item.episodes.orEmpty())
 }
 
 private class ExtrasLane(parent: ViewGroup) : Lane<SectionModel>(parent) {

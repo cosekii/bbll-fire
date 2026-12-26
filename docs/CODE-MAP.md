@@ -83,13 +83,13 @@ git ls-files '*/PlaybackCoordinator.*'
 | 动态 | `DynamicFragment` |
 | 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveCategoriesFragment`、`LiveAreaFragment`，测试在 `LivePagesTest` |
 | 分区、排行榜 | `CategoryFragment`、`RankingFragment` |
-| 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment` |
+| 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment`，视频详情的测试在 `VideoDetailTest` |
 | 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog`，测试在 `SearchTest`、`ClassicSearchTest` |
 | 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment`，测试在 `LibraryTest`、`PeopleTest` |
 | 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment` |
 | 设置 | `SettingsFragment`、`AppearanceSettings`、`ExtraSettings`、`PreferenceChoiceHandler` |
-| 评论、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`FavoriteActionCallback` |
+| 评论、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`VideoReactions`，测试在 `CommentsTest`、`VideoActionsTest` |
 
 页面的共同部分：
 

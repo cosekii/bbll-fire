@@ -9,6 +9,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.series.UgcSeriesModel
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.ui.dialog.CommentsPanel
 import com.xx.blbl.ui.dialog.OwnerDialog
 import com.xx.blbl.ui.dialog.VideoActionsDialog
@@ -79,16 +81,15 @@ class PageDialogTest : PageTest() {
         startOwned()
         buttons.onButtonClick(1)
         val shown = dialog as OwnerDialog
-        val chosen = video(9, 99)
-        shown.f12067x.f10342b.apply {
-            clear()
-            addAll(listOf("a header", chosen))
-        }
-        shown.f12067x.d.onClick(null, 0)
-        assertSame(owned, state.video)
-        shown.f12067x.d.onClick(null, 1)
+        val videos = """{"data":{"archives":[{"aid":9,"cid":99}]}}"""
+        answer("getUserDynamic", json<BaseResponse<UserDynamicResponse>>(videos))
         idle()
-        assertSame(chosen, state.video)
+        assertSame(owned, state.video)
+        val list = checkNotNull(shown.findViewById<RecyclerView>(R.id.recyclerView))
+        val card = checkNotNull(list.findViewHolderForAdapterPosition(0)).itemView
+        card.findViewById<View>(R.id.click_view).performClick()
+        idle()
+        assertEquals(9L, state.video?.aid)
         assertFalse(shown.isShowing)
         assertEquals(0, fake.items)
         assertFalse("the old video stays silent", fake.playWhenReady)
@@ -110,7 +111,7 @@ class PageDialogTest : PageTest() {
     fun opensTheActions() {
         startOwned()
         buttons.onButtonClick(2)
-        assertSame(owned, (dialog as VideoActionsDialog).f12042L)
+        assertTrue(dialog is VideoActionsDialog)
         for (request in listOf("hasLike", "hasCollection", "hasGiveCoin")) {
             assertEquals(request, listOf<Any?>(1L, "BV1"), asked(request).single().dropLast(1))
         }

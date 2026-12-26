@@ -1,0 +1,111 @@
+package com.xx.blbl.ui.catalog
+
+import android.os.Bundle
+import android.view.View
+import android.widget.Toast
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.xx.blbl.AppController
+import com.xx.blbl.R
+import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.model.video.detail.VideoDetailModel
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.platform.RequestMessages
+import com.xx.blbl.platform.Toasts
+import com.xx.blbl.platform.fillIds
+import com.xx.blbl.ui.screen.BaseScreenFragment
+import com.xx.blbl.ui.screen.ScreenResult
+
+/** A video: what it is, its parts, the collection it is in and videos like it. */
+class VideoDetailFragment : BaseScreenFragment() {
+    private lateinit var video: VideoModel
+    private lateinit var rows: VideoDetailAdapter
+    private var list: RecyclerView? = null
+
+    override fun layoutResource() = R.layout.fragment_series_detail
+
+    @Suppress("DEPRECATION", "UNCHECKED_CAST")
+    override fun initializeScreen(state: Bundle?) {
+        super.initializeScreen(state)
+        video = arguments?.getSerializable("model") as? VideoModel ?: VideoModel()
+        video.fillIds()
+        val after = arguments?.getSerializable("list") as? List<VideoModel>
+        rows = VideoDetailAdapter(video, after) { list?.smoothScrollToPosition(0) }
+    }
+
+    override fun bindScreen(view: View) {
+        val back: View = view.findViewById(R.id.button_back_1)
+        back.setOnClickListener { hostActivity()?.onBackPressed() }
+        list = view.findViewById<RecyclerView>(R.id.recyclerView).apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = rows
+            itemAnimator = null
+            scrollWithHeader(back, this)
+        }
+        load()
+    }
+
+    override fun reloadContent() {
+        showContent()
+        load()
+    }
+
+    private fun load() {
+        setLoading(true)
+        AppController.network().getVideoDetail(
+            video.aid,
+            video.bvid,
+            ScreenResult.bind(
+                this,
+                { answer: BaseResponse<VideoDetailModel> ->
+                    setLoading(false)
+                    answer.data?.let(::show)
+                },
+                { error ->
+                    setLoading(false)
+                    val message = RequestMessages.error(requireContext(), error)
+                    if (RequestMessages.limited(error) && isKnown()) {
+                        showKnown()
+                        Toasts.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+                    } else {
+                        showError(message)
+                    }
+                }
+            )
+        )
+    }
+
+    private fun show(detail: VideoDetailModel) {
+        detail.view?.owner?.let { video.owner = it }
+        rows.show(detail)
+        showContent()
+    }
+
+    private fun isKnown() = !video.title.isNullOrEmpty() && !video.pic.isNullOrEmpty()
+
+    /** The video can still play without its details, so show what the card already knew. */
+    private fun showKnown() {
+        val known = VideoModel()
+        known.title = video.title
+        known.pic = video.pic
+        known.owner = video.owner
+        show(VideoDetailModel().apply { view = known })
+    }
+
+    /** "playUgc|aid|cid|milliseconds", from the player. */
+    override fun onMessageEvent(event: String) {
+        val values = event.split('|')
+        if (values.size != 4 || values[0] != "playUgc") return
+        val (aid, cid, progress) = values.drop(1).map { it.toLongOrNull() ?: return }
+        if (aid != video.aid) return
+        video.cid = cid
+        video.progress = progress
+        rows.showProgress()
+    }
+
+    override fun releaseScreenView() {
+        list?.adapter = null
+        list = null
+        super.releaseScreenView()
+    }
+}
