@@ -207,6 +207,38 @@ class SearchTest : SearchPageTest() {
         assertEquals("a full page may have another", 43, page.found().adapter?.itemCount)
     }
 
+    /** Bilibili sends the first results twice, in another order and with others among them. */
+    @Test
+    fun keepsTheResultsThatAreOnTheScreen() {
+        val page = search("video" to items(1..6))
+        page.found().row(4).requestFocus()
+        answerKind(items(listOf(5, 9, 1, 8)), 2)
+        assertEquals("v5", focusedTitle())
+        page.found().scrollToPosition(7)
+        idle()
+        answerKind(items(listOf(6, 10)), 2)
+        assertEquals(listOf(1, 2, 3, 4, 5, 6, 9, 8, 10).map { "v$it" }, page.titles())
+    }
+
+    @Test
+    fun tryingAgainLeadsToTheResults() {
+        val page = search("video" to emptyList())
+        fail(KIND, IOException())
+        idle()
+        page.status().requestFocus()
+        page.status().performClick()
+        idle()
+        assertTrue(page.status().isFocused)
+        fail(KIND, IOException())
+        idle()
+        assertTrue(page.status().isFocused)
+        page.status().performClick()
+        answerKind(listOf("""{"mid":"7","uname":"Ann"}""", """{"mid":"8","uname":"Bob"}"""))
+        assertEquals("Ann", focusedTitle())
+    }
+
+    private fun focusedTitle() = activity.window.decorView.findFocus().label(R.id.textView)
+
     @Test
     fun anEmptyPageIsTheLast() {
         val page = search("video" to emptyList())
@@ -263,6 +295,7 @@ class SearchTest : SearchPageTest() {
         list.performItemClick(null, 1, 1)
         idle()
         assertEquals(listOf<Any?>(SearchType.Video, "cats", 1, "click"), sent(KIND))
+        assertEquals("not the unsorted ones", emptyList<String>(), page.titles())
         assertEquals("最多点击", "${page.view<TextView>(R.id.text_order).text}")
         page.choose(1)
         assertEquals("totalrank", sent(KIND)[3])

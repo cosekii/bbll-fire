@@ -17,6 +17,7 @@ import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.SearchResponseWrapper
+import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.platform.VideoModelMapper
@@ -102,10 +103,11 @@ internal class ResultPages : RecyclerView.Adapter<ResultPage>() {
 
     override fun onBindViewHolder(holder: ResultPage, position: Int) {
         val type = types[position]
-        val first = found.result.orEmpty().takeUnless {
-            type == SearchType.LiveRoom || type == SearchType.User
-        }?.firstOrNull { it.result_type == type.value }?.data
         val order = if (type == SearchType.Video) order else SearchVideoOrder.TotalRank
+        val first = found.result.orEmpty().takeUnless {
+            type == SearchType.LiveRoom || type == SearchType.User ||
+                order != SearchVideoOrder.TotalRank
+        }?.firstOrNull { it.result_type == type.value }?.data
         holder.show(type, term, order, first.orEmpty())
     }
 }
@@ -126,7 +128,7 @@ internal class ResultPage(parent: ViewGroup) :
     private var hasMore = true
 
     init {
-        status.setOnClickListener { load(1) }
+        status.setOnClickListener { if (!loading) load(1) }
         list.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) = loadMore()
@@ -193,12 +195,19 @@ internal class ResultPage(parent: ViewGroup) :
         val items = answer?.result.orEmpty()
         val pages = answer?.numPages ?: 0
         hasMore = items.isNotEmpty() && if (pages > 0) page < pages else items.size >= FULL_PAGE
+        // The first results come again in another order; those on the screen stay where they are.
+        val shown = cards.items.mapTo(HashSet()) { (it as SearchItemModel).key }
+        cards.appendItems(items.filter { it.key !in shown })
         cards.setHasLoadMoreRow(hasMore)
-        if (page > 1) return cards.appendItems(items)
-        cards.replaceItems(items)
+        if (cards.items.isEmpty()) {
+            return showStatus(context.getString(R.string.search_empty), true)
+        }
+        val retried = status.isFocused
         status.isVisible = false
-        if (items.isEmpty()) showStatus(context.getString(R.string.search_empty), true)
+        if (retried) RecyclerFocus.request(list, 0)
     }
+
+    private val SearchItemModel.key get() = listOf(aid, pgc_season_id, roomid, mid)
 
     private fun showFailure(error: Throwable?) {
         loading = false
@@ -215,8 +224,9 @@ internal class ResultPage(parent: ViewGroup) :
     private fun showStatus(message: String, retry: Boolean) {
         status.text =
             if (retry) context.getString(R.string.search_result_retry, message) else message
-        status.isEnabled = retry
-        status.isFocusable = retry
+        // While it tries again, the focus would fall to the first button of the window.
+        status.isFocusable = retry || status.isFocused
+        status.isEnabled = status.isFocusable
         status.isVisible = true
     }
 }

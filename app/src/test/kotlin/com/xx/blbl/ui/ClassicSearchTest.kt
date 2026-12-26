@@ -33,12 +33,16 @@ class ClassicSearchTest : SearchPageTest() {
         assertEquals(hot, page.words(R.id.recyclerViewHotSearch))
         waitFor("shows the newest term first") { page.chips().childCount == 2 }
         assertEquals("two", "${(page.chips().getChildAt(0) as TextView).text}")
-        page.chips().getChildAt(1).performLongClick()
+        page.chips().getChildAt(1).run {
+            requestFocus()
+            performLongClick()
+        }
         idle()
         (dialog() as AlertDialog)
             .getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         idle()
         assertEquals(1, page.chips().childCount)
+        assertTrue("the next one has the focus", page.chips().getChildAt(0).isFocused)
         waitFor("forgets it") { keptTerms() == listOf("two") }
         page.view<RecyclerView>(R.id.recyclerViewHotSearch).row(1).performClick()
         idle()

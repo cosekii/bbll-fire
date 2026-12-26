@@ -62,8 +62,10 @@ class ClassicSearchFragment : SearchScreen() {
         val chips: FlexboxLayout = part(R.id.view_flex_layout)
         chips.isVisible = terms.isNotEmpty()
         part<View>(R.id.title_recent).isVisible = terms.isNotEmpty()
+        val focused = chips.indexOfChild(chips.focusedChild)
         chips.removeAllViews()
         for (term in terms) chips.addView(chip(term))
+        if (focused >= 0) chips.getChildAt(minOf(focused, terms.size - 1))?.requestFocus()
     }
 
     private fun chip(term: String) = TextView(requireContext()).apply {
