@@ -21,7 +21,8 @@ from pathlib import Path
 PACKAGE = "io.github.cosekii.bbllfire"
 EVIDENCE = Path(__file__).resolve().parent.parent / "app/build/journey"
 SCREEN = "/data/local/tmp/journey.xml"
-KEYS = {"up": 19, "down": 20, "left": 21, "right": 22, "center": 23, "back": 4, "pause": 127}
+KEYS = {"up": 19, "down": 20, "left": 21, "right": 22, "center": 23, "back": 4, "play": 126,
+        "pause": 127}
 WAIT = 30
 PLAY_SECONDS = 6
 FAILED, NO_DEVICE, NO_CONTENT = 1, 2, 3
@@ -173,20 +174,37 @@ def playback_log():
     return [line.partition("BBLLDiag ")[2] for line in lines if "BBLLDiag " in line]
 
 
+def codecs():
+    """What the player gave to a decoder, oldest first."""
+    return [line.split()[2] for line in playback_log() if line.startswith("video format")]
+
+
+def advance():
+    """How many ms the video goes on in PLAY_SECONDS. Leaves it paused."""
+    start = wait_for("a media session", session)[1]
+    time.sleep(PLAY_SECONDS)
+    press("pause")
+    return wait_for("the pause", lambda: (session() or [0])[0] == 2 and session(), 5)[1] - start
+
+
 def play(title):
     press("center")
     wait_for("the first frame", lambda: any("first frame" in line for line in playback_log()))
-    state, start, playing = wait_for("a media session", session)
+    playing = wait_for("a media session", session)[2]
     if not playing.startswith(title):
         raise Stop(FAILED, f"the player shows {playing!r}")
-    time.sleep(PLAY_SECONDS)
-    press("pause")
-    state, position, _ = wait_for("the pause", lambda: (session() or [0])[0] == 2 and session(), 5)
-    if position - start < PLAY_SECONDS * 1000 / 2:
-        last = [line for line in playback_log() if line.startswith("state=")][-1:]
-        raise Stop(FAILED, f"the position went from {start} to {position} ms in {PLAY_SECONDS} s; "
-                           f"the player last said {last}")
-    return f"{position - start} ms in {PLAY_SECONDS} s"
+    enough = PLAY_SECONDS * 1000 / 2
+    gone, note = advance(), ""
+    if gone < enough:
+        # Some decoders return no pictures for some videos. The app then takes another codec.
+        first = len(codecs())
+        press("play")
+        wait_for(f"only {gone} ms in {PLAY_SECONDS} s with {codecs()}, and another codec",
+                 lambda: len(codecs()) > first)
+        gone, note = advance(), " after another codec"
+    if gone < enough:
+        raise Stop(FAILED, f"only {gone} ms in {PLAY_SECONDS} s with {codecs()}")
+    return f"{gone} ms in {PLAY_SECONDS} s{note}, {codecs()}"
 
 
 def come_back(before):

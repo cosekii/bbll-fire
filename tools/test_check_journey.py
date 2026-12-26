@@ -21,7 +21,7 @@ class Emulator:
     def __init__(self, fault=None):
         self.fault = fault
         self.agreed, self.accept, self.row, self.column = False, False, 0, 0
-        self.playing, self.paused = False, False
+        self.playing, self.paused, self.codecs = False, False, 1
 
     def screen(self):
         def node(name, text="", focused=False, inside=""):
@@ -42,7 +42,9 @@ class Emulator:
             self.agreed = self.accept and key == "center"
             self.accept = self.accept or key == "right"
         elif self.playing:
-            self.paused = self.paused or key == "pause"
+            self.paused = key == "pause" or self.paused and key != "play"
+            if key == "play" and self.fault == "changes the codec":
+                self.codecs = 2
             if key == "back":
                 self.playing = False
                 self.column = 0 if self.fault == "forgets the card" else self.column
@@ -68,11 +70,13 @@ class Emulator:
         elif command.startswith("dumpsys package"):
             answer = "versionName=1.0"
         elif command.startswith("dumpsys media_session") and self.playing:
-            position = 6000 if self.paused and self.fault != "stands still" else 0
+            stuck = self.fault in ("stands still", "changes the codec") and self.codecs == 1
+            position = 6000 if self.paused and not stuck else 0
             answer = (f"BBLLFire {check_journey.PACKAGE}/x state={2 if self.paused else 3}, "
                       f"position={position}, description={CARDS[self.column]}, owner")
         elif command == "logcat -d -s System.out" and self.playing:
-            answer = "BBLLDiag first frame position=0\nBBLLDiag state=buffering position=0"
+            answer = "BBLLDiag video format codecs=avc1 852x480\n" * self.codecs + \
+                "BBLLDiag first frame position=0\nBBLLDiag state=buffering position=0"
         elif command == "logcat -d -b crash" and self.fault == "crashes":
             answer = check_journey.PACKAGE
         return answer.encode()
@@ -105,10 +109,11 @@ class CheckJourneyTest(unittest.TestCase):
     def test_a_good_app_passes(self):
         self.expect(0, "ok   no crash")
         self.expect(0, "ok   no crash", None, CARDS[1])
+        self.expect(0, "after another codec", "changes the codec")
 
     def test_names_the_step_that_failed(self):
         self.expect(1, "FAIL go to a card", None, "another card")
-        self.expect(1, "FAIL play", "stands still")
+        self.expect(1, "avc1", "stands still")
         self.expect(1, "FAIL come back", "forgets the card")
         self.expect(1, "FAIL no crash", "crashes")
 

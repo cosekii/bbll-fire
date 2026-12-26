@@ -65,7 +65,7 @@ BBLL_LOCATION=http://127.0.0.1:38589/description.xml python3 tools/check_cast.py
 python3 tools/check_journey.py
 ```
 
-脚本只操作模拟器，不会碰电视。开着多个模拟器时，用 `ANDROID_SERIAL` 指定一个。退出码 1 表示某一步失败，2 表示没有可用的模拟器或应用，3 表示推荐页没有视频。失败时，截图和播放日志保存在 `app/build/journey/`。
+脚本只操作模拟器，不会碰电视。开着多个模拟器时，用 `ANDROID_SERIAL` 指定一个。有的解码器放不了某种编码，应用会自动换一种；换过之后能播放也算通过，结果里会写明。退出码 1 表示某一步失败，2 表示没有可用的模拟器或应用，3 表示推荐页没有视频。失败时，截图和播放日志保存在 `app/build/journey/`。
 
 ## 看日志
 
