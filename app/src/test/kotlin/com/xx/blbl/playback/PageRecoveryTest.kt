@@ -100,6 +100,39 @@ class PageRecoveryTest : PageTest() {
     }
 
     @Test
+    fun staysPausedWhenTheNewStreamArrives() {
+        start()
+        crash(failure(PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS))
+        fake.playWhenReady = false
+        state.onPlayInfo(playInfo())
+        assertEquals("the new address is in", 2, calls(player, "setMediaSource").size)
+        assertFalse(fake.playWhenReady)
+        assertEquals("the TV may sleep", false, viewGot("setKeepScreenOn").last())
+        fake.playWhenReady = true
+        state.onPlayInfo(playInfo())
+        assertTrue(fake.playWhenReady)
+    }
+
+    @Test
+    fun staysPausedWhenTheLiveRoomIsBack() {
+        startLive()
+        fake.ready()
+        fake.end()
+        fake.playWhenReady = false
+        page.playLive()
+        assertFalse(fake.playWhenReady)
+    }
+
+    @Test
+    fun aStoryPlaysOnAfterItPausedForTheChoice() {
+        start()
+        state.interactive = true
+        fake.playWhenReady = false
+        state.onPlayInfo(playInfo())
+        assertTrue(fake.playWhenReady)
+    }
+
+    @Test
     fun namesWhatFailed() {
         start(playInfo(video = listOf(track(80, "avc1", "https://v/avc"))))
         val decoding = PlaybackException.ERROR_CODE_DECODING_FAILED

@@ -33,6 +33,7 @@ internal class VerificationPrompt(private val page: PlaybackFragment) {
             .setNegativeButton(R.string.playback_back_to_list) { _, _ -> leave() }
             .setNeutralButton(R.string.playback_try_again) { _, _ ->
                 clear()
+                page.player?.play()
                 page.coordinator.loadCurrentMedia()
             }
             .setOnCancelListener { leave() }

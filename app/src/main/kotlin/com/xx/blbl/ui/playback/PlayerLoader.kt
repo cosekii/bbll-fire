@@ -122,6 +122,8 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         if (state.showProgressBar && !view.isControllerFullyVisible) {
             page.views?.progress?.isVisible = true
         }
+        // Paused while the new streams were asked for. A story pauses by itself for its choices.
+        val paused = page.loaded() && !player.playWhenReady && !state.interactive
         player.setMediaSource(sources.source())
         alignStart = position > 0
         player.prepare()
@@ -129,8 +131,8 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         // Faster than live runs out of video and stops every few seconds.
         player.setPlaybackSpeed(if (state.kind == MediaKind.LIVE) 1f else state.speed)
         // Another speed may have replaced the player for its sound.
-        page.player?.play()
-        view.keepScreenOn = true
+        if (!paused) page.player?.play()
+        view.keepScreenOn = !paused
         view.requestFocus()
         if (!everPlayed && position > 1) page.toast(page.getString(R.string.tv_resumed_position))
         everPlayed = true

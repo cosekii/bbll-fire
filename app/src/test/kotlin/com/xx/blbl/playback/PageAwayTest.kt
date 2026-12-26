@@ -173,6 +173,8 @@ class PageAwayTest : PageTest() {
         val told = errors().size
         page.clearPlaybackVerification()
         assertEquals("nothing to clear", told, errors().size)
+        state.onPlayInfo(playInfo())
+        assertTrue("the prompt had paused it", fake.playWhenReady)
     }
 
     @Test
