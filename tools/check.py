@@ -78,6 +78,7 @@ def main(mode="all", *arguments):
         ktlint("--format")
     else:
         run(sys.executable, "tools/check_sources.py")
+        run(sys.executable, "-m", "doctest", "tools/telemetry.py")
         ktlint()
         if mode == "all":
             gradle(":app:unitTestCoverageVerification", ":app:lintRelease", ":app:assembleRelease")

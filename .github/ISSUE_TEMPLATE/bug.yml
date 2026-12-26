@@ -1,0 +1,30 @@
+name: 反馈问题
+description: 播放、界面、投屏等方面的问题
+body:
+  - type: markdown
+    attributes:
+      value: 请隐去 Cookie、Token、账号信息和登录二维码。
+  - type: input
+    id: version
+    attributes:
+      label: 火幕版本
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备型号和系统版本
+      placeholder: Fire TV Stick 4K Max，Fire OS 8
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 操作步骤、预期行为和实际结果
+      description: 播放问题请附上公开视频的链接，有错误码也请写上。
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: 截图或日志

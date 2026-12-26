@@ -3,7 +3,9 @@
 构建、测试、看日志和发布的方法。相关文档：
 
 - [代码地图](CODE-MAP.md)：每个功能对应的类、测试和日志，以及按现象定位问题。
-- [Kotlin 迁移计划](KOTLIN-MIGRATION.md)：代码规范、测试要求和迁移结果。
+- [贡献指南](../CONTRIBUTING.md)：代码规范、测试要求和提交方法。
+- [路线图](ROADMAP.md)：接下来的工作、已知问题和性能基线。
+- [Kotlin 迁移记录](KOTLIN-MIGRATION.md)：迁移的方法和结果。
 
 以下命令都在项目根目录运行。
 
@@ -65,8 +67,43 @@ adb logcat -s System.out BBLLPlayback BBLL AndroidRuntime
 
 日志的内容和对应的类见[代码地图](CODE-MAP.md#日志)。日志只记录 Cookie 的名字，不记录值。
 
+## 性能记录
+
+在自己的电视上记录日常使用的性能。默认关闭，应用里没有开关，只能用 adb 打开：
+
+```sh
+python3 tools/telemetry.py on       # 开始记录，重启电视后仍然有效
+python3 tools/telemetry.py report   # 取回记录并汇总
+python3 tools/telemetry.py off      # 停止记录
+```
+
+`on` 和 `off` 会关闭正在运行的火幕。连接了多台设备时，先设置 `ANDROID_SERIAL`。
+
+汇总的内容：
+
+| 项目 | 说明 |
+|---|---|
+| 启动 | 从进程启动到画出第一帧 |
+| 画面流畅度 | 每个页面的帧数、超过 16.7 ms 的比例和最慢的一帧，需要 Android 7 |
+| 播放 | 从开始缓冲到出现画面的时间、卡顿次数和时长、丢帧、错误。拖动进度后的缓冲也算卡顿 |
+| 内存 | 每分钟一次 |
+| 退出原因 | 崩溃、内存不足和无响应，需要 Android 11 |
+
+记录保存在电视的 `Android/media/io.github.cosekii.bbllfire/telemetry.log`，超过 5 MB 时另存为 `telemetry.log.old`，最多占用约 10 MB，卸载应用时一起删除。应用不会上传记录。
+
+**记录里有看过的视频和直播间编号。** 电视上有存储权限的其他应用也能读到，发给别人之前先检查。Cookie 只有名字，没有值；带签名的视频地址只保留域名。
+
+要看某一帧为什么慢，用 [Perfetto](https://perfetto.dev/docs/quickstart/android-tracing) 录制，Release 包也可以，需要 Android 10：
+
+```sh
+adb shell perfetto -o /data/misc/perfetto-traces/bbll.pftrace -t 10s -a io.github.cosekii.bbllfire sched gfx view
+adb pull /data/misc/perfetto-traces/bbll.pftrace
+```
+
+在 [ui.perfetto.dev](https://ui.perfetto.dev) 打开取回的文件。
+
 ## 发布
 
 1. 修改 `app/build.gradle` 里的版本号。
-2. 运行 `python3 tools/check.py`，再用 Release 包完成[迁移计划](KOTLIN-MIGRATION.md#每次更新前的检查)里“发布前”一行的检查。
+2. 运行 `python3 tools/check.py`，再用 Release 包完成[贡献指南](../CONTRIBUTING.md#每次更新前的检查)里“发布前”一行的检查。
 3. 推送代码和标签，把安装包上传到 GitHub Releases。

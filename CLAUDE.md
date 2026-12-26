@@ -5,8 +5,9 @@ Android TV 上的 B 站客户端，全部用 Kotlin 编写。
 ## 先看哪里
 
 - 找功能、改代码、定位问题：先查 [docs/CODE-MAP.md](docs/CODE-MAP.md)，它给出功能对应的类、测试和日志，不用通读代码。
-- 写 Kotlin 或测试：遵守 [docs/KOTLIN-MIGRATION.md](docs/KOTLIN-MIGRATION.md) 里的规范。已知问题也在其中，修复后从表里删除。
-- 构建、测试和看日志：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
+- 写 Kotlin 或测试：遵守 [CONTRIBUTING.md](CONTRIBUTING.md) 里的规范。
+- 选下一步工作、查已知问题和性能基线：[docs/ROADMAP.md](docs/ROADMAP.md)，做完后从中删除。
+- 构建、测试、看日志和记录性能：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
 
 ## 命令
 

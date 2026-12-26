@@ -13,7 +13,7 @@
 ![Platform](https://img.shields.io/badge/Platform-Fire%20TV%20%7C%20Android%20TV%20%7C%20Google%20TV-00BFEF)
 [![License](https://img.shields.io/badge/License-MITNC--1.0-red)](LICENSE)
 
-[下载安装](#下载安装) · [功能特色](#功能特色) · [界面预览](#界面预览) · [兼容性](#兼容性) · [常见问题](#常见问题)
+[为什么用火幕](#为什么用火幕) · [下载安装](#下载安装) · [功能特色](#功能特色) · [界面预览](#界面预览) · [兼容性](#兼容性) · [常见问题](#常见问题)
 
 ![操作演示：浏览热门、切到番剧、打开剧集详情](docs/screenshots/demo.gif)
 
@@ -22,27 +22,29 @@
 > [!IMPORTANT]
 > 火幕是非官方版本，与 BBLL、哔哩哔哩和 Amazon 没有隶属关系，最初用于学习与研究。中国大陆地区的智能电视用户建议使用 [云视听小电视](https://app.bilibili.com/)。
 
-火幕基于 [BBLLTV](https://github.com/leowang-evo/BBLLTV) 修改。BBLLTV 基于 [BBLL](https://github.com/xiaye13579/BBLL) 进行功能重建与电视适配，延续其大屏使用方式，并持续改进焦点导航、播放菜单、列表刷新和设置界面。
+火幕的代码已全部用 Kotlin 重写，专门为电视和遥控器设计。它从 [BBLLTV](https://github.com/leowang-evo/BBLLTV) 发展而来，布局、图标等资源大部分仍沿用上游，来源见[项目来源与许可](#项目来源与许可)。
 
-本项目可直接从源码构建，正常编译不依赖原 APK 或原 DEX。它是功能重建工程，并非原作者原始源码的逐字还原，也不是哔哩哔哩官方客户端。
+## 为什么用火幕
 
-## 和 BBLLTV 有什么不同
+- **适应海外网络。** 视频分段并行下载，减少 4K 播放时的缓冲。CDN 拒绝请求（HTTP 403、567）时自动处理，不会停在“请求错误”。
+- **手机投屏用电视的账号取流。** 从手机的投屏按钮或分享链接发起，画质由电视上登录的账号决定，手机不用一直传视频。
+- **杜比视界和 HDR10 按原格式解码。** 已在 Fire TV 真机上逐个核对解码器和色彩格式，音轨支持杜比全景声和 FLAC。
+- **出错时自己恢复。** 直播断流后自动重连；解码失败时换一种编码；网络恢复后接着播放。
+- **为电视设计的界面。** 顶部导航、大封面和清晰的焦点效果，在 720p、1080p 和 4K 电视上布局一致。界面风格、文字粗细、强调色和动画都可以调整。
+- **照顾低配设备。** 支持 Android 5.0 及以上。内存低于约 1.3 GB 时默认关闭模糊背景。
+- **改动有测试把关。** 超过 700 个单元测试，界面以外的代码行覆盖率不低于 90%。
+- **不收集数据。** 应用不向开发者发送使用记录。
 
-火幕由 [@cosekii](https://github.com/cosekii) 维护，优先适配 Fire TV，也照顾其他安卓电视和盒子。主要改动：
-
-- 修复海外 CDN 拒绝请求导致的“请求错误”（HTTP 403/567）。
-- 分段并行下载视频，改善 4K 播放的流畅度。
-- 手机投屏：支持 DLNA 投屏和分享链接，由电视用自己的登录账号取流播放。
-- 直播断流后自动重连，主播未开播时给出提示。
-- 重新设计的电视界面：顶部导航、更大的封面和新的播放控制区，并新增“外观设置”，可调整界面风格、背景通透度、文字粗细、选中效果、强调色、封面圆角和动画。
-- 界面按屏幕分辨率缩放，在 720p、1080p 和 4K 电视上布局一致。
-- 减少首次打开番剧、影视和直播页时的卡顿。内存低于约 1.3 GB 的设备默认关闭模糊背景，可在“外观设置”里打开。
+火幕目前没有多账号切换和应用内更新。需要这些功能，或使用其他平台时，可以看看这些开源项目：[BBLL-Revive](https://github.com/beidouchangxi/BBLL-Revive)（多账号、投屏）、[myBV](https://github.com/mytv-android/myBV)（手机和电视通用）、[ATV-Bilibili-demo](https://github.com/yichengchen/ATV-Bilibili-demo)（Apple TV）。
 
 **投屏没有配对验证。** 同一个 Wi-Fi 下的任何人都能控制播放，请只在信任的家庭网络里使用。
 
 ## 下载安装
 
 从 [Releases](https://github.com/cosekii/bbll-fire/releases/latest) 下载 `huomu-bbll-fire-*.apk`。所有设备使用同一个安装包。
+
+> [!WARNING]
+> 当前发布的 0.3.8 无法播放番剧和影视，普通视频和直播不受影响。源码里已经修复，下一个版本会包含。
 
 **在 Fire TV 上安装：**
 
@@ -182,8 +184,9 @@ python3 tools/run_gradle.py :app:assembleDebug
 更多说明：
 
 - [开发文档](docs/DEVELOPMENT.md)：Release 构建、签名、测试、日志和发布。
+- [贡献指南](CONTRIBUTING.md)：代码规范和提交方法。
 - [代码地图](docs/CODE-MAP.md)：每个功能对应的源码和测试。
-- [Kotlin 迁移计划](docs/KOTLIN-MIGRATION.md)：代码规范和迁移进度。
+- [路线图](docs/ROADMAP.md)：接下来的工作、已知问题和性能基线。
 
 ## 反馈问题
 
@@ -194,7 +197,7 @@ python3 tools/run_gradle.py :app:assembleDebug
 - 错误提示或错误码；播放问题可附公开视频链接。
 - 必要的截图或日志，并隐去账号凭据、Cookie、Token 和登录二维码。
 
-代码改进欢迎通过 Pull Request 提交。代码用 Kotlin 编写，提交前运行[开发文档](docs/DEVELOPMENT.md#测试)里的检查。修改前请先阅读[项目来源与许可](#项目来源与许可)。
+欢迎提交 Pull Request，做法见[贡献指南](CONTRIBUTING.md)。
 
 ## 致谢
 
@@ -208,7 +211,7 @@ python3 tools/run_gradle.py :app:assembleDebug
 
 BBLLTV 有权按本条款授权的内容采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，许可证标识符为 `LicenseRef-MITNC-1.0`。
 
-本项目包含基于 BBLL 恢复或重新实现的业务代码。涉及 BBLL 权利的部分仍受其适用授权约束。
+火幕由 BBLLTV 修改而来，BBLLTV 是对 [BBLL](https://github.com/xiaye13579/BBLL) 的功能重建。火幕的代码按 BBLLTV 的行为用 Kotlin 重写，布局、图标等资源大部分直接来自上游。涉及 BBLL 权利的部分仍受其适用授权约束。
 
 第三方依赖及上游源码遵循各自许可证。火幕的图标和横幅由 [huomu_icon.py](docs/branding/huomu_icon.py) 生成。
 

@@ -124,13 +124,14 @@ git ls-files '*/PlaybackCoordinator.kt'
 - **`-352` 是风控。** 未登录请求排行榜等接口时，同一请求可能先成功再返回 `-352`，签名正确也会发生。登录后通常恢复。
 - **番剧播放地址用 `pgc/player/web/v2/playurl`。** 旧接口返回 `-351`。新接口的结果在 `result.video_info` 里，`VideoPlayResponse.kt` 里的 `readEpisode()` 负责取出；不能播放时，外层仍可能返回成功。
 - **直播分区列表用 `room/v3/area/getRoomList`，并且要带 `sort_type`。** 不带时可能返回空列表。旧的 `second/getList` 返回 `-352`。
+- **直播地址用 `xlive/web-room/v2/index/getRoomPlayInfo`。** 旧的 `room/v1/Room/playUrl` 登录后也只给“超清”。`VideoPlayResponse.kt` 里的 `readLive()` 负责取出地址和可选画质。
 - **查询是否已收藏只认 aid。** 只有 BV 号时要先换成 aid。
 - **搜索结果和动态里的视频可能没有 cid。** 播放前要从分 P 列表补上，否则播放地址请求会失败。
 - **WBI 签名使用未编码的参数值。** 重复签名前要去掉旧的 `w_rid`。
 
 ## 日志
 
-所有诊断信息只在 logcat 里，不含账号信息：
+诊断信息写入 logcat，不含账号信息：
 
 | 标签 | 内容 | 来源 |
 |---|---|---|
@@ -139,6 +140,8 @@ git ls-files '*/PlaybackCoordinator.kt'
 | `BBLL` | 上报进度失败、后台任务错误 | `WatchProgress`、`AccountRefresh`、`CacheMaintenance` |
 | `BBLLCast` | 投屏的端口、手机的搜索和命令、要播放的视频编号 | `CastReceiver`、`CastDiscovery`、`CastControl` |
 | `AndroidRuntime` | 崩溃 | 系统 |
+
+`Telemetry` 把播放日志、启动时间、帧耗时、内存和退出原因写进电视上的文件，默认关闭，用法见[性能记录](DEVELOPMENT.md#性能记录)。测试在 `TelemetryTest`。
 
 ## 按现象定位
 

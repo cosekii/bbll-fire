@@ -1,4 +1,4 @@
-"""Checks the rules marked in docs/KOTLIN-MIGRATION.md. Exits with 1 and lists the lines that break them."""
+"""Checks the rules marked in CONTRIBUTING.md. Exits with 1 and lists the lines that break them."""
 import re
 import subprocess
 import sys
