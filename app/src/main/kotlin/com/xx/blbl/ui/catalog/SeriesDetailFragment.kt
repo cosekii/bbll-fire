@@ -25,6 +25,7 @@ class SeriesDetailFragment : BaseScreenFragment() {
         list = view.findViewById<RecyclerView>(R.id.recyclerView).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = rows
+            itemAnimator = null
             scrollWithHeader(back, this)
         }
         reloadContent()
