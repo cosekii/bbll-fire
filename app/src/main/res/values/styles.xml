@@ -2479,7 +2479,7 @@
         <item name="fourthBackgroundColor">@color/fourthBackgroundColorLight</item>
         <item name="subBackgroundColor">@color/subBackgroundColorLight</item>
         <item name="tabBarHighlight">@color/subBackgroundColorLight</item>
-        <item name="tabBarNormal">@color/tab_normalLight</item>
+        <item name="tabBarNormal">@color/subTextColorLight</item>
         <item name="tabBarSelected">@color/black</item>
         <item name="thirdBackgroundColor">@color/backgroundColorLight</item>
     </style>
