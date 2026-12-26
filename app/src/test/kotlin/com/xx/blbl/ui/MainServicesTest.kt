@@ -6,7 +6,6 @@ import android.view.View
 import com.xx.blbl.R
 import com.xx.blbl.model.user.UserDetailInfoModel
 import com.xx.blbl.network.response.BaseResponse
-import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.ui.auth.QrLoginFragment
 import com.xx.blbl.ui.dialog.AccountDialog
 import com.xx.blbl.ui.playback.PlaybackFragment
@@ -34,9 +33,6 @@ class MainServicesTest : ScreenTest() {
     private fun nobody(): BaseResponse<UserDetailInfoModel> =
         json("""{"code":-101,"data":{"isLogin":false}}""")
 
-    private fun folders(list: String): BaseResponse<FavoriteFoldersWrapper> =
-        json("""{"code":0,"data":{"list":$list}}""")
-
     private fun avatar(): View = activity.tabBar.findViewById(R.id.image_avatar)
 
     private fun login() = activity.supportFragmentManager.findFragmentByTag("signIn")
@@ -63,14 +59,6 @@ class MainServicesTest : ScreenTest() {
         )
         assertEquals(1, asked("setWbiInfo").size)
         assertEquals(1, asked("getMainPage").size)
-        assertEquals(7L, asked(FOLDERS).single().first())
-        answer(FOLDERS, folders("[]"))
-        answer(FOLDERS, null)
-        fail(FOLDERS, IOException("no"))
-        assertFalse(preferences.contains("defaultFavoriteId"))
-        answer(FOLDERS, folders("""[{"id":11},{"id":12}]"""))
-        assertEquals(11L, account.defaultFavoriteId)
-        assertEquals(11L, preferences.getLong("defaultFavoriteId", 0))
         ScreenEvents.unregister(listener)
     }
 
@@ -87,7 +75,7 @@ class MainServicesTest : ScreenTest() {
         assertEquals(listOf("signOut"), events)
         assertFalse(account.signedIn)
         assertEquals(0L, preferences.getLong("user_mid", 1))
-        assertEquals("no folders without an account", 1, asked(FOLDERS).size)
+        assertEquals("only for an account", 1, asked("getMainPage").size)
         ScreenEvents.unregister(listener)
     }
 
@@ -265,6 +253,5 @@ class MainServicesTest : ScreenTest() {
 
     private companion object {
         const val USER = "getUserDetailInfo"
-        const val FOLDERS = "getFavoriteFolders"
     }
 }

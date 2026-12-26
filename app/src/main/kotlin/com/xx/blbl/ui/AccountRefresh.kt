@@ -1,12 +1,10 @@
 package com.xx.blbl.ui
 
-import android.util.Log
 import android.widget.Toast
 import androidx.core.content.edit
 import com.xx.blbl.AppController
 import com.xx.blbl.model.user.UserDetailInfoModel
 import com.xx.blbl.network.response.BaseResponse
-import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.Toasts
@@ -69,9 +67,7 @@ internal class AccountRefresh(private val activity: MainActivity) {
         showInBar()
         ScreenEvents.post(if (user.isLogin) "updateUserInfo" else "signOut")
         finish(true)
-        if (!user.isLogin) return
-        network.getMainPage()
-        findDefaultFolder()
+        if (user.isLogin) network.getMainPage()
     }
 
     private fun keep(user: UserDetailInfoModel) {
@@ -91,18 +87,5 @@ internal class AccountRefresh(private val activity: MainActivity) {
             putString("user_vip", state.vipLabel)
             putFloat("coinMoney", state.coinBalance)
         }
-    }
-
-    private fun findDefaultFolder() {
-        val answer = answer<BaseResponse<FavoriteFoldersWrapper>>({
-            Log.w("BBLL", "Could not refresh default favorite folder", it)
-        }) { response ->
-            val first = response?.data?.list?.firstOrNull()
-            if (!gone && first != null) {
-                state.defaultFavoriteId = first.id
-                Look.prefs(activity).edit { putLong("defaultFavoriteId", first.id) }
-            }
-        }
-        network.getFavoriteFolders(state.userId, answer)
     }
 }

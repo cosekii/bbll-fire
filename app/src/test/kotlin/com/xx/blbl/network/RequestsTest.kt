@@ -83,7 +83,9 @@ class RequestsTest(private val name: String) {
 
         "getFavoriteFolderDetail" -> getFavoriteFolderDetail(52, 1, 20, got())
 
-        "getFavoriteFolders" -> getFavoriteFolders(42, got())
+        "getFavoriteFolders" -> getFavoriteFolders(42, null, got())
+
+        "getFavoriteFoldersOfVideo" -> getFavoriteFolders(42, 170001, got())
 
         "getFollower" -> getFollower("42", 2, got())
 

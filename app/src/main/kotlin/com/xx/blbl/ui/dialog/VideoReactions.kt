@@ -85,34 +85,57 @@ class VideoReactions(
         }
     )
 
-    fun keep() = keepIn("${AppController.state().defaultFavoriteId}", !kept)
+    /** Into the default folder, which is the first, or out of the one that holds the video. */
+    fun keep() = withFolders { folders, add ->
+        when {
+            add || folders.size == 1 -> keepIn(folders.take(1), folders, add)
+            else -> choose(folders, add)
+        }
+    }
 
     /** Asks which folders. */
-    fun chooseFolders() = network.getFavoriteFolders(
-        AppController.state().userId,
-        answer(::sayFailure) { response: BaseResponse<FavoriteFoldersWrapper>? ->
-            ApiFailure.fromResponse(response)?.let(::sayFailure)
-            val folders = response?.data?.list.orEmpty()
-            if (folders.isNotEmpty()) choose(folders, !kept)
+    fun chooseFolders() = withFolders(::choose)
+
+    /** All folders to add to, or those to remove from. */
+    private fun withFolders(act: (List<FavoriteFolderModel>, Boolean) -> Unit) {
+        if (!AppController.state().signedIn) {
+            return UiSupport.toast(context, context.getString(R.string.need_sign_in))
         }
-    )
+        val add = !kept
+        network.getFavoriteFolders(
+            AppController.state().userId,
+            video.aid,
+            answer(::sayFailure) { response: BaseResponse<FavoriteFoldersWrapper>? ->
+                val refusal = ApiFailure.fromResponse(response)
+                val all = response?.data?.list.orEmpty()
+                if (refusal != null || all.isEmpty()) return@answer sayFailure(refusal)
+                act(if (add) all else all.filter { it.fav_state == 1 }.ifEmpty { all }, add)
+            }
+        )
+    }
 
     private fun choose(folders: List<FavoriteFolderModel>, add: Boolean) {
         val names = folders.map { it.title }.toTypedArray()
-        val chosen = BooleanArray(folders.size) { it == 0 }
+        val chosen = BooleanArray(folders.size) { it == 0 || !add }
         AlertDialog.Builder(context)
-            .setTitle(R.string.collection)
+            .setTitle(if (add) R.string.collection else R.string.remove_from_collection)
             .setMultiChoiceItems(names, chosen) { _, index, checked -> chosen[index] = checked }
             .setPositiveButton(R.string.confirm) { _, _ ->
-                val ids = folders.filterIndexed { index, _ -> chosen[index] }
-                if (ids.isNotEmpty()) keepIn(ids.joinToString(",") { "${it.id}" }, add)
+                val picked = folders.filterIndexed { index, _ -> chosen[index] }
+                if (picked.isNotEmpty()) keepIn(picked, folders, add)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun keepIn(folders: String, add: Boolean) =
-        network.collection(video.aid, add, folders, done { kept = !kept })
+    private fun keepIn(
+        picked: List<FavoriteFolderModel>,
+        offered: List<FavoriteFolderModel>,
+        add: Boolean
+    ) {
+        val ids = picked.joinToString(",") { "${it.id}" }
+        network.collection(video.aid, add, ids, done { kept = add || picked.size < offered.size })
+    }
 
     fun doAll() {
         if (liked && coined && kept) return

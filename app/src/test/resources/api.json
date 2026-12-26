@@ -24,6 +24,8 @@
   "response": {"code": 0, "data": {"medias": [{"id": 170001, "type": 2, "bvid": "BV17x411w7KC", "title": "title 示例", "cover": "https://example.com/cover", "duration": 300, "fav_time": 1766600000, "cnt_info": {"play": 9, "danmaku": 4}}]}, "message": "OK"}},
 "getFavoriteFolders": {"request": "GET https://api.bilibili.com/x/v3/fav/folder/created/list-all?type=2&up_mid=42",
   "response": {"code": 0, "data": {"list": [{"id": 52, "title": "默认收藏夹", "media_count": 7}]}, "message": "OK"}},
+"getFavoriteFoldersOfVideo": {"request": "GET https://api.bilibili.com/x/v3/fav/folder/created/list-all?rid=170001&type=2&up_mid=42",
+  "response": {"code": 0, "data": {"list": [{"id": 52, "title": "默认收藏夹", "media_count": 7, "fav_state": 1}]}, "message": "OK"}},
 "getFollower": {"request": "GET https://api.bilibili.com/x/relation/followers?pn=2&ps=50&vmid=42",
   "response": {"code": 0, "data": {"list": [{"mid": 1000, "uname": "uname 示例", "sign": "sign 示例", "face": "https://example.com/face"}]}, "message": "OK"}},
 "getFollowing": {"request": "GET https://api.vc.bilibili.com/dynamic_svr/v1/dynamic_svr/w_dyn_uplist?teenagers_mode=0",

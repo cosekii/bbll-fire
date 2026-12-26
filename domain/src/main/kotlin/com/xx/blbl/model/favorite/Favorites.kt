@@ -4,6 +4,9 @@ import java.io.Serializable
 
 class FavoriteFolderModel : Serializable {
     var id: Long = 0
+
+    /** 1 if it holds the video that was asked about. */
+    var fav_state: Int = 0
     var media_count: Int = 0
     var title: String? = ""
     var imageUrl: String? = ""

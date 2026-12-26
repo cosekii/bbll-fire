@@ -9,6 +9,7 @@ import com.xx.blbl.model.common.CheckGiveCoinModel
 import com.xx.blbl.model.common.TripleActionResultModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.ui.dialog.VideoActionsDialog
 import java.io.IOException
 import org.junit.Assert.assertEquals
@@ -43,7 +44,24 @@ class VideoActionsTest : ListTest() {
     @Before
     fun signIn() {
         account.signedIn = true
-        account.defaultFavoriteId = 77
+        account.userId = 6
+    }
+
+    /** Folders 77, 78 and so on; 1 for each that holds the video. */
+    private fun folders(vararg states: Int) {
+        val list = states.withIndex().joinToString { (index, state) ->
+            """{"id":${77 + index},"title":"f$index","fav_state":$state}"""
+        }
+        answer(
+            "getFavoriteFolders",
+            json<BaseResponse<FavoriteFoldersWrapper>>("""{"data":{"list":[$list]}}""")
+        )
+        idle()
+    }
+
+    private fun confirm() {
+        (dialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
     }
 
     @Test
@@ -136,13 +154,40 @@ class VideoActionsTest : ListTest() {
     fun keeps() {
         val dialog = open(json("""{"bvid":"BV17x411w7KC","title":"t"}"""))
         dialog.press(R.id.button_collection)
+        assertEquals(listOf<Any?>(6L, 170001L), asked("getFavoriteFolders").last().dropLast(1))
+        folders(0, 0)
         assertEquals(listOf<Any?>(170001L, true, "77"), asked("collection").last().dropLast(1))
         answer("collection", state(3))
         assertTrue("refused" in lastToast().orEmpty())
         answer("collection", state(0))
         assertEquals(words(false, false, true), dialog.words())
         dialog.press(R.id.button_collection)
-        assertEquals(false, asked("collection").last()[1])
+        folders(0, 1)
+        assertEquals(listOf<Any?>(170001L, false, "78"), asked("collection").last().dropLast(1))
+        answer("collection", state(0))
+        assertEquals(words(false, false, false), dialog.words())
+        dialog.press(R.id.button_collection)
+        folders()
+        assertEquals(text(R.string.net_error), lastToast())
+    }
+
+    @Test
+    fun asksWhichFoldersToLeave() {
+        val dialog = open()
+        dialog.press(R.id.button_collection)
+        folders(0)
+        answer("collection", state(0))
+        dialog.press(R.id.button_collection)
+        folders(1, 0, 1)
+        (dialog() as AlertDialog).listView.performItemClick(null, 0, 0)
+        confirm()
+        assertEquals(listOf(false, "79"), asked("collection").last().slice(1..2))
+        answer("collection", state(0))
+        assertEquals("one still holds it", words(false, false, true), dialog.words())
+        dialog.press(R.id.button_collection)
+        folders(1, 0, 1)
+        confirm()
+        assertEquals("all of them at first", "77,79", asked("collection").last()[2])
         answer("collection", state(0))
         assertEquals(words(false, false, false), dialog.words())
     }

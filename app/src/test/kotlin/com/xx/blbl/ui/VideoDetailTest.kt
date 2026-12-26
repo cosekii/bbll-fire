@@ -320,7 +320,6 @@ class VideoDetailTest : ListTest() {
 
     @Test
     fun likesAndKeeps() = signedIn {
-        account.defaultFavoriteId = 77
         val page = shown("")
         page.press(R.id.button_like)
         assertEquals(listOf<Any?>(1L, "BV1", 1), asked("like").last().dropLast(1))
@@ -334,10 +333,13 @@ class VideoDetailTest : ListTest() {
         answer("like", state(0))
         assertEquals(listOf(false, false, false), page.done())
         page.press(R.id.button_favorite)
+        val folder = """{"data":{"list":[{"id":77,"title":"a","fav_state":1}]}}"""
+        answer("getFavoriteFolders", json<BaseResponse<FavoriteFoldersWrapper>>(folder))
         assertEquals(listOf<Any?>(1L, true, "77"), asked("collection").last().dropLast(1))
         answer("collection", state(0))
         assertEquals(listOf(false, false, true), page.done())
         page.press(R.id.button_favorite)
+        answer("getFavoriteFolders", json<BaseResponse<FavoriteFoldersWrapper>>(folder))
         assertEquals(false, asked("collection").last()[1])
         fail("collection", IOException())
         assertEquals(text(R.string.no_connection), lastToast())
@@ -359,6 +361,14 @@ class VideoDetailTest : ListTest() {
         assertEquals(1, asked("giveCoin").last()[2])
         answer("giveCoin", state(0))
         assertEquals("a coin is a like too", listOf(true, true, false), page.done())
+    }
+
+    @Test
+    fun keepingNeedsAnAccount() {
+        account.signedIn = false
+        shown("").press(R.id.button_favorite)
+        assertEquals(text(R.string.need_sign_in), lastToast())
+        assertEquals(0, asked("getFavoriteFolders").size)
     }
 
     @Test

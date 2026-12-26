@@ -46,7 +46,7 @@ class FavoriteFoldersFragment : PagedListFragment<FavoriteFolderModel>() {
         if (!applicationState().signedIn) return showSignIn()
         setLoading(true)
         load(page, {
-            AppController.network().getFavoriteFolders(applicationState().userId, it)
+            AppController.network().getFavoriteFolders(applicationState().userId, null, it)
         }, {
             setHasMore(false)
             showNetworkError()

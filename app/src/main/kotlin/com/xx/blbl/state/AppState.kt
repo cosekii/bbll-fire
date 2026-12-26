@@ -28,8 +28,6 @@ class AppState {
 
     var premiumMember = false
 
-    var defaultFavoriteId = preferences.getLong("defaultFavoriteId", 0)
-
     var continuationMode = preferences.getInt("continuationPlayType", 0)
 
     var imageQuality = preferences.getInt("imageQualityLevel", 1)

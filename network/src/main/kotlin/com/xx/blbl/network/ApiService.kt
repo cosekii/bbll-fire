@@ -134,7 +134,10 @@ internal interface ApiService {
     ): Call<BaseResponse<FavoriteFolderDetailWrapper>>
 
     @GET("x/v3/fav/folder/created/list-all?type=2")
-    fun getFavoriteFolders(@Query("up_mid") user: Long): Call<BaseResponse<FavoriteFoldersWrapper>>
+    fun getFavoriteFolders(
+        @Query("up_mid") user: Long,
+        @Query("rid") aid: Long?
+    ): Call<BaseResponse<FavoriteFoldersWrapper>>
 
     @GET("x/relation/followers?ps=50")
     fun getFollower(

@@ -76,7 +76,7 @@ class AppStateTest : AppTest() {
     fun forgetsTheAccountOnly() {
         preferences.edit().putString("avatar", "a").putString("nickname", "n")
             .putLong("user_mid", 5).putInt("user_level", 6).putString("user_vip", "v")
-            .putFloat("coinMoney", 1.5f).putLong("defaultFavoriteId", 7)
+            .putFloat("coinMoney", 1.5f)
             .putInt("continuationPlayType", 2).putInt("imageQualityLevel", 3)
             .putBoolean("showVideoDetail", true).putBoolean("simpleKeyPress", true)
             .putString("cookies", "c").commit()
@@ -84,7 +84,7 @@ class AppStateTest : AppTest() {
         assertTrue(state.signedIn && state.showVideoDetails && state.simpleRemoteKeys)
         assertEquals(listOf("a", "n", "v"), listOf(state.avatar, state.nickname, state.vipLabel))
         assertEquals(listOf(1920, 1080, 2, 3, 6), state.numbers())
-        assertEquals(listOf(5L, 7L), listOf(state.userId, state.defaultFavoriteId))
+        assertEquals(5L, state.userId)
         assertEquals(1.5f, state.coinBalance)
 
         state.premiumMember = true
@@ -94,7 +94,7 @@ class AppStateTest : AppTest() {
         assertFalse(state.signedIn || state.premiumMember)
         assertEquals(listOf("", "", ""), listOf(state.avatar, state.nickname, state.vipLabel))
         assertEquals(listOf(1920, 1080, 2, 3, 0), state.numbers())
-        assertEquals(listOf(0L, 7L), listOf(state.userId, state.defaultFavoriteId))
+        assertEquals(0L, state.userId)
         assertEquals(0f, state.coinBalance)
         assertNull(state.cache.read("historyCacheList"))
         assertEquals("public", state.cache.read("other"))

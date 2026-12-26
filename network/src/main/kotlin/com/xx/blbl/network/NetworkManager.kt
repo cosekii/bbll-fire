@@ -123,8 +123,9 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         callback: Answer<FavoriteFolderDetailWrapper>
     ) = api.getFavoriteFolderDetail(folder, page, size).answer(callback)
 
-    fun getFavoriteFolders(user: Long, callback: Answer<FavoriteFoldersWrapper>) =
-        api.getFavoriteFolders(user).answer(callback)
+    /** With an [aid], each folder tells whether it holds that video. */
+    fun getFavoriteFolders(user: Long, aid: Long?, callback: Answer<FavoriteFoldersWrapper>) =
+        api.getFavoriteFolders(user, aid).answer(callback)
 
     fun getFollower(user: String, page: Int, callback: Answer<GetFollowUserWrapper>) =
         api.getFollower(user, page).answer(callback)
