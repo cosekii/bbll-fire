@@ -26,7 +26,7 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
             requests.ask<BaseResponse<VideoDetailModel>> {
                 network.getVideoDetail(video.aid, video.bvid, it)
             }.onSuccess { onDetails(page, video, it?.data) }
-                .onFailure { page.showRelatedButton(false) }
+                .onFailure { showRelated(page, emptyList()) }
         }
         requests.start { loadPlayerInfo(video) }
         requests.start { page ->
@@ -41,10 +41,7 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
     }
 
     private fun onDetails(page: PlaybackFragment, video: VideoModel, details: VideoDetailModel?) {
-        details?.related?.let(Blocked::allowed)?.let { related ->
-            if (related.isNotEmpty()) showRelated(page, related)
-            page.showRelatedButton(related.isNotEmpty())
-        }
+        showRelated(page, Blocked.allowed(details?.related.orEmpty()))
         val known = details?.view ?: return page.showRelatedButton(false)
         if (state.parts.isNullOrEmpty()) known.pages?.let { state.parts = it }
         if (!known.ugc_season?.sections.isNullOrEmpty()) state.collection = known.ugc_season
@@ -59,9 +56,11 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
         page.playerView?.setShowHideOwnerInfo(!known.owner?.mid.isNullOrEmpty())
     }
 
+    /** Also an empty list: those of the video before must not play next. */
     private fun showRelated(page: PlaybackFragment, related: List<VideoModel>) {
         state.related = related
         page.relatedAdapter?.replaceItems(related)
+        page.showRelatedButton(related.isNotEmpty())
     }
 
     private suspend fun CoroutineScope.loadPlayerInfo(video: VideoModel) {

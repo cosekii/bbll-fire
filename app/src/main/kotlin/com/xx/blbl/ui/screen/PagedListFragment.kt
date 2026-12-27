@@ -122,6 +122,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         val adapter = listAdapter ?: return
         val all = items.orEmpty()
         val found = wanted(all)
+        if (page == 1) hiddenPages = 0
         hiddenPages = if (found.isEmpty() && all.isNotEmpty()) hiddenPages + 1 else 0
         if (page > 1) {
             adapter.appendItems(if (repeated > 0) newOnes(found, adapter.items) else found)

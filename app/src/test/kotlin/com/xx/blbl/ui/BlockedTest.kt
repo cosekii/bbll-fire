@@ -3,6 +3,7 @@ package com.xx.blbl.ui
 import android.app.Dialog
 import android.view.View
 import android.widget.EditText
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.recyclerview.widget.RecyclerView
@@ -15,16 +16,21 @@ import com.xx.blbl.network.response.LaterWatchWrapper
 import com.xx.blbl.network.response.ListDataModel
 import com.xx.blbl.network.response.RecommendListDataModel
 import com.xx.blbl.platform.Blocked
+import com.xx.blbl.ui.card.cardWorker
 import com.xx.blbl.ui.catalog.RankingFragment
 import com.xx.blbl.ui.home.PopularVideosFragment
 import com.xx.blbl.ui.home.RecommendedVideosFragment
+import com.xx.blbl.ui.screen.BLOCKED
+import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.settings.SettingsFragment
 import com.xx.blbl.ui.user.WatchLaterFragment
+import java.util.concurrent.CountDownLatch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.shadows.ShadowLooper
 
 private const val HOT = "getHotVideos"
 private const val WORDS = "屏蔽关键词"
@@ -99,6 +105,47 @@ class BlockedTest : ListTest() {
         assertFalse(page.loadingPage)
         assertTrue(page.showsStatus())
         assertEquals("the last page asked for", 5, asked(HOT).last()[0])
+    }
+
+    @Test
+    fun aRetryLooksAsFarAgain() {
+        block("bad")
+        val page = hot((1..24).map { row(it, "bad") })
+        repeat(5) {
+            if (page.loadingPage) answer(HOT, list((1..24).map { row(it, "bad") }))
+            idle()
+        }
+        page.refresh()
+        answer(HOT, list((1..24).map { row(it, "bad") }))
+        idle()
+        assertEquals(2, asked(HOT).last()[0])
+    }
+
+    @Test
+    fun goesOnWhenAllThatShowsIsBlocked() {
+        val page = hot((1..60).map { row(it, "bad") })
+        assertEquals(1, asked(HOT).last()[0])
+        Blocked.words = listOf("bad")
+        val slow = CountDownLatch(1)
+        cardWorker.execute { slow.await() }
+        ScreenEvents.post(BLOCKED)
+        ShadowLooper.idleMainLooper() // idle() would wait for the worker.
+        slow.countDown()
+        idle()
+        assertEquals(2, asked(HOT).last()[0])
+        answer(HOT, list((61..84).map { row(it) }))
+        idle()
+        assertFalse(page.showsStatus())
+        assertEquals(24, page.rows.size)
+    }
+
+    @Test
+    fun namesAnOwnerWithoutANameByNumber() {
+        val page = hot(listOf("""{"aid":1,"title":"one","owner":{"mid":"3"}}"""))
+        page.list().row(0).performLongClick()
+        idle()
+        val title = checkNotNull(dialog()).views().filterIsInstance<TextView>()
+        assertTrue(title.any { it.text.toString() == "不再推荐“3”的视频？" })
     }
 
     @Test

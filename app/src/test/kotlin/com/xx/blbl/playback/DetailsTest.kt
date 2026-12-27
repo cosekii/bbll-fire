@@ -64,6 +64,24 @@ class DetailsTest : PlaybackTest() {
         assertEquals(true, shown("showRelatedButton").last().single())
     }
 
+    /** What plays next must not come from the video before. */
+    @Test
+    fun forgetsTheRelatedVideosOfTheVideoBefore() {
+        preferences.edit().putString("blockedWords", "bad").commit()
+        val related = details("""{"Related":[{"aid":7,"title":"good"}],"View":{}}""")
+        start()
+        answer("getVideoDetail", related)
+        assertEquals(1, state.related?.size)
+        start(video(2, 22))
+        answer("getVideoDetail", details("""{"Related":[{"aid":8,"title":"bad"}],"View":{}}"""))
+        assertEquals("all blocked", 0, state.related?.size)
+        ask()
+        answer("getVideoDetail", related)
+        start(video(3, 33))
+        callback("getVideoDetail").onFailure(IOException())
+        assertEquals("no answer", 0, state.related?.size)
+    }
+
     @Test
     fun hidesRelatedVideosWithoutAny() {
         start()
@@ -73,7 +91,7 @@ class DetailsTest : PlaybackTest() {
         ask()
         fail("getVideoDetail", IOException())
         assertEquals(
-            listOf(true, false, false, true, false, true, false),
+            listOf(true, false, false, true, false, false, true, false),
             shown("showRelatedButton").map { it.single() }
         )
     }

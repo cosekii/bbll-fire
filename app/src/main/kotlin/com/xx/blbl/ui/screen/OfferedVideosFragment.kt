@@ -22,7 +22,7 @@ abstract class OfferedVideosFragment : PagedListFragment<VideoModel>() {
     override fun askOnLongPress(item: VideoModel): Boolean {
         val owner = item.owner?.takeIf { !it.mid.isNullOrEmpty() } ?: return false
         AlertDialog.Builder(requireContext())
-            .setTitle("不再推荐“${owner.name}”的视频？")
+            .setTitle("不再推荐“${owner.name.orEmpty().ifEmpty { owner.mid }}”的视频？")
             .setNegativeButton("取消", null)
             .setPositiveButton("屏蔽") { _, _ ->
                 Blocked.add(owner)
