@@ -48,6 +48,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
     }
 
     private val header = panelText(getContext(), 30, R.color.tv_on_dark)
+    private val write = panelText(getContext(), 30, R.color.tv_on_dark)
     private val list = RecyclerView(getContext())
     private val rows = Rows()
     private val shown = mutableListOf<Comment>()
@@ -60,18 +61,25 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
     private var loading = false
     private var end = false
 
+    /** What could not be sent, to try again. */
+    private var draft = ""
+
     /** Only the answer to the latest request counts. */
     private var request = 0
 
     override fun onCreate(state: Bundle?) {
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(state)
-        header.run {
-            isFocusable = true
-            setBackgroundResource(R.drawable.tv_setting_row)
-            setPadding(Look.px(24), Look.px(16), Look.px(24), Look.px(16))
-            setOnClickListener { turnRound() }
+        for (button in listOf(header, write)) {
+            button.isFocusable = true
+            button.setBackgroundResource(R.drawable.tv_setting_row)
+            button.setPadding(Look.px(24), Look.px(16), Look.px(24), Look.px(16))
         }
+        header.setOnClickListener { turnRound() }
+        write.setOnClickListener { write() }
+        val top = LinearLayout(context)
+        top.addView(header, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        top.addView(write, WRAP_CONTENT, WRAP_CONTENT)
         list.run {
             layoutManager = WrapContentGirdLayoutManager(context, 1)
                 .apply { downAtEnd = Runnable(::load) }
@@ -90,7 +98,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
                 setBackgroundResource(R.drawable.tv_panel_bg)
                 setPadding(Look.px(18), Look.px(18), Look.px(18), 0)
                 clipToOutline = true
-                addView(header, MATCH_PARENT, WRAP_CONTENT)
+                addView(top, MATCH_PARENT, WRAP_CONTENT)
                 addView(list, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             }
         )
@@ -120,6 +128,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
 
     private fun restart() {
         show(listOfNotNull(root))
+        write.setText(if (root == null) R.string.write_comment else R.string.write_reply)
         page = 0
         end = false
         loading = false
@@ -215,6 +224,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
     private fun closeReplies() {
         val before = before ?: return
         root = null
+        write.setText(R.string.write_comment)
         request++
         loading = false
         page = before.page
@@ -255,6 +265,42 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
             }
         )
         return true
+    }
+
+    private fun write() {
+        if (!AppController.state().signedIn) {
+            return UiSupport.toast(context, context.getString(R.string.need_sign_in))
+        }
+        // The answer goes to the comment that is open now.
+        val root = root
+        val title = if (root == null) R.string.write_comment else R.string.write_reply
+        context.askForText(context.getString(title), draft) {
+            if (it.isNotEmpty()) send(it, root)
+        }
+    }
+
+    private fun send(text: String, to: Comment?) {
+        draft = text
+
+        fun done(error: Throwable?) = list.post {
+            if (error != null) {
+                val message = "评论没有发出去：" + RequestMessages.error(context, error)
+                return@post UiSupport.toast(context, message)
+            }
+            draft = ""
+            UiSupport.toast(context, "评论已发送")
+            // The latest comments start with the new one.
+            if (to == null) order = BY_TIME
+            if (root == to && isShowing) restart()
+        }
+        val place = if (to == null) emptyList() else listOf("root", to.rpid, "parent", to.rpid)
+        val request = listOf("x/v2/reply/add", "type", type, "oid", id, "message", text, "plat", 1)
+        AppController.network().postForm(
+            (request + place).map { "$it" }.toTypedArray(),
+            answer(::done) { response: BaseBaseResponse? ->
+                done(ApiFailure.fromResponse(response))
+            }
+        )
     }
 
     private inner class Rows : RecyclerView.Adapter<CommentRow>() {

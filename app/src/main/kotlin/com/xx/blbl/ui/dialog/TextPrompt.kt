@@ -7,10 +7,18 @@ import android.widget.FrameLayout
 import androidx.appcompat.app.AlertDialog
 import com.xx.blbl.platform.FieldFocus
 import com.xx.blbl.platform.Look
+import java.lang.ref.WeakReference
+
+private var latest = WeakReference<EditText>(null)
+
+/** The field of the open prompt. A dialog has the focus of its own window, not the activity's. */
+internal val promptField get() = latest.get()?.takeIf { it.isAttachedToWindow }
 
 /** Asks for one line of text that starts as [text]. */
 fun Context.askForText(title: String, text: String, done: (String) -> Unit) {
     val field = EditText(this)
+    latest = WeakReference(field)
+    field.hint = "扫过码的手机也能在这里打字"
     field.setSingleLine()
     field.imeOptions = EditorInfo.IME_ACTION_DONE
     FieldFocus.letLeave(field, null)

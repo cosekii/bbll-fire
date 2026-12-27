@@ -7,20 +7,37 @@ import android.widget.TextView
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.ApiFailure
+import com.xx.blbl.network.response.BaseBaseResponse
+import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.UiSupport
+import com.xx.blbl.platform.answer
 
-/** Likes, gives coins to and keeps the running video. Holding a button asks for more. */
-class VideoActionsDialog(context: Context, video: VideoModel) :
-    PanelDialog(context, R.layout.dialog_action) {
+private const val WHITE = 0xFFFFFF
+
+/**
+ * Likes, gives coins to and keeps the running video, and sends danmaku to it at [positionMs].
+ * Holding a button asks for more. [sent] gets the text that Bilibili took.
+ */
+class VideoActionsDialog(
+    context: Context,
+    private val video: VideoModel,
+    private val positionMs: Long,
+    private val sent: (String) -> Unit
+) : PanelDialog(context, R.layout.dialog_action) {
     private val reactions = VideoReactions(getContext(), video, ::show)
     private val coin: View = part(R.id.button_coin)
     private val keep: View = part(R.id.button_collection)
+
+    /** What could not be sent, to try again. */
+    private var draft = ""
 
     init {
         onClick(part(R.id.button_like), reactions::like)
         onClick(coin, reactions::giveCoin)
         onClick(keep, reactions::keep)
         onClick(part(R.id.button_triple), reactions::doAll)
+        onClick(part(R.id.button_send_danmaku), ::write)
         for (button in listOf(coin, keep)) button.setOnLongClickListener(::askForMore)
         reactions.check()
     }
@@ -31,6 +48,36 @@ class VideoActionsDialog(context: Context, video: VideoModel) :
         } else {
             UiSupport.toast(context, context.getString(R.string.need_sign_in))
         }
+    }
+
+    private fun write() = context.askForText(context.getString(R.string.send_danmaku), draft) {
+        if (it.isNotEmpty()) send(it)
+    }
+
+    private fun send(text: String) {
+        draft = text
+
+        fun done(error: Throwable?) {
+            if (error != null) {
+                return UiSupport.toast(context, "弹幕没有发出去：" + RequestMessages.error(context, error))
+            }
+            draft = ""
+            sent(text)
+            dismiss()
+        }
+        val now = System.currentTimeMillis()
+        val request = listOf(
+            "x/v2/dm/post", "type", 1, "oid", video.cid, "aid", video.aid, "bvid", video.bvid,
+            "msg", text, "progress", positionMs, "mode", 1, "fontsize", 25, "color", WHITE,
+            // Without the time in microseconds Bilibili allows one danmaku in 90 seconds, not in 5.
+            "pool", 0, "rnd", now * 1000
+        )
+        AppController.network().postForm(
+            request.map { "$it" }.toTypedArray(),
+            answer(::done) { response: BaseBaseResponse? ->
+                done(ApiFailure.fromResponse(response))
+            }
+        )
     }
 
     private fun askForMore(button: View): Boolean {

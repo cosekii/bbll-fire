@@ -10,6 +10,7 @@ import com.xx.blbl.cast.CastRequest
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.ui.MainActivity
+import com.xx.blbl.ui.dialog.promptField
 import com.xx.blbl.ui.search.ClassicSearchFragment
 import org.json.JSONArray
 import org.json.JSONObject
@@ -121,7 +122,7 @@ class CastPlayback(private val activity: MainActivity) : CastReceiver.Player {
 
     override fun phoneText(text: String) {
         if (away) return
-        val focus = activity.currentFocus
+        val focus = promptField ?: activity.currentFocus
         if (focus is EditText) {
             focus.setText(text)
             focus.setSelection(focus.length())

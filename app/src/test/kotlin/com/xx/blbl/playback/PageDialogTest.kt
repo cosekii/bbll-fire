@@ -4,17 +4,20 @@ import android.app.Dialog
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.series.UgcSeriesModel
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.ui.dialog.CommentsPanel
 import com.xx.blbl.ui.dialog.OwnerDialog
 import com.xx.blbl.ui.dialog.VideoActionsDialog
 import com.xx.blbl.ui.dialog.VideoInfoDialog
+import com.xx.blbl.ui.dialog.promptField
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -117,6 +120,25 @@ class PageDialogTest : PageTest() {
         }
         assertFalse(fake.playWhenReady)
         closeDialog()
+        assertTrue(fake.playWhenReady)
+    }
+
+    @Test
+    fun goesOnAfterSendingDanmaku() {
+        startOwned()
+        state.settings.signedIn = true
+        page.player?.seekTo(5000)
+        buttons.onButtonClick(2)
+        checkNotNull(dialog).requireViewById<View>(R.id.button_send_danmaku).performClick()
+        idle()
+        checkNotNull(promptField).setText("hello")
+        (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        val form = (asked("postForm").single()[0] as Array<*>).toList()
+        assertEquals("5000", form[form.indexOf("progress") + 1])
+        assertFalse(fake.playWhenReady)
+        answer("postForm", BaseBaseResponse())
+        idle()
         assertTrue(fake.playWhenReady)
     }
 

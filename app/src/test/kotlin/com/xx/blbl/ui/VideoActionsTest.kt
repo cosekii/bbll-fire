@@ -8,21 +8,27 @@ import com.xx.blbl.model.common.CheckFavoriteModel
 import com.xx.blbl.model.common.CheckGiveCoinModel
 import com.xx.blbl.model.common.TripleActionResultModel
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.ui.dialog.VideoActionsDialog
+import com.xx.blbl.ui.dialog.promptField
 import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
 /** Like, coin and favourite over the player. */
 class VideoActionsTest : ListTest() {
-    private fun open(video: VideoModel = video()) = VideoActionsDialog(activity, video).apply {
-        show()
-        idle()
-    }
+    private val sent = mutableListOf<String>()
+
+    private fun open(video: VideoModel = video()) =
+        VideoActionsDialog(activity, video, 4000) { sent += it }.apply {
+            show()
+            idle()
+        }
 
     private fun android.app.Dialog.press(id: Int) {
         findViewById<View>(id).performClick()
@@ -239,6 +245,45 @@ class VideoActionsTest : ListTest() {
         val done = """{"data":{"like":true,"coin":false,"fav":true}}"""
         answer("tripleAction", json<BaseResponse<TripleActionResultModel>>(done))
         assertEquals(words(true, false, true), dialog.words())
+    }
+
+    /** Sends [text] and returns what the prompt held before. */
+    private fun write(dialog: VideoActionsDialog, text: String): String {
+        dialog.press(R.id.button_send_danmaku)
+        val field = checkNotNull(promptField)
+        return field.text.toString().also {
+            field.setText(text)
+            confirm()
+        }
+    }
+
+    @Test
+    fun sendsDanmaku() {
+        val dialog = open(video().apply { cid = 11 })
+        write(dialog, " ")
+        assertEquals("nothing to send", 0, asked("postForm").size)
+        write(dialog, " hello ")
+        val form = (asked("postForm").single()[0] as Array<*>).toList()
+        assertEquals("x/v2/dm/post", form[0])
+        val fields = form.drop(1).chunked(2).associate { it[0] to it[1] }
+        assertEquals("hello", fields["msg"])
+        assertEquals("11", fields["oid"])
+        assertEquals("4000", fields["progress"])
+        answer("postForm", json<BaseBaseResponse>("""{"code":36703,"message":"too fast"}"""))
+        assertEquals("弹幕没有发出去：too fast（36703）", lastToast())
+        assertTrue(dialog.isShowing && sent.isEmpty())
+        assertEquals("the text is kept", "hello", write(dialog, "again"))
+        answer("postForm", json<BaseBaseResponse>("""{"code":0}"""))
+        assertEquals(listOf("again"), sent)
+        assertFalse(dialog.isShowing)
+    }
+
+    @Test
+    fun sendsNothingSignedOut() {
+        account.signedIn = false
+        open().press(R.id.button_send_danmaku)
+        assertEquals(text(R.string.need_sign_in), lastToast())
+        assertFalse(dialog() is AlertDialog)
     }
 
     @Test

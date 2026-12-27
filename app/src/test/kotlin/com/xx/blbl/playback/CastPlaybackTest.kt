@@ -1,6 +1,7 @@
 package com.xx.blbl.playback
 
 import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import com.xx.blbl.cast.CastReceiver
@@ -9,6 +10,7 @@ import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.model.video.quality.VideoQuality
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.PlayerInfoDataWrapper
+import com.xx.blbl.ui.dialog.askForText
 import com.xx.blbl.ui.playback.CastPlayback
 import com.xx.blbl.ui.playback.PlaybackFragment
 import com.xx.blbl.ui.view.exoplayer.OnPlayerSettingInnerChange
@@ -16,6 +18,7 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -25,6 +28,7 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
 
 /** The phone's controls, on the real activity and the real player page. */
 class CastPlaybackTest : PageTest() {
@@ -294,6 +298,23 @@ class CastPlaybackTest : PageTest() {
         cast.phoneText("more")
         assertEquals("more", field.text.toString())
         assertEquals(4, field.selectionStart)
+    }
+
+    @Test
+    fun typesIntoAnOpenPrompt() {
+        var typed = ""
+        activity.askForText("title", "") { typed = it }
+        idle()
+        cast.phoneText("words")
+        idle()
+        assertNull(activity.supportFragmentManager.findFragmentByTag("search"))
+        val prompt = ShadowDialog.getLatestDialog() as AlertDialog
+        prompt.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals("words", typed)
+        cast.phoneText("later")
+        idle()
+        assertNotNull(activity.supportFragmentManager.findFragmentByTag("search"))
     }
 
     @Test

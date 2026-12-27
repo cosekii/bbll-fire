@@ -93,7 +93,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment`，测试在 `LoginTest` |
 | 设置 | `SettingsFragment`，各组设置在 `SettingGroups`，检查更新在 `UpdateCheck`，播放器自己读取的开关在 `ExtraSettings`，测试在 `SettingsTest` |
-| 评论、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`VideoReactions`，测试在 `CommentsTest`、`VideoActionsTest` |
+| 评论、发弹幕、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`VideoReactions`，测试在 `CommentsTest`、`VideoActionsTest` |
 
 页面的共同部分：
 

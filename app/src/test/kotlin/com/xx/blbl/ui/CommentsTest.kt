@@ -4,11 +4,14 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
+import com.xx.blbl.R
 import com.xx.blbl.model.interaction.CommentPage
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.ui.dialog.CommentsPanel
+import com.xx.blbl.ui.dialog.promptField
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -34,7 +37,9 @@ class CommentsTest : ListTest() {
     private fun column(view: View): ViewGroup =
         (view as ViewGroup).takeIf { it.childCount == 2 } ?: column(view.getChildAt(0))
 
-    private val CommentsPanel.header get() = panel.getChildAt(0) as TextView
+    private val CommentsPanel.top get() = panel.getChildAt(0) as ViewGroup
+    private val CommentsPanel.header get() = top.getChildAt(0) as TextView
+    private val CommentsPanel.write get() = top.getChildAt(1) as TextView
     private val CommentsPanel.list get() = panel.getChildAt(1) as RecyclerView
 
     private fun CommentsPanel.size() = checkNotNull(list.adapter).itemCount
@@ -174,6 +179,65 @@ class CommentsTest : ListTest() {
         answer("postForm", BaseBaseResponse())
         idle()
         assertTrue(panel.words(1)[2].endsWith("　赞 12"))
+    }
+
+    private fun CommentsPanel.write(text: String): String {
+        write.performClick()
+        idle()
+        val field = checkNotNull(promptField)
+        return field.text.toString().also {
+            field.setText(text)
+            (dialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            idle()
+        }
+    }
+
+    private fun form() = (asked("postForm").last()[0] as Array<*>).joinToString(" ")
+
+    @Test
+    fun writesAComment() = signedIn {
+        val panel = open()
+        page(listOf(comment(1)))
+        panel.write("")
+        assertEquals(0, asked("postForm").size)
+        panel.write("nice")
+        assertEquals("x/v2/reply/add type 1 oid 1 message nice plat 1", form())
+        fail("postForm", IOException())
+        idle()
+        assertTrue(lastToast().orEmpty().startsWith("评论没有发出去："))
+        assertEquals("the text is kept", "nice", panel.write("nice"))
+        answer("postForm", BaseBaseResponse())
+        idle()
+        assertEquals("评论已发送", lastToast())
+        assertEquals("the latest first", listOf<Any?>(1, 1L, 0L, 0, 1), sent())
+        assertEquals("", panel.write(""))
+    }
+
+    @Test
+    fun repliesToAComment() = signedIn {
+        val panel = open()
+        page(listOf(comment(7)))
+        assertEquals("写评论", panel.write.text.toString())
+        panel.list.row(0).performClick()
+        idle()
+        assertEquals("写回复", panel.write.text.toString())
+        page(emptyList())
+        panel.write("yes")
+        assertEquals("x/v2/reply/add type 1 oid 1 message yes plat 1 root 7 parent 7", form())
+        val before = asked(COMMENTS).size
+        answer("postForm", BaseBaseResponse())
+        idle()
+        assertEquals(before + 1, asked(COMMENTS).size)
+        assertEquals(7L, sent()[2])
+        panel.back()
+        assertEquals("写评论", panel.write.text.toString())
+    }
+
+    @Test
+    fun writesNothingSignedOut() {
+        open().write.performClick()
+        assertEquals(text(R.string.need_sign_in), lastToast())
+        assertFalse(dialog() is AlertDialog)
     }
 
     private val pictures = ""","pictures":[{"img_src":"//a"},{"img_src":"//b"}]"""
