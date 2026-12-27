@@ -155,6 +155,8 @@ class UpdateTest : ListTest() {
         waitFor("the session") { installer.mySessions.size == 1 }
         assertTrue("取消" in words())
         checkNotNull(dialog()).dismiss()
+        // The dialog tells of its end through the main thread.
+        idle()
         cancelled.countDown()
         waitFor("no session") { installer.mySessions.isEmpty() }
         assertNull(dialog())
