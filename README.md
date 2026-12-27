@@ -35,7 +35,7 @@
 - **改动有测试把关。** 超过 700 个单元测试，界面以外的代码行覆盖率不低于 90%。
 - **不收集数据。** 应用不向开发者发送使用记录。
 
-火幕目前没有多账号切换和应用内更新。需要这些功能，或使用其他平台时，可以看看这些开源项目：[BBLL-Revive](https://github.com/beidouchangxi/BBLL-Revive)（多账号、投屏）、[myBV](https://github.com/mytv-android/myBV)（手机和电视通用）、[ATV-Bilibili-demo](https://github.com/yichengchen/ATV-Bilibili-demo)（Apple TV）。
+火幕目前没有多账号切换。需要这个功能，或使用其他平台时，可以看看这些开源项目：[BBLL-Revive](https://github.com/beidouchangxi/BBLL-Revive)（多账号、投屏）、[myBV](https://github.com/mytv-android/myBV)（手机和电视通用）、[ATV-Bilibili-demo](https://github.com/yichengchen/ATV-Bilibili-demo)（Apple TV）。
 
 **投屏没有配对验证。** 同一个 Wi-Fi 下的任何人都能控制播放，请只在信任的家庭网络里使用。
 
