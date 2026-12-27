@@ -36,6 +36,16 @@ python3 tools/run_gradle.py :app:assembleRelease
 
 签名不同的安装包不能互相覆盖。升级时用 `adb install -r`，登录状态和设置会保留。
 
+### 自带字体
+
+`app/src/main/res/font/noto_sans_sc_medium.otf` 是 Noto Sans SC Medium，去掉了扩展 A 区的生僻字和竖排数据，从 8.3 MB 减到 6.3 MB。缺的字由系统字体显示。换新版字体时用 fontTools 重新生成：
+
+```sh
+python3 -m fontTools.subset NotoSansSC-Medium.otf --unicodes=U+0000-33FF,U+4E00-10FFFF \
+    --layout-features=kern,mark,ccmp,locl,liga --drop-tables+=vhea,vmtx,VORG \
+    '--name-IDs=*' --hinting --output-file=app/src/main/res/font/noto_sans_sc_medium.otf
+```
+
 ## 测试
 
 | 命令 | 作用 |

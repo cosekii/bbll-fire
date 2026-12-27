@@ -67,21 +67,30 @@ android {
         }
         release {
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         benchmark {
             initWith release
             debuggable false
             minifyEnabled false
+            shrinkResources false
             signingConfig signingConfigs.debug
             matchingFallbacks = ['release']
         }
     }
     androidResources {
-        // Stored, so that the system maps the font instead of unpacking 8 MB of it.
+        // Stored, so that the system maps the font instead of unpacking 6 MB of it.
         noCompress 'otf'
+        localeFilters += 'zh' // the interface is Chinese only; the libraries bring 80 more languages
     }
 }
+
+// Sources and build notes inside the libraries that nothing reads at run time.
+androidComponents { onVariants(selector().all()) {
+    it.packaging.resources.excludes.addAll('com/badlogic/**', 'google/protobuf/**', 'kotlin/**', 'META-INF/androidx/**', '**/*.gwt.xml')
+    it.packaging.jniLibs.excludes.add('**/libgdx.so') // comes with the danmaku engine, which never loads it
+} }
 
 kotlin { compilerOptions { allWarningsAsErrors = true } }
 

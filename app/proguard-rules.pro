@@ -3,11 +3,13 @@
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*,SourceFile,LineNumberTable
 
 # Gson and Retrofit build these by reflection, and layouts name views.
--keep class com.xx.blbl.** { *; }
+# Without R, which would keep every resource of every library.
+-keep class !com.xx.blbl.R,!com.xx.blbl.R$*,com.xx.blbl.** { *; }
 
-# The danmaku engine creates its systems and components by reflection and calls native code.
+# The danmaku engine creates its systems and components by reflection.
 -keep class com.kuaishou.akdanmaku.** { *; }
--keep class com.badlogic.** { *; }
+# The engine's object pools do the same.
+-keepclassmembers class com.badlogic.** { <init>(); }
 
 # The app excludes kxml2 and uses the platform's XMLPull.
 -dontwarn org.kxml2.**
