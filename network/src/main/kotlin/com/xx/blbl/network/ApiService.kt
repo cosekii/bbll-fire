@@ -108,7 +108,10 @@ internal interface ApiService {
     ): Call<BaseResponse<AllDynamicResponse>>
 
     @GET("x/polymer/web-dynamic/v1/feed/all?type=all&features=itemOpusStyle")
-    fun getPosts(@Query("offset") offset: String?): Call<BaseResponse<PostPage>>
+    fun getPosts(
+        @Query("offset") offset: String?,
+        @Query("host_mid") user: String?
+    ): Call<BaseResponse<PostPage>>
 
     @GET("pgc/season/index/result")
     fun getAllSeries(@QueryMap query: Map<String, String>): Call<BaseResponse<GetAllSeriesWrapper>>
@@ -186,6 +189,12 @@ internal interface ApiService {
     fun getHistory(
         @Query("view_at") before: Long,
         @Query("ps") size: Int
+    ): Call<BaseResponse<HistoryListResponse>>
+
+    @GET("x/web-interface/history/search?business=all")
+    fun searchHistory(
+        @Query("keyword") keyword: String,
+        @Query("pn") page: Int
     ): Call<BaseResponse<HistoryListResponse>>
 
     @GET("x/web-interface/popular")

@@ -100,9 +100,9 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
     fun getAllDynamic(page: Int, offset: Long?, callback: Answer<AllDynamicResponse>) =
         api.getAllDynamic(offset, page).answer(callback)
 
-    /** Posts of everybody the user follows, videos included. */
-    fun getPosts(offset: String?, callback: Answer<PostPage>) =
-        api.getPosts(offset).answer(callback)
+    /** Posts of everybody the account follows, or only of [user]; videos included. */
+    fun getPosts(offset: String?, user: String?, callback: Answer<PostPage>) =
+        api.getPosts(offset, user).answer(callback)
 
     fun getAllSeries(
         page: Int,
@@ -167,6 +167,9 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
 
     fun getHistory(before: Long, size: Int, callback: Answer<HistoryListResponse>) =
         api.getHistory(before, size).answer(callback)
+
+    fun searchHistory(keyword: String, page: Int, callback: Answer<HistoryListResponse>) =
+        api.searchHistory(keyword, page).answer(callback)
 
     fun getHotVideos(page: Int, size: Int, callback: Answer<ListDataModel<VideoModel>>) =
         api.getHotVideos(page, size).answer(callback)

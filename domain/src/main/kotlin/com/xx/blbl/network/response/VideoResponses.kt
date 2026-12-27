@@ -28,6 +28,9 @@ class UserDynamicResponse : Serializable {
 
 class HistoryListResponse : Serializable {
     var list: ArrayList<HistoryVideoModel>? = null
+
+    /** Only a search tells. */
+    var has_more = false
 }
 
 class LaterWatchWrapper : Serializable {

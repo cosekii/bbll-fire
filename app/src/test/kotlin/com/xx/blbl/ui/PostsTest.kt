@@ -4,6 +4,7 @@ import android.app.Dialog
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
+import androidx.core.os.bundleOf
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xx.blbl.R
@@ -12,6 +13,7 @@ import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.ui.dialog.CommentsPanel
 import com.xx.blbl.ui.dialog.PostDialog
 import com.xx.blbl.ui.home.DynamicFragment
+import com.xx.blbl.ui.user.PostsFragment
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -178,5 +180,32 @@ class PostsTest : ListTest() {
         repeat(5) { page(video, offset = "$it") }
         assertEquals(5, offsets().size)
         assertEquals(text(R.string.no_posts), lastToast())
+    }
+
+    @Test
+    fun showsThePostsOfOneUploader() = signedIn {
+        val page = show(PostsFragment().apply { arguments = bundleOf("userId" to "5") })
+        assertEquals(listOf<Any?>(null, "5"), asked(POSTS).last().dropLast(1))
+        page(video)
+        assertEquals(
+            "goes past the videos",
+            listOf<Any?>("77", "5"),
+            asked(POSTS).last().dropLast(1)
+        )
+        page(post(1), post(2), offset = "88")
+        assertEquals(2, page.rows.size)
+        assertEquals(listOf<Any?>("88", "5"), asked(POSTS).last().dropLast(1))
+        page(post(3), more = false)
+        assertEquals(3, page.rows.size)
+        assertFalse(page.hasMore())
+        page.list().row(0).performClick()
+        idle()
+        assertTrue(dialog() is PostDialog)
+        page.refresh()
+        assertEquals("from the newest", null, asked(POSTS).last().first())
+        val sent = offsets().size
+        repeat(5) { page(video) }
+        assertEquals("gives up", sent + 4, offsets().size)
+        assertTrue(page.showsStatus())
     }
 }

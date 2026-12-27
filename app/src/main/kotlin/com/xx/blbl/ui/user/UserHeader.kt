@@ -45,6 +45,7 @@ class UserHeader(
     private val sign: TextView = itemView.findViewById(R.id.text_subtitle)
     private val follow: Button = itemView.findViewById(R.id.button_follow)
     private val collections: View = itemView.findViewById(R.id.button_collections)
+    private val posts: View = itemView.findViewById(R.id.button_posts)
 
     private var follows = false
 
@@ -58,7 +59,8 @@ class UserHeader(
         if (!avatar.isNullOrEmpty()) ImageLoader.loadAvatar(avatar, picture)
         follow.setOnClickListener { change(!follows) }
         collections.setOnClickListener { ScreenNavigator.openCollections(context, user) }
-        for (button in listOf(follow, collections)) {
+        posts.setOnClickListener { ScreenNavigator.openPosts(context, user) }
+        for (button in listOf(follow, posts, collections)) {
             button.setOnFocusChangeListener { view, hasFocus -> if (hasFocus) focused(view) }
         }
     }
@@ -101,6 +103,8 @@ class UserHeader(
     private fun showRelation(relation: Int) {
         val followed = relation == FOLLOWED || relation == FRIENDS
         follows = followed
+        // Bilibili gives the account only the posts of those it follows.
+        posts.isVisible = followed
         follow.setText(
             when (relation) {
                 FRIENDS -> R.string.follow_as_friend

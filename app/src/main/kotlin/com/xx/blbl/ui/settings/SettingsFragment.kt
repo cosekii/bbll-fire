@@ -3,10 +3,7 @@ package com.xx.blbl.ui.settings
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.os.bundleOf
@@ -21,7 +18,6 @@ import com.xx.blbl.model.common.ZoneModel
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.Blocked
 import com.xx.blbl.platform.CacheMaintenance
-import com.xx.blbl.platform.FieldFocus
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.UiSupport
@@ -29,6 +25,7 @@ import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.catalog.Categories
 import com.xx.blbl.ui.dialog.PhonePageDialog
+import com.xx.blbl.ui.dialog.askForText
 import com.xx.blbl.ui.screen.BLOCKED
 import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.ScreenEvents
@@ -191,24 +188,11 @@ class SettingsFragment : BaseScreenFragment() {
         }
     }
 
-    private fun ask(title: String, text: String, saved: (String) -> Unit) {
-        val field = EditText(requireContext())
-        field.setSingleLine()
-        FieldFocus.letLeave(field, null)
-        field.setText(text)
-        val inset = FrameLayout(requireContext())
-        inset.setPadding(Look.px(40), Look.px(16), Look.px(40), 0)
-        inset.addView(field)
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setView(inset)
-            .setNegativeButton("取消", null)
-            .setPositiveButton("确定") { _, _ ->
-                saved(field.text.toString().trim())
-                refresh()
-            }
-            .show()
-    }
+    private fun ask(title: String, text: String, saved: (String) -> Unit) =
+        requireContext().askForText(title, text) {
+            saved(it)
+            refresh()
+        }
 
     internal fun phonePage() = Setting("手机投放与输入", { "扫码打开" }) {
         PhonePageDialog.show(requireHostActivity())

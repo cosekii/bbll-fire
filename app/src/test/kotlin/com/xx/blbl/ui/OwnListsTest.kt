@@ -1,5 +1,6 @@
 package com.xx.blbl.ui
 
+import androidx.core.os.bundleOf
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.video.HistoryVideoModel
@@ -8,6 +9,7 @@ import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.LaterWatchWrapper
 import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.user.HistoryFragment
+import com.xx.blbl.ui.user.HistorySearchFragment
 import com.xx.blbl.ui.user.WatchLaterFragment
 import java.io.IOException
 import org.junit.Assert.assertEquals
@@ -16,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val HISTORY = "getHistory"
+private const val SEARCH = "searchHistory"
 private const val LATER = "getLaterWatch"
 
 /** The watched and the saved videos of the account. */
@@ -156,5 +159,38 @@ class OwnListsTest : ListTest() {
         assertTrue(stranger.showsStatus())
         assertEquals(sent, asked(HISTORY).size)
         assertEquals(account, AppController.state())
+    }
+
+    @Test
+    fun aHistoryOfArticlesIsNotBlank() = signedIn {
+        val page = show(HistoryFragment())
+        answer(HISTORY, watched((60 downTo 41).map { entry(it, ""","covers":["c"]""") }))
+        idle()
+        answer(HISTORY, watched(emptyList()))
+        idle()
+        assertTrue(page.showsStatus())
+    }
+
+    @Test
+    fun searchesTheHistory() = signedIn {
+        val page = show(
+            HistorySearchFragment().apply { arguments = bundleOf("keyword" to "cat") }
+        )
+        assertEquals("历史：cat", page.requireView().label(R.id.text_main_title))
+        assertEquals(listOf<Any>("cat", 1), asked(SEARCH).last().take(2))
+        val found = watched(listOf(entry(9), entry(8, ""","covers":["c"]"""), entry(7)))
+        checkNotNull(found.data).has_more = true
+        answer(SEARCH, found)
+        idle()
+        assertEquals(listOf("9", "7"), page.titles())
+        assertEquals("cat" to 2, asked(SEARCH).last().let { it[0] to it[1] })
+        answer(SEARCH, watched(listOf(entry(6))))
+        idle()
+        assertEquals(listOf("9", "7", "6"), page.titles())
+        assertFalse(page.hasMore())
+        page.refresh()
+        answer(SEARCH, watched(emptyList()))
+        idle()
+        assertTrue(page.showsStatus())
     }
 }

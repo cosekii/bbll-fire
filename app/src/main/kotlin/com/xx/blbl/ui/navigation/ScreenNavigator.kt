@@ -141,6 +141,16 @@ object ScreenNavigator {
         activity(context)?.open("user.CollectionsFragment", "collections", arguments)
     }
 
+    fun openPosts(context: Context?, userId: String) {
+        val arguments = bundleOf("userId" to userId)
+        activity(context)?.open("user.PostsFragment", "posts", arguments)
+    }
+
+    fun openHistorySearch(context: Context?, keyword: String) {
+        val arguments = bundleOf("keyword" to keyword)
+        activity(context)?.open("user.HistorySearchFragment", "historySearch", arguments)
+    }
+
     fun openCollection(context: Context?, collection: CollectionModel) {
         val arguments = bundleOf("model" to collection)
         activity(context)?.open("user.CollectionFragment", "collection", arguments)

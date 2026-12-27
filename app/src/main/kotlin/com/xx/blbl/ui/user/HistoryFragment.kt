@@ -1,6 +1,8 @@
 package com.xx.blbl.ui.user
 
+import android.view.View
 import com.xx.blbl.AppController
+import com.xx.blbl.R
 import com.xx.blbl.model.video.HistoryVideoModel
 import com.xx.blbl.network.response.HistoryListResponse
 import com.xx.blbl.ui.card.CardAdapter
@@ -21,25 +23,23 @@ class HistoryFragment : PagedListFragment<HistoryVideoModel>() {
 
     override fun createAdapter() = CardAdapter(::WatchedCard, ::openWatched)
 
-    override fun removalRequest(item: HistoryVideoModel): Array<String>? {
-        val history = item.history ?: return null
-        // Episodes are filed under their season (kid), everything else under its own id.
-        val id = if (history.business == "pgc") item.kid else history.oid
-        return arrayOf("x/v2/history/delete", "kid", "${history.business}_$id")
-    }
+    override fun removalRequest(item: HistoryVideoModel) = removal(item)
 
     override fun loadPage(page: Int) {
         if (!applicationState().signedIn) return showSignIn()
         if (page == 1) oldest = 0
+        ask(page)
+    }
+
+    private fun ask(page: Int) {
         load(page, {
             AppController.network().getHistory(oldest, PAGE, it)
         }) { answer: HistoryListResponse? ->
             val all = answer?.list.orEmpty()
             val more = all.size >= PAGE
             oldest = all.lastOrNull()?.view_at ?: 0
-            // Articles have several covers.
-            val videos = all.filter { it.covers == null }
-            if (videos.isEmpty() && more) loadPage(++pageNumber) else showItems(page, videos, more)
+            val videos = all.filter(::isVideo)
+            if (videos.isEmpty() && more) ask(page) else showItems(page, videos, more)
         }
     }
 
@@ -64,4 +64,42 @@ class HistoryFragment : PagedListFragment<HistoryVideoModel>() {
         adapter.notifyItemMoved(position, 0)
         adapter.notifyItemChanged(0)
     }
+}
+
+/** What the account watched that matches a keyword. */
+class HistorySearchFragment : PagedListFragment<HistoryVideoModel>() {
+    private val keyword get() = arguments?.getString("keyword").orEmpty()
+
+    override fun hasToolbar() = true
+
+    override fun createAdapter() = CardAdapter(::WatchedCard, ::openWatched)
+
+    override fun removalRequest(item: HistoryVideoModel) = removal(item)
+
+    override fun wanted(items: List<HistoryVideoModel>) = items.filter(::isVideo)
+
+    override fun bindScreen(view: View) {
+        super.bindScreen(view)
+        setScreenTitle(getString(R.string.history_with, keyword))
+    }
+
+    override fun loadPage(page: Int) {
+        if (page == 1) setLoading(true)
+        load(page, {
+            AppController.network().searchHistory(keyword, page, it)
+        }) { answer: HistoryListResponse? ->
+            showItems(page, answer?.list, answer?.has_more == true)
+            if (page == 1) focusFirst()
+        }
+    }
+}
+
+/** Articles have several covers. */
+private fun isVideo(item: HistoryVideoModel) = item.covers == null
+
+private fun removal(item: HistoryVideoModel): Array<String>? {
+    val history = item.history ?: return null
+    // Episodes are filed under their season (kid), everything else under its own id.
+    val id = if (history.business == "pgc") item.kid else history.oid
+    return arrayOf("x/v2/history/delete", "kid", "${history.business}_$id")
 }

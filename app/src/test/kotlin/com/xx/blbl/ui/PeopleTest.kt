@@ -23,6 +23,7 @@ import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.ui.playback.PlaybackFragment
 import com.xx.blbl.ui.user.CollectionFragment
 import com.xx.blbl.ui.user.CollectionsFragment
+import com.xx.blbl.ui.user.PostsFragment
 import com.xx.blbl.ui.user.RelationshipListFragment
 import com.xx.blbl.ui.user.UserSpaceFragment
 import java.io.IOException
@@ -317,5 +318,20 @@ class PeopleTest : ListTest() {
         users(request, 1..3)
         assertFalse(page.showsStatus())
         assertFalse(page.hasMore())
+    }
+
+    @Test
+    fun opensThePostsOfSomebodyOneFollows() {
+        val page = space()
+        videos(1..3)
+        val button: View = page.list().row(0).findViewById(R.id.button_posts)
+        relation(0)
+        assertFalse("Bilibili would send none", button.isShown)
+        relation(2)
+        assertTrue(button.isShown)
+        button.performClick()
+        idle()
+        assertTrue(opened is PostsFragment)
+        assertEquals("5", opened.arguments?.getString("userId"))
     }
 }

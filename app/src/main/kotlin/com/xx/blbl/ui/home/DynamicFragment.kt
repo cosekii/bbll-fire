@@ -282,6 +282,7 @@ class DynamicFragment : BaseScreenFragment() {
         if (chosen == POSTS) {
             AppController.network().getPosts(
                 postOffset,
+                null,
                 answer<PostPage> {
                     postOffset = it.offset
                     moreVideos = it.has_more

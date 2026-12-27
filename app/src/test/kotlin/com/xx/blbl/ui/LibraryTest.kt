@@ -4,6 +4,9 @@ package com.xx.blbl.ui
 
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
@@ -27,6 +30,7 @@ import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.user.FavoriteFolderFragment
 import com.xx.blbl.ui.user.FavoriteFoldersFragment
 import com.xx.blbl.ui.user.FollowedSeriesFragment
+import com.xx.blbl.ui.user.HistorySearchFragment
 import com.xx.blbl.ui.user.MyLibraryFragment
 import java.io.IOException
 import java.util.ArrayList
@@ -379,5 +383,35 @@ class LibraryTest : ListTest() {
         page.requireView().findViewById<View>(R.id.image_avatar).performClick()
         idle()
         assertEquals(before + 1, activity.supportFragmentManager.fragments.size)
+    }
+
+    @Test
+    fun asksWhatToSearchTheHistoryFor() {
+        val button = { opened.requireView().findViewById<View>(R.id.button_search_history) }
+        library()
+        assertFalse("nothing to search", button().isShown)
+        leave()
+        signedIn {
+            library()
+            assertTrue(button().isShown)
+
+            fun search(words: String) {
+                button().performClick()
+                idle()
+                val prompt = dialog() as AlertDialog
+                val field = checkNotNull(prompt.window).decorView.all()
+                    .filterIsInstance<EditText>().single()
+                field.setText(words)
+                field.onEditorAction(EditorInfo.IME_NULL)
+                assertTrue(prompt.isShowing)
+                field.onEditorAction(EditorInfo.IME_ACTION_DONE)
+                idle()
+            }
+            search(" ")
+            assertTrue(opened is MyLibraryFragment)
+            search(" cat ")
+            assertTrue(opened is HistorySearchFragment)
+            assertEquals("cat", opened.arguments?.getString("keyword"))
+        }
     }
 }

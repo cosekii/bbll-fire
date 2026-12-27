@@ -106,6 +106,8 @@
     <string name="give_coin_number">默认投币数</string>
     <string name="give_coin_number_tip">按投币按钮时投几个硬币，不含一键三连</string>
     <string name="history">历史</string>
+    <string name="history_with">历史：%s</string>
+    <string name="search_history">搜索历史</string>
     <string name="hot">热门</string>
     <string name="watched">已看完</string>
     <string name="hot_live">热门直播</string>
@@ -246,6 +248,7 @@
     <string name="search_result_loading">正在加载…</string>
     <string name="resume_at">继续观看\u0020\u0020%1$s</string>
     <string name="check_mark" translatable="false">✓</string>
+    <string name="posts">动态</string>
     <string name="no_posts">最近没有图文动态</string>
     <string name="picture_count">%d 图</string>
     <string name="see_pictures">看图片（%d）</string>

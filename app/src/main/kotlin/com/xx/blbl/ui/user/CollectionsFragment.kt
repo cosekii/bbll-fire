@@ -74,7 +74,7 @@ class CollectionFragment : PagedListFragment<VideoModel>() {
     }
 }
 
-private fun PagedListFragment<*>.focusFirst() {
+internal fun PagedListFragment<*>.focusFirst() {
     if (listAdapter?.items?.isNotEmpty() ==
         true
     ) {

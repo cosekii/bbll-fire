@@ -83,7 +83,7 @@ class RequestsTest(private val name: String) {
 
         "getAllDynamic" -> getAllDynamic(2, 1147000000000000000, got())
 
-        "getPosts" -> getPosts("1147000000000000000", got())
+        "getPosts" -> getPosts("1147000000000000000", "42", got())
 
         "getAllSeries" -> getAllSeries(3, 1, filters, got())
 
@@ -110,6 +110,8 @@ class RequestsTest(private val name: String) {
         "getFollowingOf" -> getFollowing("42", 2, got())
 
         "getHistory" -> getHistory(1766600000, 20, got())
+
+        "searchHistory" -> searchHistory("kw", 2, got())
 
         "getHotVideos" -> getHotVideos(1, 20, got())
 
