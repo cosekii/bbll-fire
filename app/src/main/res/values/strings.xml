@@ -180,6 +180,7 @@
     <string name="simple_key_press_tip">打开后，点标题不再显示详情，按下键不再显示推荐视频</string>
     <string name="sport">运动</string>
     <string name="start_watch">开始观看</string>
+    <string name="chapters">章节</string>
     <string name="subtitle">字幕</string>
     <string name="subtitle_text_size">字幕字号</string>
     <string name="sunday">周日</string>

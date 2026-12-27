@@ -393,6 +393,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         }
         page?.updateEpisodeHeader()
         showSubtitles(null)
+        page?.showChapters(null)
         loadCurrentMedia()
     }
 

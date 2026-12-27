@@ -27,6 +27,8 @@ import com.xx.blbl.model.player.VideoCodecEnum
 import com.xx.blbl.model.subtitle.SubtitleInfoModel
 import com.xx.blbl.model.video.quality.AudioQuality
 import com.xx.blbl.model.video.quality.VideoQuality
+import com.xx.blbl.network.response.ChapterModel
+import com.xx.blbl.platform.DisplayFormat
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.Toasts
@@ -337,6 +339,17 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     ) { index, _ ->
         currentSubtitle = index
         onPlayerSettingChange.onSubtitleChange(index)
+    }
+
+    internal fun showChapters(chapters: List<ChapterModel>, current: ChapterModel?) = choices(
+        R.string.chapters,
+        chapters,
+        current,
+        { "${DisplayFormat.time(it.from)}  ${it.content.orEmpty()}" }
+    ) { _, chapter ->
+        // The panel closes instead of going back to its first page.
+        parents.clear()
+        onPlayerSettingInnerChange.onChapterChange(chapter)
     }
 
     /** The page shows another codec once it plays. */

@@ -27,6 +27,7 @@ import com.xx.blbl.model.subtitle.SubtitleInfoModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.quality.AudioQuality
 import com.xx.blbl.model.video.quality.VideoQuality
+import com.xx.blbl.network.response.ChapterModel
 import com.xx.blbl.platform.ContinueWatching
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.playback.MediaKind
@@ -225,6 +226,7 @@ class PlaybackFragment :
             coordinator.lastChoice = choice.id
             coordinator.startPosition = 0
             coordinator.showSubtitles(null)
+            showChapters(null)
             coordinator.requestVodPlayback()
         }
     }
@@ -327,6 +329,10 @@ class PlaybackFragment :
         }
         playerView?.setSubtitles(subtitles?.plus(off))
         playerView?.showHideSubtitleButton(subtitles != null)
+    }
+
+    fun showChapters(chapters: List<ChapterModel>?) {
+        if (isOpen) playerView?.setChapters(chapters.orEmpty())
     }
 
     fun showRelatedButton(show: Boolean) {

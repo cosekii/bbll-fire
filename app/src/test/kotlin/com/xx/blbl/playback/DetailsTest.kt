@@ -7,8 +7,10 @@ import com.xx.blbl.model.player.WatchingTotalNumberModel
 import com.xx.blbl.model.subtitle.SubtitleInfoModel
 import com.xx.blbl.model.subtitle.SubtitleModel
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.model.video.detail.VideoDetailModel
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.ChapterModel
 import com.xx.blbl.network.response.PlayerInfoDataWrapper
 import com.xx.blbl.network.response.SubtitleResponse
 import com.xx.blbl.ui.card.VideosAdapter
@@ -175,6 +177,21 @@ class DetailsTest : PlaybackTest() {
         state.chooseSubtitle(0)
         fail("getSubtitle", IOException())
         assertEquals(1, state.subtitleLines?.size)
+    }
+
+    @Test
+    fun showsTheChaptersOfThisVideoOnly() {
+        start()
+        val chapters = """{"view_points":[{"from":0,"content":"a"},{"from":61,"content":"b"}]}"""
+        answer("getPlayerInfoWbi", playerInfo(chapters))
+        val got = shown("showChapters").last().single() as List<*>
+        assertEquals(listOf(0L, 61L), got.map { (it as ChapterModel).from })
+        state.playEpisode(json<VideoPvModel>("""{"cid":12}"""))
+        assertNull("another part", shown("showChapters").last().single())
+        ask()
+        answer("getPlayerInfoWbi", playerInfo(chapters))
+        state.reload()
+        assertNull("another video", shown("showChapters").last().single())
     }
 
     @Test

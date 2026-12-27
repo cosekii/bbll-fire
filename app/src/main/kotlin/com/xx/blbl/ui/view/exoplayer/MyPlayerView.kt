@@ -27,6 +27,7 @@ import com.xx.blbl.model.player.VideoCodecEnum
 import com.xx.blbl.model.subtitle.SubtitleInfoModel
 import com.xx.blbl.model.video.quality.AudioQuality
 import com.xx.blbl.model.video.quality.VideoQuality
+import com.xx.blbl.network.response.ChapterModel
 
 private val DPAD = setOf(
     KeyEvent.KEYCODE_DPAD_LEFT,
@@ -56,6 +57,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
     }
     private val buffering: View = videoView.findViewById(androidx.media3.ui.R.id.exo_buffering)
     val appController = MyPlayerControlView(context, attributes)
+    private val timeBar: RoundTimeBar = appController.findViewById(R.id.exo_progress)
     private val seekPreview = SeekPreviewView(context)
     private val seekOverlay = SeekOverlay(context, this, seekPreview)
     private val settingView = MyPlayerSettingView(context, attributes)
@@ -158,6 +160,13 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
             settingView.showHide(true)
             settingView.showSubtitles()
         }
+        appController.bind(R.id.button_chapters) {
+            settingView.showHide(true)
+            settingView.showChapters(
+                timeBar.chapters,
+                timeBar.chapterAt(player?.currentPosition ?: 0)
+            )
+        }
         appController.bind(R.id.button_live_settings) {
             settingView.showHide(true)
             settingView.showLiveQuality()
@@ -176,6 +185,10 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
                 player?.setPlaybackSpeed(speed)
                 danmaku.setSpeed(speed)
                 settingView.currentSpeed = speed
+            }
+
+            override fun onChapterChange(chapter: ChapterModel) {
+                player?.seekTo(chapter.from * 1000)
             }
 
             override fun onDanmakuChange(update: DanmakuConfig.() -> Unit) {
@@ -202,6 +215,12 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
     fun seekDmTo(position: Long) = danmaku.seekTo(position)
 
     fun loadSeekPreview(aid: Long, cid: Long) = seekPreview.load(aid, cid)
+
+    fun setChapters(chapters: List<ChapterModel>) {
+        timeBar.chapters = chapters
+        seekOverlay.chapters = chapters
+        appController.setShown(chapters.isNotEmpty(), R.id.button_chapters)
+    }
 
     /** Null hides the curve. */
     fun setHeat(seconds: FloatArray?, durationMs: Long) {

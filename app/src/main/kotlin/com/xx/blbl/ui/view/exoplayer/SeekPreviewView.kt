@@ -12,6 +12,8 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
+import android.text.TextPaint
+import android.text.TextUtils
 import android.view.View
 import androidx.annotation.OptIn
 import androidx.core.view.isVisible
@@ -49,7 +51,7 @@ internal class SeekPreviewView(context: Context) :
     private var decoderUrl: String? = null
 
     private val picture = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = Look.px(26).toFloat()
         textAlign = Paint.Align.CENTER
         fontFeatureSettings = "tnum"
@@ -211,7 +213,11 @@ internal class SeekPreviewView(context: Context) :
 
     private fun Canvas.drawTime(middle: Float, base: Float) {
         val time = DisplayFormat.time(position / 1000)
-        val half = paint.measureText(time) / 2 + Look.px(16)
+        val chapter = bar.chapterAt(position)?.content.orEmpty()
+        val room = box.width() - Look.px(64)
+        val text = TextUtils
+            .ellipsize("$time  $chapter".trim(), paint, room, TextUtils.TruncateAt.END).toString()
+        val half = paint.measureText(text) / 2 + Look.px(16)
         val round = Look.px(22).toFloat()
         paint.color = 0xB3000000.toInt()
         drawRoundRect(
@@ -224,7 +230,7 @@ internal class SeekPreviewView(context: Context) :
             paint
         )
         paint.color = Color.WHITE
-        drawText(time, middle, base, paint)
+        drawText(text, middle, base, paint)
     }
 
     companion object {

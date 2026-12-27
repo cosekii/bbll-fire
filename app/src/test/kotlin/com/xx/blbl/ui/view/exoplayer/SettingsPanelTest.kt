@@ -3,6 +3,7 @@ package com.xx.blbl.ui.view.exoplayer
 import android.view.KeyEvent.KEYCODE_BACK
 import android.view.View
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import com.kuaishou.akdanmaku.DanmakuConfig
 import com.xx.blbl.R
 import com.xx.blbl.model.live.LiveQualityModel
@@ -10,6 +11,7 @@ import com.xx.blbl.model.player.VideoCodecEnum
 import com.xx.blbl.model.subtitle.SubtitleInfoModel
 import com.xx.blbl.model.video.quality.AudioQuality
 import com.xx.blbl.model.video.quality.VideoQuality
+import com.xx.blbl.network.response.ChapterModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -180,6 +182,31 @@ class SettingsPanelTest : PlayerViewTest() {
             "${text(R.string.video_quality)} ${text(R.string.more_quality_tip)}",
             rows()[0]
         )
+    }
+
+    @Test
+    fun jumpsToAChapter() {
+        play(300_000)
+        assertFalse(find<View>(R.id.button_chapters).isVisible)
+        val chapters = listOf(0 to "开场", 61 to "正片", 400 to "片尾").map { (from, name) ->
+            json<ChapterModel>("""{"from":$from,"content":"$name"}""")
+        }
+        view.setChapters(chapters)
+        view.showController()
+        idle(600)
+        find<View>(R.id.button_chapters).performClick()
+        idle(400)
+        assertEquals(
+            listOf(text(R.string.chapters), "00:00  开场", "01:01  正片*", "06:40  片尾"),
+            rows()
+        )
+        assertTrue("the one that plays", list.getChildAt(2).hasFocus())
+        choose(3)
+        idle(400)
+        assertEquals(400_000, fake.position)
+        assertFalse(settings.isShown)
+        view.setChapters(emptyList())
+        assertFalse(find<View>(R.id.button_chapters).isVisible)
     }
 
     @Test

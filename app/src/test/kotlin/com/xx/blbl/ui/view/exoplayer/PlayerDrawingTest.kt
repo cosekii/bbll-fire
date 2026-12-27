@@ -3,7 +3,9 @@ package com.xx.blbl.ui.view.exoplayer
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.view.KeyEvent.KEYCODE_DPAD_RIGHT
 import android.view.View
+import android.widget.TextView
 import com.kuaishou.akdanmaku.DanmakuConfig
 import com.kuaishou.akdanmaku.data.DanmakuItem
 import com.kuaishou.akdanmaku.data.DanmakuItemData
@@ -59,6 +61,24 @@ class PlayerDrawingTest : PlayerViewTest() {
         assertNotEquals(0, Color.alpha(draw(bar).getPixel(bar.width / 2, top)))
         bar.setDuration(0)
         assertEquals(0f, bar.x(5))
+    }
+
+    @Test
+    fun theTimeBarIsCutWhereChaptersStart() {
+        showControls()
+        val bar = find<RoundTimeBar>(R.id.exo_progress)
+        bar.setDuration(600_000)
+        bar.setPosition(0)
+        val cut = { Color.alpha(draw(bar).getPixel(bar.width / 2, bar.height / 2)) }
+        val whole = cut()
+        view.setChapters(listOf(json("{}"), json("""{"from":300,"content":"正片"}""")))
+        assertTrue(cut() > whole)
+        assertEquals("正片", bar.chapterAt(300_000)?.content)
+        assertNull(bar.chapterAt(299_999)?.content)
+        view.hideController()
+        idle(600)
+        press(KEYCODE_DPAD_RIGHT)
+        assertEquals("正片", find<TextView>(R.id.seek_chapter).text.toString())
     }
 
     @Test

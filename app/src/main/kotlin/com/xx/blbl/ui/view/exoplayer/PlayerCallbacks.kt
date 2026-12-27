@@ -1,6 +1,7 @@
 package com.xx.blbl.ui.view.exoplayer
 
 import com.kuaishou.akdanmaku.DanmakuConfig
+import com.xx.blbl.network.response.ChapterModel
 
 /** The buttons of the player, for the page around it. */
 interface OnVideoSettingChangeListener {
@@ -46,6 +47,8 @@ interface OnPlayerSettingInnerChange {
     fun onAspectRatioChange(ratio: Int)
 
     fun onPlaybackSpeedChange(speed: Float)
+
+    fun onChapterChange(chapter: ChapterModel)
 
     /** The settings hold the new values; [update] tells the danmaku engine what they touch. */
     fun onDanmakuChange(update: DanmakuConfig.() -> Unit)

@@ -91,6 +91,7 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
 
     private fun showPlayerInfo(video: VideoModel, info: PlayerInfoDataWrapper?) {
         state.showSubtitles(info?.subtitle?.subtitles)
+        state.page?.showChapters(info?.chapters)
         val story = info?.interaction?.graph_version
         if (story.isNullOrEmpty()) return
         state.interactive = true

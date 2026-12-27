@@ -52,8 +52,10 @@ internal class SeekOverlay(
     }
 
     private val movedText: TextView = findViewById(R.id.seek_moved)
+    private val chapter: TextView = findViewById(R.id.seek_chapter)
     private val time: TextView = findViewById(R.id.seek_time)
     private val bar: RoundTimeBar = findViewById(R.id.seek_bar)
+    var chapters by bar::chapters
 
     /** The left third of the picture goes back and the right third goes forward. */
     fun seek(x: Float, repeat: Int) {
@@ -98,6 +100,7 @@ internal class SeekOverlay(
         val by = (abs(moved) / 1000f).roundToLong()
         movedText.text = (if (forward) "+" else "−") +
             if (by < 60) "$by 秒" else DisplayFormat.time(by)
+        chapter.text = bar.chapterAt(target)?.content
         time.text = DisplayFormat.time(target / 1000) +
             if (duration > 0) " / ${DisplayFormat.time(duration / 1000)}" else ""
     }

@@ -14,6 +14,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.DefaultTimeBar
 import androidx.media3.ui.R
 import androidx.media3.ui.TimeBar
+import com.xx.blbl.network.response.ChapterModel
 import com.xx.blbl.platform.Look
 
 /** Media3's time bar with round ends, as wide as the view; seeking stays Media3's. */
@@ -32,6 +33,13 @@ class RoundTimeBar(context: Context, attributes: AttributeSet) :
 
     /** How far one press on LEFT or RIGHT moves. */
     internal var stepMs = 10_000L
+
+    /** In the order of the video. */
+    internal var chapters: List<ChapterModel> = emptyList()
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     init {
         context.withStyledAttributes(attributes, intArrayOf(R.attr.played_color)) {
@@ -87,6 +95,13 @@ class RoundTimeBar(context: Context, attributes: AttributeSet) :
         canvas.bar(width.toFloat(), half, 0x40FFFFFF)
         canvas.bar(x(buffered), half, 0x59FFFFFF)
         canvas.bar(end, half, playedColor)
+        paint.color = 0xCC000000.toInt()
+        for (chapter in chapters) {
+            val start = x(chapter.from * 1000)
+            if (start > 0) {
+                canvas.drawRect(start - 2, height / 2f - half, start + 2, height / 2f + half, paint)
+            }
+        }
         val knob = Look.px(if (isFocused) 15 else 9).toFloat()
         paint.color = Color.WHITE
         canvas.drawCircle(maxOf(knob, minOf(end, width - knob)), height / 2f, knob, paint)
@@ -98,6 +113,8 @@ class RoundTimeBar(context: Context, attributes: AttributeSet) :
         paint.color = color
         drawRoundRect(0f, middle - half, maxOf(end, 2 * half), middle + half, half, half, paint)
     }
+
+    internal fun chapterAt(at: Long) = chapters.lastOrNull { it.from * 1000 <= at }
 
     fun x(at: Long) = if (duration <= 0) 0f else width * (at / duration.toFloat()).coerceIn(0f, 1f)
 }

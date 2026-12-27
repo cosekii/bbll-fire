@@ -47,6 +47,15 @@ class PlayerInfoDataWrapper : Serializable {
     var lastPlayCid: Long = 0
     var interaction: InteractionInfo? = null
     var subtitle: SubtitleWrapper? = null
+
+    @SerializedName("view_points")
+    var chapters: List<ChapterModel>? = null
+}
+
+class ChapterModel : Serializable {
+    /** In seconds. */
+    var from: Long = 0
+    var content: String? = null
 }
 
 class SubtitleResponse : Serializable {
