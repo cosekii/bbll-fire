@@ -9,6 +9,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.xx.blbl.AppController
 import com.xx.blbl.R
+import com.xx.blbl.model.interaction.PostPage
+import com.xx.blbl.model.interaction.PostPage.Post
 import com.xx.blbl.model.user.UserInfoModel
 import com.xx.blbl.model.user.following.BaseUserModel
 import com.xx.blbl.model.user.following.FollowingProfileModel
@@ -27,8 +29,10 @@ import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.ui.adapter.CellPrefill
 import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.card.CardAdapter
+import com.xx.blbl.ui.card.PostCard
 import com.xx.blbl.ui.card.VideoCard
 import com.xx.blbl.ui.card.openVideo
+import com.xx.blbl.ui.dialog.PostDialog
 import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.ScreenResult
 import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
@@ -36,12 +40,23 @@ import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
 private const val SAVED_AUTHORS = "dynamicUserCacheList"
 private const val AHEAD = 12
 
-/** New videos of everybody the user follows, or of the author chosen on the left. */
+/** The rows above the authors: the videos and the posts of everybody. */
+private const val POSTS = 1
+private const val FIRST_AUTHOR = 2
+
+/** How many pages without a post to skip at once. */
+private const val EMPTY_PAGES = 5
+
+/** New videos or posts of everybody the user follows, or videos of the author chosen on the left. */
 class DynamicFragment : BaseScreenFragment() {
     private val authors = CardAdapter({ AuthorCard(it, ::chosen) }) { _, _, after ->
         choose(authorCount() - after.size - 1)
     }
     private val videos = CardAdapter(::VideoCard, ::openVideo)
+    private val posts = CardAdapter(::PostCard) { context, post, _ ->
+        PostDialog(context, post).show()
+    }
+    private val cards get() = if (chosen == POSTS) posts else videos
     private var authorList: RecyclerView? = null
     private var videoList: RecyclerView? = null
 
@@ -51,6 +66,8 @@ class DynamicFragment : BaseScreenFragment() {
 
     /** Where the next page of everybody starts; 0 is the newest. */
     private var offset = 0L
+    private var postOffset: String? = null
+    private var emptyPages = 0
     private var loadingVideos = false
     private var moreVideos = false
 
@@ -67,6 +84,7 @@ class DynamicFragment : BaseScreenFragment() {
     override fun bindScreen(view: View) {
         chosen = 0
         moreVideos = false
+        posts.setHasLoadMoreRow(false)
         showAuthors(emptyList())
         authorList = setUp(view.findViewById(R.id.recyclerViewLeft), 1, authors) {
             if (moreAuthors && !loadingAuthors) loadAuthors()
@@ -104,7 +122,7 @@ class DynamicFragment : BaseScreenFragment() {
         if (!applicationState().signedIn) return showSignIn()
         showContent()
         setLoading(true)
-        if (authorCount() == 1) showSavedAuthors()
+        if (authorCount() == FIRST_AUTHOR) showSavedAuthors()
         AppController.network().getFollowing(
             latest(
                 { answer: BaseResponse<FollowingResponse> ->
@@ -144,7 +162,10 @@ class DynamicFragment : BaseScreenFragment() {
     /** In place, so that the focus stays on its row. */
     private fun showAuthors(some: List<FollowingProfileModelWrapper>) {
         val before = authorCount()
-        val rows = listOf(FollowingProfileModelWrapper().apply { defaultItem = 1 }) + some
+        val everybody = List(FIRST_AUTHOR) {
+            FollowingProfileModelWrapper().apply { defaultItem = it + 1 }
+        }
+        val rows = everybody + some
         authors.items.clear()
         authors.items.addAll(rows)
         authors.notifyItemRangeChanged(0, minOf(before, rows.size), "author")
@@ -160,7 +181,7 @@ class DynamicFragment : BaseScreenFragment() {
         runIo {
             val saved = applicationState().cache.read(SAVED_AUTHORS) as? List<*> ?: return@runIo
             runOnMain {
-                if (request == reloads && screenView != null && authorCount() == 1) {
+                if (request == reloads && screenView != null && authorCount() == FIRST_AUTHOR) {
                     showAuthors(saved.filterIsInstance<FollowingProfileModelWrapper>())
                 }
             }
@@ -220,12 +241,15 @@ class DynamicFragment : BaseScreenFragment() {
         val before = chosen
         chosen = position
         for (row in listOf(before, position)) authors.notifyItemChanged(row, "chosen")
+        if (videoList?.adapter !== cards) videoList?.adapter = cards
         loadNewest()
     }
 
     private fun loadNewest() {
         page = 1
         offset = 0
+        postOffset = null
+        emptyPages = 0
         loadVideos()
     }
 
@@ -234,12 +258,12 @@ class DynamicFragment : BaseScreenFragment() {
         loadingVideos = true
         if (page == 1) setLoading(true)
 
-        fun <T> answer(videos: (T) -> List<VideoModel>?) = latest<BaseResponse<T>>(
+        fun <T> answer(rows: (T) -> List<Any>?) = latest<BaseResponse<T>>(
             { answer ->
                 if (request == videoRequests) {
                     loadingVideos = false
                     setLoading(false)
-                    answer.data?.let(videos)?.let(::showVideos)
+                    answer.data?.let(rows)?.let(::showVideos)
                 }
             },
             { if (request == videoRequests) videosFailed(it) }
@@ -255,6 +279,17 @@ class DynamicFragment : BaseScreenFragment() {
             )
             return
         }
+        if (chosen == POSTS) {
+            AppController.network().getPosts(
+                postOffset,
+                answer<PostPage> {
+                    postOffset = it.offset
+                    moreVideos = it.has_more
+                    it.posts()
+                }
+            )
+            return
+        }
         val author = authors.items.getOrNull(chosen) as FollowingProfileModelWrapper?
         val user = author?.user_profile?.info?.uid.orEmpty()
         if (user.isEmpty()) {
@@ -266,11 +301,28 @@ class DynamicFragment : BaseScreenFragment() {
         }
     }
 
-    private fun showVideos(more: List<VideoModel>) {
-        moreVideos = more.isNotEmpty()
-        if (page == 1) return videos.replaceItems(more)
-        val known = videos.items.mapTo(HashSet()) { (it as VideoModel).aid }
-        videos.appendItems(more.filter { it.aid == 0L || known.add(it.aid) })
+    private fun showVideos(more: List<Any>) {
+        if (chosen != POSTS) moreVideos = more.isNotEmpty()
+        if (page == 1) {
+            cards.replaceItems(more)
+        } else {
+            val known = cards.items.mapTo(HashSet(), ::key)
+            cards.appendItems(more.filter { key(it) == 0L || known.add(key(it)) })
+        }
+        if (chosen == POSTS) skipEmptyPages(more.isEmpty())
+    }
+
+    private fun key(row: Any?) = (row as? VideoModel)?.aid ?: (row as? Post)?.id_str
+
+    /** Followed uploaders may post only videos for a while. */
+    private fun skipEmptyPages(empty: Boolean) {
+        emptyPages = if (empty) emptyPages + 1 else 0
+        if (empty && moreVideos && emptyPages < EMPTY_PAGES) {
+            page++
+            loadVideos()
+        } else if (posts.items.isEmpty()) {
+            UiSupport.toast(requireContext(), getString(R.string.no_posts))
+        }
     }
 
     private fun videosFailed(error: Throwable?) {
@@ -284,7 +336,7 @@ class DynamicFragment : BaseScreenFragment() {
         loadingVideos = false
         setLoading(false)
         // Whatever the page already shows stays.
-        if (first && videos.items.isEmpty()) {
+        if (first && cards.items.isEmpty()) {
             showError(RequestMessages.error(requireContext(), error))
         } else {
             say(error)
@@ -295,7 +347,7 @@ class DynamicFragment : BaseScreenFragment() {
         UiSupport.toast(requireContext(), RequestMessages.error(requireContext(), error))
 
     override fun screenHiddenChanged(hidden: Boolean) {
-        if (!hidden) videos.lastFocusedItem?.requestFocus()
+        if (!hidden) cards.lastFocusedItem?.requestFocus()
     }
 
     override fun onMessageEvent(event: String) {
@@ -311,6 +363,8 @@ class DynamicFragment : BaseScreenFragment() {
         authors.lastFocusedItem = null
         videos.lastFocusedItem = null
         videos.items.clear()
+        posts.lastFocusedItem = null
+        posts.items.clear()
         super.releaseScreenView()
     }
 }
@@ -322,8 +376,9 @@ private class AuthorCard(parent: ViewGroup, private val chosen: () -> Int) :
 
     override fun bind(item: FollowingProfileModelWrapper) {
         val author = item.user_profile?.info
-        if (item.defaultItem == 1) {
-            name.setText(R.string.all_dynamic)
+        if (item.defaultItem != 0) {
+            val posts = item.defaultItem == POSTS + 1
+            name.setText(if (posts) R.string.all_posts else R.string.all_dynamic)
             Glide.with(avatar.context.applicationContext).load(R.mipmap.icon_dynamic).into(avatar)
         } else if (author != null) {
             name.text = author.uname

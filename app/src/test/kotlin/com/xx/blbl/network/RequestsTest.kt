@@ -75,13 +75,15 @@ class RequestsTest(private val name: String) {
 
         "collection" -> collection(170001, true, "52", got())
 
-        "comments" -> comments(170001, 0, 1, 2, got())
+        "comments" -> comments(1, 170001, 0, 1, 2, got())
 
-        "commentReplies" -> comments(170001, 327994568592, 1, 1, got())
+        "commentReplies" -> comments(1, 170001, 327994568592, 1, 1, got())
 
         "followSeries" -> followSeries(374576, got())
 
         "getAllDynamic" -> getAllDynamic(2, 1147000000000000000, got())
+
+        "getPosts" -> getPosts("1147000000000000000", got())
 
         "getAllSeries" -> getAllSeries(3, 1, filters, got())
 

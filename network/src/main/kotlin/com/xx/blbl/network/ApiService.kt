@@ -10,6 +10,7 @@ import com.xx.blbl.model.common.ZoneModel
 import com.xx.blbl.model.favorite.FolderDetailModel
 import com.xx.blbl.model.interaction.CommentPage
 import com.xx.blbl.model.interaction.InteractionModel
+import com.xx.blbl.model.interaction.PostPage
 import com.xx.blbl.model.live.LiveAreaCategoryParent
 import com.xx.blbl.model.live.LiveRoomModel
 import com.xx.blbl.model.player.PlayInfoModel
@@ -105,6 +106,9 @@ internal interface ApiService {
         @Query("offset") offset: Long?,
         @Query("page") page: Int
     ): Call<BaseResponse<AllDynamicResponse>>
+
+    @GET("x/polymer/web-dynamic/v1/feed/all?type=all&features=itemOpusStyle")
+    fun getPosts(@Query("offset") offset: String?): Call<BaseResponse<PostPage>>
 
     @GET("pgc/season/index/result")
     fun getAllSeries(@QueryMap query: Map<String, String>): Call<BaseResponse<GetAllSeriesWrapper>>

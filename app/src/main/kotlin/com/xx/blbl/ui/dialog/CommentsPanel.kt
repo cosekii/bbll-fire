@@ -31,8 +31,8 @@ private const val BY_TIME = 0
 private const val BY_LIKES = 1
 private const val RETRY = "\n按确定键重新加载"
 
-/** Comments beside the running video. CENTER opens replies or pictures, holding it likes. */
-class CommentsPanel(context: Context, private val aid: Long) :
+/** Comments on a video (type 1) or a post. CENTER opens replies or pictures, holding it likes. */
+class CommentsPanel(context: Context, private val id: Long, private val type: Int = 1) :
     AppCompatDialog(context, R.style.DialogTheme) {
     /** The list of comments while the replies to one of them are open. */
     private class Before(
@@ -155,7 +155,8 @@ class CommentsPanel(context: Context, private val aid: Long) :
             action()
         }
         AppController.network().comments(
-            aid,
+            type,
+            id,
             root?.rpid ?: 0,
             order,
             page + 1,
@@ -241,9 +242,9 @@ class CommentsPanel(context: Context, private val aid: Long) :
             arrayOf(
                 "x/v2/reply/action",
                 "type",
-                "1",
+                "$type",
                 "oid",
-                "$aid",
+                "$id",
                 "rpid",
                 "${comment.rpid}",
                 "action",

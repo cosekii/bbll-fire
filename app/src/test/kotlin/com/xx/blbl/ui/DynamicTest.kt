@@ -44,6 +44,8 @@ class DynamicTest : ListTest() {
         List(checkNotNull(authors.adapter).itemCount) { authors.row(it) }
             .indexOfFirst { it.isSelected && it.shown(R.id.indicator).single() }
 
+    private val everybody get() = listOf(R.string.all_dynamic, R.string.all_posts).map(::text)
+
     private fun recent(vararg ids: Int) {
         val items = ids.map {
             """{"user_profile":{"info":{"uid":"$it","uname":"author $it","face":"//f"}}}"""
@@ -98,7 +100,7 @@ class DynamicTest : ListTest() {
     fun showsEverybodyFirst() = signedIn {
         val page = open()
         recent(1, 2)
-        assertEquals(listOf(text(R.string.all_dynamic), "author 1", "author 2"), page.names())
+        assertEquals(everybody + listOf("author 1", "author 2"), page.names())
         assertEquals(0, page.chosen())
         assertEquals(listOf<Any?>(1, null), sent(EVERYBODY))
         all(1..3, offset = 55)
@@ -143,8 +145,8 @@ class DynamicTest : ListTest() {
         val page = open()
         recent(1, 2)
         val late = callback(EVERYBODY)
-        page.choose(2)
-        assertEquals(2, page.chosen())
+        page.choose(3)
+        assertEquals(3, page.chosen())
         assertEquals(listOf<Any?>("2", 1, 20), sent(ONE))
         one(7..9)
         late.onResponse(json<BaseResponse<AllDynamicResponse>>("""{"data":{"items":[]}}"""))
@@ -167,12 +169,12 @@ class DynamicTest : ListTest() {
         all(1..3)
         assertEquals("as the list is short", listOf<Any?>("5", 1), sent(FOLLOWS))
         follows(2, 3)
-        assertEquals(listOf("author 1", "author 2", "author 3"), page.names().drop(1))
+        assertEquals(listOf("author 1", "author 2", "author 3"), page.names().drop(2))
         assertEquals(listOf<Any?>("5", 2), sent(FOLLOWS))
         fail(FOLLOWS, IOException())
         idle()
         assertEquals(text(R.string.no_connection), lastToast())
-        page.choose(3)
+        page.choose(4)
         assertEquals("3", sent(ONE)[0])
     }
 
@@ -191,7 +193,7 @@ class DynamicTest : ListTest() {
         assertEquals(1, asked(EVERYBODY).size)
         all(1..2)
         assertEquals(listOf(1, 2), page.titles())
-        assertEquals("author 4", page.names()[1])
+        assertEquals("author 4", page.names()[2])
         page.reloadContent()
         answer(FOLLOWS, json<BaseResponse<FollowingResponse>>("""{"data":{}}"""))
         idle()
@@ -231,8 +233,8 @@ class DynamicTest : ListTest() {
         leave()
         idle()
         val page = open()
-        waitFor("shows them") { page.names().size == 3 }
-        assertEquals("author 2", page.names()[2])
+        waitFor("shows them") { page.names().size == 4 }
+        assertEquals("author 2", page.names()[3])
     }
 
     @Test
@@ -241,12 +243,12 @@ class DynamicTest : ListTest() {
         recent(1, 2, 3)
         all(1..3)
         follows()
-        page.authors.row(2).requestFocus()
+        page.authors.row(3).requestFocus()
         page.reloadContent()
         recent(4, 2)
         val focused = checkNotNull(page.authors.focusedChild)
-        assertEquals(2, page.authors.getChildAdapterPosition(focused))
-        assertEquals("author 2", page.names()[2])
+        assertEquals(3, page.authors.getChildAdapterPosition(focused))
+        assertEquals("author 2", page.names()[3])
     }
 
     @Test

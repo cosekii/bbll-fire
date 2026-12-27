@@ -7,6 +7,7 @@
     <string name="after_play">播放完成后</string>
     <string name="allWeb">全站</string>
     <string name="all_dynamic">全部动态</string>
+    <string name="all_posts">图文动态</string>
     <string name="allow_vip_colorful_dm">允许会员彩色弹幕</string>
     <string name="animation">番剧</string>
     <string name="app_exit">再按一次返回退出应用</string>
@@ -242,4 +243,7 @@
     <string name="search_result_loading">正在加载…</string>
     <string name="resume_at">继续观看\u0020\u0020%1$s</string>
     <string name="check_mark" translatable="false">✓</string>
+    <string name="no_posts">最近没有图文动态</string>
+    <string name="picture_count">%d 图</string>
+    <string name="see_pictures">看图片（%d）</string>
 </resources>

@@ -7,6 +7,7 @@ import com.xx.blbl.model.common.ZoneModel
 import com.xx.blbl.model.favorite.FolderDetailModel
 import com.xx.blbl.model.interaction.CommentPage
 import com.xx.blbl.model.interaction.InteractionModel
+import com.xx.blbl.model.interaction.PostPage
 import com.xx.blbl.model.live.LiveAreaCategoryParent
 import com.xx.blbl.model.live.LivePlayUrlDataModel
 import com.xx.blbl.model.live.LiveRoomModel
@@ -74,21 +75,34 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
     fun checkUserRelation(user: String, callback: Answer<CheckRelationModel>) =
         api.checkUserRelation(user).answer(callback)
 
-    /** Comments of a video or, with a root, the replies to that comment. Order 1 is by likes. */
-    fun comments(aid: Long, root: Long, order: Int, page: Int, callback: Answer<CommentPage>) =
-        api.comments(
-            if (root == 0L) "x/v2/reply" else "x/v2/reply/reply",
-            mapOf(
-                "type" to "1",
-                "oid" to "$aid",
-                "pn" to "$page",
-                "ps" to "20",
-                if (root == 0L) "sort" to "$order" else "root" to "$root"
-            )
-        ).answer(callback)
+    /**
+     * Comments of a video (type 1) or a post or, with a root, the replies to that comment. Order 1
+     * is by likes.
+     */
+    fun comments(
+        type: Int,
+        id: Long,
+        root: Long,
+        order: Int,
+        page: Int,
+        callback: Answer<CommentPage>
+    ) = api.comments(
+        if (root == 0L) "x/v2/reply" else "x/v2/reply/reply",
+        mapOf(
+            "type" to "$type",
+            "oid" to "$id",
+            "pn" to "$page",
+            "ps" to "20",
+            if (root == 0L) "sort" to "$order" else "root" to "$root"
+        )
+    ).answer(callback)
 
     fun getAllDynamic(page: Int, offset: Long?, callback: Answer<AllDynamicResponse>) =
         api.getAllDynamic(offset, page).answer(callback)
+
+    /** Posts of everybody the user follows, videos included. */
+    fun getPosts(offset: String?, callback: Answer<PostPage>) =
+        api.getPosts(offset).answer(callback)
 
     fun getAllSeries(
         page: Int,
