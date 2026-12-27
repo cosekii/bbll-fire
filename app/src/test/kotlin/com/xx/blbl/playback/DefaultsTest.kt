@@ -96,6 +96,7 @@ class DefaultsTest : PlaybackTest() {
             .putInt("defaultAudioTrack", 30216)
             .putInt("showSubtitle", 1)
             .putInt("dmFilterWeight", 4)
+            .putString("blockedDanmakuWords", "剧透，前方")
             .putInt("ffSeekSecond", 15)
             .putInt("subtitleTextSize", 60)
             .putFloat("defaultPlaySpeed", 1.25f)
@@ -114,6 +115,7 @@ class DefaultsTest : PlaybackTest() {
         assertEquals(VideoQuality.Q720P, state.requestedQuality)
         assertEquals(AudioQuality.Q64K, state.preferredAudio)
         assertEquals(listOf(4, 15), listOf(state.danmakuWeight, state.seekSeconds))
+        assertEquals(listOf("剧透", "前方"), state.blockedDanmaku)
         assertEquals(120f, state.subtitleSize)
         assertEquals(1.25f, state.speed)
         val switches = listOf(

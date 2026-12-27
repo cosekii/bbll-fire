@@ -21,6 +21,7 @@ import com.xx.blbl.network.NetworkManager
 import com.xx.blbl.network.PlaybackLog
 import com.xx.blbl.network.chat.WebSocketEcho
 import com.xx.blbl.network.response.SubtitleResponse
+import com.xx.blbl.platform.Blocked
 import com.xx.blbl.state.AppState
 import com.xx.blbl.ui.playback.CastPlayback
 import com.xx.blbl.ui.playback.PlaybackFragment
@@ -167,6 +168,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
     var showDanmakuSwitch = false
 
     var danmakuWeight = 12
+    var blockedDanmaku = emptyList<String>()
 
     var colorfulDanmaku = false
 
@@ -210,6 +212,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         showProgressBar = preferences.getBoolean("showBottomProgressBar", false)
         showDanmakuSwitch = preferences.getBoolean("showDmSwitch", false)
         danmakuWeight = preferences.getInt("dmFilterWeight", 12)
+        blockedDanmaku = Blocked.danmakuWords
         colorfulDanmaku = preferences.getBoolean("allowVipColorfulDm", false)
         seekSeconds = preferences.getInt("ffSeekSecond", 10)
         subtitleSize = settings.displayWidth / 1920f * preferences.getInt("subtitleTextSize", 45)

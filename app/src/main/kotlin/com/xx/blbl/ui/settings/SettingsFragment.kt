@@ -33,6 +33,7 @@ import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.screen.ScreenResult
 import java.util.Locale
+import kotlin.reflect.KMutableProperty0
 
 private const val REOPEN = "appearance"
 private const val OWNERS = "屏蔽的 UP 主"
@@ -123,13 +124,23 @@ class SettingsFragment : BaseScreenFragment() {
             requireHostActivity().restartCastReceiver()
         }
 
-    internal fun blockedWords() =
-        Setting("屏蔽关键词", { Blocked.words.joinToString("，").ifEmpty { "无" } }) {
-            ask("不推荐标题含有这些词的视频（用逗号隔开）", Blocked.words.joinToString("，")) {
-                Blocked.words = listOf(it)
-                ScreenEvents.post(BLOCKED)
-            }
+    internal fun blockedWords() = words("屏蔽关键词", "不推荐标题含有这些词的视频（用逗号隔开）", Blocked::words) {
+        ScreenEvents.post(BLOCKED)
+    }
+
+    internal fun blockedDanmaku() = words("弹幕屏蔽词", "不显示含有这些词的弹幕（用逗号隔开）", Blocked::danmakuWords)
+
+    private fun words(
+        title: String,
+        question: String,
+        words: KMutableProperty0<List<String>>,
+        saved: () -> Unit = {}
+    ) = Setting(title, { words.get().joinToString("，").ifEmpty { "无" } }) {
+        ask(question, words.get().joinToString("，")) {
+            words.set(listOf(it))
+            saved()
         }
+    }
 
     internal fun blockedOwners() = Setting(OWNERS, {
         Blocked.owners.run { if (isEmpty()) "无" else "$size 位" }

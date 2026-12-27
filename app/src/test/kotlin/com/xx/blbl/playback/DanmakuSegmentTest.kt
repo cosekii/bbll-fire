@@ -10,8 +10,8 @@ import org.junit.Test
 import org.mockito.Mockito.`when`
 
 class DanmakuSegmentTest : PlaybackTest() {
-    private fun line(weight: Int, mode: Int = 1, colorful: Boolean = false) =
-        DanmakuItem(1, 2000, "line", mode, 25, 7, weight, colorful)
+    private fun line(weight: Int, mode: Int = 1, colorful: Boolean = false, text: String = "line") =
+        DanmakuItem(1, 2000, text, mode, 25, 7, weight, colorful)
 
     private fun segment(vararg lines: DanmakuItem) = DanmakuSegment(lines.toList())
 
@@ -58,6 +58,19 @@ class DanmakuSegmentTest : PlaybackTest() {
             request().onResponse(segment(line(0), line(5)))
             assertEquals(2, lines().size)
         }
+    }
+
+    @Test
+    fun leavesOutBlockedWords() {
+        `when`(page.isPlaybackActive).thenReturn(true)
+        state.blockedDanmaku = listOf("剧透", "Boss")
+        val texts = listOf("前方剧透", "a", "BOSS 来了", "b").map { line(1, text = it) }
+        val request = request()
+        request.onResponse(segment(*texts.toTypedArray()))
+        assertEquals(listOf("a", "b"), lines().map { it.content })
+        request.onFailure(IOException())
+        answer("getDm", texts.drop(2))
+        assertEquals("the old list", listOf("b"), lines().map { it.content })
     }
 
     @Test

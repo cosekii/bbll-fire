@@ -130,16 +130,31 @@ class BlockedTest : ListTest() {
             .first { it.label(R.id.text_title) == title }
     }
 
+    private fun SettingsFragment.write(title: String, words: String) {
+        line(title).performClick()
+        idle()
+        val dialog = dialog() as AlertDialog
+        dialog.views().filterIsInstance<EditText>().single().setText(words)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+    }
+
+    @Test
+    fun danmakuHasWordsOfItsOwn() {
+        val settings = show(SettingsFragment())
+        settings.requireView().findViewById<View>(R.id.button_setting_dm).performClick()
+        idle()
+        settings.write("弹幕屏蔽词", "剧透、 前方")
+        assertEquals("剧透，前方", settings.line("弹幕屏蔽词").label(R.id.text_sub))
+        assertEquals(listOf("剧透", "前方"), Blocked.danmakuWords)
+        assertEquals(emptyList<String>(), Blocked.words)
+    }
+
     /** The list was loaded before the user went to the settings. */
     @Test
     fun aNewWordCountsAtOnce() {
         val page = hot(listOf(row(1), row(2, "剧透"), row(3)))
-        val settings = show(SettingsFragment())
-        settings.line(WORDS).performClick()
-        idle()
-        val dialog = dialog() as AlertDialog
-        dialog.views().filterIsInstance<EditText>().single().setText("剧透")
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        show(SettingsFragment()).write(WORDS, "剧透")
         leave()
         idle()
         page.shows(1, 3)
@@ -152,12 +167,7 @@ class BlockedTest : ListTest() {
         settings.line(OWNERS).performClick()
         idle()
         assertNull("nobody to choose from", dialog())
-        settings.line(WORDS).performClick()
-        idle()
-        val dialog = dialog() as AlertDialog
-        dialog.views().filterIsInstance<EditText>().single().setText("剧透, 开箱")
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        idle()
+        settings.write(WORDS, "剧透, 开箱")
         assertEquals("剧透，开箱", settings.line(WORDS).label(R.id.text_sub))
 
         block(owners = "7 up 7\n8 up 8")

@@ -200,15 +200,17 @@ class LiveTest : PlaybackTest() {
         verify(sockets.single()).onDmListener = listener.capture()
         `when`(playerView.currentDmTimeMs).thenReturn(1000)
 
-        fun send(mode: Int) {
+        fun send(mode: Int, text: String = "hello") {
             val line = DmModel()
-            line.content = "hello"
+            line.content = text
             line.mode = mode
             line.color = 7
             listener.value.onDm(line)
             ShadowLooper.idleMainLooper()
         }
-        listOf(1, 4, 5, 6).forEach(::send)
+        state.blockedDanmaku = listOf("剧透")
+        listOf(1, 4, 5, 6).forEach { send(it) }
+        send(1, "前方剧透")
         val lines = calls(playerView, "addOneDm").map { it.single() as DanmakuItemData }
         assertEquals(listOf(1, 4, 5, 1), lines.map { it.mode })
         assertEquals("hello", lines[0].content)

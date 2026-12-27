@@ -6,6 +6,7 @@ import com.xx.blbl.model.user.OwnerModel
 import com.xx.blbl.model.video.VideoModel
 
 private const val WORDS = "blockedWords"
+private const val DANMAKU_WORDS = "blockedDanmakuWords"
 private const val OWNERS = "blockedOwners"
 
 /** What the user does not want to be offered. The user's own lists and the search ignore it. */
@@ -14,9 +15,13 @@ object Blocked {
 
     /** Any of them in a title hides the video. */
     var words: List<String>
-        get() = prefs.getString(WORDS, "").orEmpty().split(',', '，', '、')
-            .map { it.trim() }.filter { it.isNotEmpty() }
-        set(value) = prefs.edit { putString(WORDS, value.joinToString("，")) }
+        get() = saved(WORDS)
+        set(value) = save(WORDS, value)
+
+    /** Any of them in a line of danmaku hides the line. */
+    var danmakuWords: List<String>
+        get() = saved(DANMAKU_WORDS)
+        set(value) = save(DANMAKU_WORDS, value)
 
     /** The number and the name of each one. */
     var owners: List<Pair<String, String>>
@@ -25,6 +30,12 @@ object Blocked {
         set(value) = prefs.edit {
             putString(OWNERS, value.joinToString("\n") { (mid, name) -> "$mid $name" })
         }
+
+    private fun saved(key: String) = prefs.getString(key, "").orEmpty().split(',', '，', '、')
+        .map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun save(key: String, words: List<String>) =
+        prefs.edit { putString(key, words.joinToString("，")) }
 
     fun add(owner: OwnerModel) {
         val mid = owner.mid.orEmpty()
@@ -35,8 +46,10 @@ object Blocked {
         val words = words
         val mids = owners.map { it.first }.toSet()
         return videos.filter { video ->
-            video.owner?.mid !in mids &&
-                words.none { video.title.orEmpty().contains(it, ignoreCase = true) }
+            video.owner?.mid !in mids && !hasAny(video.title, words)
         }
     }
+
+    fun hasAny(text: String?, words: List<String>) =
+        words.any { text.orEmpty().contains(it, ignoreCase = true) }
 }

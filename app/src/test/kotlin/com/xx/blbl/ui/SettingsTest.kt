@@ -177,7 +177,7 @@ class SettingsTest : ListTest() {
     @Test
     fun savesTheDanmakuSettings() {
         open(danmaku)
-        assertEquals(9, lines.size)
+        assertEquals(10, lines.size)
         assertEquals("关", info("弹幕智能屏蔽等级"))
         saves("弹幕开关", "关", "dmSwitch", 0)
         saves("弹幕开关", "开", "dmSwitch", 1)

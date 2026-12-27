@@ -229,6 +229,7 @@ internal fun SettingsFragment.danmakuSettings() = listOf(
         numbers(1..10) + ("关" to 12),
         R.string.dm_filter_weight_tip
     ),
+    blockedDanmaku(),
     choice(R.string.allow_vip_colorful_dm, "allowVipColorfulDm", false, ON_OFF)
 )
 
