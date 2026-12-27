@@ -26,6 +26,8 @@ private const val USER = "getUserDetailInfo"
 
 /** Several accounts, of which one is in use. */
 class AccountChoiceTest : ListTest() {
+    /** Another one after each change of the account. */
+    private val screen get() = resumed()
     private val environment get() = AppController.environment()
     private val address = "https://api.bilibili.com/x".toHttpUrl()
 
@@ -40,9 +42,11 @@ class AccountChoiceTest : ListTest() {
         known(id)
     }
 
+    private fun user(id: Long): BaseResponse<UserDetailInfoModel> =
+        json("""{"data":{"isLogin":true,"mid":$id,"uname":"user $id","face":"f$id"}}""")
+
     private fun known(id: Long) {
-        val user = """{"data":{"isLogin":true,"mid":$id,"uname":"user $id","face":"f$id"}}"""
-        answer(USER, json<BaseResponse<UserDetailInfoModel>>(user))
+        answer(USER, user(id))
         idle()
     }
 
@@ -59,7 +63,7 @@ class AccountChoiceTest : ListTest() {
     private fun others() = account.otherAccounts.all().map { it.first }
 
     private fun avatar() {
-        activity.tabBar.findViewById<View>(R.id.image_avatar).performClick()
+        screen.tabBar.findViewById<View>(R.id.image_avatar).performClick()
         idle()
     }
 
@@ -80,7 +84,7 @@ class AccountChoiceTest : ListTest() {
         idle()
     }
 
-    private fun login() = activity.supportFragmentManager.findFragmentByTag("signIn")
+    private fun login() = screen.supportFragmentManager.findFragmentByTag("signIn")
 
     /** Account 5 set aside, 7 in use. */
     private fun two() {
@@ -91,7 +95,7 @@ class AccountChoiceTest : ListTest() {
         assertFalse(account.signedIn)
         assertEquals(emptyList<String>(), sent())
         nobody()
-        activity.back()
+        screen.back()
         signIn(7)
         assertEquals(listOf(5L), others())
         assertEquals(of(7), sent())
@@ -105,9 +109,7 @@ class AccountChoiceTest : ListTest() {
         checkNotNull(dialog()).findViewById<View>(R.id.button_switch_account).performClick()
         idle()
         assertEquals(listOf("user 7", "user 5", text(R.string.add_account)), names())
-        val asked = asked(USER).size
         choose("user 5")
-        assertEquals(asked + 1, asked(USER).size)
         assertEquals(of(5), sent())
         assertTrue(account.signedIn)
         assertEquals("", account.avatar)
@@ -122,22 +124,64 @@ class AccountChoiceTest : ListTest() {
         assertEquals("never signs out", 0, asked("signOut").size)
     }
 
+    /** The pages that are not on the screen do not hear that the account changed. */
+    @Test
+    fun noPageKeepsTheListsOfTheAccountBefore() {
+        two()
+        screen.selectTab(4)
+        idle()
+        answer("getHistory", watched(listOf(entry(70))))
+        idle()
+        assertTrue("video 70" in shownTexts())
+        screen.selectTab(0)
+        idle()
+        choose("user 5")
+        known(5)
+        screen.selectTab(4)
+        idle()
+        assertFalse("video 70" in shownTexts())
+        answer("getHistory", watched(listOf(entry(50))))
+        idle()
+        assertTrue("video 50" in shownTexts())
+    }
+
+    private fun shownTexts() = screen.window.decorView.all().filterIsInstance<TextView>()
+        .map { "${it.text}" }.toSet()
+
     @Test
     fun anOlderAnswerDoesNotBringTheAccountBack() {
         two()
         ScreenEvents.post("signIn")
+        val older = callback(USER)
         // The page of the user does not wait for the answer, as the avatar does.
-        activity.chooseAccount()
+        screen.chooseAccount()
         idle()
         choose("user 5")
-        val asked = asked(USER).size
-        known(7)
+        older.onResponse(user(7))
+        idle()
         assertEquals(5L, account.userId)
-        assertEquals("asks about the new one", asked + 1, asked(USER).size)
         fail(USER, IOException())
         idle()
         assertEquals(5L, account.userId)
         assertTrue(account.signedIn)
+    }
+
+    @Test
+    fun anOlderAnswerDoesNotSignOut() {
+        nobody()
+        signIn(5)
+        choose(text(R.string.add_account))
+        screen.back()
+        idle()
+        screen.chooseAccount()
+        idle()
+        choose("user 5")
+        val asked = asked(USER).size
+        nobody()
+        assertEquals("asks about the new one", asked + 1, asked(USER).size)
+        assertEquals(of(5), sent())
+        known(5)
+        assertEquals("f5", account.avatar)
     }
 
     @Test
@@ -146,7 +190,7 @@ class AccountChoiceTest : ListTest() {
         signIn(5)
         choose(text(R.string.add_account))
         nobody()
-        activity.back()
+        screen.back()
         idle()
         avatar()
         assertEquals(listOf("user 5", text(R.string.add_account)), names())
@@ -172,7 +216,7 @@ class AccountChoiceTest : ListTest() {
         two()
         choose(text(R.string.add_account))
         nobody()
-        activity.back()
+        screen.back()
         signIn(5)
         assertEquals(listOf(7L), others())
         assertEquals(emptyList<Cookie>(), account.otherAccounts.cookies(5))
@@ -187,6 +231,7 @@ class AccountChoiceTest : ListTest() {
         idle()
         assertFalse(account.signedIn)
         assertEquals(emptyList<String>(), sent())
+        nobody()
         choose("user 5")
         assertEquals(of(5), sent())
         assertEquals(emptyList<Long>(), others())

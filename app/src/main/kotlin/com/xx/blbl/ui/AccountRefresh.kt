@@ -20,6 +20,9 @@ internal class AccountRefresh(private val activity: MainActivity) {
     private val network = AppController.network()
     private var running = false
     private var openLater = false
+
+    /** Whose lists the pages show. */
+    private var owner = state.userId
     private val gone get() = activity.isFinishing || activity.isDestroyed
 
     /** Opens the account or the login, once it is known which. */
@@ -36,7 +39,12 @@ internal class AccountRefresh(private val activity: MainActivity) {
     }
 
     fun showInBar() {
-        if (!gone) activity.tabBar.setAccount(state.signedIn, state.avatar)
+        if (gone) return
+        activity.tabBar.setAccount(state.signedIn, state.avatar)
+        val before = owner
+        owner = state.userId
+        // The pages behind do not hear of it, and would keep the lists of the account before.
+        if (before != 0L && before != owner) activity.recreate()
     }
 
     fun refresh() {
@@ -61,7 +69,7 @@ internal class AccountRefresh(private val activity: MainActivity) {
     /** The answer was about the account before. */
     private fun askAgain() {
         running = false
-        refresh()
+        if (!gone) refresh()
     }
 
     private fun finish(known: Boolean) {

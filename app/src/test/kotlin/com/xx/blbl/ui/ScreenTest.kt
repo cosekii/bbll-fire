@@ -8,6 +8,8 @@ import android.view.ViewGroup
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.playback.AppTest
@@ -44,6 +46,10 @@ abstract class ScreenTest : AppTest() {
         account.signedIn = false
         account.cache.clear()
     }
+
+    /** After the activity was made again. */
+    protected fun resumed() = ActivityLifecycleMonitorRegistry.getInstance()
+        .getActivitiesInStage(Stage.RESUMED).single() as MainActivity
 
     protected fun <T : Fragment> show(page: T): T {
         activity.showScreen(page, "page")

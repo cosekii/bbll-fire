@@ -11,8 +11,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
-import androidx.test.runner.lifecycle.Stage
 import com.xx.blbl.R
 import com.xx.blbl.ui.auth.QrLoginFragment
 import com.xx.blbl.ui.screen.BaseScreenFragment
@@ -56,10 +54,6 @@ class MainActivityTest : ScreenTest() {
         idle()
         return used
     }
-
-    /** After the activity was made again. */
-    private fun resumed() = ActivityLifecycleMonitorRegistry.getInstance()
-        .getActivitiesInStage(Stage.RESUMED).single() as MainActivity
 
     /** Another start of the app. */
     private fun launch(

@@ -31,12 +31,11 @@ internal fun MainActivity.chooseAccount() {
             state.useAccount(others[chosen].first)
             ScreenEvents.post("signIn")
         } else if (chosen == others.size) {
-            if (state.signedIn) {
-                state.leaveAccount()
-                ScreenEvents.post("signOut")
-                ScreenEvents.post("updateUserInfo")
-            }
+            val leaving = state.signedIn
+            if (leaving) state.leaveAccount()
+            // First, because the event makes the pages anew, the login among them.
             showLogin()
+            if (leaving) ScreenEvents.post("signOut")
         }
     }
 }
