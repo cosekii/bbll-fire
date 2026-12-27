@@ -5,7 +5,10 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import com.xx.blbl.cast.CastReceiver
 import com.xx.blbl.cast.CastRequest
+import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.model.video.quality.VideoQuality
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.PlayerInfoDataWrapper
 import com.xx.blbl.ui.playback.CastPlayback
 import com.xx.blbl.ui.playback.PlaybackFragment
 import com.xx.blbl.ui.view.exoplayer.OnPlayerSettingInnerChange
@@ -66,6 +69,39 @@ class CastPlaybackTest : PageTest() {
         assertTrue("the old player is closed", first !== screen() && first?.isAdded == false)
         assertTrue(checkNotNull(screen()?.arguments).getBoolean("resume"))
         assertTrue(checkNotNull(screen()?.arguments).getBoolean("anyPart"))
+    }
+
+    /** The part and the second that play when the account last watched part 2 up to 90 s. */
+    private fun startOf(link: String): Pair<Long?, Long> {
+        cast.castPlay(request(link))
+        idle()
+        val parts = """[{"cid":11},{"cid":22},{"cid":33}]"""
+        answer("getVideoPv", json<BaseResponse<List<VideoPvModel>>>("""{"code":0,"data":$parts}"""))
+        val state = checkNotNull(screen()).coordinator
+        val last = ""","last_play_cid":22,"last_play_time":90000"""
+        state.onPlayInfo(playInfo(more = last))
+        answer(
+            "getPlayerInfoWbi",
+            json<BaseResponse<PlayerInfoDataWrapper>>("""{"code":0,"data":{"last_play_cid":22}}""")
+        )
+        idle()
+        state.onPlayInfo(playInfo(more = last))
+        return state.video?.cid to fake.position / 1000
+    }
+
+    @Test
+    fun startsWhereTheLinkSaysBeforeTheHistory() {
+        val starts = mapOf(
+            "" to (22L to 90L),
+            "?p=1" to (11L to 0L),
+            "?p=2" to (22L to 90L),
+            "?p=3" to (33L to 0L),
+            "?t=20" to (11L to 20L),
+            "?p=2&t=0" to (22L to 0L),
+            "?p=2&t=20" to (22L to 20L),
+            "?p=3&t=20" to (33L to 20L)
+        )
+        assertEquals(starts, starts.mapValues { (link, _) -> startOf("video/av50$link") })
     }
 
     @Test

@@ -224,6 +224,8 @@ class PlaybackFragment :
             video.cid = choice.cid
             coordinator.lastChoice = choice.id
             coordinator.startPosition = 0
+            coordinator.subtitleLines = null
+            coordinator.subtitles = null
             coordinator.requestVodPlayback()
         }
     }

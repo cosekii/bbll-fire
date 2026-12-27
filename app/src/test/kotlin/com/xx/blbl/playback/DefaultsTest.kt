@@ -59,6 +59,8 @@ class DefaultsTest : PlaybackTest() {
     fun asksFor4kOnAndroid6() {
         Decoders.add("video/hevc")
         hdr(Display.HdrCapabilities.HDR_TYPE_HDR10)
+        // Media3 reads the Android version once, so it must do that before the change.
+        assertEquals(VideoQuality.HDR.code, resolution())
         ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", 23)
         try {
             assertEquals(VideoQuality.Q4K.code, resolution())
