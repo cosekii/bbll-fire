@@ -50,6 +50,14 @@ object Blocked {
         }
     }
 
-    fun hasAny(text: String?, words: List<String>) =
-        words.any { text.orEmpty().contains(it, ignoreCase = true) }
+    /** Chinese is often spaced out to get past filters. English needs its spaces to end a word. */
+    fun hasAny(text: String?, words: List<String>) = words.any { word ->
+        text.orEmpty().contains(word, ignoreCase = true) ||
+            (
+                word.any { it > '\u007f' } &&
+                    text.orEmpty().closedUp().contains(word.closedUp(), ignoreCase = true)
+                )
+    }
+
+    private fun String.closedUp() = filterNot { it.isWhitespace() }
 }

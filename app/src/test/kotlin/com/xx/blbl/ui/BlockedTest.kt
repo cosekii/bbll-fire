@@ -140,6 +140,16 @@ class BlockedTest : ListTest() {
     }
 
     @Test
+    fun findsSpacedOutChineseWords() {
+        fun hides(text: String, word: String) = Blocked.hasAny(text, listOf(word))
+        assertTrue(hides("愚 人 节\u3000快 乐", "愚人节"))
+        assertTrue(hides("愚人节快乐", "愚人节 快乐"))
+        assertTrue(hides("第 八 季 P V 流出", "八季pv"))
+        assertFalse("English words end at a space", hides("she llama", "hell"))
+        assertFalse(hides("愚人", "愚人节"))
+    }
+
+    @Test
     fun danmakuHasWordsOfItsOwn() {
         val settings = show(SettingsFragment())
         settings.requireView().findViewById<View>(R.id.button_setting_dm).performClick()
