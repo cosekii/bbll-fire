@@ -1,6 +1,7 @@
 package com.xx.blbl.platform
 
 import android.app.ActivityManager
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Looper
 import android.provider.Settings
@@ -59,6 +60,12 @@ class AppStateTest : AppTest() {
         Settings.Global.ANIMATOR_DURATION_SCALE,
         scale
     )
+
+    @Test
+    fun keepsTheLoginOutOfSystemBackups() {
+        val flags = AppController.instance().applicationInfo.flags
+        assertEquals(0, flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
+    }
 
     @Test
     fun startsWithDefaults() {
