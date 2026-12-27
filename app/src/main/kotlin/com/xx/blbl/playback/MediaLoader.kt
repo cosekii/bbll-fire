@@ -44,7 +44,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         state.collection = collection
         state.parts = video?.pages
         state.interactive = false
-        state.subtitleLines = null
+        state.showSubtitles(null)
         state.kind = video?.let(::kindOf) ?: MediaKind.VIDEO
         if (video == null) return
         when (state.kind) {

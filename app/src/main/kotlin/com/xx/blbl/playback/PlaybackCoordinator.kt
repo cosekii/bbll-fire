@@ -292,8 +292,10 @@ class PlaybackCoordinator(page: PlaybackFragment) {
     fun mirrors(url: String): List<String> = streams?.mirrors(url) ?: listOf(url)
 
     fun chooseSubtitle(index: Int) {
+        // The menu can still be open while the next video starts.
+        val subtitles = subtitles ?: return
         subtitle = index
-        chosenSubtitle = subtitles?.getOrNull(index)?.lan.orEmpty()
+        chosenSubtitle = subtitles.getOrNull(index)?.lan.orEmpty()
         loadSubtitle()
     }
 
@@ -301,7 +303,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         if (subtitles.isNullOrEmpty()) {
             this.subtitles = null
             subtitleLines = null
-            page?.showSubtitleButton(false)
+            page?.showSubtitles(null)
             return
         }
         this.subtitles = subtitles
@@ -390,8 +392,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
             is VideoPvModel -> current.cid = entry.cid
         }
         page?.updateEpisodeHeader()
-        subtitleLines = null
-        subtitles = null
+        showSubtitles(null)
         loadCurrentMedia()
     }
 

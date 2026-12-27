@@ -225,12 +225,12 @@ class DetailsTest : PlaybackTest() {
         state.subtitleLines = emptyList<SubtitleModel>()
         answer("getPlayerInfoWbi", playerInfo("""{"subtitle":{"subtitles":[]}}"""))
         assertNull(state.subtitleLines)
-        verify(page).showSubtitleButton(false)
+        verify(page).showSubtitles(null)
         state.fragmentReference.clear()
         state.showSubtitles(null)
         state.showSubtitles(json<PlayerInfoDataWrapper>(twoLanguages).subtitle?.subtitles.orEmpty())
         assertEquals(2, state.subtitles?.size)
-        verify(page).showSubtitleButton(false)
+        verify(page).showSubtitles(null)
     }
 
     @Test

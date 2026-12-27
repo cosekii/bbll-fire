@@ -224,8 +224,7 @@ class PlaybackFragment :
             video.cid = choice.cid
             coordinator.lastChoice = choice.id
             coordinator.startPosition = 0
-            coordinator.subtitleLines = null
-            coordinator.subtitles = null
+            coordinator.showSubtitles(null)
             coordinator.requestVodPlayback()
         }
     }
@@ -319,19 +318,15 @@ class PlaybackFragment :
 
     fun updateEpisodeHeader() = header.update()
 
-    fun showSubtitles(subtitles: List<SubtitleInfoModel>) {
+    fun showSubtitles(subtitles: List<SubtitleInfoModel>?) {
         if (!isOpen) return
         val off = SubtitleInfoModel().apply {
             id = "-1"
             lan = getString(R.string.off)
             lan_doc = lan
         }
-        playerView?.setSubtitles(subtitles + off)
-        showSubtitleButton(subtitles.isNotEmpty())
-    }
-
-    fun showSubtitleButton(show: Boolean) {
-        if (isOpen) playerView?.showHideSubtitleButton(show)
+        playerView?.setSubtitles(subtitles?.plus(off))
+        playerView?.showHideSubtitleButton(subtitles != null)
     }
 
     fun showRelatedButton(show: Boolean) {
