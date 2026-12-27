@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <issue id="UnusedResources">
+        <!-- A size table for every px, kept whole so that a layout can take the one it needs. -->
+        <ignore regexp="R\.dimen\.px\d+"/>
+    </issue>
+</lint>

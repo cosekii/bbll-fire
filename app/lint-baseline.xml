@@ -7,9 +7,20 @@
         errorLine1="        &lt;item name=&quot;android:defaultFocusHighlightEnabled&quot;>false&lt;/item>"
         errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/values/tv_design.xml"
-            line="18"
+            file="src/main/res/values/tv_design.xml"
+            line="17"
             column="15"/>
+    </issue>
+
+    <issue
+        id="TrimLambda"
+        message="The lambda argument (`{ it &lt;= &apos; &apos; }`) is unnecessary"
+        errorLine1="    fun trimKey(text: String) = text.trim { it &lt;= &apos; &apos; }"
+        errorLine2="                                          ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/com/xx/blbl/ui/view/keyboard/KeyboardInput.kt"
+            line="17"
+            column="43"/>
     </issue>
 
     <issue
@@ -19,7 +30,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="16"
+            line="17"
             column="9"/>
     </issue>
 
@@ -29,7 +40,7 @@
         errorLine1="&lt;FrameLayout android:id=&quot;@id/buttonPanel&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:scrollIndicators=&quot;top|bottom&quot; style=&quot;?buttonBarStyle&quot;"
         errorLine2="                                                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout-v22/abc_alert_dialog_button_bar_material.xml"
+            file="src/main/res/layout-v22/abc_alert_dialog_button_bar_material.xml"
             line="2"
             column="116"/>
     </issue>
@@ -40,7 +51,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/image_cover&quot; android:background=&quot;@drawable/cover_shape&quot; android:clipToOutline=&quot;true&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;0.0dp&quot; android:layout_marginTop=&quot;@dimen/px60&quot; android:scaleType=&quot;centerCrop&quot; android:contentDescription=&quot;Series Cover&quot; android:layout_marginStart=&quot;@dimen/px190&quot; android:elevation=&quot;10.0dp&quot; app:layout_constraintDimensionRatio=&quot;h,3:4&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:layout_constraintWidth_percent=&quot;0.2&quot; app:srcCompat=&quot;@mipmap/default_video&quot; />"
         errorLine2="                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_series_head.xml"
+            file="src/main/res/layout/cell_series_head.xml"
             line="7"
             column="123"/>
     </issue>
@@ -51,42 +62,9 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/image_cover&quot; android:background=&quot;@drawable/cover_shape&quot; android:clipToOutline=&quot;true&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;0.0dp&quot; android:layout_marginTop=&quot;@dimen/px60&quot; android:scaleType=&quot;centerCrop&quot; android:contentDescription=&quot;Series Cover&quot; android:layout_marginStart=&quot;@dimen/px190&quot; android:elevation=&quot;10.0dp&quot; app:layout_constraintDimensionRatio=&quot;h,16:9&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:layout_constraintWidth_percent=&quot;0.35&quot; app:srcCompat=&quot;@mipmap/default_video&quot; />"
         errorLine2="                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_video_detail_head.xml"
+            file="src/main/res/layout/cell_video_detail_head.xml"
             line="4"
             column="123"/>
-    </issue>
-
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `android:foreground` has no effect on API levels lower than 23 (current min is 21)"
-        errorLine1="&lt;com.google.android.material.internal.NavigationMenuItemView android:paddingLeft=&quot;?listPreferredItemPaddingLeft&quot; android:paddingRight=&quot;?listPreferredItemPaddingRight&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:foreground=&quot;?selectableItemBackground&quot; android:minHeight=&quot;?listPreferredItemHeightSmall&quot; android:defaultFocusHighlightEnabled=&quot;false&quot;"
-        errorLine2="                                                                                                                                                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout-v22/design_navigation_item.xml"
-            line="2"
-            column="266"/>
-    </issue>
-
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `android:foreground` has no effect on API levels lower than 23 (current min is 21)"
-        errorLine1="&lt;com.google.android.material.internal.NavigationMenuItemView android:paddingLeft=&quot;?listPreferredItemPaddingLeft&quot; android:paddingRight=&quot;?listPreferredItemPaddingRight&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:foreground=&quot;?selectableItemBackground&quot; android:minHeight=&quot;?listPreferredItemHeightSmall&quot;"
-        errorLine2="                                                                                                                                                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/design_navigation_item.xml"
-            line="2"
-            column="266"/>
-    </issue>
-
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `defaultFocusHighlightEnabled` is only used in API level 26 and higher (current min is 21)"
-        errorLine1="&lt;com.google.android.material.internal.NavigationMenuItemView android:paddingLeft=&quot;?listPreferredItemPaddingLeft&quot; android:paddingRight=&quot;?listPreferredItemPaddingRight&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:foreground=&quot;?selectableItemBackground&quot; android:minHeight=&quot;?listPreferredItemHeightSmall&quot; android:defaultFocusHighlightEnabled=&quot;false&quot;"
-        errorLine2="                                                                                                                                                                                                                                                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout-v22/design_navigation_item.xml"
-            line="2"
-            column="363"/>
     </issue>
 
     <issue
@@ -95,7 +73,7 @@
         errorLine1="    &lt;androidx.recyclerview.widget.RecyclerView android:id=&quot;@id/recyclerViewLeft&quot; android:background=&quot;@drawable/tv_glass&quot; android:clipToOutline=&quot;true&quot; android:layout_width=&quot;@dimen/px320&quot; android:layout_height=&quot;0dp&quot; android:layout_marginStart=&quot;@dimen/px80&quot; android:layout_marginTop=&quot;@dimen/px16&quot; android:layout_marginBottom=&quot;@dimen/px48&quot; android:paddingTop=&quot;@dimen/px12&quot; android:paddingBottom=&quot;@dimen/px12&quot; android:clipToPadding=&quot;false&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; />"
         errorLine2="                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_dynamic.xml"
+            file="src/main/res/layout/fragment_dynamic.xml"
             line="4"
             column="122"/>
     </issue>
@@ -106,7 +84,7 @@
         errorLine1="    &lt;androidx.recyclerview.widget.RecyclerView android:id=&quot;@id/recyclerViewSetting&quot; android:paddingTop=&quot;@dimen/px12&quot; android:paddingBottom=&quot;@dimen/px12&quot; android:clipToPadding=&quot;false&quot; android:background=&quot;@drawable/tv_glass&quot; android:clipToOutline=&quot;true&quot; android:layout_marginStart=&quot;@dimen/px40&quot; android:layout_marginEnd=&quot;@dimen/px80&quot; android:layout_marginTop=&quot;@dimen/px8&quot; android:layout_marginBottom=&quot;@dimen/px60&quot;  android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;0dp&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toEndOf=&quot;@id/button_setting_common&quot; />"
         errorLine2="                                                                                                                                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_settings.xml"
+            file="src/main/res/layout/fragment_settings.xml"
             line="27"
             column="224"/>
     </issue>
@@ -117,20 +95,9 @@
         errorLine1="    &lt;androidx.appcompat.widget.LinearLayoutCompat android:gravity=&quot;center&quot; android:orientation=&quot;vertical&quot; android:id=&quot;@id/container_about&quot; android:background=&quot;@drawable/tv_glass&quot; android:clipToOutline=&quot;true&quot; android:layout_marginStart=&quot;@dimen/px40&quot; android:layout_marginEnd=&quot;@dimen/px80&quot; android:layout_marginTop=&quot;@dimen/px8&quot; android:layout_marginBottom=&quot;@dimen/px60&quot;  android:visibility=&quot;gone&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;0dp&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toEndOf=&quot;@id/button_setting_common&quot;>"
         errorLine2="                                                                                                                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_settings.xml"
+            file="src/main/res/layout/fragment_settings.xml"
             line="28"
             column="180"/>
-    </issue>
-
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `scrollIndicators` is only used in API level 23 and higher (current min is 21)"
-        errorLine1="&lt;ScrollView android:id=&quot;@id/buttonPanel&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:fillViewport=&quot;true&quot; android:scrollIndicators=&quot;top|bottom&quot; style=&quot;?buttonBarStyle&quot;"
-        errorLine2="                                                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout-v22/mtrl_alert_dialog_actions.xml"
-            line="2"
-            column="143"/>
     </issue>
 
     <issue
@@ -139,7 +106,7 @@
         errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/noto_sans_sc_medium&quot; app:fontStyle=&quot;normal&quot; app:fontWeight=&quot;400&quot; app:font=&quot;@font/noto_sans_sc_medium&quot; />"
         errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/font/tv_text.xml"
+            file="src/main/res/font/tv_text.xml"
             line="4"
             column="11"/>
     </issue>
@@ -150,7 +117,7 @@
         errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/noto_sans_sc_medium&quot; app:fontStyle=&quot;normal&quot; app:fontWeight=&quot;400&quot; app:font=&quot;@font/noto_sans_sc_medium&quot; />"
         errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/font/tv_text.xml"
+            file="src/main/res/font/tv_text.xml"
             line="4"
             column="38"/>
     </issue>
@@ -161,7 +128,7 @@
         errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/noto_sans_sc_medium&quot; app:fontStyle=&quot;normal&quot; app:fontWeight=&quot;400&quot; app:font=&quot;@font/noto_sans_sc_medium&quot; />"
         errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/font/tv_text.xml"
+            file="src/main/res/font/tv_text.xml"
             line="4"
             column="63"/>
     </issue>
@@ -172,7 +139,7 @@
         errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/noto_sans_sc_medium&quot; app:fontStyle=&quot;normal&quot; app:fontWeight=&quot;700&quot; app:font=&quot;@font/noto_sans_sc_medium&quot; />"
         errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/font/tv_text.xml"
+            file="src/main/res/font/tv_text.xml"
             line="5"
             column="11"/>
     </issue>
@@ -183,7 +150,7 @@
         errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/noto_sans_sc_medium&quot; app:fontStyle=&quot;normal&quot; app:fontWeight=&quot;700&quot; app:font=&quot;@font/noto_sans_sc_medium&quot; />"
         errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/font/tv_text.xml"
+            file="src/main/res/font/tv_text.xml"
             line="5"
             column="38"/>
     </issue>
@@ -194,7 +161,7 @@
         errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/noto_sans_sc_medium&quot; app:fontStyle=&quot;normal&quot; app:fontWeight=&quot;700&quot; app:font=&quot;@font/noto_sans_sc_medium&quot; />"
         errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/font/tv_text.xml"
+            file="src/main/res/font/tv_text.xml"
             line="5"
             column="63"/>
     </issue>
@@ -205,7 +172,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:layout_width=&quot;@dimen/px120&quot; android:layout_height=&quot;@dimen/px120&quot; android:background=&quot;@drawable/bblltv_about_icon_mask&quot; android:clipToOutline=&quot;true&quot; app:srcCompat=&quot;@mipmap/bblltv_icon_artwork&quot; />"
         errorLine2="                                                                                                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/view_about.xml"
+            file="src/main/res/layout/view_about.xml"
             line="4"
             column="178"/>
     </issue>
@@ -217,62 +184,29 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="6"
+            line="7"
             column="5"/>
     </issue>
 
     <issue
-        id="SpUsage"
-        message="Should use &quot;`sp`&quot; instead of &quot;`dp`&quot; for text sizes"
-        errorLine1="        &lt;item name=&quot;android:textSize&quot;>56.0dp&lt;/item>"
-        errorLine2="                                      ~~~~~~">
+        id="Aligned16KB"
+        message="The native library `arm64-v8a/libgdx.so` (from `com.kuaishou:akdanmaku:1.0.3`) is not 16 KB aligned">
         <location
-            file="build/generated/standalone-res/values/styles.xml"
-            line="3199"
-            column="39"/>
-    </issue>
-
-    <issue
-        id="SpUsage"
-        message="Should use &quot;`sp`&quot; instead of &quot;`dp`&quot; for text sizes"
-        errorLine1="        &lt;item name=&quot;android:textSize&quot;>56.0dp&lt;/item>"
-        errorLine2="                                      ~~~~~~">
-        <location
-            file="build/generated/standalone-res/values/styles.xml"
-            line="3207"
-            column="39"/>
-    </issue>
-
-    <issue
-        id="SpUsage"
-        message="Should use &quot;`sp`&quot; instead of &quot;`dp`&quot; for text sizes"
-        errorLine1="        &lt;item name=&quot;android:textSize&quot;>56.0dp&lt;/item>"
-        errorLine2="                                      ~~~~~~">
-        <location
-            file="build/generated/standalone-res/values/styles.xml"
-            line="3219"
-            column="39"/>
+            file="$GRADLE_USER_HOME/caches/9.5.0/transforms/676f33b1b51169dfaf7613251548bd3e/transformed/akdanmaku-1.0.3/jni/arm64-v8a/libgdx.so"/>
     </issue>
 
     <issue
         id="Aligned16KB"
         message="The native library `arm64-v8a/libgdx.so` (from `com.kuaishou:akdanmaku:1.0.3`) is not 16 KB aligned">
         <location
-            file="$GRADLE_USER_HOME/caches/9.5.0/transforms/f282664554e649d794a73730aade73b2/transformed/akdanmaku-1.0.3/jni/arm64-v8a/libgdx.so"/>
+            file="$GRADLE_USER_HOME/caches/9.5.0/transforms/676f33b1b51169dfaf7613251548bd3e/transformed/akdanmaku-1.0.3/jni/arm64-v8a/libgdx.so"/>
     </issue>
 
     <issue
         id="Aligned16KB"
         message="The native library `arm64-v8a/libgdx.so` (from `com.kuaishou:akdanmaku:1.0.3`) is not 16 KB aligned">
         <location
-            file="$GRADLE_USER_HOME/caches/9.5.0/transforms/f282664554e649d794a73730aade73b2/transformed/akdanmaku-1.0.3/jni/arm64-v8a/libgdx.so"/>
-    </issue>
-
-    <issue
-        id="Aligned16KB"
-        message="The native library `arm64-v8a/libgdx.so` (from `com.kuaishou:akdanmaku:1.0.3`) is not 16 KB aligned">
-        <location
-            file="$GRADLE_USER_HOME/caches/9.5.0/transforms/f282664554e649d794a73730aade73b2/transformed/akdanmaku-1.0.3/jni/arm64-v8a/libgdx.so"/>
+            file="$GRADLE_USER_HOME/caches/9.5.0/transforms/676f33b1b51169dfaf7613251548bd3e/transformed/akdanmaku-1.0.3/jni/arm64-v8a/libgdx.so"/>
     </issue>
 
     <issue
@@ -282,118 +216,8 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="19"
+            line="22"
             column="13"/>
-    </issue>
-
-    <issue
-        id="UseAndroidAlpha"
-        message="Must use `android:alpha` if `app:alpha` is used"
-        errorLine1="    &lt;item android:state_enabled=&quot;false&quot; android:color=&quot;?colorControlNormal&quot; app:alpha=&quot;?android:disabledAlpha&quot; />"
-        errorLine2="                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/color/abc_tint_btn_checkable.xml"
-            line="4"
-            column="77"/>
-    </issue>
-
-    <issue
-        id="UseAndroidAlpha"
-        message="Must use `android:alpha` if `app:alpha` is used"
-        errorLine1="    &lt;item android:state_enabled=&quot;false&quot; android:color=&quot;?colorControlNormal&quot; app:alpha=&quot;?android:disabledAlpha&quot; />"
-        errorLine2="                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/color/abc_tint_default.xml"
-            line="4"
-            column="77"/>
-    </issue>
-
-    <issue
-        id="UseAndroidAlpha"
-        message="Must use `android:alpha` if `app:alpha` is used"
-        errorLine1="    &lt;item android:state_enabled=&quot;false&quot; android:color=&quot;?colorControlNormal&quot; app:alpha=&quot;?android:disabledAlpha&quot; />"
-        errorLine2="                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/color/abc_tint_edittext.xml"
-            line="4"
-            column="77"/>
-    </issue>
-
-    <issue
-        id="UseAndroidAlpha"
-        message="Must use `android:alpha` if `app:alpha` is used"
-        errorLine1="    &lt;item android:state_enabled=&quot;false&quot; android:color=&quot;?colorControlActivated&quot; app:alpha=&quot;?android:disabledAlpha&quot; />"
-        errorLine2="                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/color/abc_tint_seek_thumb.xml"
-            line="4"
-            column="80"/>
-    </issue>
-
-    <issue
-        id="UseAndroidAlpha"
-        message="Must use `android:alpha` if `app:alpha` is used"
-        errorLine1="    &lt;item android:state_enabled=&quot;false&quot; android:color=&quot;?colorControlNormal&quot; app:alpha=&quot;?android:disabledAlpha&quot; />"
-        errorLine2="                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/color/abc_tint_spinner.xml"
-            line="4"
-            column="77"/>
-    </issue>
-
-    <issue
-        id="UseAndroidAlpha"
-        message="Must use `android:alpha` if `app:alpha` is used"
-        errorLine1="    &lt;item android:state_enabled=&quot;false&quot; android:color=&quot;?android:colorForeground&quot; app:alpha=&quot;0.1&quot; />"
-        errorLine2="                                                                                 ~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/color/abc_tint_switch_track.xml"
-            line="4"
-            column="82"/>
-    </issue>
-
-    <issue
-        id="UseAndroidAlpha"
-        message="Must use `android:alpha` if `app:alpha` is used"
-        errorLine1="    &lt;item android:state_checked=&quot;true&quot; android:color=&quot;?colorControlActivated&quot; app:alpha=&quot;0.3&quot; />"
-        errorLine2="                                                                              ~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/color/abc_tint_switch_track.xml"
-            line="5"
-            column="79"/>
-    </issue>
-
-    <issue
-        id="UseAndroidAlpha"
-        message="Must use `android:alpha` if `app:alpha` is used"
-        errorLine1="    &lt;item android:color=&quot;?android:colorForeground&quot; app:alpha=&quot;0.3&quot; />"
-        errorLine2="                                                   ~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/color/abc_tint_switch_track.xml"
-            line="6"
-            column="52"/>
-    </issue>
-
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;new&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;mtrl_exceed_max_badge_number_content_description&quot;>More than %1$d new notifications&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/values-en-rGB/strings.xml"
-            line="118"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="PluralsCandidate"
-        message="Formatting %d followed by words (&quot;new&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;mtrl_exceed_max_badge_number_content_description&quot;>More than %1$d new notifications&lt;/string>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/values/strings.xml"
-            line="299"
-            column="5"/>
     </issue>
 
     <issue
@@ -402,218 +226,9 @@
         errorLine1="    &lt;base-config cleartextTrafficPermitted=&quot;true&quot; />"
         errorLine2="                                            ~~~~">
         <location
-            file="build/generated/standalone-res/xml/network_security_config.xml"
+            file="src/main/res/xml/network_security_config.xml"
             line="3"
             column="45"/>
-    </issue>
-
-    <issue
-        id="ObsoleteLayoutParam"
-        message="Invalid layout param in a `LinearLayout`: `layout_toLeftOf`"
-        errorLine1="    &lt;LinearLayout android:orientation=&quot;horizontal&quot; android:id=&quot;@id/notification_main_column_container&quot; android:paddingTop=&quot;@dimen/notification_main_column_padding_top&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:minHeight=&quot;@dimen/notification_large_icon_height&quot; android:layout_weight=&quot;1.0&quot; android:layout_toLeftOf=&quot;@id/cancel_action&quot; android:layout_toStartOf=&quot;@id/cancel_action&quot;>"
-        errorLine2="                                                                                                                                                                                                                                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_media_custom.xml"
-            line="5"
-            column="321"/>
-    </issue>
-
-    <issue
-        id="ObsoleteLayoutParam"
-        message="Invalid layout param in a `LinearLayout`: `layout_toStartOf`"
-        errorLine1="    &lt;LinearLayout android:orientation=&quot;horizontal&quot; android:id=&quot;@id/notification_main_column_container&quot; android:paddingTop=&quot;@dimen/notification_main_column_padding_top&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:minHeight=&quot;@dimen/notification_large_icon_height&quot; android:layout_weight=&quot;1.0&quot; android:layout_toLeftOf=&quot;@id/cancel_action&quot; android:layout_toStartOf=&quot;@id/cancel_action&quot;>"
-        errorLine2="                                                                                                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_media_custom.xml"
-            line="5"
-            column="365"/>
-    </issue>
-
-    <issue
-        id="MergeRootFrame"
-        message="This `&lt;FrameLayout>` can be replaced with a `&lt;merge>` tag"
-        errorLine1="&lt;FrameLayout android:id=&quot;@id/buttonPanel&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:scrollIndicators=&quot;top|bottom&quot; style=&quot;?buttonBarStyle&quot;"
-        errorLine2="^">
-        <location
-            file="build/generated/standalone-res/layout-v22/abc_alert_dialog_button_bar_material.xml"
-            line="2"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="MergeRootFrame"
-        message="This `&lt;FrameLayout>` can be replaced with a `&lt;merge>` tag"
-        errorLine1="&lt;FrameLayout android:id=&quot;@id/buttonPanel&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; style=&quot;?buttonBarStyle&quot;"
-        errorLine2="^">
-        <location
-            file="build/generated/standalone-res/layout/abc_alert_dialog_button_bar_material.xml"
-            line="2"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="MergeRootFrame"
-        message="This `&lt;FrameLayout>` can be replaced with a `&lt;merge>` tag"
-        errorLine1="&lt;FrameLayout android:id=&quot;@id/icon_group&quot; android:layout_width=&quot;@dimen/notification_large_icon_width&quot; android:layout_height=&quot;@dimen/notification_large_icon_height&quot;"
-        errorLine2="^">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_icon_group.xml"
-            line="2"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="DisableBaselineAlignment"
-        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
-        errorLine1="    &lt;LinearLayout android:orientation=&quot;horizontal&quot; android:id=&quot;@id/notification_main_column_container&quot; android:paddingTop=&quot;@dimen/notification_main_column_padding_top&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginLeft=&quot;@dimen/notification_large_icon_height&quot; android:minHeight=&quot;@dimen/notification_large_icon_height&quot; android:layout_toLeftOf=&quot;@id/cancel_action&quot; android:layout_marginStart=&quot;@dimen/notification_large_icon_height&quot; android:layout_toStartOf=&quot;@id/cancel_action&quot;>"
-        errorLine2="     ~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media_custom.xml"
-            line="6"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="DisableBaselineAlignment"
-        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
-        errorLine1="    &lt;LinearLayout android:orientation=&quot;horizontal&quot; android:id=&quot;@id/notification_main_column_container&quot; android:paddingTop=&quot;@dimen/notification_main_column_padding_top&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginLeft=&quot;128.0dp&quot; android:minHeight=&quot;@dimen/notification_large_icon_height&quot; android:layout_toLeftOf=&quot;@id/cancel_action&quot; android:layout_marginStart=&quot;128.0dp&quot; android:layout_toStartOf=&quot;@id/cancel_action&quot;>"
-        errorLine2="     ~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media_narrow_custom.xml"
-            line="6"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="DisableBaselineAlignment"
-        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
-        errorLine1="        &lt;LinearLayout android:orientation=&quot;horizontal&quot; android:id=&quot;@id/notification_main_column_container&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:minHeight=&quot;@dimen/notification_large_icon_height&quot;>"
-        errorLine2="         ~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_custom_big.xml"
-            line="6"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="DisableBaselineAlignment"
-        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
-        errorLine1="    &lt;LinearLayout android:orientation=&quot;horizontal&quot; android:id=&quot;@id/notification_main_column_container&quot; android:paddingTop=&quot;@dimen/notification_main_column_padding_top&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:minHeight=&quot;@dimen/notification_large_icon_height&quot; android:layout_weight=&quot;1.0&quot; android:layout_toLeftOf=&quot;@id/cancel_action&quot; android:layout_toStartOf=&quot;@id/cancel_action&quot;>"
-        errorLine2="     ~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_media_custom.xml"
-            line="5"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="DisableBaselineAlignment"
-        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
-        errorLine1="&lt;LinearLayout android:gravity=&quot;center_vertical&quot; android:background=&quot;?android:selectableItemBackground&quot; android:paddingRight=&quot;?android:scrollbarSize&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:minHeight=&quot;?android:listPreferredItemHeight&quot; android:paddingEnd=&quot;?android:scrollbarSize&quot;"
-        errorLine2=" ~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/preference.xml"
-            line="2"
-            column="2"/>
-    </issue>
-
-    <issue
-        id="InefficientWeight"
-        message="Use a `layout_width` of `0dp` instead of `wrap_content` for better performance"
-        errorLine1="    &lt;LinearLayout android:orientation=&quot;horizontal&quot; android:id=&quot;@id/search_edit_frame&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;match_parent&quot; android:layout_marginLeft=&quot;8.0dp&quot; android:layout_marginRight=&quot;8.0dp&quot; android:layout_weight=&quot;1.0&quot; android:layoutDirection=&quot;locale&quot;>"
-        errorLine2="                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_search_view.xml"
-            line="6"
-            column="87"/>
-    </issue>
-
-    <issue
-        id="InefficientWeight"
-        message="Use a `layout_width` of `0dp` instead of `wrap_content` for better performance"
-        errorLine1="        &lt;LinearLayout android:layout_gravity=&quot;center_vertical&quot; android:orientation=&quot;horizontal&quot; android:id=&quot;@id/search_plate&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;match_parent&quot; android:layout_weight=&quot;1.0&quot;>"
-        errorLine2="                                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_search_view.xml"
-            line="8"
-            column="127"/>
-    </issue>
-
-    <issue
-        id="InefficientWeight"
-        message="Use a `layout_width` of `0dp` instead of `match_parent` for better performance"
-        errorLine1="        &lt;FrameLayout android:id=&quot;@id/notification_main_column&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginLeft=&quot;@dimen/notification_content_margin_start&quot; android:layout_marginRight=&quot;8.0dp&quot; android:layout_marginBottom=&quot;8.0dp&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/notification_content_margin_start&quot; android:layout_marginEnd=&quot;8.0dp&quot; />"
-        errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media_custom.xml"
-            line="7"
-            column="64"/>
-    </issue>
-
-    <issue
-        id="InefficientWeight"
-        message="Use a `layout_width` of `0dp` instead of `match_parent` for better performance"
-        errorLine1="        &lt;FrameLayout android:id=&quot;@id/notification_main_column&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginLeft=&quot;@dimen/notification_media_narrow_margin&quot; android:layout_marginRight=&quot;8.0dp&quot; android:layout_marginBottom=&quot;8.0dp&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/notification_media_narrow_margin&quot; android:layout_marginEnd=&quot;8.0dp&quot; />"
-        errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media_narrow_custom.xml"
-            line="7"
-            column="64"/>
-    </issue>
-
-    <issue
-        id="InefficientWeight"
-        message="Use a `layout_width` of `0dp` instead of `match_parent` for better performance"
-        errorLine1="            &lt;FrameLayout android:id=&quot;@id/notification_main_column&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginBottom=&quot;8.0dp&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginEnd=&quot;8.0dp&quot; />"
-        errorLine2="                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_custom_big.xml"
-            line="7"
-            column="68"/>
-    </issue>
-
-    <issue
-        id="InefficientWeight"
-        message="Use a `layout_width` of `0dp` instead of `match_parent` for better performance"
-        errorLine1="        &lt;FrameLayout android:id=&quot;@id/notification_main_column&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginLeft=&quot;@dimen/notification_content_margin_start&quot; android:layout_marginRight=&quot;8.0dp&quot; android:layout_marginBottom=&quot;8.0dp&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/notification_content_margin_start&quot; android:layout_marginEnd=&quot;8.0dp&quot; />"
-        errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_media_custom.xml"
-            line="6"
-            column="64"/>
-    </issue>
-
-    <issue
-        id="NestedWeights"
-        message="Nested weights are bad for performance"
-        errorLine1="        &lt;LinearLayout android:layout_gravity=&quot;center_vertical&quot; android:orientation=&quot;horizontal&quot; android:id=&quot;@id/search_plate&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;match_parent&quot; android:layout_weight=&quot;1.0&quot;>"
-        errorLine2="                                                                                                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_search_view.xml"
-            line="8"
-            column="200"/>
-    </issue>
-
-    <issue
-        id="NestedWeights"
-        message="Nested weights are bad for performance"
-        errorLine1="            &lt;view android:ellipsize=&quot;end&quot; android:layout_gravity=&quot;center_vertical&quot; android:id=&quot;@id/search_src_text&quot; android:background=&quot;@null&quot; android:paddingLeft=&quot;@dimen/abc_dropdownitem_text_padding_left&quot; android:paddingRight=&quot;@dimen/abc_dropdownitem_text_padding_right&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;36.0dp&quot; android:singleLine=&quot;true&quot; android:layout_weight=&quot;1.0&quot; android:inputType=&quot;textAutoComplete|textNoSuggestions&quot; android:dropDownAnchor=&quot;@id/search_edit_frame&quot; android:imeOptions=&quot;actionSearch&quot; android:dropDownHeight=&quot;wrap_content&quot; android:dropDownHorizontalOffset=&quot;0.0dp&quot; android:dropDownVerticalOffset=&quot;0.0dp&quot; class=&quot;androidx.appcompat.widget.SearchView$SearchAutoComplete&quot; />"
-        errorLine2="                                                                                                                                                                                                                                                                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_search_view.xml"
-            line="9"
-            column="360"/>
-    </issue>
-
-    <issue
-        id="NestedWeights"
-        message="Nested weights are bad for performance"
-        errorLine1="        &lt;FrameLayout android:id=&quot;@id/notification_main_column&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginLeft=&quot;@dimen/notification_content_margin_start&quot; android:layout_marginRight=&quot;8.0dp&quot; android:layout_marginBottom=&quot;8.0dp&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/notification_content_margin_start&quot; android:layout_marginEnd=&quot;8.0dp&quot; />"
-        errorLine2="                                                                                                                                                                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_media_custom.xml"
-            line="6"
-            column="277"/>
     </issue>
 
     <issue
@@ -622,64 +237,9 @@
         errorLine1="&lt;androidx.constraintlayout.widget.ConstraintLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot; android:background=&quot;?backgroundColor&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot;>"
         errorLine2="                                                                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/activity_main.xml"
+            file="src/main/res/layout/activity_main.xml"
             line="2"
             column="163"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `?actionBarItemBackground` with a theme that also paints a background (inferred theme is `@style/Theme.Blbl`)"
-        errorLine1="&lt;com.google.android.material.internal.CheckableImageButton android:layout_gravity=&quot;end|center&quot; android:id=&quot;@id/text_input_end_icon&quot; android:background=&quot;?actionBarItemBackground&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:minWidth=&quot;@dimen/mtrl_min_touch_target_size&quot; android:minHeight=&quot;@dimen/mtrl_min_touch_target_size&quot; android:layout_marginStart=&quot;@dimen/mtrl_textinput_end_icon_margin_start&quot;"
-        errorLine2="                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/design_text_input_end_icon.xml"
-            line="2"
-            column="133"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `?actionBarItemBackground` with a theme that also paints a background (inferred theme is `@style/Theme.Blbl`)"
-        errorLine1="&lt;com.google.android.material.internal.CheckableImageButton android:layout_gravity=&quot;start|center&quot; android:id=&quot;@id/text_input_start_icon&quot; android:background=&quot;?actionBarItemBackground&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:minWidth=&quot;@dimen/mtrl_min_touch_target_size&quot; android:minHeight=&quot;@dimen/mtrl_min_touch_target_size&quot; android:layout_marginEnd=&quot;@dimen/mtrl_textinput_start_icon_margin_end&quot;"
-        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/design_text_input_start_icon.xml"
-            line="2"
-            column="137"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `#cc000000` with a theme that also paints a background (inferred theme is `@style/Theme.Blbl`)"
-        errorLine1="&lt;LinearLayout android:layout_gravity=&quot;bottom&quot; android:orientation=&quot;vertical&quot; android:background=&quot;#cc000000&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layoutDirection=&quot;ltr&quot;"
-        errorLine2="                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="2"
-            column="78"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/exo_black_opacity_70` with a theme that also paints a background (inferred theme is `@style/Theme.Blbl`)"
-        errorLine1="&lt;androidx.recyclerview.widget.RecyclerView android:id=&quot;@id/exo_settings_listview&quot; android:background=&quot;@color/exo_black_opacity_70&quot; android:scrollbars=&quot;vertical&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot;"
-        errorLine2="                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_styled_settings_list.xml"
-            line="2"
-            column="83"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `?android:selectableItemBackground` with a theme that also paints a background (inferred theme is `@style/Theme.Blbl`)"
-        errorLine1="&lt;LinearLayout android:gravity=&quot;center_vertical&quot; android:background=&quot;?android:selectableItemBackground&quot; android:paddingLeft=&quot;?android:listPreferredItemPaddingLeft&quot; android:paddingRight=&quot;?android:listPreferredItemPaddingRight&quot; android:clipToPadding=&quot;false&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:baselineAligned=&quot;false&quot; android:minHeight=&quot;?android:listPreferredItemHeightSmall&quot; android:paddingStart=&quot;?android:listPreferredItemPaddingStart&quot; android:paddingEnd=&quot;?android:listPreferredItemPaddingEnd&quot;"
-        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/expand_button.xml"
-            line="2"
-            column="49"/>
     </issue>
 
     <issue
@@ -688,7 +248,7 @@
         errorLine1="&lt;androidx.constraintlayout.widget.ConstraintLayout android:id=&quot;@id/base_container&quot; android:background=&quot;?backgroundColor&quot; android:descendantFocusability=&quot;afterDescendants&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot;"
         errorLine2="                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_base.xml"
+            file="src/main/res/layout/fragment_base.xml"
             line="2"
             column="84"/>
     </issue>
@@ -699,7 +259,7 @@
         errorLine1="&lt;androidx.constraintlayout.widget.ConstraintLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; android:background=&quot;?backgroundColor&quot;>"
         errorLine2="                                                                                                                                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_settings.xml"
+            file="src/main/res/layout/fragment_settings.xml"
             line="2"
             column="236"/>
     </issue>
@@ -710,148 +270,203 @@
         errorLine1="&lt;FrameLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot; android:background=&quot;@color/black&quot; android:descendantFocusability=&quot;afterDescendants&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot;>"
         errorLine2="                                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_video_player.xml"
+            file="src/main/res/layout/fragment_video_player.xml"
             line="2"
             column="125"/>
     </issue>
 
     <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `?android:selectableItemBackground` with a theme that also paints a background (inferred theme is `@style/Theme.Blbl`)"
-        errorLine1="&lt;LinearLayout android:gravity=&quot;center_vertical&quot; android:background=&quot;?android:selectableItemBackground&quot; android:paddingRight=&quot;?android:scrollbarSize&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:minHeight=&quot;?android:listPreferredItemHeight&quot; android:paddingEnd=&quot;?android:scrollbarSize&quot;"
-        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        id="UnusedResources"
+        message="The resource `R.layout.abc_alert_dialog_button_bar_material` appears to be unused"
+        errorLine1="&lt;FrameLayout android:id=&quot;@id/buttonPanel&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; style=&quot;?buttonBarStyle&quot;"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/layout/preference.xml"
+            file="src/main/res/layout/abc_alert_dialog_button_bar_material.xml"
             line="2"
-            column="49"/>
+            column="1"/>
     </issue>
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.choose_collection_video` appears to be unused"
-        errorLine1="    &lt;string name=&quot;choose_collection_video&quot;>查看合集&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.layout.abc_select_dialog_material` appears to be unused"
+        errorLine1="&lt;view android:listSelector=&quot;@drawable/tv_alert_selected&quot; android:layout_gravity=&quot;start&quot; android:id=&quot;@id/select_dialog_listview&quot; android:scrollbars=&quot;vertical&quot; android:fadingEdge=&quot;none&quot; android:clipToPadding=&quot;false&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; android:cacheColorHint=&quot;@null&quot; android:divider=&quot;?listDividerAlertDialog&quot; android:overScrollMode=&quot;ifContentScrolls&quot; android:textAlignment=&quot;viewStart&quot; app:paddingBottomNoButtons=&quot;@dimen/abc_dialog_list_padding_bottom_no_buttons&quot; app:paddingTopNoTitle=&quot;@dimen/abc_dialog_list_padding_top_no_title&quot; class=&quot;androidx.appcompat.app.AlertController$RecycleListView&quot; style=&quot;@style/Widget.AppCompat.ListView&quot;"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/values/strings.xml"
-            line="90"
-            column="13"/>
+            file="src/main/res/layout/abc_select_dialog_material.xml"
+            line="2"
+            column="1"/>
     </issue>
 
     <issue
         id="UnusedResources"
-        message="The resource `R.color.tv_panel` appears to be unused"
-        errorLine1=" &lt;color name=&quot;tv_panel&quot;>#F01C1C1F&lt;/color>&lt;color name=&quot;tv_muted&quot;>#B8B8BE&lt;/color>"
-        errorLine2="        ~~~~~~~~~~~~~~~">
+        message="The resource `R.color.material_grey_850` appears to be unused"
+        errorLine1="    &lt;color name=&quot;material_grey_850&quot;>#10141E&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/values/tv_design.xml"
-            line="4"
-            column="9"/>
+            file="src/main/res/values/colors.xml"
+            line="26"
+            column="12"/>
     </issue>
 
     <issue
         id="UnusedResources"
-        message="The resource `R.drawable.tv_resume_bg` appears to be unused"
+        message="The resource `R.layout.design_layout_tab_text` appears to be unused"
+        errorLine1="&lt;TextView android:duplicateParentState=&quot;true&quot; android:ellipsize=&quot;end&quot; android:gravity=&quot;center&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:maxLines=&quot;2&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/layout/design_layout_tab_text.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.layout.exo_player_view` appears to be unused"
+        errorLine1="&lt;merge"
+        errorLine2="^">
+        <location
+            file="src/main/res/layout/exo_player_view.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.layout.select_dialog_item_material` appears to be unused"
+        errorLine1="&lt;TextView android:textAppearance=&quot;?textAppearanceListItemSmall&quot; android:textColor=&quot;@color/tv_alert_text&quot; android:ellipsize=&quot;marquee&quot; android:gravity=&quot;center_vertical&quot; android:id=&quot;@android:id/text1&quot; android:paddingLeft=&quot;?listPreferredItemPaddingLeft&quot; android:paddingRight=&quot;?listPreferredItemPaddingRight&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:minHeight=&quot;?listPreferredItemHeightSmall&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/layout/select_dialog_item_material.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.layout.select_dialog_multichoice_material` appears to be unused"
+        errorLine1="&lt;CheckedTextView android:textAppearance=&quot;?android:textAppearanceMedium&quot; android:textColor=&quot;@color/tv_alert_text&quot; android:ellipsize=&quot;marquee&quot; android:gravity=&quot;center_vertical&quot; android:id=&quot;@android:id/text1&quot; android:paddingLeft=&quot;@dimen/abc_select_dialog_padding_start_material&quot; android:paddingRight=&quot;?dialogPreferredPadding&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:minHeight=&quot;?listPreferredItemHeightSmall&quot; android:drawableLeft=&quot;@drawable/tv_alert_check&quot; android:drawablePadding=&quot;20.0dp&quot; android:drawableStart=&quot;@drawable/tv_alert_check&quot; android:paddingStart=&quot;@dimen/abc_select_dialog_padding_start_material&quot; android:paddingEnd=&quot;?dialogPreferredPadding&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/layout/select_dialog_multichoice_material.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.layout.select_dialog_singlechoice_material` appears to be unused"
+        errorLine1="&lt;CheckedTextView android:textAppearance=&quot;?android:textAppearanceMedium&quot; android:textColor=&quot;@color/tv_alert_text&quot; android:ellipsize=&quot;marquee&quot; android:gravity=&quot;center_vertical&quot; android:id=&quot;@android:id/text1&quot; android:paddingLeft=&quot;@dimen/abc_select_dialog_padding_start_material&quot; android:paddingRight=&quot;?dialogPreferredPadding&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:minHeight=&quot;?listPreferredItemHeightSmall&quot; android:drawableLeft=&quot;@drawable/tv_alert_radio&quot; android:drawablePadding=&quot;20.0dp&quot; android:drawableStart=&quot;@drawable/tv_alert_radio&quot; android:paddingStart=&quot;@dimen/abc_select_dialog_padding_start_material&quot; android:paddingEnd=&quot;?dialogPreferredPadding&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/layout/select_dialog_singlechoice_material.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.tv_alert_check` appears to be unused"
         errorLine1="&lt;selector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
         errorLine2="^">
         <location
-            file="build/generated/standalone-res/drawable/tv_resume_bg.xml"
+            file="src/main/res/drawable/tv_alert_check.xml"
             line="2"
             column="1"/>
     </issue>
 
     <issue
         id="UnusedResources"
-        message="The resource `R.drawable.tv_settings_value` appears to be unused"
-        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>&lt;solid android:color=&quot;@android:color/transparent&quot;/>&lt;/shape>"
-        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.drawable.tv_alert_check_off` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:width=&quot;@dimen/px64&quot; android:height=&quot;@dimen/px64&quot; android:viewportWidth=&quot;32&quot; android:viewportHeight=&quot;32&quot; android:tint=&quot;@color/tv_alert_text&quot;>"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/drawable/tv_settings_value.xml"
-            line="1"
+            file="src/main/res/drawable/tv_alert_check_off.xml"
+            line="2"
             column="1"/>
     </issue>
 
     <issue
-        id="TypographyDashes"
-        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
-        errorLine1="    &lt;string name=&quot;mtrl_checkbox_button_path_checked&quot;>M23,7H9C7.9,7,7,7.9,7,9v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V9C25,7.9,24.1,7,23,7z&lt;/string>"
-        errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        id="UnusedResources"
+        message="The resource `R.drawable.tv_alert_check_on` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:width=&quot;@dimen/px64&quot; android:height=&quot;@dimen/px64&quot; android:viewportWidth=&quot;32&quot; android:viewportHeight=&quot;32&quot; android:tint=&quot;@color/tv_alert_text&quot;>"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/values/strings.xml"
-            line="291"
-            column="54"/>
+            file="src/main/res/drawable/tv_alert_check_on.xml"
+            line="2"
+            column="1"/>
     </issue>
 
     <issue
-        id="TypographyDashes"
-        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
-        errorLine1="    &lt;string name=&quot;mtrl_checkbox_button_path_unchecked&quot;>M23,7H9C7.9,7,7,7.9,7,9v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V9C25,7.9,24.1,7,23,7z M23,23H9V9h14V23z&lt;/string>"
-        errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        id="UnusedResources"
+        message="The resource `R.drawable.tv_alert_radio` appears to be unused"
+        errorLine1="&lt;selector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/values/strings.xml"
-            line="294"
-            column="56"/>
+            file="src/main/res/drawable/tv_alert_radio.xml"
+            line="2"
+            column="1"/>
     </issue>
 
     <issue
-        id="TypographyEllipsis"
-        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
-        errorLine1="    &lt;string name=&quot;abc_search_hint&quot;>Axtarış...&lt;/string>"
-        errorLine2="                                   ~~~~~~~~~~">
+        id="UnusedResources"
+        message="The resource `R.drawable.tv_alert_radio_off` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:width=&quot;@dimen/px64&quot; android:height=&quot;@dimen/px64&quot; android:viewportWidth=&quot;32&quot; android:viewportHeight=&quot;32&quot; android:tint=&quot;@color/tv_alert_text&quot;>"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/values-az/strings.xml"
-            line="17"
-            column="36"/>
+            file="src/main/res/drawable/tv_alert_radio_off.xml"
+            line="2"
+            column="1"/>
     </issue>
 
     <issue
-        id="TypographyEllipsis"
-        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
-        errorLine1="    &lt;string name=&quot;abc_search_hint&quot;>Pretražite...&lt;/string>"
-        errorLine2="                                   ~~~~~~~~~~~~~">
+        id="UnusedResources"
+        message="The resource `R.drawable.tv_alert_radio_on` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:width=&quot;@dimen/px64&quot; android:height=&quot;@dimen/px64&quot; android:viewportWidth=&quot;32&quot; android:viewportHeight=&quot;32&quot; android:tint=&quot;@color/tv_alert_text&quot;>"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/values-bs/strings.xml"
-            line="17"
-            column="36"/>
+            file="src/main/res/drawable/tv_alert_radio_on.xml"
+            line="2"
+            column="1"/>
     </issue>
 
     <issue
-        id="TypographyEllipsis"
-        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
-        errorLine1="    &lt;string name=&quot;abc_search_hint&quot;>Telusuri...&lt;/string>"
-        errorLine2="                                   ~~~~~~~~~~~">
+        id="UnusedResources"
+        message="The resource `R.drawable.tv_alert_selected` appears to be unused"
+        errorLine1="&lt;selector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/values-in/strings.xml"
-            line="17"
-            column="36"/>
+            file="src/main/res/drawable/tv_alert_selected.xml"
+            line="3"
+            column="1"/>
     </issue>
 
     <issue
-        id="TypographyEllipsis"
-        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
-        errorLine1="    &lt;string name=&quot;abc_search_hint&quot;>검색...&lt;/string>"
-        errorLine2="                                   ~~~~~">
+        id="UnusedResources"
+        message="The resource `R.color.tv_alert_text` appears to be unused"
+        errorLine1="&lt;selector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/values-ko/strings.xml"
-            line="17"
-            column="36"/>
+            file="src/main/res/color/tv_alert_text.xml"
+            line="3"
+            column="1"/>
     </issue>
 
     <issue
-        id="TypographyEllipsis"
-        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
-        errorLine1="    &lt;string name=&quot;abc_search_hint&quot;>සොයන්න...&lt;/string>"
-        errorLine2="                                   ~~~~~~~~~">
+        id="UnusedResources"
+        message="The resource `R.drawable.tv_spinner_background` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;oval&quot;>"
+        errorLine2="^">
         <location
-            file="build/generated/standalone-res/values-si/strings.xml"
-            line="17"
-            column="36"/>
+            file="src/main/res/drawable/tv_spinner_background.xml"
+            line="3"
+            column="1"/>
     </issue>
 
     <issue
         id="IconLauncherShape"
         message="Launcher icons should not fill every pixel of their square region; see the design guide for details">
         <location
-            file="build/generated/standalone-res/mipmap-nodpi/ic_launcher_tv.png"/>
+            file="src/main/res/mipmap-nodpi/ic_launcher_tv.png"/>
     </issue>
 
     <issue
@@ -860,660 +475,9 @@
         errorLine1="&lt;adaptive-icon"
         errorLine2="^">
         <location
-            file="build/generated/standalone-res/mipmap-anydpi-v26/ic_launcher_round.xml"
+            file="src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml"
             line="2"
             column="1"/>
-    </issue>
-
-    <issue
-        id="IconDipSize"
-        message="The image `notify_panel_notification_icon_bg.png` varies significantly in its density-independent (dip) size across the various density versions: drawable-hdpi/notify_panel_notification_icon_bg.png: 9x9 dp (14x14 px), drawable-mdpi/notify_panel_notification_icon_bg.png: 15x15 dp (15x15 px), drawable-xhdpi/notify_panel_notification_icon_bg.png: 15x15 dp (30x30 px)">
-        <location
-            file="build/generated/standalone-res/drawable-hdpi/notify_panel_notification_icon_bg.png"/>
-        <location
-            file="build/generated/standalone-res/drawable-xhdpi/notify_panel_notification_icon_bg.png"/>
-        <location
-            file="build/generated/standalone-res/drawable-mdpi/notify_panel_notification_icon_bg.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicatesConfig"
-        message="The `abc_list_divider_mtrl_alpha.9.png` icon has identical contents in the following configuration folders: drawable-hdpi, drawable-mdpi, drawable-xhdpi">
-        <location
-            file="build/generated/standalone-res/drawable-xhdpi/abc_list_divider_mtrl_alpha.9.png"/>
-        <location
-            file="build/generated/standalone-res/drawable-mdpi/abc_list_divider_mtrl_alpha.9.png"/>
-        <location
-            file="build/generated/standalone-res/drawable-hdpi/abc_list_divider_mtrl_alpha.9.png"/>
-    </issue>
-
-    <issue
-        id="IconDensities"
-        message="Missing the following drawables in `drawable-mdpi`: common_full_open_on_phone.png, notification_oversize_large_icon_bg.png">
-        <location
-            file="build/generated/standalone-res/drawable-mdpi"/>
-    </issue>
-
-    <issue
-        id="IconDensities"
-        message="Missing the following drawables in `drawable-xhdpi`: notification_oversize_large_icon_bg.png (found in drawable-hdpi)">
-        <location
-            file="build/generated/standalone-res/drawable-xhdpi"/>
-    </issue>
-
-    <issue
-        id="IconDensities"
-        message="Missing the following drawables in `drawable-xxhdpi`: common_full_open_on_phone.png, notification_bg_low_normal.9.png, notification_bg_low_pressed.9.png, notification_bg_normal.9.png, notification_bg_normal_pressed.9.png... (2 more)">
-        <location
-            file="build/generated/standalone-res/drawable-xxhdpi"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: exo_icon_fullscreen_enter.png, exo_ic_fullscreen_enter.png">
-        <location
-            file="build/generated/standalone-res/drawable-xhdpi/exo_ic_fullscreen_enter.png"/>
-        <location
-            file="build/generated/standalone-res/drawable-mdpi/exo_icon_fullscreen_enter.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: exo_icon_fullscreen_enter.png, exo_ic_fullscreen_enter.png">
-        <location
-            file="build/generated/standalone-res/drawable-xxxhdpi/exo_ic_fullscreen_enter.png"/>
-        <location
-            file="build/generated/standalone-res/drawable-xhdpi/exo_icon_fullscreen_enter.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: exo_icon_fullscreen_exit.png, exo_ic_fullscreen_exit.png">
-        <location
-            file="build/generated/standalone-res/drawable-xhdpi/exo_ic_fullscreen_exit.png"/>
-        <location
-            file="build/generated/standalone-res/drawable-mdpi/exo_icon_fullscreen_exit.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: exo_icon_fullscreen_exit.png, exo_ic_fullscreen_exit.png">
-        <location
-            file="build/generated/standalone-res/drawable-xxxhdpi/exo_ic_fullscreen_exit.png"/>
-        <location
-            file="build/generated/standalone-res/drawable-xhdpi/exo_icon_fullscreen_exit.png"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageView android:layout_gravity=&quot;top&quot; android:id=&quot;@id/scrollIndicatorUp&quot; android:background=&quot;#1f000000&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;1.0dp&quot; app:backgroundTint=&quot;?android:colorForeground&quot; />"
-        errorLine2="         ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_alert_dialog_material.xml"
-            line="6"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageView android:layout_gravity=&quot;bottom&quot; android:id=&quot;@id/scrollIndicatorDown&quot; android:background=&quot;#1f000000&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;1.0dp&quot; app:backgroundTint=&quot;?android:colorForeground&quot; />"
-        errorLine2="         ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_alert_dialog_material.xml"
-            line="14"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageView android:layout_gravity=&quot;center_horizontal&quot; android:id=&quot;@android:id/icon&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:maxWidth=&quot;24.0dp&quot; android:maxHeight=&quot;24.0dp&quot; />"
-        errorLine2="         ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout-watch/abc_alert_dialog_title_material.xml"
-            line="5"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageView android:id=&quot;@android:id/icon&quot; android:layout_width=&quot;32.0dp&quot; android:layout_height=&quot;32.0dp&quot; android:layout_marginRight=&quot;8.0dp&quot; android:src=&quot;@null&quot; android:scaleType=&quot;fitCenter&quot; android:layout_marginEnd=&quot;8.0dp&quot; />"
-        errorLine2="         ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_alert_dialog_title_material.xml"
-            line="5"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/group_divider&quot; android:background=&quot;@drawable/abc_list_divider_material&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;1.0dp&quot; android:layout_marginTop=&quot;4.0dp&quot; android:layout_marginBottom=&quot;4.0dp&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_cascading_menu_item_layout.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageView android:layout_gravity=&quot;center&quot; android:id=&quot;@id/submenuarrow&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:scaleType=&quot;center&quot; style=&quot;@style/RtlOverlay.Widget.AppCompat.PopupMenuItem.SubmenuArrow&quot; />"
-        errorLine2="         ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_cascading_menu_item_layout.xml"
-            line="9"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="&lt;ImageView android:layout_gravity=&quot;center_vertical&quot; android:id=&quot;@id/icon&quot; android:duplicateParentState=&quot;true&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginLeft=&quot;8.0dp&quot; android:layout_marginTop=&quot;8.0dp&quot; android:layout_marginRight=&quot;-8.0dp&quot; android:layout_marginBottom=&quot;8.0dp&quot; android:scaleType=&quot;centerInside&quot; android:layout_marginStart=&quot;8.0dp&quot; android:layout_marginEnd=&quot;-8.0dp&quot;"
-        errorLine2=" ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_list_menu_item_icon.xml"
-            line="2"
-            column="2"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/group_divider&quot; android:background=&quot;@drawable/abc_list_divider_material&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;1.0dp&quot; android:layout_marginTop=&quot;4.0dp&quot; android:layout_marginBottom=&quot;4.0dp&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_popup_menu_item_layout.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageView android:layout_gravity=&quot;center&quot; android:id=&quot;@id/submenuarrow&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:scaleType=&quot;center&quot; style=&quot;@style/RtlOverlay.Widget.AppCompat.PopupMenuItem.SubmenuArrow&quot; />"
-        errorLine2="         ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_popup_menu_item_layout.xml"
-            line="10"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@android:id/icon1&quot; android:visibility=&quot;invisible&quot; android:layout_width=&quot;@dimen/abc_dropdownitem_icon_width&quot; android:layout_height=&quot;48.0dp&quot; android:scaleType=&quot;centerInside&quot; android:layout_alignParentTop=&quot;true&quot; android:layout_alignParentBottom=&quot;true&quot; style=&quot;@style/RtlOverlay.Widget.AppCompat.Search.DropDown.Icon1&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_search_dropdown_item_icons_2line.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/edit_query&quot; android:background=&quot;?selectableItemBackground&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;48.0dp&quot; android:layout_height=&quot;48.0dp&quot; android:scaleType=&quot;centerInside&quot; android:layout_alignParentTop=&quot;true&quot; android:layout_alignParentBottom=&quot;true&quot; style=&quot;@style/RtlOverlay.Widget.AppCompat.Search.DropDown.Query&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_search_dropdown_item_icons_2line.xml"
-            line="5"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@android:id/icon2&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;48.0dp&quot; android:layout_height=&quot;48.0dp&quot; android:scaleType=&quot;centerInside&quot; android:layout_alignParentTop=&quot;true&quot; android:layout_alignParentBottom=&quot;true&quot; android:layout_alignWithParentIfMissing=&quot;true&quot; style=&quot;@style/RtlOverlay.Widget.AppCompat.Search.DropDown.Icon2&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_search_dropdown_item_icons_2line.xml"
-            line="6"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageView android:layout_gravity=&quot;center_vertical&quot; android:id=&quot;@id/search_mag_icon&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;@dimen/abc_dropdownitem_icon_width&quot; android:layout_height=&quot;wrap_content&quot; android:scaleType=&quot;centerInside&quot; style=&quot;@style/RtlOverlay.Widget.AppCompat.SearchView.MagIcon&quot; />"
-        errorLine2="         ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/abc_search_view.xml"
-            line="7"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_prev&quot; style=&quot;@style/ExoMediaButton.Previous&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="5"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_rew&quot; style=&quot;@style/ExoMediaButton.Rewind&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="6"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_shuffle&quot; style=&quot;@style/ExoMediaButton&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="7"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_repeat_toggle&quot; style=&quot;@style/ExoMediaButton&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="8"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_play&quot; style=&quot;@style/ExoMediaButton.Play&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="9"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_pause&quot; style=&quot;@style/ExoMediaButton.Pause&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="10"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_ffwd&quot; style=&quot;@style/ExoMediaButton.FastForward&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="11"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_next&quot; style=&quot;@style/ExoMediaButton.Next&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="12"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_vr&quot; style=&quot;@style/ExoMediaButton.VR&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_legacy_player_control_view.xml"
-            line="13"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="            &lt;ImageButton android:id=&quot;@id/exo_vr&quot; style=&quot;@style/ExoStyledControls.Button.Bottom.VR&quot; />"
-        errorLine2="             ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="12"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="            &lt;ImageButton android:id=&quot;@id/exo_shuffle&quot; style=&quot;@style/ExoStyledControls.Button.Bottom.Shuffle&quot; />"
-        errorLine2="             ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="13"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="            &lt;ImageButton android:id=&quot;@id/exo_repeat_toggle&quot; style=&quot;@style/ExoStyledControls.Button.Bottom.RepeatToggle&quot; />"
-        errorLine2="             ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="14"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="            &lt;ImageButton android:id=&quot;@id/exo_subtitle&quot; style=&quot;@style/ExoStyledControls.Button.Bottom.CC&quot; />"
-        errorLine2="             ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="15"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="            &lt;ImageButton android:id=&quot;@id/exo_settings&quot; style=&quot;@style/ExoStyledControls.Button.Bottom.Settings&quot; />"
-        errorLine2="             ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="16"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="            &lt;ImageButton android:id=&quot;@id/exo_fullscreen&quot; style=&quot;@style/ExoStyledControls.Button.Bottom.FullScreen&quot; />"
-        errorLine2="             ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="17"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="            &lt;ImageButton android:id=&quot;@id/exo_overflow_show&quot; style=&quot;@style/ExoStyledControls.Button.Bottom.OverflowShow&quot; />"
-        errorLine2="             ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="18"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="                &lt;ImageButton android:id=&quot;@id/exo_overflow_hide&quot; style=&quot;@style/ExoStyledControls.Button.Bottom.OverflowHide&quot; />"
-        errorLine2="                 ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="22"
-            column="18"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_minimal_fullscreen&quot; style=&quot;@style/ExoStyledControls.Button.Bottom.FullScreen&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="28"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_prev&quot; style=&quot;@style/ExoStyledControls.Button.Center.Previous&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="31"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_play_pause&quot; style=&quot;@style/ExoStyledControls.Button.Center.PlayPause&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="33"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageButton android:id=&quot;@id/exo_next&quot; style=&quot;@style/ExoStyledControls.Button.Center.Next&quot; />"
-        errorLine2="         ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_player_control_view.xml"
-            line="35"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/exo_icon&quot; android:layout_width=&quot;@dimen/exo_settings_icon_size&quot; android:layout_height=&quot;@dimen/exo_settings_icon_size&quot; android:layout_marginLeft=&quot;8.0dp&quot; android:layout_marginTop=&quot;12.0dp&quot; android:layout_marginRight=&quot;8.0dp&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_styled_settings_list_item.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/exo_check&quot; android:visibility=&quot;invisible&quot; android:layout_width=&quot;@dimen/exo_settings_icon_size&quot; android:layout_height=&quot;@dimen/exo_settings_icon_size&quot; android:layout_marginLeft=&quot;8.0dp&quot; android:layout_marginTop=&quot;12.0dp&quot; android:layout_marginRight=&quot;8.0dp&quot; android:src=&quot;@drawable/exo_styled_controls_check&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/exo_styled_sub_settings_list_item.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageView android:id=&quot;@android:id/icon&quot; style=&quot;?materialAlertDialogTitleIconStyle&quot; />"
-        errorLine2="         ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/mtrl_alert_dialog_title.xml"
-            line="5"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:layout_gravity=&quot;start|center&quot; android:id=&quot;@id/action_image&quot; android:layout_width=&quot;@dimen/notification_action_icon_size&quot; android:layout_height=&quot;@dimen/notification_action_icon_size&quot; android:scaleType=&quot;centerInside&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_action.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:enabled=&quot;false&quot; android:layout_gravity=&quot;start|center&quot; android:id=&quot;@id/action_image&quot; android:layout_width=&quot;@dimen/notification_action_icon_size&quot; android:layout_height=&quot;@dimen/notification_action_icon_size&quot; android:scaleType=&quot;centerInside&quot; android:alpha=&quot;0.5&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_action_tombstone.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="&lt;ImageButton android:gravity=&quot;center&quot; android:id=&quot;@id/action0&quot; android:layout_width=&quot;48.0dp&quot; android:layout_height=&quot;match_parent&quot; android:layout_marginLeft=&quot;2.0dp&quot; android:layout_marginRight=&quot;2.0dp&quot; android:layout_weight=&quot;1.0&quot; style=&quot;?android:borderlessButtonStyle&quot;"
-        errorLine2=" ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_media_action.xml"
-            line="2"
-            column="2"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="&lt;ImageButton android:gravity=&quot;center&quot; android:id=&quot;@id/cancel_action&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;48.0dp&quot; android:layout_height=&quot;match_parent&quot; android:layout_marginLeft=&quot;2.0dp&quot; android:layout_marginRight=&quot;2.0dp&quot; android:src=&quot;@android:drawable/ic_menu_close_clear_cancel&quot; android:layout_weight=&quot;1.0&quot; style=&quot;?android:borderlessButtonStyle&quot;"
-        errorLine2=" ~~~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_media_cancel_action.xml"
-            line="2"
-            column="2"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/action_divider&quot; android:background=&quot;?android:dividerHorizontal&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;1.0dp&quot; android:layout_above=&quot;@id/media_actions&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media.xml"
-            line="8"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/action_divider&quot; android:background=&quot;?android:dividerHorizontal&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;1.0dp&quot; android:layout_above=&quot;@id/media_actions&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media_custom.xml"
-            line="15"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/icon&quot; android:layout_width=&quot;128.0dp&quot; android:layout_height=&quot;128.0dp&quot; android:scaleType=&quot;centerCrop&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media_narrow.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/action_divider&quot; android:background=&quot;?android:dividerHorizontal&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;1.0dp&quot; android:layout_toRightOf=&quot;@id/icon&quot; android:layout_above=&quot;@id/media_actions&quot; android:layout_toEndOf=&quot;@id/icon&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media_narrow.xml"
-            line="8"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/icon&quot; android:layout_width=&quot;128.0dp&quot; android:layout_height=&quot;128.0dp&quot; android:scaleType=&quot;centerCrop&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media_narrow_custom.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/action_divider&quot; android:background=&quot;?android:dividerHorizontal&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;1.0dp&quot; android:layout_toRightOf=&quot;@id/icon&quot; android:layout_above=&quot;@id/media_actions&quot; android:layout_toEndOf=&quot;@id/icon&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_big_media_narrow_custom.xml"
-            line="15"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="        &lt;ImageView android:id=&quot;@id/action_divider&quot; android:background=&quot;#29000000&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;1.0dp&quot; />"
-        errorLine2="         ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_custom_big.xml"
-            line="14"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/icon&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; android:layout_marginTop=&quot;@dimen/notification_big_circle_margin&quot; android:layout_marginBottom=&quot;@dimen/notification_big_circle_margin&quot; android:scaleType=&quot;centerInside&quot; android:layout_marginStart=&quot;@dimen/notification_big_circle_margin&quot; android:layout_marginEnd=&quot;@dimen/notification_big_circle_margin&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_icon_group.xml"
-            line="4"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:layout_gravity=&quot;end|bottom&quot; android:id=&quot;@id/right_icon&quot; android:visibility=&quot;gone&quot; android:layout_width=&quot;@dimen/notification_right_icon_size&quot; android:layout_height=&quot;@dimen/notification_right_icon_size&quot; android:layout_marginBottom=&quot;8.0dp&quot; android:scaleType=&quot;centerInside&quot; android:layout_marginEnd=&quot;8.0dp&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_icon_group.xml"
-            line="5"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/end_padder&quot; android:layout_width=&quot;6.0dp&quot; android:layout_height=&quot;match_parent&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_media.xml"
-            line="8"
-            column="6"/>
-    </issue>
-
-    <issue
-        id="ContentDescription"
-        message="Missing `contentDescription` attribute on image"
-        errorLine1="    &lt;ImageView android:id=&quot;@id/end_padder&quot; android:layout_width=&quot;6.0dp&quot; android:layout_height=&quot;match_parent&quot; />"
-        errorLine2="     ~~~~~~~~~">
-        <location
-            file="build/generated/standalone-res/layout/notification_template_media_custom.xml"
-            line="15"
-            column="6"/>
     </issue>
 
     <issue
@@ -1522,7 +486,7 @@
         errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px35&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/white&quot; android:ellipsize=&quot;end&quot; android:id=&quot;@id/text_position&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginBottom=&quot;@dimen/px10&quot; android:text=&quot;01&quot; android:maxLines=&quot;1&quot; android:shadowColor=&quot;@color/black&quot; android:shadowDx=&quot;1.5&quot; android:shadowDy=&quot;1.3&quot; android:shadowRadius=&quot;1.6&quot; android:layout_marginStart=&quot;@dimen/px20&quot; android:layout_marginEnd=&quot;@dimen/px20&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                 ~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_episode.xml"
+            file="src/main/res/layout/cell_episode.xml"
             line="9"
             column="306"/>
     </issue>
@@ -1530,10 +494,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;TitleTitleTitleTitleTitle&quot;, should use `@string` resource"
-        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px29&quot; android:textColor=&quot;?android:textColorPrimary&quot; android:id=&quot;@id/text_title&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px16&quot; android:text=&quot;TitleTitleTitleTitleTitle&quot; android:maxLines=&quot;2&quot; android:ellipsize=&quot;end&quot; android:lineSpacingMultiplier=&quot;0.92&quot; app:layout_constraintEnd_toEndOf=&quot;@id/cover&quot; app:layout_constraintStart_toStartOf=&quot;@id/cover&quot; app:layout_constraintTop_toBottomOf=&quot;@id/cover&quot; android:duplicateParentState=&quot;true&quot; />"
+        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px30&quot; android:textColor=&quot;?android:textColorPrimary&quot; android:id=&quot;@id/text_title&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px16&quot; android:text=&quot;TitleTitleTitleTitleTitle&quot; android:maxLines=&quot;2&quot; android:ellipsize=&quot;end&quot; android:lineSpacingMultiplier=&quot;0.92&quot; app:layout_constraintEnd_toEndOf=&quot;@id/cover&quot; app:layout_constraintStart_toStartOf=&quot;@id/cover&quot; app:layout_constraintTop_toBottomOf=&quot;@id/cover&quot; android:duplicateParentState=&quot;true&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_episode.xml"
+            file="src/main/res/layout/cell_episode.xml"
             line="11"
             column="260"/>
     </issue>
@@ -1544,7 +508,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px30&quot; android:textColor=&quot;@color/tv_text&quot; android:ellipsize=&quot;end&quot; android:id=&quot;@id/text_title&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;Title&quot; android:singleLine=&quot;true&quot; android:layout_weight=&quot;1.0&quot; android:marqueeRepeatLimit=&quot;marquee_forever&quot; android:paddingStart=&quot;0dp&quot; android:paddingEnd=&quot;@dimen/px24&quot; android:duplicateParentState=&quot;true&quot; />"
         errorLine2="                                                                                                                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_episode_list.xml"
+            file="src/main/res/layout/cell_episode_list.xml"
             line="6"
             column="234"/>
     </issue>
@@ -1552,10 +516,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;Title&quot;, should use `@string` resource"
-        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px27&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:ellipsize=&quot;end&quot; android:id=&quot;@id/text_name&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;Title&quot; android:singleLine=&quot;true&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/px15&quot; android:layout_marginEnd=&quot;@dimen/px20&quot; android:duplicateParentState=&quot;true&quot; />"
+        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px26&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:ellipsize=&quot;end&quot; android:id=&quot;@id/text_name&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;Title&quot; android:singleLine=&quot;true&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/px15&quot; android:layout_marginEnd=&quot;@dimen/px20&quot; android:duplicateParentState=&quot;true&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                 ~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_following.xml"
+            file="src/main/res/layout/cell_following.xml"
             line="6"
             column="258"/>
     </issue>
@@ -1563,10 +527,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;1、Title&quot;, should use `@string` resource"
-        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px33&quot; android:textColor=&quot;@color/tv_text&quot; android:ellipsize=&quot;end&quot; android:id=&quot;@id/text_title&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;1、Title&quot; android:singleLine=&quot;true&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/px15&quot; android:duplicateParentState=&quot;true&quot; />"
+        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px35&quot; android:textColor=&quot;@color/tv_text&quot; android:ellipsize=&quot;end&quot; android:id=&quot;@id/text_title&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;1、Title&quot; android:singleLine=&quot;true&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/px15&quot; android:duplicateParentState=&quot;true&quot; />"
         errorLine2="                                                                                                                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_hot_word.xml"
+            file="src/main/res/layout/cell_hot_word.xml"
             line="4"
             column="234"/>
     </issue>
@@ -1577,7 +541,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_more&quot; android:layout_width=&quot;@dimen/px60&quot; android:layout_height=&quot;@dimen/px60&quot; android:padding=&quot;@dimen/px10&quot; android:background=&quot;@drawable/tv_nav_background&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:visibility=&quot;gone&quot; android:contentDescription=&quot;更多&quot; app:srcCompat=&quot;@drawable/icon_arrow_right&quot; app:tint=&quot;@color/tv_text_sub&quot; app:layout_constraintBottom_toBottomOf=&quot;@id/top_title&quot; app:layout_constraintStart_toEndOf=&quot;@id/top_title&quot; app:layout_constraintTop_toTopOf=&quot;@id/top_title&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_lane_scrollable.xml"
+            file="src/main/res/layout/cell_lane_scrollable.xml"
             line="4"
             column="306"/>
     </issue>
@@ -1588,7 +552,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_more&quot; android:layout_width=&quot;@dimen/px60&quot; android:layout_height=&quot;@dimen/px60&quot; android:padding=&quot;@dimen/px10&quot; android:background=&quot;@drawable/tv_nav_background&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:visibility=&quot;gone&quot; android:contentDescription=&quot;更多&quot; app:srcCompat=&quot;@drawable/icon_arrow_right&quot; app:tint=&quot;@color/tv_text_sub&quot; app:layout_constraintBottom_toBottomOf=&quot;@id/top_title&quot; app:layout_constraintStart_toEndOf=&quot;@id/top_title&quot; app:layout_constraintTop_toTopOf=&quot;@id/top_title&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_lane_series_time_line.xml"
+            file="src/main/res/layout/cell_lane_series_time_line.xml"
             line="4"
             column="306"/>
     </issue>
@@ -1596,10 +560,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;1080P&quot;, should use `@string` resource"
-        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px24&quot; android:textColor=&quot;@color/tv_on_dark_sub&quot; android:id=&quot;@id/text_view_sub&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;1080P&quot; android:duplicateParentState=&quot;true&quot; />"
+        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px23&quot; android:textColor=&quot;@color/tv_on_dark_sub&quot; android:id=&quot;@id/text_view_sub&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;1080P&quot; android:duplicateParentState=&quot;true&quot; />"
         errorLine2="                                                                                                                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_player_setting.xml"
+            file="src/main/res/layout/cell_player_setting.xml"
             line="6"
             column="231"/>
     </issue>
@@ -1610,7 +574,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/image_cover&quot; android:background=&quot;@drawable/cover_shape&quot; android:clipToOutline=&quot;true&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;0.0dp&quot; android:layout_marginTop=&quot;@dimen/px60&quot; android:scaleType=&quot;centerCrop&quot; android:contentDescription=&quot;Series Cover&quot; android:layout_marginStart=&quot;@dimen/px190&quot; android:elevation=&quot;10.0dp&quot; app:layout_constraintDimensionRatio=&quot;h,3:4&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:layout_constraintWidth_percent=&quot;0.2&quot; app:srcCompat=&quot;@mipmap/default_video&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_series_head.xml"
+            file="src/main/res/layout/cell_series_head.xml"
             line="7"
             column="281"/>
     </issue>
@@ -1621,7 +585,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px40&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;?android:textColorPrimary&quot; android:id=&quot;@id/text_title&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginLeft=&quot;@dimen/px50&quot; android:layout_marginRight=&quot;@dimen/px100&quot; android:text=&quot;标题标题标题标题标题标题标题标题标题&quot; android:lineSpacingMultiplier=&quot;1.1&quot; android:layout_marginStart=&quot;@dimen/px50&quot; android:layout_marginEnd=&quot;@dimen/px100&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toEndOf=&quot;@id/image_cover&quot; app:layout_constraintTop_toTopOf=&quot;@id/image_cover&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_series_head.xml"
+            file="src/main/res/layout/cell_series_head.xml"
             line="8"
             column="328"/>
     </issue>
@@ -1632,7 +596,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px30&quot; android:textColor=&quot;?tabBarNormal&quot; android:id=&quot;@id/text_subtitle&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px15&quot; android:text=&quot;标题标题标题标题标题标题标题标题标题&quot; android:lineSpacingMultiplier=&quot;1.1&quot; app:layout_constraintEnd_toEndOf=&quot;@id/text_title&quot; app:layout_constraintStart_toStartOf=&quot;@id/text_title&quot; app:layout_constraintTop_toBottomOf=&quot;@id/text_title&quot; app:layout_constraintVertical_bias=&quot;0.1&quot; />"
         errorLine2="                                                                                                                                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_series_head.xml"
+            file="src/main/res/layout/cell_series_head.xml"
             line="9"
             column="251"/>
     </issue>
@@ -1640,10 +604,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;标题标题标题标题标题标题标题标题标题&quot;, should use `@string` resource"
-        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px32&quot; android:textColor=&quot;?android:textColorSecondary&quot; android:id=&quot;@id/text_description&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px15&quot; android:text=&quot;标题标题标题标题标题标题标题标题标题&quot; app:layout_constraintEnd_toEndOf=&quot;@id/text_title&quot; app:layout_constraintStart_toStartOf=&quot;@id/text_title&quot; app:layout_constraintTop_toBottomOf=&quot;@id/text_subtitle&quot; />"
+        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px30&quot; android:textColor=&quot;?android:textColorSecondary&quot; android:id=&quot;@id/text_description&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px15&quot; android:text=&quot;标题标题标题标题标题标题标题标题标题&quot; app:layout_constraintEnd_toEndOf=&quot;@id/text_title&quot; app:layout_constraintStart_toStartOf=&quot;@id/text_title&quot; app:layout_constraintTop_toBottomOf=&quot;@id/text_subtitle&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_series_head.xml"
+            file="src/main/res/layout/cell_series_head.xml"
             line="10"
             column="268"/>
     </issue>
@@ -1651,10 +615,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;0.0kb&quot;, should use `@string` resource"
-        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px25&quot; android:textColor=&quot;@color/tv_text_sub&quot; android:id=&quot;@id/text_sub&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;0.0kb&quot; android:paddingStart=&quot;@dimen/px16&quot; android:paddingEnd=&quot;@dimen/px16&quot; android:paddingTop=&quot;@dimen/px8&quot; android:paddingBottom=&quot;@dimen/px8&quot; android:maxWidth=&quot;@dimen/px510&quot; android:singleLine=&quot;true&quot; android:ellipsize=&quot;end&quot; android:layout_marginEnd=&quot;@dimen/px18&quot; android:duplicateParentState=&quot;true&quot; />"
+        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px26&quot; android:textColor=&quot;@color/tv_text_sub&quot; android:id=&quot;@id/text_sub&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;0.0kb&quot; android:paddingStart=&quot;@dimen/px16&quot; android:paddingEnd=&quot;@dimen/px16&quot; android:paddingTop=&quot;@dimen/px8&quot; android:paddingBottom=&quot;@dimen/px8&quot; android:maxWidth=&quot;@dimen/px510&quot; android:singleLine=&quot;true&quot; android:ellipsize=&quot;end&quot; android:layout_marginEnd=&quot;@dimen/px18&quot; android:duplicateParentState=&quot;true&quot; />"
         errorLine2="                                                                                                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_setting.xml"
+            file="src/main/res/layout/cell_setting.xml"
             line="4"
             column="219"/>
     </issue>
@@ -1665,7 +629,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/image_avatar&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;0.0dp&quot; android:layout_marginBottom=&quot;@dimen/px20&quot; android:scaleType=&quot;centerCrop&quot; android:contentDescription=&quot;Avatar&quot; android:layout_marginStart=&quot;@dimen/px190&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintDimensionRatio=&quot;h,1:1&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintWidth_percent=&quot;0.1&quot; app:srcCompat=&quot;@mipmap/default_avatar&quot; />"
         errorLine2="                                                                                                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_user_space_top.xml"
+            file="src/main/res/layout/cell_user_space_top.xml"
             line="6"
             column="213"/>
     </issue>
@@ -1676,7 +640,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/image_cover&quot; android:background=&quot;@drawable/cover_shape&quot; android:clipToOutline=&quot;true&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;0.0dp&quot; android:layout_marginTop=&quot;@dimen/px60&quot; android:scaleType=&quot;centerCrop&quot; android:contentDescription=&quot;Series Cover&quot; android:layout_marginStart=&quot;@dimen/px190&quot; android:elevation=&quot;10.0dp&quot; app:layout_constraintDimensionRatio=&quot;h,16:9&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:layout_constraintWidth_percent=&quot;0.35&quot; app:srcCompat=&quot;@mipmap/default_video&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_video_detail_head.xml"
+            file="src/main/res/layout/cell_video_detail_head.xml"
             line="4"
             column="281"/>
     </issue>
@@ -1687,7 +651,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_like&quot; android:contentDescription=&quot;点赞&quot; android:background=&quot;@drawable/button_common&quot; android:padding=&quot;@dimen/px20&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px80&quot; android:layout_height=&quot;@dimen/px80&quot; android:layout_marginLeft=&quot;@dimen/px30&quot; android:layout_marginStart=&quot;@dimen/px30&quot; app:layout_constraintBottom_toBottomOf=&quot;@id/button_play&quot; app:layout_constraintStart_toEndOf=&quot;@id/button_play&quot; app:layout_constraintTop_toTopOf=&quot;@id/button_play&quot; app:srcCompat=&quot;@drawable/icon_like&quot; app:tint=&quot;@color/tv_text&quot; />"
         errorLine2="                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_video_detail_head.xml"
+            file="src/main/res/layout/cell_video_detail_head.xml"
             line="16"
             column="80"/>
     </issue>
@@ -1698,7 +662,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_coin&quot; android:contentDescription=&quot;投币&quot; android:background=&quot;@drawable/button_common&quot; android:padding=&quot;@dimen/px20&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px80&quot; android:layout_height=&quot;@dimen/px80&quot; android:layout_marginLeft=&quot;@dimen/px30&quot; android:layout_marginStart=&quot;@dimen/px30&quot; app:layout_constraintBottom_toBottomOf=&quot;@id/button_like&quot; app:layout_constraintStart_toEndOf=&quot;@id/button_like&quot; app:layout_constraintTop_toTopOf=&quot;@id/button_like&quot; app:srcCompat=&quot;@drawable/icon_coin&quot; app:tint=&quot;@color/tv_text&quot; />"
         errorLine2="                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_video_detail_head.xml"
+            file="src/main/res/layout/cell_video_detail_head.xml"
             line="17"
             column="80"/>
     </issue>
@@ -1709,7 +673,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_favorite&quot; android:contentDescription=&quot;收藏&quot; android:background=&quot;@drawable/button_common&quot; android:padding=&quot;@dimen/px20&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px80&quot; android:layout_height=&quot;@dimen/px80&quot; android:layout_marginLeft=&quot;@dimen/px30&quot; android:layout_marginStart=&quot;@dimen/px30&quot; app:layout_constraintBottom_toBottomOf=&quot;@id/button_coin&quot; app:layout_constraintStart_toEndOf=&quot;@id/button_coin&quot; app:layout_constraintTop_toTopOf=&quot;@id/button_coin&quot; app:srcCompat=&quot;@drawable/icon_favorite&quot; app:tint=&quot;@color/tv_text&quot; />"
         errorLine2="                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/cell_video_detail_head.xml"
+            file="src/main/res/layout/cell_video_detail_head.xml"
             line="18"
             column="84"/>
     </issue>
@@ -1720,7 +684,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px40&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/textColor&quot; android:gravity=&quot;center&quot; android:id=&quot;@id/text_name&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px20&quot; android:text=&quot;Nickname&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toBottomOf=&quot;@id/image_avatar&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/dialog_user_info.xml"
+            file="src/main/res/layout/dialog_user_info.xml"
             line="6"
             column="300"/>
     </issue>
@@ -1731,7 +695,7 @@
         errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px23&quot; android:textColor=&quot;@color/white&quot; android:textStyle=&quot;bold&quot; android:id=&quot;@id/text_vip&quot; android:background=&quot;@drawable/vip_background&quot; android:paddingTop=&quot;@dimen/px5&quot; android:paddingBottom=&quot;@dimen/px5&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;普通会员&quot; android:paddingStart=&quot;@dimen/px15&quot; android:paddingEnd=&quot;@dimen/px15&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/dialog_user_info.xml"
+            file="src/main/res/layout/dialog_user_info.xml"
             line="8"
             column="355"/>
     </issue>
@@ -1742,7 +706,7 @@
         errorLine1="        &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_back_1&quot; android:contentDescription=&quot;返回&quot; android:background=&quot;@drawable/tv_back_background&quot; android:padding=&quot;@dimen/px35&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px100&quot; android:layout_height=&quot;@dimen/px100&quot; android:layout_marginStart=&quot;@dimen/px65&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:srcCompat=&quot;@drawable/icon_back&quot; app:tint=&quot;@color/tv_text&quot; />"
         errorLine2="                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_all_series.xml"
+            file="src/main/res/layout/fragment_all_series.xml"
             line="5"
             column="86"/>
     </issue>
@@ -1753,7 +717,7 @@
         errorLine1="        &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_back&quot; android:contentDescription=&quot;返回&quot; android:background=&quot;@drawable/tv_back_background&quot; android:padding=&quot;@dimen/px35&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px100&quot; android:layout_height=&quot;@dimen/px100&quot; android:layout_marginStart=&quot;@dimen/px65&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:srcCompat=&quot;@drawable/icon_back&quot; app:tint=&quot;@color/tv_text&quot; />"
         errorLine2="                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_base.xml"
+            file="src/main/res/layout/fragment_base.xml"
             line="5"
             column="84"/>
     </issue>
@@ -1761,10 +725,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;▶&quot;, should use `@string` resource"
-        errorLine1="  &lt;androidx.appcompat.widget.AppCompatTextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;▶&quot; android:textSize=&quot;@dimen/px22&quot; android:textColor=&quot;@color/tv_text&quot; android:duplicateParentState=&quot;true&quot;/>"
+        errorLine1="  &lt;androidx.appcompat.widget.AppCompatTextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;▶&quot; android:textSize=&quot;@dimen/px23&quot; android:textColor=&quot;@color/tv_text&quot; android:duplicateParentState=&quot;true&quot;/>"
         errorLine2="                                                                                                                        ~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_home.xml"
+            file="src/main/res/layout/fragment_home.xml"
             line="4"
             column="121"/>
     </issue>
@@ -1772,10 +736,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;继续观看&quot;, should use `@string` resource"
-        errorLine1="  &lt;androidx.appcompat.widget.AppCompatTextView android:id=&quot;@+id/tv_resume_label&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;@dimen/px16&quot; android:text=&quot;继续观看&quot; android:textSize=&quot;@dimen/px25&quot; android:textColor=&quot;@color/tv_text&quot; android:duplicateParentState=&quot;true&quot;/>"
+        errorLine1="  &lt;androidx.appcompat.widget.AppCompatTextView android:id=&quot;@+id/tv_resume_label&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;@dimen/px16&quot; android:text=&quot;继续观看&quot; android:textSize=&quot;@dimen/px26&quot; android:textColor=&quot;@color/tv_text&quot; android:duplicateParentState=&quot;true&quot;/>"
         errorLine2="                                                                                                                                                                                                   ~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_home.xml"
+            file="src/main/res/layout/fragment_home.xml"
             line="5"
             column="196"/>
     </issue>
@@ -1786,7 +750,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/image_avatar&quot; android:contentDescription=&quot;用户&quot; android:background=&quot;@drawable/tv_nav_background&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:padding=&quot;@dimen/px6&quot; android:layout_width=&quot;@dimen/px72&quot; android:layout_height=&quot;@dimen/px72&quot; android:layout_marginTop=&quot;@dimen/px4&quot; android:scaleType=&quot;centerCrop&quot; android:layout_marginStart=&quot;@dimen/px74&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:srcCompat=&quot;@mipmap/default_avatar&quot; />"
         errorLine2="                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_me.xml"
+            file="src/main/res/layout/fragment_me.xml"
             line="4"
             column="81"/>
     </issue>
@@ -1797,7 +761,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_back_1&quot; android:nextFocusRight=&quot;@id/edit_search&quot; android:contentDescription=&quot;返回&quot; android:background=&quot;@drawable/tv_back_background&quot; android:padding=&quot;@dimen/px30&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px100&quot; android:layout_height=&quot;@dimen/px100&quot; android:layout_marginTop=&quot;@dimen/px40&quot; android:layout_marginStart=&quot;@dimen/px65&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:srcCompat=&quot;@drawable/icon_back&quot; app:tint=&quot;@color/tv_text&quot; />"
         errorLine2="                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_search.xml"
+            file="src/main/res/layout/fragment_search.xml"
             line="4"
             column="123"/>
     </issue>
@@ -1808,7 +772,7 @@
         errorLine1="        &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_clear&quot; android:contentDescription=&quot;清空&quot; android:background=&quot;@drawable/cell_background&quot; android:padding=&quot;@dimen/px8&quot; android:focusable=&quot;true&quot; android:visibility=&quot;gone&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px55&quot; android:layout_height=&quot;@dimen/px55&quot; app:srcCompat=&quot;@drawable/icon_close&quot; app:tint=&quot;@color/tv_text_sub&quot; />"
         errorLine2="                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_search.xml"
+            file="src/main/res/layout/fragment_search.xml"
             line="8"
             column="85"/>
     </issue>
@@ -1819,7 +783,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@+id/button_phone_input&quot; android:background=&quot;@drawable/button_common&quot; android:contentDescription=&quot;手机输入&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px80&quot; android:layout_height=&quot;@dimen/px80&quot; android:layout_marginEnd=&quot;@dimen/px80&quot; android:padding=&quot;@dimen/px20&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;@id/edit_text&quot; app:srcCompat=&quot;@drawable/ic_phone&quot; app:tint=&quot;@color/tv_text&quot; />"
         errorLine2="                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_search_new.xml"
+            file="src/main/res/layout/fragment_search_new.xml"
             line="4"
             column="133"/>
     </issue>
@@ -1830,7 +794,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@id/button_back_1&quot; android:contentDescription=&quot;返回&quot; android:background=&quot;@drawable/tv_back_background&quot; android:padding=&quot;@dimen/px35&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px100&quot; android:layout_height=&quot;@dimen/px100&quot; android:layout_marginTop=&quot;@dimen/px40&quot; android:layout_marginStart=&quot;@dimen/px65&quot; app:srcCompat=&quot;@drawable/icon_back&quot; app:tint=&quot;@color/tv_text&quot; />"
         errorLine2="                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_series_detail.xml"
+            file="src/main/res/layout/fragment_series_detail.xml"
             line="5"
             column="82"/>
     </issue>
@@ -1841,7 +805,7 @@
         errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px30&quot; android:textColor=&quot;?android:textColorSecondary&quot; android:id=&quot;@id/text_result&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px20&quot; android:text=&quot;..&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintStart_toEndOf=&quot;@id/imageView&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; app:layout_constraintVertical_bias=&quot;0.6&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                 ~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_sign_in.xml"
+            file="src/main/res/layout/fragment_sign_in.xml"
             line="11"
             column="274"/>
     </issue>
@@ -1852,7 +816,7 @@
         errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px30&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/white&quot; android:id=&quot;@id/text_debug&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px15&quot; android:text=&quot;Debug&quot; android:shadowColor=&quot;@color/systemBackgroundColor&quot; android:shadowRadius=&quot;4.0&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_video_player.xml"
+            file="src/main/res/layout/fragment_video_player.xml"
             line="6"
             column="283"/>
     </issue>
@@ -1863,7 +827,7 @@
         errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px30&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/white&quot; android:id=&quot;@id/text_next&quot; android:layout_width=&quot;@dimen/px350&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px15&quot; android:text=&quot;TitleTitleTitleTitleTitleTitleTitleTitleTitleTitleTitleTitleTitleTitle&quot; android:maxLines=&quot;2&quot; android:shadowColor=&quot;@color/systemBackgroundColor&quot; android:shadowRadius=&quot;4.0&quot; android:layout_marginStart=&quot;@dimen/px17&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/fragment_video_player.xml"
+            file="src/main/res/layout/fragment_video_player.xml"
             line="11"
             column="282"/>
     </issue>
@@ -1871,10 +835,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;B&quot;, should use `@string` resource"
-        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px38&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_top&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;B&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; />"
+        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px40&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_top&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;B&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/layout_key.xml"
+            file="src/main/res/layout/layout_key.xml"
             line="5"
             column="501"/>
     </issue>
@@ -1882,10 +846,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;A&quot;, should use `@string` resource"
-        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px38&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_left&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;A&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; />"
+        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px40&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_left&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;A&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/layout_key.xml"
+            file="src/main/res/layout/layout_key.xml"
             line="6"
             column="502"/>
     </issue>
@@ -1893,10 +857,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;1&quot;, should use `@string` resource"
-        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px38&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_center&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;1&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; />"
+        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px40&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_center&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;1&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/layout_key.xml"
+            file="src/main/res/layout/layout_key.xml"
             line="7"
             column="504"/>
     </issue>
@@ -1904,10 +868,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;C&quot;, should use `@string` resource"
-        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px38&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_right&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;C&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; />"
+        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px40&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_right&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;C&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintTop_toTopOf=&quot;parent&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/layout_key.xml"
+            file="src/main/res/layout/layout_key.xml"
             line="8"
             column="503"/>
     </issue>
@@ -1915,10 +879,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;D&quot;, should use `@string` resource"
-        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px38&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_bottom&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:nextFocusLeft=&quot;@id/button_left&quot; android:nextFocusRight=&quot;@id/button_right&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;D&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; />"
+        errorLine1="        &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px40&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_bottom&quot; android:background=&quot;@drawable/key_select_selector&quot; android:paddingLeft=&quot;@dimen/px20&quot; android:paddingTop=&quot;0px&quot; android:paddingRight=&quot;@dimen/px20&quot; android:paddingBottom=&quot;0px&quot; android:focusable=&quot;true&quot; android:nextFocusLeft=&quot;@id/button_left&quot; android:nextFocusRight=&quot;@id/button_right&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:text=&quot;D&quot; app:layout_constraintBottom_toBottomOf=&quot;parent&quot; app:layout_constraintEnd_toEndOf=&quot;parent&quot; app:layout_constraintStart_toStartOf=&quot;parent&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/layout_key.xml"
+            file="src/main/res/layout/layout_key.xml"
             line="9"
             column="586"/>
     </issue>
@@ -1926,10 +890,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;ABC&quot;, should use `@string` resource"
-        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px38&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_key&quot; android:background=&quot;@drawable/keyboard_selector&quot; android:focusable=&quot;true&quot; android:visibility=&quot;visible&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; android:text=&quot;ABC&quot; android:elevation=&quot;1.0dp&quot; />"
+        errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px40&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:layout_gravity=&quot;center&quot; android:id=&quot;@id/button_key&quot; android:background=&quot;@drawable/keyboard_selector&quot; android:focusable=&quot;true&quot; android:visibility=&quot;visible&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; android:text=&quot;ABC&quot; android:elevation=&quot;1.0dp&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                 ~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/layout_key.xml"
+            file="src/main/res/layout/layout_key.xml"
             line="11"
             column="402"/>
     </issue>
@@ -1937,10 +901,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;A&quot;, should use `@string` resource"
-        errorLine1="&lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px38&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:id=&quot;@id/button_key_qwe&quot; android:background=&quot;@drawable/keyboard_selector&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; android:text=&quot;A&quot;"
+        errorLine1="&lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px40&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:id=&quot;@id/button_key_qwe&quot; android:background=&quot;@drawable/keyboard_selector&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; android:text=&quot;A&quot;"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                    ~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/layout_key_qwe.xml"
+            file="src/main/res/layout/layout_key_qwe.xml"
             line="2"
             column="341"/>
     </issue>
@@ -1951,7 +915,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px35&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:id=&quot;@id/button_clear&quot; android:background=&quot;@drawable/keyboard_selector&quot; android:padding=&quot;10.0dp&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px15&quot; android:layout_marginBottom=&quot;0.0dp&quot; android:text=&quot;清空&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/px10&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                   ~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/layout_keybord_header.xml"
+            file="src/main/res/layout/layout_keybord_header.xml"
             line="4"
             column="436"/>
     </issue>
@@ -1962,7 +926,7 @@
         errorLine1="    &lt;androidx.appcompat.widget.AppCompatTextView android:textSize=&quot;@dimen/px35&quot; android:textStyle=&quot;bold&quot; android:textColor=&quot;@color/tv_text&quot; android:gravity=&quot;center&quot; android:id=&quot;@id/button_back&quot; android:background=&quot;@drawable/keyboard_selector&quot; android:padding=&quot;10.0dp&quot; android:focusable=&quot;true&quot; android:layout_width=&quot;0.0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;@dimen/px15&quot; android:layout_marginBottom=&quot;0.0dp&quot; android:text=&quot;删除&quot; android:layout_weight=&quot;1.0&quot; android:layout_marginStart=&quot;@dimen/px12&quot; android:layout_marginEnd=&quot;@dimen/px10&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/layout_keybord_header.xml"
+            file="src/main/res/layout/layout_keybord_header.xml"
             line="5"
             column="435"/>
     </issue>
@@ -1973,7 +937,7 @@
         errorLine1="            &lt;androidx.appcompat.widget.AppCompatImageView android:id=&quot;@+id/button_comments&quot; android:background=&quot;@drawable/tv_player_button&quot; app:tint=&quot;@color/tv_on_dark&quot; android:padding=&quot;@dimen/px18&quot; android:focusable=&quot;true&quot; android:clickable=&quot;true&quot; android:layout_width=&quot;@dimen/px80&quot; android:layout_height=&quot;@dimen/px80&quot; android:src=&quot;@drawable/icon_comment&quot; android:contentDescription=&quot;评论&quot; android:layout_marginEnd=&quot;@dimen/px16&quot; />"
         errorLine2="                                                                                                                                                                                                                                                                                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/my_player_control_view.xml"
+            file="src/main/res/layout/my_player_control_view.xml"
             line="24"
             column="358"/>
     </issue>
@@ -1981,10 +945,10 @@
     <issue
         id="HardcodedText"
         message="Hardcoded string &quot;播放 / 暂停&quot;, should use `@string` resource"
-        errorLine1="        &lt;/LinearLayout>&lt;FrameLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;@dimen/px46&quot;>&lt;TextView android:id=&quot;@+id/tv_player_action_text&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;@dimen/px34&quot; android:layout_marginTop=&quot;@dimen/px10&quot; android:text=&quot;播放 / 暂停&quot; android:textSize=&quot;@dimen/px23&quot; android:textColor=&quot;@color/white&quot; />&lt;TextView android:id=&quot;@+id/tv_player_summary&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:layout_gravity=&quot;end|center_vertical&quot; android:textSize=&quot;@dimen/px22&quot; android:textColor=&quot;@color/tv_muted&quot; />&lt;/FrameLayout>&lt;/androidx.appcompat.widget.LinearLayoutCompat>"
+        errorLine1="        &lt;/LinearLayout>&lt;FrameLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;@dimen/px46&quot;>&lt;TextView android:id=&quot;@+id/tv_player_action_text&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;@dimen/px34&quot; android:layout_marginTop=&quot;@dimen/px10&quot; android:text=&quot;播放 / 暂停&quot; android:textSize=&quot;@dimen/px23&quot; android:textColor=&quot;@color/white&quot; />&lt;TextView android:id=&quot;@+id/tv_player_summary&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:layout_gravity=&quot;end|center_vertical&quot; android:textSize=&quot;@dimen/px23&quot; android:textColor=&quot;@color/tv_muted&quot; />&lt;/FrameLayout>&lt;/androidx.appcompat.widget.LinearLayoutCompat>"
         errorLine2="                                                                                                                                                                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/my_player_control_view.xml"
+            file="src/main/res/layout/my_player_control_view.xml"
             line="32"
             column="270"/>
     </issue>
@@ -1995,7 +959,7 @@
         errorLine1="            &lt;TextView android:textSize=&quot;@dimen/px26&quot; style=&quot;@style/ExoStyledControls.TimeText.Separator&quot; android:text=&quot;/&quot; android:fontFeatureSettings=&quot;tnum&quot; />"
         errorLine2="                                                                                                         ~~~~~~~~~~~~~~~~">
         <location
-            file="build/generated/standalone-res/layout/my_player_control_view.xml"
+            file="src/main/res/layout/my_player_control_view.xml"
             line="36"
             column="106"/>
     </issue>

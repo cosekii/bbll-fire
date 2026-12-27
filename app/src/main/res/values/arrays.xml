@@ -7,15 +7,6 @@
         <item>50M</item>
         <item>100M</item>
     </string-array>
-    <string-array name="exo_controls_playback_speeds">
-        <item>0.25x</item>
-        <item>0.5x</item>
-        <item>0.75x</item>
-        <item>Normal</item>
-        <item>1.25x</item>
-        <item>1.5x</item>
-        <item>2x</item>
-    </string-array>
     <string-array name="give_coin_number">
         <item>投一个币</item>
         <item>投两个币</item>
@@ -25,12 +16,6 @@
         <item>中尺寸</item>
         <item>大尺寸</item>
         <item>原图</item>
-    </string-array>
-    <string-array name="normal_themes">
-        <item>自动</item>
-        <item>黑色</item>
-        <item>白色</item>
-        <item>经典主题</item>
     </string-array>
     <string-array name="screen_ratios">
         <item>自适应</item>
