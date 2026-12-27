@@ -33,6 +33,8 @@ import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.ChatRoomWrapper
+import com.xx.blbl.network.response.CollectionVideosResponse
+import com.xx.blbl.network.response.CollectionsResponse
 import com.xx.blbl.network.response.FavoriteFolderDetailWrapper
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.network.response.FollowingResponse
@@ -118,6 +120,29 @@ internal interface ApiService {
         @Query("is_refresh") refresh: Int,
         @Query("cursor") cursor: Long
     ): Call<BaseResponse<GetLaneWrapper>>
+
+    @GET("x/polymer/web-space/seasons_series_list")
+    fun getCollections(
+        @Query("mid") user: String,
+        @Query("page_num") page: Int,
+        @Query("page_size") size: Int
+    ): Call<BaseResponse<CollectionsResponse>>
+
+    @GET("x/polymer/web-space/seasons_archives_list?sort_reverse=false")
+    fun getSeasonVideos(
+        @Query("mid") user: Long,
+        @Query("season_id") season: Long,
+        @Query("page_num") page: Int,
+        @Query("page_size") size: Int
+    ): Call<BaseResponse<CollectionVideosResponse>>
+
+    @GET("x/series/archives?only_normal=true&sort=desc")
+    fun getSeriesVideos(
+        @Query("mid") user: Long,
+        @Query("series_id") series: Long,
+        @Query("pn") page: Int,
+        @Query("ps") size: Int
+    ): Call<BaseResponse<CollectionVideosResponse>>
 
     @GET("x/v1/dm/list.so")
     fun getDanmaku(@Query("oid") cid: Long): Call<String>

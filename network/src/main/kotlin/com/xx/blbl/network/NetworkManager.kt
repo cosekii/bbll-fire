@@ -30,6 +30,9 @@ import com.xx.blbl.network.response.AllDynamicResponse
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.ChatRoomWrapper
+import com.xx.blbl.network.response.CollectionModel
+import com.xx.blbl.network.response.CollectionVideosResponse
+import com.xx.blbl.network.response.CollectionsResponse
 import com.xx.blbl.network.response.FavoriteFolderDetailWrapper
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.network.response.FollowingResponse
@@ -106,6 +109,20 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
             query[filter.key ?: continue] = option.value ?: continue
         }
         return api.getAllSeries(query).answer(callback)
+    }
+
+    fun getCollections(user: String, page: Int, size: Int, callback: Answer<CollectionsResponse>) =
+        api.getCollections(user, page, size).answer(callback)
+
+    fun getCollectionVideos(
+        of: CollectionModel,
+        page: Int,
+        size: Int,
+        callback: Answer<CollectionVideosResponse>
+    ) = if (of.season_id != 0L) {
+        api.getSeasonVideos(of.mid, of.season_id, page, size).answer(callback)
+    } else {
+        api.getSeriesVideos(of.mid, of.series_id, page, size).answer(callback)
     }
 
     /** The complete danmaku of a video, without the newest features. */

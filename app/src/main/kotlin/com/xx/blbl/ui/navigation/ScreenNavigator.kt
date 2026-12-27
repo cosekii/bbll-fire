@@ -10,6 +10,7 @@ import com.xx.blbl.model.live.LiveAreaCategory
 import com.xx.blbl.model.video.HistoryVideoModel
 import com.xx.blbl.model.video.TagModel
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.response.CollectionModel
 import com.xx.blbl.platform.VideoModelMapper
 import com.xx.blbl.ui.MainActivity
 import java.io.Serializable
@@ -133,6 +134,16 @@ object ScreenNavigator {
     fun openFavorites(context: Context?, folder: FavoriteFolderModel) {
         val arguments = bundleOf("id" to folder.id, "title" to folder.title)
         activity(context)?.open("user.FavoriteFolderFragment", "favoriteDetail", arguments)
+    }
+
+    fun openCollections(context: Context?, userId: String) {
+        val arguments = bundleOf("userId" to userId)
+        activity(context)?.open("user.CollectionsFragment", "collections", arguments)
+    }
+
+    fun openCollection(context: Context?, collection: CollectionModel) {
+        val arguments = bundleOf("model" to collection)
+        activity(context)?.open("user.CollectionFragment", "collection", arguments)
     }
 
     fun openTag(context: Context?, tag: TagModel) {

@@ -15,9 +15,14 @@ import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.CollectionModel
+import com.xx.blbl.network.response.CollectionVideosResponse
+import com.xx.blbl.network.response.CollectionsResponse
 import com.xx.blbl.network.response.GetFollowUserWrapper
 import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.ui.playback.PlaybackFragment
+import com.xx.blbl.ui.user.CollectionFragment
+import com.xx.blbl.ui.user.CollectionsFragment
 import com.xx.blbl.ui.user.RelationshipListFragment
 import com.xx.blbl.ui.user.UserSpaceFragment
 import java.io.IOException
@@ -30,6 +35,8 @@ private const val VIDEOS = "getUserDynamic"
 private const val RELATION = "checkUserRelation"
 private const val SPACE = "getUserSpace"
 private const val FOLLOW = "userRelationModify"
+private const val COLLECTIONS = "getCollections"
+private const val COLLECTED = "getCollectionVideos"
 
 /** The page of a user and the lists of users. */
 class PeopleTest : ListTest() {
@@ -165,6 +172,69 @@ class PeopleTest : ListTest() {
         back.performClick()
         idle()
         assertFalse(page.isAdded)
+    }
+
+    private fun collections(total: Int, seasons: String = "", series: String = "") {
+        val rows = """"seasons_list":[$seasons],"series_list":[$series]"""
+        val lists = """{"page":{"total":$total},$rows}"""
+        val answer = """{"data":{"items_lists":$lists}}"""
+        answer(COLLECTIONS, json<BaseResponse<CollectionsResponse>>(answer))
+        idle()
+    }
+
+    private fun collected(ids: Iterable<Int>, total: Int) {
+        val answer = """{"data":{"archives":${ids.map(::plain)},"page":{"total":$total}}}"""
+        answer(COLLECTED, json<BaseResponse<CollectionVideosResponse>>(answer))
+        idle()
+    }
+
+    @Test
+    fun opensTheCollectionsOfAUser() {
+        val page = space()
+        videos(1..3)
+        val button: View = page.list().row(0).findViewById(R.id.button_collections)
+        assertFalse("not before it is known", button.isShown)
+        collections(0)
+        assertFalse("nothing to open", button.isShown)
+        collections(21)
+        assertTrue(button.isShown)
+        val back: View = page.requireView().findViewById(R.id.button_back_1)
+        assertEquals(page.button, back.focusSearch(View.FOCUS_RIGHT))
+        button.requestFocus()
+        button.performClick()
+        idle()
+        val list = opened as CollectionsFragment
+        assertEquals(text(R.string.collections), list.requireView().label(R.id.text_main_title))
+        assertEquals(listOf<Any?>("5", 1, 20), asked(COLLECTIONS).last().dropLast(1))
+        collections(
+            21,
+            """{"meta":{"mid":5,"season_id":7,"name":"season","total":31}}""",
+            """{"meta":{"mid":5,"series_id":8,"name":"series","total":2}}"""
+        )
+        assertEquals("the total tells of more", 2, asked(COLLECTIONS).last()[1])
+        collections(21, series = """{"meta":{"mid":5,"series_id":9,"name":"last"}}""")
+        assertFalse(list.hasMore())
+        assertEquals(listOf(7L, 0L, 0L), list.rows.map { (it as CollectionModel).season_id })
+        val card = list.list().row(0)
+        assertEquals("season" to "31个视频", card.label(R.id.textView) to card.label(R.id.text_sub))
+        assertTrue(card.isFocused)
+        card.performClick()
+        idle()
+        val videos = opened as CollectionFragment
+        assertEquals("season", videos.requireView().label(R.id.text_main_title))
+        assertEquals(7L, (asked(COLLECTED).last()[0] as CollectionModel).season_id)
+        collected(1..30, 31)
+        waitFor("focus on the first video") { videos.focused() == "1" }
+        videos.list().scrollToPosition(29)
+        idle()
+        assertEquals(2, asked(COLLECTED).last()[1])
+        collected(31..31, 31)
+        videos.shows(*(1..31).toList().toTypedArray())
+        assertFalse(videos.hasMore())
+        leave()
+        leave()
+        idle()
+        assertTrue("the focus comes back", button.isFocused)
     }
 
     private fun people(type: Int) = show(

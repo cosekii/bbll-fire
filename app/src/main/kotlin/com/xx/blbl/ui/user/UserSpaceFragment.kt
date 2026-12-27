@@ -40,6 +40,8 @@ class UserSpaceFragment : BaseScreenFragment() {
     override fun bindScreen(view: View) {
         val back: View = view.findViewById(R.id.button_back_1)
         back.setOnClickListener { hostActivity()?.goBack() }
+        // The first row of videos is nearer.
+        back.nextFocusRightId = R.id.button_follow
         val rows = Grid(requireContext())
         rows.downAtEnd = Runnable(::loadMore)
         layout = rows

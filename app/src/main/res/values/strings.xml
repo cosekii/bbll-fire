@@ -28,6 +28,7 @@
     <string name="coin_">%s次投币</string>
     <string name="coin_number_">硬币数：%.1f</string>
     <string name="collection">收藏</string>
+    <string name="collections">合集</string>
     <string name="collection_">已收藏</string>
     <string name="remove_from_collection">取消收藏</string>
     <string name="common_setting">通用设置</string>

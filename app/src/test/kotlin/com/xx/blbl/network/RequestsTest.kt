@@ -9,6 +9,7 @@ import com.xx.blbl.model.search.SearchType
 import com.xx.blbl.model.series.AllSeriesFilterModel
 import com.xx.blbl.model.series.AllSeriesFilterOption
 import com.xx.blbl.model.video.VideoModel
+import com.xx.blbl.network.response.CollectionModel
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import okhttp3.MediaType.Companion.toMediaType
@@ -58,6 +59,11 @@ class RequestsTest(private val name: String) {
         AllSeriesFilterModel().apply { currentSelect = 3 }
     )
 
+    private fun collection(ids: CollectionModel.() -> Unit) = CollectionModel().apply {
+        mid = 42
+        ids()
+    }
+
     private fun NetworkManager.call(name: String): Any? = when (name) {
         "cancelFollowSeries" -> cancelFollowSeries(374576, got())
 
@@ -78,6 +84,14 @@ class RequestsTest(private val name: String) {
         "getAllDynamic" -> getAllDynamic(2, 1147000000000000000, got())
 
         "getAllSeries" -> getAllSeries(3, 1, filters, got())
+
+        "getCollections" -> getCollections("42", 1, 20, got())
+
+        "getCollectionVideosOfSeason" ->
+            getCollectionVideos(collection { season_id = 7 }, 2, 30, got())
+
+        "getCollectionVideosOfSeries" ->
+            getCollectionVideos(collection { series_id = 8 }, 2, 30, got())
 
         "getFavoriteDetail" -> getFavoriteDetail(52, got())
 

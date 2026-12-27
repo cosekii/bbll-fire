@@ -17,12 +17,14 @@ import com.xx.blbl.model.user.UserSpaceInfo
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.CollectionsResponse
 import com.xx.blbl.platform.ImageLoader
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
 import com.xx.blbl.ui.dialog.ALREADY_FOLLOWED
+import com.xx.blbl.ui.navigation.ScreenNavigator
 
 private const val FOLLOWED = 2
 private const val FRIENDS = 6
@@ -42,6 +44,7 @@ class UserHeader(
     private val title: TextView = itemView.findViewById(R.id.text_title)
     private val sign: TextView = itemView.findViewById(R.id.text_subtitle)
     private val follow: Button = itemView.findViewById(R.id.button_follow)
+    private val collections: View = itemView.findViewById(R.id.button_collections)
 
     private var follows = false
 
@@ -54,7 +57,10 @@ class UserHeader(
         title.text = name
         if (!avatar.isNullOrEmpty()) ImageLoader.loadAvatar(avatar, picture)
         follow.setOnClickListener { change(!follows) }
-        follow.setOnFocusChangeListener { view, hasFocus -> if (hasFocus) focused(view) }
+        collections.setOnClickListener { ScreenNavigator.openCollections(context, user) }
+        for (button in listOf(follow, collections)) {
+            button.setOnFocusChangeListener { view, hasFocus -> if (hasFocus) focused(view) }
+        }
     }
 
     fun load() {
@@ -68,6 +74,14 @@ class UserHeader(
         network.getUserSpace(
             user,
             answer { it: BaseResponse<UserSpaceInfo>? -> it?.data?.let(::show) }
+        )
+        network.getCollections(
+            user,
+            1,
+            1,
+            answer { it: BaseResponse<CollectionsResponse>? ->
+                collections.isVisible = (it?.data?.items_lists?.page?.total ?: 0) > 0
+            }
         )
     }
 

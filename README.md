@@ -72,6 +72,7 @@ adb install -r huomu-bbll-fire-0.3.14.apk
 | 直播 | 推荐直播、分区浏览、直播间播放和可用画质选择。 |
 | 播放设置 | 画质、编码、音轨、倍速、画面比例、字幕和弹幕设置。 |
 | 视频章节 | UP 主分了章节的视频，进度条按章节分段，快进时显示章节名，点“章节”按钮选一段直接跳过去。 |
+| UP 主的合集 | UP 主页的“合集”按钮列出 UP 主整理的合集和列表，点开就是里面的视频。 |
 | 账号功能 | 扫码登录、历史、收藏、追番、追剧和稍后观看。 |
 | 电视操作 | 内容区返回顶部选项卡、详情返回保留浏览位置、播放菜单逐层返回。 |
 | 偏好设置 | 播放与弹幕偏好、主题、封面质量、缓存管理，以及统一的电视选项弹窗。 |
@@ -99,7 +100,6 @@ adb install -r huomu-bbll-fire-0.3.14.apk
 | [![搜索](docs/screenshots/search.png)](docs/screenshots/search.png) | [![外观设置](docs/screenshots/settings-appearance.png)](docs/screenshots/settings-appearance.png) |
 
 | 播放设置 | 弹幕设置 |
-| 视频章节 | UP 主分了章节的视频，进度条按章节分段，快进时显示章节名，点“章节”按钮选一段直接跳过去。 |
 | --- | --- |
 | [![播放设置](docs/screenshots/settings-play.png)](docs/screenshots/settings-play.png) | [![弹幕设置](docs/screenshots/settings-danmaku.png)](docs/screenshots/settings-danmaku.png) |
 
