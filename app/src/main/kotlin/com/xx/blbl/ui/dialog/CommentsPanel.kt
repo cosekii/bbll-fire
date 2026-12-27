@@ -289,9 +289,10 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
             }
             draft = ""
             UiSupport.toast(context, "评论已发送")
+            if (root != to || !isShowing) return@post
             // The latest comments start with the new one.
             if (to == null) order = BY_TIME
-            if (root == to && isShowing) restart()
+            restart()
         }
         val place = if (to == null) emptyList() else listOf("root", to.rpid, "parent", to.rpid)
         val request = listOf("x/v2/reply/add", "type", type, "oid", id, "message", text, "plat", 1)

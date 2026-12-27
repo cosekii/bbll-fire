@@ -214,6 +214,22 @@ class CommentsTest : ListTest() {
     }
 
     @Test
+    fun keepsTheOrderWhenRepliesOpenWhileSending() = signedIn {
+        val panel = open()
+        page(listOf(comment(7)))
+        panel.write("nice")
+        panel.list.row(0).performClick()
+        idle()
+        answer("postForm", BaseBaseResponse())
+        idle()
+        assertEquals("still the replies", 7L, sent()[2])
+        panel.back()
+        assertEquals("评论 30　最热 ⇄", panel.header.text.toString())
+        panel.press()
+        assertEquals("turns to the latest", listOf<Any?>(1, 1L, 0L, 0, 1), sent())
+    }
+
+    @Test
     fun repliesToAComment() = signedIn {
         val panel = open()
         page(listOf(comment(7)))
