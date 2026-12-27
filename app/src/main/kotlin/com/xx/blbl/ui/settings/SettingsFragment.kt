@@ -27,6 +27,7 @@ import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.card.CardAdapter
+import com.xx.blbl.ui.catalog.Categories
 import com.xx.blbl.ui.dialog.PhonePageDialog
 import com.xx.blbl.ui.screen.BLOCKED
 import com.xx.blbl.ui.screen.BaseScreenFragment
@@ -37,6 +38,7 @@ import kotlin.reflect.KMutableProperty0
 
 private const val REOPEN = "appearance"
 private const val OWNERS = "屏蔽的 UP 主"
+private const val ORDER = "分区顺序"
 
 /** One line of a group. Without [open] it is a fact. */
 internal class Setting(val title: String, val value: () -> String, val open: (() -> Unit)? = null)
@@ -157,6 +159,35 @@ class SettingsFragment : BaseScreenFragment() {
                 Blocked.owners = owners - owners[it]
                 refresh()
             }
+        }
+    }
+
+    internal fun categoryOrder() = Setting(ORDER, {
+        if (Categories.changed) {
+            Categories.all().take(3).joinToString("、") { getString(it.second) }
+        } else {
+            "默认"
+        }
+    }, ::orderCategories)
+
+    /** Opens again after each choice, so that several can be put first. */
+    private fun orderCategories() {
+        val categories = Categories.all()
+        val restore = if (Categories.changed) listOf("恢复默认顺序") else emptyList()
+        TvSettingsDialog(requireContext(), ORDER).choose(
+            categories.map { getString(it.second) } + restore,
+            -1,
+            "方向键选择 · 确认移到最前 · 返回完成"
+        ) {
+            if (it <
+                categories.size
+            ) {
+                Categories.putFirst(categories[it].first)
+            } else {
+                Categories.reset()
+            }
+            refresh()
+            orderCategories()
         }
     }
 

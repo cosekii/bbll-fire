@@ -9,11 +9,13 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import com.google.android.material.tabs.TabLayout
 import com.xx.blbl.R
 import com.xx.blbl.cast.CastReceiver
 import com.xx.blbl.model.common.ZoneModel
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.Look
+import com.xx.blbl.ui.catalog.CategoryFragment
 import com.xx.blbl.ui.settings.SettingsFragment
 import java.io.File
 import java.io.IOException
@@ -23,6 +25,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito.`when`
 import org.robolectric.shadows.ShadowDialog
+
+private const val ORDER = "分区顺序"
 
 /** Every setting, what it saves and what the page shows for it. */
 class SettingsTest : ListTest() {
@@ -90,7 +94,7 @@ class SettingsTest : ListTest() {
             listOf(
                 "清除缓存", "缓存限制", "检查更新", "默认启动页面", "图片质量", "主题",
                 "以全屏模式运行", "接收手机投屏", "投屏设备名称", "手机投放与输入",
-                "屏蔽关键词", "屏蔽的 UP 主"
+                "屏蔽关键词", "屏蔽的 UP 主", "分区顺序"
             ),
             lines.map { it.first }
         )
@@ -172,6 +176,34 @@ class SettingsTest : ListTest() {
         // Shown as what this device can play.
         pick("默认画质", "8K")
         assertEquals(127, preferences.getInt("defaultResolution", 0))
+    }
+
+    @Test
+    fun putsCategoriesFirst() {
+        val categories = show(CategoryFragment())
+
+        fun tabs() = categories.requireView().findViewById<TabLayout>(R.id.tabLayout)
+            .run { (0 until tabCount).map { getTabAt(it)?.text } }
+        val usual = tabs()
+        open()
+
+        fun take(option: String) {
+            options().run { row(labels().indexOf(option)).performClick() }
+            idle()
+        }
+        assertEquals("默认", info(ORDER))
+        list.row(lines.indexOfFirst { it.first == ORDER }).performClick()
+        idle()
+        assertEquals("nothing to restore yet", usual, options().labels())
+        take("游戏")
+        assertEquals("the list stays open", "游戏", options().labels()[0])
+        take("知识")
+        assertEquals("知识、游戏、全站", info(ORDER))
+        assertEquals(listOf("知识", "游戏") + (usual - setOf("知识", "游戏")), tabs())
+        take("恢复默认顺序")
+        assertEquals(usual, tabs())
+        assertEquals("默认", info(ORDER))
+        assertEquals(usual, options().labels())
     }
 
     @Test

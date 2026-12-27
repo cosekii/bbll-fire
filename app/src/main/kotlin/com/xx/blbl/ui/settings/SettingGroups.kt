@@ -103,7 +103,8 @@ internal fun SettingsFragment.commonSettings() = listOf(
     castName(),
     phonePage(),
     blockedWords(),
-    blockedOwners()
+    blockedOwners(),
+    categoryOrder()
 )
 
 private fun SettingsFragment.theme(title: String) =
