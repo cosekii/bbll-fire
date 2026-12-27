@@ -7,6 +7,7 @@ import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.detail.VideoDetailModel
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.PlayerInfoDataWrapper
+import com.xx.blbl.platform.Blocked
 import com.xx.blbl.ui.playback.PlaybackFragment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ensureActive
@@ -40,7 +41,7 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
     }
 
     private fun onDetails(page: PlaybackFragment, video: VideoModel, details: VideoDetailModel?) {
-        details?.related?.let { related ->
+        details?.related?.let(Blocked::allowed)?.let { related ->
             if (related.isNotEmpty()) showRelated(page, related)
             page.showRelatedButton(related.isNotEmpty())
         }

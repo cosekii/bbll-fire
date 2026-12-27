@@ -10,6 +10,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.detail.VideoDetailModel
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.platform.Blocked
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.platform.fillIds
@@ -77,6 +78,7 @@ class VideoDetailFragment : BaseScreenFragment() {
 
     private fun show(detail: VideoDetailModel) {
         detail.view?.owner?.let { video.owner = it }
+        detail.related = detail.related?.let(Blocked::allowed)
         rows.show(detail)
         showContent()
     }

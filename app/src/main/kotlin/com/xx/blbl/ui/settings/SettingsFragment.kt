@@ -19,18 +19,23 @@ import com.xx.blbl.R
 import com.xx.blbl.cast.CastReceiver
 import com.xx.blbl.model.common.ZoneModel
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.platform.Blocked
 import com.xx.blbl.platform.CacheMaintenance
 import com.xx.blbl.platform.FieldFocus
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RecyclerFocus
+import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.dialog.PhonePageDialog
+import com.xx.blbl.ui.screen.BLOCKED
 import com.xx.blbl.ui.screen.BaseScreenFragment
+import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.screen.ScreenResult
 import java.util.Locale
 
 private const val REOPEN = "appearance"
+private const val OWNERS = "屏蔽的 UP 主"
 
 /** One line of a group. Without [open] it is a fact. */
 internal class Setting(val title: String, val value: () -> String, val open: (() -> Unit)? = null)
@@ -112,23 +117,53 @@ class SettingsFragment : BaseScreenFragment() {
     internal fun castName() =
         Setting("投屏设备名称", { CastReceiver.deviceName(requireContext()) }, ::renameCast)
 
-    private fun renameCast() {
+    private fun renameCast() =
+        ask("投屏设备名称（留空恢复默认）", CastReceiver.deviceName(requireContext())) { name ->
+            Look.prefs(requireContext()).edit { putString(CastReceiver.NAME, name) }
+            requireHostActivity().restartCastReceiver()
+        }
+
+    internal fun blockedWords() =
+        Setting("屏蔽关键词", { Blocked.words.joinToString("，").ifEmpty { "无" } }) {
+            ask("不推荐标题含有这些词的视频（用逗号隔开）", Blocked.words.joinToString("，")) {
+                Blocked.words = listOf(it)
+                ScreenEvents.post(BLOCKED)
+            }
+        }
+
+    internal fun blockedOwners() = Setting(OWNERS, {
+        Blocked.owners.run { if (isEmpty()) "无" else "$size 位" }
+    }) {
+        val owners = Blocked.owners
+        if (owners.isEmpty()) {
+            UiSupport.toast(requireContext(), "在首页或分区的视频上长按确定键，可以屏蔽 UP 主")
+        } else {
+            TvSettingsDialog(requireContext(), OWNERS).choose(
+                owners.map { (mid, name) -> name.ifEmpty { mid } },
+                -1,
+                "方向键选择 · 确认取消屏蔽 · 返回关闭"
+            ) {
+                Blocked.owners = owners - owners[it]
+                refresh()
+            }
+        }
+    }
+
+    private fun ask(title: String, text: String, saved: (String) -> Unit) {
         val field = EditText(requireContext())
         field.setSingleLine()
         FieldFocus.letLeave(field, null)
-        field.setText(CastReceiver.deviceName(requireContext()))
+        field.setText(text)
         val inset = FrameLayout(requireContext())
         inset.setPadding(Look.px(40), Look.px(16), Look.px(40), 0)
         inset.addView(field)
         AlertDialog.Builder(requireContext())
-            .setTitle("投屏设备名称（留空恢复默认）")
+            .setTitle(title)
             .setView(inset)
             .setNegativeButton("取消", null)
             .setPositiveButton("确定") { _, _ ->
-                val name = field.text.toString().trim()
-                Look.prefs(requireContext()).edit { putString(CastReceiver.NAME, name) }
+                saved(field.text.toString().trim())
                 refresh()
-                requireHostActivity().restartCastReceiver()
             }
             .show()
     }

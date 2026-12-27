@@ -7,16 +7,13 @@ import com.xx.blbl.AppController
 import com.xx.blbl.model.CategoryModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.ListDataModel
-import com.xx.blbl.ui.card.VideosAdapter
-import com.xx.blbl.ui.screen.PagedListFragment
+import com.xx.blbl.ui.screen.OfferedVideosFragment
 
 /** The most watched videos of one category. */
-class RankingFragment : PagedListFragment<VideoModel>() {
+class RankingFragment : OfferedVideosFragment() {
     private val category get() = arguments?.getSerializable("model") as? CategoryModel
 
     override fun cacheKey() = "categoryCacheList${category?.id}"
-
-    override fun createAdapter() = VideosAdapter()
 
     override fun bindScreen(view: View) {
         super.bindScreen(view)
@@ -34,6 +31,7 @@ class RankingFragment : PagedListFragment<VideoModel>() {
     }
 
     override fun onMessageEvent(event: String) {
+        super.onMessageEvent(event)
         if (event == "clickTab1" && !isHidden) refreshFromTop()
     }
 }

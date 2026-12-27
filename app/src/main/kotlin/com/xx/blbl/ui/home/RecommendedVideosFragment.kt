@@ -4,16 +4,13 @@ import android.view.View
 import com.xx.blbl.AppController
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.RecommendListDataModel
-import com.xx.blbl.ui.card.VideosAdapter
-import com.xx.blbl.ui.screen.PagedListFragment
+import com.xx.blbl.ui.screen.OfferedVideosFragment
 
 private const val PAGE = 24
 
 /** What the server picks for the account. */
-class RecommendedVideosFragment : PagedListFragment<VideoModel>() {
+class RecommendedVideosFragment : OfferedVideosFragment() {
     override fun cacheKey() = "recommendCacheList"
-
-    override fun createAdapter() = VideosAdapter()
 
     override fun bindScreen(view: View) {
         super.bindScreen(view)
@@ -30,6 +27,7 @@ class RecommendedVideosFragment : PagedListFragment<VideoModel>() {
     }
 
     override fun onMessageEvent(event: String) {
+        super.onMessageEvent(event)
         if (isHidden) return
         when (event) {
             "updateUserInfo" -> {

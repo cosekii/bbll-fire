@@ -97,6 +97,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 页面的共同部分：
 
 - `BaseScreenFragment` 处理生命周期、加载和错误提示，`PagedListFragment` 处理分页，测试在 `ScreensTest`。
+- `OfferedVideosFragment` 是推荐、热门、分区排行的共同部分，按 `Blocked` 过滤视频，长按卡片可屏蔽 UP 主。相关视频也经过 `Blocked`；搜索、动态和用户自己的列表不过滤。测试在 `BlockedTest`。
 - `VideosAdapter` 显示视频列表，在后台计算差异，只更新变化的卡片，并保持焦点和滚动位置。测试在 `VideoListsTest`。
 - `CardAdapter` 显示其他列表，`ui/card` 里的类各显示一种卡片。
 - `CellStash` 和 `CellPrefill` 提前创建卡片，避免滚动时掉帧。

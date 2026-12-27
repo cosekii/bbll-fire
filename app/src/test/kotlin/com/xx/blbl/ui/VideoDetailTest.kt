@@ -262,6 +262,8 @@ class VideoDetailTest : ListTest() {
         lane.choose(0)
         assertEquals(7L, playedVideo()[0])
         assertEquals(1, shown("", ""","Related":[]""").lines())
+        preferences.edit().putString("blockedWords", "seven").commit()
+        assertEquals(listOf("story"), shown(parts, related).line(2).titles())
     }
 
     @Test

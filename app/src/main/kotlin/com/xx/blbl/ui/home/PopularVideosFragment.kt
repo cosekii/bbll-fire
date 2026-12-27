@@ -5,16 +5,13 @@ import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.ListDataModel
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.UiSupport
-import com.xx.blbl.ui.card.VideosAdapter
-import com.xx.blbl.ui.screen.PagedListFragment
+import com.xx.blbl.ui.screen.OfferedVideosFragment
 
 private const val PAGE = 24
 
 /** What everybody watches. */
-class PopularVideosFragment : PagedListFragment<VideoModel>() {
+class PopularVideosFragment : OfferedVideosFragment() {
     override fun cacheKey() = "hotCacheList"
-
-    override fun createAdapter() = VideosAdapter()
 
     override fun loadPage(page: Int) = load(page, {
         AppController.network().getHotVideos(page, PAGE, it)
@@ -29,6 +26,7 @@ class PopularVideosFragment : PagedListFragment<VideoModel>() {
     }
 
     override fun onMessageEvent(event: String) {
+        super.onMessageEvent(event)
         if (event in setOf("clickTab0", "clickTopTab1", "keyMenuPress") && !isHidden) {
             refreshFromTop()
         }

@@ -25,6 +25,9 @@ import com.xx.blbl.ui.home.RecommendedVideosFragment
 import com.xx.blbl.ui.home.SeriesLanesFragment
 import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
 
+/** So many pages in a row may bring nothing that shows. A blocked word can be in every title. */
+private const val HIDDEN_PAGES = 5
+
 /** The next page is asked for this many items before the end. */
 private const val PREFETCH = 12
 
@@ -52,6 +55,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     /** The number of the page for a server that counts pages. */
     protected val serverPage get() = pageNumber - repeated
 
+    private var hiddenPages = 0
     private var requestGeneration = 0
     private var refreshPending = false
     private var firstPageMissing = false
@@ -68,6 +72,12 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
 
     /** Path and form fields that remove [item] from the user's own list, or null if they can't. */
     protected open fun removalRequest(item: MODEL): Array<String>? = null
+
+    /** The [items] that may show. */
+    protected open fun wanted(items: List<MODEL>) = items
+
+    /** For a list that is not the user's own. False when there is nothing to ask. */
+    protected open fun askOnLongPress(item: MODEL) = false
 
     /** Tells an item from the others in its list, also when the server sends it again. */
     protected open fun itemKey(item: MODEL): Any? = removalRequest(item)?.toList()
@@ -110,7 +120,9 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     /** Shows what a page brought; [more] tells whether another one may follow. */
     protected fun showItems(page: Int, items: List<MODEL>?, more: Boolean) {
         val adapter = listAdapter ?: return
-        val found = items.orEmpty()
+        val all = items.orEmpty()
+        val found = wanted(all)
+        hiddenPages = if (found.isEmpty() && all.isNotEmpty()) hiddenPages + 1 else 0
         if (page > 1) {
             adapter.appendItems(if (repeated > 0) newOnes(found, adapter.items) else found)
         } else {
@@ -118,16 +130,17 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
             answered = true
             removed = 0
             repeated = 0
-            pageSize = maxOf(1, found.size)
+            pageSize = maxOf(1, all.size)
             adapter.replaceItems(found)
             val position = if (chosen == null) -1 else found.indexOfFirst { itemKey(it) == chosen }
             if (position >= 0) recyclerView?.let { RecyclerFocus.request(it, position) }
             if (found.isEmpty()) showEmptyState() else cacheData(ArrayList(found))
         }
         if (found.isNotEmpty()) showContent()
-        setHasMore(more)
-        // A repeated page may bring too little to scroll, and scrolling asks for the next one.
-        if (repeated > 0) recyclerView?.post { listLayout?.let(::loadAhead) }
+        setHasMore(more && hiddenPages < HIDDEN_PAGES)
+        // Too little may show to scroll, and scrolling asks for the next page.
+        val fewer = repeated > 0 || found.size < all.size
+        if (fewer) recyclerView?.post { listLayout?.let(::loadAhead) }
     }
 
     /** Of the card that the user went to in the saved list. [VideosAdapter] follows it itself. */
@@ -144,10 +157,23 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         return found.filter { itemKey(it) !in known }
     }
 
+    /** After the user blocked something. */
+    @Suppress("UNCHECKED_CAST")
+    protected fun dropUnwanted() {
+        val adapter = listAdapter ?: return
+        val left = wanted(adapter.items as List<MODEL>)
+        if (left.size == adapter.items.size) return
+        adapter.replaceItems(left)
+        if (left.isEmpty()) showEmptyState()
+        recyclerView?.post { listLayout?.let(::loadAhead) }
+    }
+
     /** A slow disk must not replace the answer of the server. */
     override fun renderCachedData(value: Any) {
         val adapter = listAdapter ?: return
-        if (value is List<*> && adapter.items.isEmpty() && !answered) adapter.replaceItems(value)
+        if (value !is List<*> || adapter.items.isNotEmpty() || answered) return
+        @Suppress("UNCHECKED_CAST")
+        adapter.replaceItems(wanted(value as List<MODEL>))
     }
 
     override fun layoutResource() = R.layout.fragment_base_list
@@ -182,7 +208,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
                 list.setHasFixedSize(true)
             }
             if (layout is GridLayoutManager) CellPrefill.start(list)
-            LongPress.onRows(list, ::confirmRemoval)
+            LongPress.onRows(list, ::longPressed)
             list.addOnScrollListener(
                 object : RecyclerView.OnScrollListener() {
                     override fun onScrolled(recycler: RecyclerView, dx: Int, dy: Int) =
@@ -199,11 +225,11 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         if (nearEnd && hasMorePages && !loadingPage && pageNumber != 0) loadNextPage()
     }
 
-    private fun confirmRemoval(position: Int): Boolean {
+    private fun longPressed(position: Int): Boolean {
         val item = listAdapter?.itemAt(position) ?: return false
 
         @Suppress("UNCHECKED_CAST")
-        val request = removalRequest(item as MODEL) ?: return false
+        val request = removalRequest(item as MODEL) ?: return askOnLongPress(item)
         AlertDialog.Builder(requireContext())
             .setTitle("从列表移除这一条？")
             .setNegativeButton("取消", null)

@@ -101,7 +101,9 @@ internal fun SettingsFragment.commonSettings() = listOf(
         requireHostActivity().restartCastReceiver()
     },
     castName(),
-    phonePage()
+    phonePage(),
+    blockedWords(),
+    blockedOwners()
 )
 
 private fun SettingsFragment.theme(title: String) =
