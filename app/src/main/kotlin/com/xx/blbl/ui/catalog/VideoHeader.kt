@@ -136,7 +136,7 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
     private fun tagButton(tag: TagModel) = TextView(context).apply {
         text = tag.tag_name
         setTextColor(AppCompatResources.getColorStateList(context, R.color.tv_text))
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, Look.px(27).toFloat())
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Look.px(26).toFloat())
         setPadding(Look.px(20), Look.px(10), Look.px(20), Look.px(10))
         setBackgroundResource(R.drawable.button_common)
         isFocusable = true

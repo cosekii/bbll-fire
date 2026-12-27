@@ -14,6 +14,14 @@ BANNED = {
     r"\bGlobalScope\b": "use the scope of the video or the screen",
 }
 
+TEXT_SIZES = {"23", "26", "30", "35", "40"}
+
+
+def layout(path, text):
+    for size in re.findall(r'textSize="@dimen/px(\d+)"', text):
+        if size not in TEXT_SIZES:
+            yield f"{path}: text of px{size}, use one of {', '.join(sorted(TEXT_SIZES))}"
+
 
 def kotlin(path, text):
     lines = text.splitlines()
@@ -39,6 +47,7 @@ def self_test():
     assert len(list(kotlin("a.kt", "a!!.b\nGlobalScope.launch {}\nobject : TypeToken<A>() {}"))) == 3
     assert not list(kotlin("a.kt", 'print("no!!") // or!!\na!!.b // allow: checked above\na != b'))
     assert len(list(kotlin("a.kt", "a\n" * (MAX_LINES + 1)))) == 1
+    assert len(list(layout("a.xml", 'textSize="@dimen/px31" textSize="@dimen/px30"'))) == 1
     assert len(list(code_map("`Here.run` `Gone` `gone`", ["a/Here.kt"]))) == 1
 
 
@@ -53,6 +62,8 @@ def main():
             problems.append(f"{name}: write Kotlin instead of Java")
         if name.endswith((".kt", ".kts")) and Path(name).is_file():
             problems += kotlin(name, Path(name).read_text())
+        if "/res/layout" in name and Path(name).is_file():
+            problems += layout(name, Path(name).read_text())
     problems += code_map(Path(CODE_MAP).read_text(), filter(lambda f: Path(f).is_file(), files))
     print("\n".join(problems) or "sources ok")
     return 1 if problems else 0

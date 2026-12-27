@@ -151,7 +151,7 @@
     <color name="subBackgroundColorPurple">#42314c</color>
     <color name="subBackgroundColorRed">#6d001b</color>
     <color name="subTextColor">#B8B8BE</color>
-    <color name="subTextColorLight">#666666</color>
+    <color name="subTextColorLight">#5A5A5E</color>
     <color name="switch_thumb_disabled_material_dark">#616161</color>
     <color name="switch_thumb_disabled_material_light">#bdbdbd</color>
     <color name="switch_thumb_normal_material_dark">#bdbdbd</color>
@@ -162,11 +162,7 @@
     <color name="systemBackgroundColorPink">#f9d2e4</color>
     <color name="systemBackgroundColorPurple">#4d3a59</color>
     <color name="systemBackgroundColorRed">#800020</color>
-    <color name="tab_highlightBlue">#7f97d2</color>
     <color name="tab_highlightClassic">#f5608a</color>
-    <color name="tab_highlightPink">#fce9f2</color>
-    <color name="tab_highlightPurple">#73647c</color>
-    <color name="tab_highlightRed">#a04058</color>
     <color name="tab_normal">#999999</color>
     <color name="tab_normalBlue">#c8c7c5</color>
     <color name="tab_normalPurple">#e1dad9</color>

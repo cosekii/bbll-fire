@@ -45,7 +45,7 @@ internal class PictureViewer(context: Context, private val urls: List<String>) :
 
     /** Always dark: it lies on the picture, whatever the theme. */
     private val caption = TextView(context).apply {
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, Look.px(29).toFloat())
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Look.px(30).toFloat())
         setTextColor(Color.WHITE)
         background = GradientDrawable().apply {
             setColor(0xB3000000.toInt())

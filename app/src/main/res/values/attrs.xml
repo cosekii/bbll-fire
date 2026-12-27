@@ -1901,9 +1901,7 @@
     <attr name="switchTextOff" format="string" />
     <attr name="switchTextOn" format="string" />
     <attr name="tabBackground" format="reference" />
-    <attr name="tabBarHighlight" format="color|reference" />
     <attr name="tabBarNormal" format="color|reference" />
-    <attr name="tabBarSelected" format="color|reference" />
     <attr name="tabContentStart" format="dimension" />
     <attr name="tabGravity">
         <enum name="fill" value="0" />

@@ -47,7 +47,7 @@ class CommentsPanel(context: Context, private val aid: Long) :
         Look.apply(getContext())
     }
 
-    private val header = panelText(getContext(), 32, R.color.tv_on_dark)
+    private val header = panelText(getContext(), 30, R.color.tv_on_dark)
     private val list = RecyclerView(getContext())
     private val rows = Rows()
     private val shown = mutableListOf<Comment>()

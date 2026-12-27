@@ -1268,9 +1268,7 @@
     <public type="attr" name="switchTextOff" id="0x7f0404ac" />
     <public type="attr" name="switchTextOn" id="0x7f0404ad" />
     <public type="attr" name="tabBackground" id="0x7f0404ae" />
-    <public type="attr" name="tabBarHighlight" id="0x7f0404af" />
     <public type="attr" name="tabBarNormal" id="0x7f0404b0" />
-    <public type="attr" name="tabBarSelected" id="0x7f0404b1" />
     <public type="attr" name="tabContentStart" id="0x7f0404b2" />
     <public type="attr" name="tabGravity" id="0x7f0404b3" />
     <public type="attr" name="tabIconTint" id="0x7f0404b4" />
@@ -1735,11 +1733,7 @@
     <public type="color" name="systemBackgroundColorPink" id="0x7f06034e" />
     <public type="color" name="systemBackgroundColorPurple" id="0x7f06034f" />
     <public type="color" name="systemBackgroundColorRed" id="0x7f060350" />
-    <public type="color" name="tab_highlightBlue" id="0x7f060351" />
     <public type="color" name="tab_highlightClassic" id="0x7f060352" />
-    <public type="color" name="tab_highlightPink" id="0x7f060353" />
-    <public type="color" name="tab_highlightPurple" id="0x7f060354" />
-    <public type="color" name="tab_highlightRed" id="0x7f060355" />
     <public type="color" name="tab_normal" id="0x7f060356" />
     <public type="color" name="tab_normalBlue" id="0x7f060357" />
     <public type="color" name="tab_normalLight" id="0x7f060358" />
@@ -4417,7 +4411,6 @@
     <public type="drawable" name="tab_live" id="0x7f08019b" />
     <public type="drawable" name="tab_me" id="0x7f08019c" />
     <public type="drawable" name="tab_recommend" id="0x7f08019d" />
-    <public type="drawable" name="tab_round_background" id="0x7f08019e" />
     <public type="drawable" name="test_level_drawable" id="0x7f08019f" />
     <public type="drawable" name="tooltip_frame_dark" id="0x7f0801a0" />
     <public type="drawable" name="tooltip_frame_light" id="0x7f0801a1" />

@@ -25,8 +25,8 @@ internal fun panelText(context: Context, size: Int, color: Int) = TextView(conte
 /** A comment: who wrote it, the text, and the numbers. */
 internal class CommentRow(context: Context) : RecyclerView.ViewHolder(LinearLayout(context)) {
     private val avatar = ImageView(context)
-    private val name = panelText(context, 24, R.color.tv_on_dark_sub)
-    private val message = panelText(context, 29, R.color.tv_on_dark)
+    private val name = panelText(context, 23, R.color.tv_on_dark_sub)
+    private val message = panelText(context, 30, R.color.tv_on_dark)
     private val numbers = panelText(context, 23, R.color.tv_on_dark_sub)
 
     init {

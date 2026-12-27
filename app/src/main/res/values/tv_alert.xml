@@ -21,7 +21,7 @@
         <item name="buttonBarNeutralButtonStyle">@style/TvAlertButton</item>
     </style>
     <style name="TvAlertTitle" parent="@android:style/TextAppearance">
-        <item name="android:textSize">@dimen/px34</item>
+        <item name="android:textSize">@dimen/px35</item>
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>

@@ -1595,12 +1595,12 @@
     </style>
     <style name="Base.Widget.MaterialComponents.TextView" parent="@style/Widget.AppCompat.TextView" />
     <style name="BlueTheme" parent="@style/Theme.Blbl">
+        <item name="android:textColorSecondary">#D8D8DE</item>
         <item name="backgroundColor">@color/systemBackgroundColorBlue</item>
         <item name="buttonBackgroundColor">@color/buttonBackgroundBlue</item>
         <item name="dividerColor">@color/divideColorBlue</item>
         <item name="fourthBackgroundColor">@color/fourthBackgroundColorBlue</item>
         <item name="subBackgroundColor">@color/subBackgroundColorBlue</item>
-        <item name="tabBarHighlight">@color/tab_highlightBlue</item>
         <item name="tabBarNormal">@color/tab_normalBlue</item>
         <item name="thirdBackgroundColor">@color/thirdBackgroundColorBlue</item>
     </style>
@@ -1620,7 +1620,6 @@
         <item name="dividerColor">@color/divideColorClassic</item>
         <item name="fourthBackgroundColor">@color/fourthBackgroundColorClassic</item>
         <item name="subBackgroundColor">@color/subBackgroundColorClassic</item>
-        <item name="tabBarHighlight">@color/tab_highlightClassic</item>
         <item name="tabBarNormal">@color/divideColorPink</item>
         <item name="thirdBackgroundColor">@color/thirdBackgroundColorClassic</item>
     </style>
@@ -1638,7 +1637,6 @@
         <item name="thirdBackgroundColor">@color/black</item>
         <item name="subBackgroundColor">#141414</item>
         <item name="fourthBackgroundColor">#2A2A2A</item>
-        <item name="tabBarHighlight">#2A2A2A</item>
         <item name="buttonBackgroundColor">#1F1F1F</item>
         <item name="dividerColor">#1F1F1F</item>
     </style>
@@ -1831,12 +1829,12 @@
         <item name="android:textAlignment">viewStart</item>
     </style>
     <style name="PinkTheme" parent="@style/LightTheme">
+        <item name="android:textColorSecondary">#505054</item>
         <item name="backgroundColor">@color/systemBackgroundColorPink</item>
         <item name="buttonBackgroundColor">@color/buttonBackgroundPink</item>
         <item name="dividerColor">@color/divideColorPink</item>
         <item name="fourthBackgroundColor">@color/fourthBackgroundColorPink</item>
         <item name="subBackgroundColor">@color/subBackgroundColorPink</item>
-        <item name="tabBarHighlight">@color/tab_highlightPink</item>
         <item name="tabBarNormal">@color/fourthBackgroundColor</item>
         <item name="thirdBackgroundColor">@color/thirdBackgroundColorPink</item>
     </style>
@@ -1877,22 +1875,22 @@
         <item name="android:textAppearance">?android:textAppearanceListItemSecondary</item>
     </style>
     <style name="PurpleTheme" parent="@style/Theme.Blbl">
+        <item name="android:textColorSecondary">#D8D8DE</item>
         <item name="backgroundColor">@color/systemBackgroundColorPurple</item>
         <item name="buttonBackgroundColor">@color/buttonBackgroundPurple</item>
         <item name="dividerColor">@color/divideColorPurple</item>
         <item name="fourthBackgroundColor">@color/fourthBackgroundColorPurple</item>
         <item name="subBackgroundColor">@color/subBackgroundColorPurple</item>
-        <item name="tabBarHighlight">@color/tab_highlightPurple</item>
         <item name="tabBarNormal">@color/tab_normalPurple</item>
         <item name="thirdBackgroundColor">@color/thirdBackgroundColorPurple</item>
     </style>
     <style name="RedTheme" parent="@style/Theme.Blbl">
+        <item name="android:textColorSecondary">#D8D8DE</item>
         <item name="backgroundColor">@color/systemBackgroundColorRed</item>
         <item name="buttonBackgroundColor">@color/buttonBackgroundRed</item>
         <item name="dividerColor">@color/divideColorRed</item>
         <item name="fourthBackgroundColor">@color/fourthBackgroundColorRed</item>
         <item name="subBackgroundColor">@color/subBackgroundColorRed</item>
-        <item name="tabBarHighlight">@color/tab_highlightRed</item>
         <item name="tabBarNormal">@color/tab_normalRed</item>
         <item name="thirdBackgroundColor">@color/thirdBackgroundColorRed</item>
     </style>
@@ -1945,7 +1943,7 @@
         <item name="android:layout_marginStart">@dimen/abc_dropdownitem_text_padding_left</item>
     </style>
     <style name="SearchPageTabText" parent="@android:style/TextAppearance.Widget.TabWidget">
-        <item name="android:textSize">@dimen/px29</item>
+        <item name="android:textSize">@dimen/px30</item>
         <item name="android:textStyle">bold</item>
         <item name="android:background">@android:color/transparent</item>
     </style>
@@ -2239,9 +2237,7 @@
         <item name="dividerColor">@color/divideColor</item>
         <item name="fourthBackgroundColor">@color/fourthBackgroundColor</item>
         <item name="subBackgroundColor">@color/subBackgroundColor</item>
-        <item name="tabBarHighlight">@color/fourthBackgroundColor</item>
         <item name="tabBarNormal">@color/tab_normal</item>
-        <item name="tabBarSelected">@color/white</item>
         <item name="thirdBackgroundColor">@color/systemBackgroundColor</item>
     </style>
     <style name="Theme.Blbl.NoActionBar" parent="@style/Theme.Blbl">
@@ -2445,7 +2441,7 @@
         <item name="editTextStyle">@style/Widget.MaterialComponents.TimePicker.Display.TextInputEditText</item>
     </style>
     <style name="TopPageTabText" parent="@android:style/TextAppearance.Widget.TabWidget">
-        <item name="android:textSize">@dimen/px29</item>
+        <item name="android:textSize">@dimen/px30</item>
         <item name="android:textStyle">bold</item>
         <item name="android:background">@android:color/transparent</item>
     </style>
@@ -2478,9 +2474,7 @@
         <item name="dividerColor">@color/divideColorLight</item>
         <item name="fourthBackgroundColor">@color/fourthBackgroundColorLight</item>
         <item name="subBackgroundColor">@color/subBackgroundColorLight</item>
-        <item name="tabBarHighlight">@color/subBackgroundColorLight</item>
         <item name="tabBarNormal">@color/subTextColorLight</item>
-        <item name="tabBarSelected">@color/black</item>
         <item name="thirdBackgroundColor">@color/backgroundColorLight</item>
     </style>
     <style name="Widget.AppCompat.ActionBar.Solid" parent="@style/Base.Widget.AppCompat.ActionBar.Solid" />

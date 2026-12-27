@@ -50,7 +50,7 @@ internal class SeekPreviewView(context: Context) :
 
     private val picture = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = Look.px(28).toFloat()
+        textSize = Look.px(26).toFloat()
         textAlign = Paint.Align.CENTER
         fontFeatureSettings = "tnum"
     }
