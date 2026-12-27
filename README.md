@@ -112,7 +112,7 @@ adb install -r huomu-bbll-fire-0.3.16.apk
 | --- | --- |
 | [![播放设置](docs/screenshots/settings-play.png)](docs/screenshots/settings-play.png) | [![弹幕设置](docs/screenshots/settings-danmaku.png)](docs/screenshots/settings-danmaku.png) |
 
-点击图片可查看大图。截图和演示来自安卓模拟器上未登录的火幕 0.3.2，之后新增的按钮和设置项不在图里。内容会随时间、账号和平台接口变化。
+点击图片可查看大图。截图和演示来自安卓模拟器上未登录的火幕 0.3.16，内容会随时间、账号和平台接口变化。
 
 ## 遥控器操作
 
