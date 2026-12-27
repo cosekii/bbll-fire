@@ -7,6 +7,9 @@ Usage: check_cast.py [bvid] [aid] [cid]
 """
 import base64, html, json, os, re, socket, subprocess, sys, time, urllib.error, urllib.request, zlib
 
+if sys.argv[1:] and not re.match(r"BV\w|remote$|share$", sys.argv[1]):
+    sys.exit(__doc__)
+
 KEY = b"1pzhA828t4i.6Oq@".hex()
 
 
