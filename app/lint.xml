@@ -1,7 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Findings that are right about the code and still not a problem here. -->
 <lint>
+    <!-- Older Android ignores these attributes, and the app works without them. -->
+    <issue id="UnusedAttribute">
+        <ignore path="src/main/AndroidManifest.xml" />
+        <ignore path="src/main/res/font/tv_text.xml" />
+        <ignore path="src/main/res/layout-v22/abc_alert_dialog_button_bar_material.xml" />
+    </issue>
     <issue id="UnusedResources">
         <!-- A size table for every px, kept whole so that a layout can take the one it needs. -->
-        <ignore regexp="R\.dimen\.px\d+"/>
+        <ignore regexp="R\.dimen\.px\d+" />
+        <!-- These replace files of AppCompat and Material by name, or are used by those that do. -->
+        <ignore path="src/main/res/layout/abc_*.xml" />
+        <ignore path="src/main/res/layout-v22/abc_*.xml" />
+        <ignore path="src/main/res/layout/design_layout_tab_text.xml" />
+        <ignore path="src/main/res/layout/select_dialog_*.xml" />
+        <ignore path="src/main/res/drawable/tv_alert_*.xml" />
+        <ignore path="src/main/res/color/tv_alert_text.xml" />
+        <ignore regexp="material_grey_850" />
+    </issue>
+    <!-- A page covers the one below it. The default theme paints only the window. -->
+    <issue id="Overdraw" severity="ignore" />
+    <!-- The server names the addresses of streams and subtitles, and they may be http. -->
+    <issue id="InsecureBaseConfiguration" severity="ignore" />
+    <!-- A TV is always landscape. -->
+    <issue id="DiscouragedApi">
+        <ignore regexp="screen orientation" />
+    </issue>
+    <!-- A TV banner fills its rectangle, and TV launchers have no themed icons. -->
+    <issue id="IconLauncherShape" severity="ignore" />
+    <issue id="MonochromeLauncherIcon" severity="ignore" />
+    <!-- shortcut: AkDanmaku brings this library as it is; replace it when a TV with 16 KB pages appears. -->
+    <issue id="Aligned16KB">
+        <ignore regexp="akdanmaku" />
     </issue>
 </lint>

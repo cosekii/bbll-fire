@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 <dimen name="tv_bar_height">@dimen/px128</dimen>
 <dimen name="tv_panel_width">@dimen/px560</dimen><color name="tv_muted">#B8B8BE</color>
  <color name="tv_base">#0B0B0D</color><color name="tv_accent">#F5F5F7</color>
@@ -14,6 +14,6 @@
  <style name="TvText" parent="@android:style/Widget.TextView"><item name="android:includeFontPadding">false</item></style>
     <!-- From Android 8 the system turns a focused view grey, here a whole page while it loads. -->
     <style name="TvList">
-        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
     </style>
 </resources>

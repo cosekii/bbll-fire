@@ -70,7 +70,7 @@ class DynamicFragment : BaseScreenFragment() {
         showAuthors(emptyList())
         authorList = setUp(view.findViewById(R.id.recyclerViewLeft), 1, authors) {
             if (moreAuthors && !loadingAuthors) loadAuthors()
-        }
+        }.apply { clipToOutline = true }
         videoList = setUp(view.findViewById(R.id.recyclerViewRight), 3, videos) {
             if (moreVideos && !loadingVideos) {
                 page++

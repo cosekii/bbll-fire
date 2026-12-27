@@ -11,6 +11,7 @@
     <uses-permission android:name="com.amazon.permission.media.session.voicecommandcontrol"/>
     <uses-feature android:name="android.software.leanback" android:required="false"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <uses-feature android:name="android.hardware.wifi" android:required="false"/>
     <application android:name="com.xx.blbl.AppController"
         android:allowBackup="false" android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

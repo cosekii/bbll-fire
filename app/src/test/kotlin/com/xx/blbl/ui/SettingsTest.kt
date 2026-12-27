@@ -85,6 +85,13 @@ class SettingsTest : ListTest() {
         assertEquals(title, option + if (key == "ffSeekSecond") "s" else "", info(title))
     }
 
+    /** The layout cannot ask for it before Android 12. */
+    @Test
+    fun theListKeepsItsRoundCorners() {
+        open()
+        assertTrue(list.clipToOutline)
+    }
+
     @Test
     fun startsWithTheCommonSettings() {
         preferences.edit().putInt("cacheLimit", 0).commit()

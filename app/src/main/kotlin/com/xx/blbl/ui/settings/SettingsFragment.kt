@@ -70,6 +70,8 @@ class SettingsFragment : BaseScreenFragment() {
         list.layoutManager = LinearLayoutManager(context)
         list.adapter = lines
         list.itemAnimator = null
+        // Layouts can only ask for this from Android 12.
+        list.clipToOutline = true
         for (group in groups.keys) {
             view.findViewById<View>(group).setOnClickListener { show(view, group) }
         }

@@ -34,8 +34,7 @@ android {
     testBuildType = 'release'
     testOptions { unitTests.includeAndroidResources = true }
     lint {
-        // Findings from before the move to Kotlin. New code starts clean.
-        baseline = file('lint-baseline.xml')
+        // Accepted findings are in lint.xml, each with its reason.
         warningsAsErrors = true
         // These ask for newer versions.
         disable 'GradleDependency', 'NewerVersionAvailable', 'AndroidGradlePluginVersion', 'OldTargetApi'
@@ -162,7 +161,7 @@ tasks.register('unitTestCoverage', JacocoReport) {
     reports { xml.required = true }
 }
 // Limits, see docs/DEVELOPMENT.md.
-def limits = [Logic: [LINE: 0.90, BRANCH: 0.80], Ui: [LINE: 0.60]].collect { part, minimums ->
+def limits = [Logic: [LINE: 0.95, BRANCH: 0.85], Ui: [LINE: 0.95, BRANCH: 0.75]].collect { part, minimums ->
     tasks.register("unitTestCoverage${part}", JacocoCoverageVerification) {
         dependsOn 'testReleaseUnitTest'
         executionData layout.buildDirectory.file('jacoco/testReleaseUnitTest.exec')

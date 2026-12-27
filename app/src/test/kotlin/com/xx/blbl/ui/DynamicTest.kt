@@ -79,6 +79,10 @@ class DynamicTest : ListTest() {
         idle()
     }
 
+    /** The layout cannot ask for it before Android 12. */
+    @Test
+    fun theAuthorListKeepsItsRoundCorners() = assertTrue(open().authors.clipToOutline)
+
     @Test
     fun asksToSignIn() {
         val page = open()

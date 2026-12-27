@@ -13,6 +13,7 @@
     <string name="app_name">火幕</string>
     <string name="audioTrack">音轨</string>
     <string name="auto">汽车</string>
+    <string name="back">返回</string>
     <string name="badge">BADGE</string>
     <string name="button_check_scan_result">查看扫码结果</string>
     <string name="cache_limit">缓存限制</string>
@@ -23,6 +24,7 @@
     <string name="check_version">检查更新</string>
     <string name="choose_episode">选集</string>
     <string name="choose_video_part">查看分 P</string>
+    <string name="clear">清空</string>
     <string name="clear_cache">清除缓存</string>
     <string name="close">关闭</string>
     <string name="coin_">%s次投币</string>
@@ -31,6 +33,7 @@
     <string name="collections">合集</string>
     <string name="collection_">已收藏</string>
     <string name="remove_from_collection">取消收藏</string>
+    <string name="comments">评论</string>
     <string name="common_setting">通用设置</string>
     <string name="appearance_setting">外观设置</string>
     <string name="confirm">确认</string>
@@ -41,6 +44,7 @@
     <string name="default_play_speed">默认播放速度</string>
     <string name="default_start_page">默认启动页面</string>
     <string name="default_video_quality">默认画质</string>
+    <string name="delete">删除</string>
     <string name="device_info">设备信息</string>
     <string name="dm_">%s条弹幕</string>
     <string name="dm_allow_bottom">允许底部悬停弹幕</string>
@@ -140,9 +144,11 @@
     <string name="other_way_login">无法登录？尝试其他方式</string>
     <string name="pause">暂停</string>
     <string name="pet">动物圈</string>
+    <string name="phone_input">手机输入</string>
     <string name="play">播放</string>
     <string name="playSpeed">播放速度</string>
     <string name="play_finish_exit_player">都播完后退出播放器</string>
+    <string name="play_mark" translatable="false">▶</string>
     <string name="play_order">播放顺序</string>
     <string name="play_pause">播放/暂停</string>
     <string name="play_setting">播放设置</string>
@@ -191,6 +197,7 @@
     <string name="thursday">周四</string>
     <string name="total_rank">综合排序</string>
     <string name="triple_action">一键三连</string>
+    <string name="time_separator" translatable="false">/</string>
     <string name="tuesday">周二</string>
     <string name="up_info">UP主信息</string>
     <string name="use_blbl_scan">打开手机上的哔哩哔哩，在“我的”页点右上角的扫一扫</string>

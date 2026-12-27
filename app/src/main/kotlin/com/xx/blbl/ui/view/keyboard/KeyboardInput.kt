@@ -14,5 +14,7 @@ object KeyboardInput {
     /** The choices of a T9 key, null where it has none. */
     fun t9Keys(index: Int) = Array(5) { T9[index].getOrNull(it)?.toString() }
 
+    /** trim() alone would keep control characters. */
+    @Suppress("TrimLambda")
     fun trimKey(text: String) = text.trim { it <= ' ' }
 }
