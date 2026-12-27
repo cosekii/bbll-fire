@@ -6,6 +6,7 @@ import com.franmontiel.persistentcookiejar.PersistentCookieJar
 import com.franmontiel.persistentcookiejar.cache.SetCookieCache
 import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersistor
 import com.xx.blbl.network.NetworkEnvironment
+import okhttp3.Cookie
 
 private const val BASE_AGENT =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)" +
@@ -40,4 +41,9 @@ class AndroidNetworkEnvironment(context: Context) : NetworkEnvironment {
     override fun reloadCookies() = cache.addAll(stored.loadAll())
 
     fun clearCookies() = jar.clear()
+
+    fun useCookies(cookies: List<Cookie>) {
+        stored.saveAll(cookies)
+        reloadCookies()
+    }
 }

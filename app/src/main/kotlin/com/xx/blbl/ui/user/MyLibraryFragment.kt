@@ -6,7 +6,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.CategoryModel
 import com.xx.blbl.platform.ImageLoader
 import com.xx.blbl.platform.Look
-import com.xx.blbl.ui.dialog.AccountDialog
+import com.xx.blbl.ui.dialog.openAccount
 import com.xx.blbl.ui.screen.TabScreenFragment
 
 private val PAGES = listOf(
@@ -39,11 +39,7 @@ class MyLibraryFragment : TabScreenFragment() {
     }
 
     private fun openAccount() {
-        if (applicationState().signedIn) {
-            AccountDialog(requireContext()).show()
-        } else {
-            hostActivity()?.showLogin()
-        }
+        hostActivity()?.openAccount()
     }
 
     private fun showAvatar() {

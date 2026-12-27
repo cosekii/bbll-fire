@@ -30,6 +30,6 @@ class AppController : Application() {
 
         fun state() = instance().state
 
-        fun clearCookies() = instance().environment.clearCookies()
+        fun environment() = instance().environment
     }
 }

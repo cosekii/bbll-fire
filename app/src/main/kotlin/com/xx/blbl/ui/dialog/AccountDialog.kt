@@ -1,6 +1,5 @@
 package com.xx.blbl.ui.dialog
 
-import android.content.Context
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
@@ -15,13 +14,14 @@ import com.xx.blbl.platform.ImageLoader
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.platform.answer
+import com.xx.blbl.ui.MainActivity
 import com.xx.blbl.ui.navigation.ScreenNavigator
 import com.xx.blbl.ui.screen.ScreenEvents
 
 private const val NOT_SIGNED_IN = -101
 
 /** The signed-in account, its pages and signing out. */
-class AccountDialog(context: Context) : PanelDialog(context, R.layout.dialog_user_info) {
+class AccountDialog(activity: MainActivity) : PanelDialog(activity, R.layout.dialog_user_info) {
     private val state = AppController.state()
     private val network = AppController.network()
     private val following: TextView = part(R.id.text_following)
@@ -43,6 +43,7 @@ class AccountDialog(context: Context) : PanelDialog(context, R.layout.dialog_use
 
         val user = "${state.userId}"
         part<View>(R.id.button_sign_out).setOnClickListener { signOut() }
+        opens(part(R.id.button_switch_account)) { activity.chooseAccount() }
         opens(part(R.id.button_view_space)) {
             ScreenNavigator.openUserSpace(
                 context,

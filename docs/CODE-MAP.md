@@ -80,6 +80,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 |---|---|
 | 主界面、返回键、顶部标签 | `MainActivity`、`TabBarView`，测试在 `MainActivityTest` |
 | 启动时检查登录、打开账号 | `AccountRefresh`，测试在 `MainServicesTest` |
+| 切换和添加账号 | `AccountChoice`，测试在 `AccountChoiceTest` |
 | 投屏接收的开关、唤醒电视 | `CastHost`，测试在 `MainServicesTest` |
 | 页面跳转 | `ScreenNavigator`，测试在 `NavigationTest` |
 | 首页：推荐、热门、番剧影视 | `HomeFragment`、`RecommendedVideosFragment`、`PopularVideosFragment`、`SeriesLanesFragment` |
@@ -115,6 +116,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 请求头、解压、WBI 签名 | `Connection.kt` | `ConnectionTest`、`NetworkRulesTest` |
 | 判断错误类型、转成提示文字 | `ApiFailure`、`VideoPlayResponse`、`RequestMessages` | `NetworkRulesTest`、`LoadingTest` |
 | Cookie 保存 | `AndroidNetworkEnvironment` | `AppStateTest` |
+| 没在用的账号和它们的 Cookie | `OtherAccounts` | `AccountChoiceTest` |
 | 账号和播放设置 | `AppState` | `AppStateTest` |
 | 设置的读取和显示 | `SettingGroups`、`TvSettingsDialog` | `SettingsTest` |
 

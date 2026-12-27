@@ -185,6 +185,9 @@
     <string name="sign_in">登录</string>
     <string name="sign_in_other_way">登录</string>
     <string name="sign_out">退出登录</string>
+    <string name="switch_account">切换账号</string>
+    <string name="add_account">添加账号</string>
+    <string name="expired">登录已过期，请重新登录</string>
     <string name="simple_key_press">简化操作按键</string>
     <string name="simple_key_press_tip">打开后，点标题不再显示详情，按下键不再显示推荐视频</string>
     <string name="sport">运动</string>

@@ -3,13 +3,15 @@ package com.xx.blbl.ui
 import android.widget.Toast
 import androidx.core.content.edit
 import com.xx.blbl.AppController
+import com.xx.blbl.R
 import com.xx.blbl.model.user.UserDetailInfoModel
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.Toasts
+import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
-import com.xx.blbl.ui.dialog.AccountDialog
+import com.xx.blbl.ui.dialog.openAccount
 import com.xx.blbl.ui.screen.ScreenEvents
 
 /** Asks who is signed in, keeps it for the other pages and shows it in the bar. */
@@ -30,8 +32,7 @@ internal class AccountRefresh(private val activity: MainActivity) {
     }
 
     private fun openNow() {
-        if (gone) return
-        if (state.signedIn) AccountDialog(activity).show() else activity.showLogin()
+        if (!gone) activity.openAccount()
     }
 
     fun showInBar() {
@@ -41,17 +42,26 @@ internal class AccountRefresh(private val activity: MainActivity) {
     fun refresh() {
         if (running) return
         running = true
+        val asked = state.userId
         val answer = answer<BaseResponse<UserDetailInfoModel>>({ error ->
+            if (asked != state.userId) return@answer askAgain()
             finish(false)
             if (!gone) {
                 val text = RequestMessages.error(activity, error)
                 Toasts.makeText(activity, text, Toast.LENGTH_SHORT).show()
             }
         }) { response ->
+            if (asked != state.userId) return@answer askAgain()
             val user = response?.data
             if (gone || user == null) finish(false) else show(user)
         }
         network.getUserDetailInfo(answer)
+    }
+
+    /** The answer was about the account before. */
+    private fun askAgain() {
+        running = false
+        refresh()
     }
 
     private fun finish(known: Boolean) {
@@ -63,7 +73,12 @@ internal class AccountRefresh(private val activity: MainActivity) {
 
     private fun show(user: UserDetailInfoModel) {
         user.wbi_img?.let(network::setWbiInfo)
-        if (user.isLogin) keep(user) else state.clearAccount()
+        if (user.isLogin) {
+            keep(user)
+        } else {
+            if (state.userId != 0L) UiSupport.toast(activity, activity.getString(R.string.expired))
+            state.clearAccount()
+        }
         showInBar()
         ScreenEvents.post(if (user.isLogin) "updateUserInfo" else "signOut")
         finish(true)
@@ -79,6 +94,8 @@ internal class AccountRefresh(private val activity: MainActivity) {
         state.coinBalance = user.money
         user.level_info?.let { state.userLevel = it.current_level }
         user.vip_label?.let { state.vipLabel = it.text }
+        // Signed in anew instead of chosen.
+        state.otherAccounts.forget(user.mid)
         Look.prefs(activity).edit {
             putLong("user_mid", state.userId)
             putString("nickname", state.nickname)

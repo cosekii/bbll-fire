@@ -13,6 +13,8 @@ class AppState {
 
     val cache = CacheFacade(File(AppController.instance().cacheDir, "BBLLCache"))
 
+    val otherAccounts = OtherAccounts(AppController.instance())
+
     var avatar: String? = preferences.getString("avatar", "")
 
     var nickname: String? = preferences.getString("nickname", "")
@@ -68,6 +70,30 @@ class AppState {
             putString("user_vip", "")
             remove("cookies")
         }
-        AppController.clearCookies()
+        AppController.environment().clearCookies()
+    }
+
+    /** Puts the account aside. It stays signed in, for [useAccount]. */
+    fun leaveAccount() {
+        if (userId != 0L) {
+            val cookies = AppController.environment().cookieStore().loadAll()
+            otherAccounts.keep(userId, nickname.orEmpty(), cookies)
+        }
+        clearAccount()
+    }
+
+    /** Changes to one of [otherAccounts]. The account refresh fills in the rest. */
+    fun useAccount(id: Long) {
+        val name = otherAccounts.all().toMap()[id] ?: return
+        leaveAccount()
+        AppController.environment().useCookies(otherAccounts.cookies(id))
+        userId = id
+        nickname = name
+        signedIn = true
+        preferences.edit(commit = true) {
+            putLong("user_mid", id)
+            putString("nickname", name)
+        }
+        otherAccounts.forget(id)
     }
 }

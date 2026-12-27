@@ -344,7 +344,11 @@ class MainActivity :
 
     override fun onMessageEvent(event: String) {
         when (event) {
-            "signIn" -> account.refresh()
+            "signIn" -> {
+                account.showInBar()
+                account.refresh()
+            }
+
             "updateUserInfo", "signOut" -> account.showInBar()
         }
     }

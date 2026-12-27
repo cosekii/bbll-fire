@@ -75,6 +75,7 @@
     <id name="button_setting_play" />
     <id name="button_sign_out" />
     <id name="button_subtitle" />
+    <id name="button_switch_account" />
     <id name="button_t9" />
     <id name="button_top" />
     <id name="button_triple" />
