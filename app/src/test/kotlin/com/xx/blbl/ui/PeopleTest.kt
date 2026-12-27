@@ -102,6 +102,20 @@ class PeopleTest : ListTest() {
     }
 
     @Test
+    fun saysThatAUserHasNoVideos() {
+        val page = space()
+        val note: View = page.requireView().findViewById(R.id.text_no_videos)
+        assertFalse(note.isShown)
+        videos(emptyList())
+        assertTrue(note.isShown)
+        assertTrue("the header stays", page.button.isShown)
+        assertTrue(page.requireView().findViewById<View>(R.id.button_back_1).isShown)
+        page.reloadContent()
+        videos(1..2)
+        assertFalse(note.isShown)
+    }
+
+    @Test
     fun followsWithoutKnowingTheRelation() {
         val page = space()
         videos(1..1)

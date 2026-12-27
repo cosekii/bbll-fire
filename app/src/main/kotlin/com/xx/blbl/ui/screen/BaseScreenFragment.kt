@@ -241,8 +241,8 @@ abstract class BaseScreenFragment :
                 val header = view.findViewHolderForAdapterPosition(0)?.itemView
                 val top = header?.top ?: -back.bottom
                 back.translationY = minOf(0, top).toFloat()
-                // Off the screen it must not take the focus.
-                back.isInvisible = top <= -back.bottom
+                // Off the screen it must not take the focus. Its bottom is 0 before its layout.
+                back.isInvisible = back.bottom > 0 && top <= -back.bottom
             }
         }
     )

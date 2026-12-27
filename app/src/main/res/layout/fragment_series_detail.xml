@@ -3,4 +3,5 @@
   xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
     <androidx.recyclerview.widget.RecyclerView android:id="@id/recyclerView" android:paddingBottom="@dimen/px50" android:clipToPadding="false" android:background="?tvBase" android:layout_width="match_parent" android:layout_height="match_parent" />
     <androidx.appcompat.widget.AppCompatImageView android:id="@id/button_back_1" android:contentDescription="返回" android:background="@drawable/tv_back_background" android:padding="@dimen/px35" android:focusable="true" android:clickable="true" android:layout_width="@dimen/px100" android:layout_height="@dimen/px100" android:layout_marginTop="@dimen/px40" android:layout_marginStart="@dimen/px65" app:srcCompat="@drawable/icon_back" app:tint="@color/tv_text" />
+    <TextView android:id="@+id/text_no_videos" android:text="@string/no_videos" android:textSize="@dimen/px30" android:textColor="?tabBarNormal" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" />
 </merge>

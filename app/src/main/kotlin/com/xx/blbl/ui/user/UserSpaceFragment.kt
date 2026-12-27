@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -33,6 +34,7 @@ class UserSpaceFragment : BaseScreenFragment() {
     private var page = 1
     private var loading = false
     private var hasMore = false
+    private val noVideos: View? get() = view?.findViewById(R.id.text_no_videos)
     private val user get() = arguments?.getString("mid").orEmpty()
 
     override fun layoutResource() = R.layout.fragment_series_detail
@@ -127,6 +129,7 @@ class UserSpaceFragment : BaseScreenFragment() {
                 { answer: BaseResponse<UserDynamicResponse> ->
                     loading = false
                     setLoading(false)
+                    noVideos?.isVisible = page == 1 && answer.data?.archives.isNullOrEmpty()
                     answer.data?.archives?.let {
                         hasMore = it.isNotEmpty()
                         if (page > 1) {

@@ -7,6 +7,7 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.asResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.ByteString.Companion.encodeUtf8
 import okio.InflaterSource
 import okio.buffer
@@ -27,7 +28,7 @@ internal fun apiService(environment: NetworkEnvironment, userAgent: () -> String
                 .header("Origin", request.header("Origin") ?: WEBSITE)
                 .header("Referer", request.header("Referer") ?: WEBSITE)
                 .header("User-Agent", userAgent())
-            it.proceed(headers.build())
+            refuseChallenge(it.proceed(headers.build()))
         }
         .addNetworkInterceptor(::unpack)
         .connectTimeout(30, TimeUnit.SECONDS)
@@ -42,6 +43,18 @@ internal fun apiService(environment: NetworkEnvironment, userAgent: () -> String
         .addConverterFactory(GsonConverterFactory.create())
     environment.callbackExecutor()?.let(retrofit::callbackExecutor)
     return retrofit.build().create(ApiService::class.java)
+}
+
+/** An answer that says it succeeded and holds nothing but a request for a check. */
+private val CHALLENGE = Regex("""\{"code":0,(.*"data":\{"v_voucher":"[^"]*"\}\})\s*""")
+private const val CHALLENGE_SIZE = 1000L
+
+/** Gives a challenge the code that Bilibili uses elsewhere, or it looks like an empty result. */
+private fun refuseChallenge(response: Response): Response {
+    val start = response.peekBody(CHALLENGE_SIZE).string()
+    val (rest) = CHALLENGE.matchEntire(start)?.destructured ?: return response
+    val body = """{"code":-352,$rest""".toResponseBody(response.body?.contentType())
+    return response.newBuilder().body(body).build()
 }
 
 /** Bilibili deflates the old danmaku list without being asked, and OkHttp unpacks only gzip. */

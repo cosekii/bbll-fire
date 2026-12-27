@@ -1,5 +1,6 @@
 package com.xx.blbl.network
 
+import com.xx.blbl.model.search.SearchType
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.net.ServerSocket
@@ -47,6 +48,22 @@ class ConnectionTest {
         assertEquals("HTTP 412" to -412, refused.message to refused.code)
         server.enqueue(MockResponse().setBody("<html>"))
         assertTrue(refusal { manager.getHotVideos(1, 2, it) } is Exception)
+    }
+
+    /** Bilibili asks for a check without an error code. That is not an empty result. */
+    @Test
+    fun reportsAChallengeAsARefusal() = withServer { server, manager ->
+        fun code(body: String): Int? {
+            server.enqueue(MockResponse().setBody(body))
+            val answer = ask { manager.searchByTypeWbi(SearchType.User, "a", 1, "", it) }
+            return ApiFailure.fromResponse(answer)?.code
+        }
+        val start = """{"code":0,"message":"OK","ttl":1,"data":{"""
+        assertEquals(-352, code("""$start"v_voucher":"voucher_8c-a"}}"""))
+        assertEquals(null, code("""$start"v_voucher":"v","result":[{"mid":"1"}]}}"""))
+        assertEquals(null, code("""$start"numPages":0}}"""))
+        val long = "x".repeat(5000)
+        assertEquals(null, code("""$start"result":[{"uname":"$long"}]}}"""))
     }
 
     private fun deflated(text: String): Buffer {
