@@ -153,6 +153,26 @@ class PostsTest : ListTest() {
     }
 
     @Test
+    fun aFailureWhileSkippingCanBeRetried() = signedIn {
+        val page = open()
+        page(video, offset = "1")
+        val loading = page.requireView().findViewById<View>(R.id.loading_progress_bar)
+        assertTrue("still looking", loading.isShown)
+        fail(POSTS, IOException())
+        idle()
+        assertFalse(loading.isShown)
+        assertTrue("not an empty page", page.showsStatus())
+    }
+
+    @Test
+    fun aPostWithoutAuthor() = signedIn {
+        val page = open()
+        page(post(1, title = "title").replace(""""name":"author 1",""", ""))
+        val words = page.openCard(0).findViewById<TextView>(R.id.text_description)
+        assertFalse(words.text.toString(), "null" in words.text)
+    }
+
+    @Test
     fun givesUpAfterFivePages() = signedIn {
         open()
         repeat(5) { page(video, offset = "$it") }

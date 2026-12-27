@@ -256,7 +256,7 @@ class DynamicFragment : BaseScreenFragment() {
     private fun loadVideos() {
         val request = ++videoRequests
         loadingVideos = true
-        if (page == 1) setLoading(true)
+        if (page == 1 || cards.items.isEmpty()) setLoading(true)
 
         fun <T> answer(rows: (T) -> List<Any>?) = latest<BaseResponse<T>>(
             { answer ->
@@ -329,7 +329,7 @@ class DynamicFragment : BaseScreenFragment() {
         val first = page == 1
         // The next scroll asks for the same page again.
         if (!first) page--
-        failed(error, first)
+        failed(error, first || cards.items.isEmpty())
     }
 
     private fun failed(error: Throwable?, first: Boolean) {

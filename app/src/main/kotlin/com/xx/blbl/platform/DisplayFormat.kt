@@ -25,8 +25,11 @@ object DisplayFormat {
     fun ago(seconds: Long): String = relative(seconds, System.currentTimeMillis())
 
     /** "name · 3天前"; paid courses in the search results have no publication time. */
-    fun byline(name: String?, seconds: Long): String? =
-        if (seconds <= 0) name else "$name · ${ago(seconds)}"
+    fun byline(name: String?, seconds: Long): String? = when {
+        seconds <= 0 -> name
+        name.isNullOrEmpty() -> ago(seconds)
+        else -> "$name · ${ago(seconds)}"
+    }
 
     fun relative(seconds: Long, nowMillis: Long): String {
         val elapsed = nowMillis / 1000 - seconds

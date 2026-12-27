@@ -180,11 +180,9 @@ class SettingsFragment : BaseScreenFragment() {
             categories.map { getString(it.second) } + restore,
             -1,
             "方向键选择 · 确认移到最前 · 返回完成"
-        ) {
-            if (it <
-                categories.size
-            ) {
-                Categories.putFirst(categories[it].first)
+        ) { chosen ->
+            if (chosen < categories.size) {
+                Categories.putFirst(categories[chosen].first)
             } else {
                 Categories.reset()
             }
