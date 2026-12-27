@@ -2,16 +2,13 @@ package com.xx.blbl.ui
 
 import android.app.Dialog
 import android.view.View
-import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import com.xx.blbl.FakeWeb
 import com.xx.blbl.R
 import com.xx.blbl.cast.CastReceiver
 import com.xx.blbl.model.common.ZoneModel
@@ -53,9 +50,6 @@ class SettingsTest : ListTest() {
     private fun line(position: Int) = list.row(position).run { label(R.id.text_title) to info() }
 
     private fun View.info() = label(R.id.text_sub).orEmpty()
-
-    private fun View.all(): Sequence<View> =
-        sequenceOf(this) + ((this as? ViewGroup)?.children.orEmpty().flatMap { it.all() })
 
     private fun window(dialog: Dialog?) = checkNotNull(dialog?.window).decorView
 
@@ -373,31 +367,5 @@ class SettingsTest : ListTest() {
         list.row(9).performClick()
         idle()
         assertTrue(ShadowDialog.getLatestDialog().isShowing)
-    }
-
-    private fun checkForUpdates(answer: String?): String {
-        val url = "https://api.github.com/repos/cosekii/bbll-fire/releases/latest"
-        if (answer == null) {
-            FakeWeb.serve()
-        } else {
-            FakeWeb.serve(url to FakeWeb.Page(answer.toByteArray()))
-        }
-        list.row(2).performClick()
-        waitFor("the answer") { dialog() != null }
-        val said = words().joinToString("\n")
-        checkNotNull(dialog()).dismiss()
-        idle()
-        return said
-    }
-
-    @Test
-    fun looksForUpdates() {
-        open()
-        val newer = checkForUpdates("""{"tag_name":"v99.0"}""")
-        assertEquals("正在检查新版本", lastToast())
-        assertTrue(newer, "有新版本 99.0，下载地址：" in newer)
-        assertTrue("已是最新版本" in checkForUpdates("""{"tag_name":"v0.0.1"}"""))
-        assertTrue("没有连上 GitHub" in checkForUpdates(null))
-        assertTrue("没有连上 GitHub" in checkForUpdates("{}"))
     }
 }

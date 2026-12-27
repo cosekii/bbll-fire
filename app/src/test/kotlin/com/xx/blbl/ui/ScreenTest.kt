@@ -4,6 +4,8 @@ import android.app.Dialog
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.AppController
@@ -77,6 +79,9 @@ abstract class ScreenTest : AppTest() {
 
     protected fun press(view: View, key: Int, action: Int = KeyEvent.ACTION_DOWN) =
         view.dispatchKeyEvent(KeyEvent(action, key))
+
+    protected fun View.all(): Sequence<View> =
+        sequenceOf(this) + ((this as? ViewGroup)?.children.orEmpty().flatMap { it.all() })
 
     protected fun dialog(): Dialog? = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }
 }

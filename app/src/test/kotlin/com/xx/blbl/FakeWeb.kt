@@ -9,7 +9,12 @@ import java.net.URLStreamHandler
 
 /** Answers every https address of a test. Java accepts such a factory once per process. */
 object FakeWeb {
-    class Page(val body: ByteArray = ByteArray(0), val headers: Map<String, String> = emptyMap())
+    /** [hold] runs before the body is read. */
+    class Page(
+        val body: ByteArray = ByteArray(0),
+        val headers: Map<String, String> = emptyMap(),
+        val hold: () -> Unit = {}
+    )
 
     class Request(url: URL, private val page: Page) : HttpURLConnection(url) {
         var closed = false
@@ -26,7 +31,7 @@ object FakeWeb {
             closed = true
         }
 
-        override fun getInputStream() = ByteArrayInputStream(page.body)
+        override fun getInputStream() = ByteArrayInputStream(page.body).also { page.hold() }
 
         override fun getHeaderField(name: String) = page.headers[name]
 
