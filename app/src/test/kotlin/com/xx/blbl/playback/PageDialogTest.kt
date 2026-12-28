@@ -65,6 +65,30 @@ class PageDialogTest : PageTest() {
     }
 
     @Test
+    fun choosesAmongThoseWhoMadeTheVideo() {
+        start()
+        state.video = video(
+            more = ""","owner":{"mid":"3","name":"Ann"},"staff":[
+            {"mid":"3","title":"UP主","name":"Ann"},{"mid":"4","title":"剪辑","name":"Bob"}]"""
+        )
+        for (playing in listOf(true, false)) {
+            if (!playing) page.player?.pause()
+            buttons.onButtonClick(1)
+            assertFalse(fake.playWhenReady)
+            closeDialog()
+            assertEquals("chose nobody", playing, fake.playWhenReady)
+            buttons.onButtonClick(1)
+            (dialog as AlertDialog).listView.performItemClick(null, 1, 1)
+            idle()
+            assertTrue(dialog is OwnerDialog)
+            assertEquals("Bob", dialog?.findViewById<TextView>(R.id.text_name)?.text)
+            assertFalse(fake.playWhenReady)
+            closeDialog()
+            assertEquals(playing, fake.playWhenReady)
+        }
+    }
+
+    @Test
     fun goesOnOnlyWhenThePageIsShown() {
         startOwned()
         buttons.onButtonClick(1)

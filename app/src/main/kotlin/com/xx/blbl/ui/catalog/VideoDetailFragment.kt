@@ -78,6 +78,7 @@ class VideoDetailFragment : BaseScreenFragment() {
 
     private fun show(detail: VideoDetailModel) {
         detail.view?.owner?.let { video.owner = it }
+        detail.view?.staff?.let { video.staff = it }
         detail.related = detail.related?.let(Blocked::allowed)
         rows.show(detail)
         showContent()
@@ -91,6 +92,7 @@ class VideoDetailFragment : BaseScreenFragment() {
         known.title = video.title
         known.pic = video.pic
         known.owner = video.owner
+        known.staff = video.staff
         show(VideoDetailModel().apply { view = known })
     }
 

@@ -49,6 +49,7 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
         if (video.title.isNullOrEmpty()) video.title = known.title
         if (video.pic.isNullOrEmpty()) video.pic = known.pic
         video.owner = known.owner
+        video.staff = known.staff
         video.stat = known.stat
         video.pubdate = known.pubdate
         video.desc = known.desc

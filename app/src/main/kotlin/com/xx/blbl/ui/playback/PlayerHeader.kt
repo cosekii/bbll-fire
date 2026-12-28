@@ -52,7 +52,7 @@ internal class PlayerHeader(private val page: PlaybackFragment) {
         if (!page.isOpen || video == null) return
         val watching = page.coordinator.watching.ifEmpty { null }
         showSubtitle(
-            video.owner?.name,
+            video.ownerNames(),
             watching?.let { page.getString(R.string.watching_, it) },
             video.stat?.view ?: 0,
             if (video.pubdate != 0L) video.pubdate else video.pub_time

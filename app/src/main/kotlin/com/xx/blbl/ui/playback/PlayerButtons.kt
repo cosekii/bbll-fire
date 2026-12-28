@@ -1,14 +1,18 @@
 package com.xx.blbl.ui.playback
 
 import android.graphics.Color
+import androidx.appcompat.app.AlertDialog
 import com.kuaishou.akdanmaku.data.DanmakuItemData
 import com.xx.blbl.R
+import com.xx.blbl.model.user.OwnerModel
+import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.ui.dialog.CommentsPanel
 import com.xx.blbl.ui.dialog.DanmakuStyle
 import com.xx.blbl.ui.dialog.OwnerDialog
 import com.xx.blbl.ui.dialog.VideoActionsDialog
 import com.xx.blbl.ui.dialog.VideoInfoDialog
+import com.xx.blbl.ui.dialog.ownerChoice
 import com.xx.blbl.ui.view.exoplayer.OnPlayerSettingChange
 import com.xx.blbl.ui.view.exoplayer.OnVideoSettingChangeListener
 
@@ -90,6 +94,20 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
         val video = state.video
         val owner = video?.owner
         if (!page.isOpen || owner == null) return
+        val staff = video.staff.orEmpty()
+        if (staff.size < 2) return showOwner(owner, video)
+        val playing = page.player?.playWhenReady == true
+        lateinit var choice: AlertDialog
+        choice = page.requireContext().ownerChoice(staff) {
+            choice.setOnDismissListener(null)
+            // The next dialog pauses it again, and goes on with it when it closes.
+            if (playing) page.player?.play()
+            showOwner(it, video)
+        }
+        page.pauseFor(choice)
+    }
+
+    private fun showOwner(owner: OwnerModel, video: VideoModel) {
         lateinit var dialog: OwnerDialog
         dialog = OwnerDialog(page.requireContext(), owner, video) {
             state.leaveVideo()

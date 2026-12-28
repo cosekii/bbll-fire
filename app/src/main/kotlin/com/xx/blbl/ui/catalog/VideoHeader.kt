@@ -14,6 +14,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.google.android.flexbox.FlexboxLayout
 import com.xx.blbl.AppController
 import com.xx.blbl.R
+import com.xx.blbl.model.user.OwnerModel
 import com.xx.blbl.model.video.TagModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.detail.VideoDetailModel
@@ -23,6 +24,7 @@ import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.dialog.VideoReactions
+import com.xx.blbl.ui.dialog.ownerChoice
 import com.xx.blbl.ui.navigation.ScreenNavigator
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -50,13 +52,11 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
         owner.translationX = -Look.px(15).toFloat()
         playButton.setOnClickListener(play)
         owner.setOnClickListener {
-            video.owner?.let {
-                ScreenNavigator.openUserSpace(
-                    context,
-                    it.mid.orEmpty(),
-                    it.name.orEmpty(),
-                    it.face.orEmpty()
-                )
+            val staff = video.staff.orEmpty()
+            if (staff.size > 1) {
+                context.ownerChoice(staff, ::openSpace).show()
+            } else {
+                video.owner?.let(::openSpace)
             }
         }
         like.setOnClickListener { reactions.like() }
@@ -77,6 +77,13 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
         }
     }
 
+    private fun openSpace(user: OwnerModel) = ScreenNavigator.openUserSpace(
+        context,
+        user.mid.orEmpty(),
+        user.name.orEmpty(),
+        user.face.orEmpty()
+    )
+
     override fun bind(item: VideoDetailModel) {
         val view = item.view ?: return
         val cover: ImageView = itemView.findViewById(R.id.image_cover)
@@ -89,7 +96,7 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
         show(R.id.text_subtitle, view.facts())
         show(R.id.text_description, view.desc)
         view.owner?.let {
-            itemView.findViewById<TextView>(R.id.text_name).text = it.name
+            itemView.findViewById<TextView>(R.id.text_name).text = view.ownerNames()
             ImageLoader.loadAvatar(it.face.orEmpty(), itemView.findViewById(R.id.image_avatar))
         }
         item.tag?.let(::showTags)

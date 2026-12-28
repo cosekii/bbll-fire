@@ -123,6 +123,21 @@ class VideoDetailTest : ListTest() {
     }
 
     @Test
+    fun opensAnyoneWhoMadeTheVideo() {
+        val page = shown(
+            ""","owner":{"mid":"3","name":"Ann"},"staff":[
+            {"mid":"3","title":"UP主","name":"Ann"},{"mid":"4","title":"剪辑","name":"Bob"}]"""
+        )
+        assertEquals("Ann 等 2 人", page.line(0).label(R.id.text_name))
+        page.press(R.id.button_uploader)
+        val list = (dialog() as AlertDialog).listView
+        assertEquals("UP主：Ann, 剪辑：Bob", List(2, list.adapter::getItem).joinToString())
+        list.performItemClick(null, 1, 1)
+        idle()
+        assertEquals("4", opened.requireArguments().getString("mid"))
+    }
+
+    @Test
     fun hidesWhatIsMissing() {
         val now = System.currentTimeMillis() / 1000
         val page = shown("")

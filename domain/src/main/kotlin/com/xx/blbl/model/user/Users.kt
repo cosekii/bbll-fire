@@ -7,6 +7,9 @@ class OwnerModel : Serializable {
     var mid: String? = ""
     var name: String? = ""
     var face: String? = ""
+
+    /** What they did in a video that several people made. */
+    var title: String? = ""
 }
 
 class UserInfoModel : Serializable {

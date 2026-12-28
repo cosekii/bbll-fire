@@ -17,6 +17,9 @@ class VideoModel : Serializable {
     var pub_time: Long = 0
     var pubdate: Long = 0
     var sid: Long = 0
+
+    /** Everyone who made it, the [owner] too, when several people did. */
+    var staff: ArrayList<OwnerModel>? = null
     var stat: VideoStatModel? = null
     var ugc_season: UgcSeriesModel? = null
     var title: String? = ""
@@ -25,6 +28,11 @@ class VideoModel : Serializable {
     var cover: String? = ""
     var desc: String? = ""
     var redirect_url: String? = ""
+
+    fun ownerNames(): String? {
+        val people = staff?.size ?: 0
+        return if (people > 1) "${owner?.name} 等 $people 人" else owner?.name
+    }
 }
 
 class VideoStatModel : Serializable {
