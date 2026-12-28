@@ -138,6 +138,8 @@
     <string name="music">音乐</string>
     <string name="my_follower">我的粉丝</string>
     <string name="my_following">我的关注</string>
+    <string name="all_groups">全部分组</string>
+    <string name="follow_group">关注分组</string>
     <string name="my_space">我的空间</string>
     <string name="need_sign_in">该功能需要登录后才可以使用</string>
     <string name="negative_sequence">倒序</string>

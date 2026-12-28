@@ -22,6 +22,7 @@ import com.xx.blbl.model.user.CheckRelationModel
 import com.xx.blbl.model.user.ScanQrModel
 import com.xx.blbl.model.user.SignInResultModel
 import com.xx.blbl.model.user.UserDetailInfoModel
+import com.xx.blbl.model.user.UserInfoModel
 import com.xx.blbl.model.user.UserSpaceInfo
 import com.xx.blbl.model.user.UserStatModel
 import com.xx.blbl.model.video.VideoModel
@@ -36,6 +37,7 @@ import com.xx.blbl.network.response.CollectionVideosResponse
 import com.xx.blbl.network.response.CollectionsResponse
 import com.xx.blbl.network.response.FavoriteFolderDetailWrapper
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
+import com.xx.blbl.network.response.FollowGroup
 import com.xx.blbl.network.response.FollowingResponse
 import com.xx.blbl.network.response.GetAllSeriesWrapper
 import com.xx.blbl.network.response.GetFollowUserWrapper
@@ -181,6 +183,12 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
 
     fun getFollowing(user: String, page: Int, callback: Answer<GetFollowUserWrapper>) =
         api.getFollowing(user, page).answer(callback)
+
+    fun getFollowGroups(callback: Answer<List<FollowGroup>>) =
+        api.getFollowGroups().answer(callback)
+
+    fun getFollowGroup(group: Long, page: Int, callback: Answer<List<UserInfoModel>>) =
+        api.getFollowGroup(group, page).answer(callback)
 
     fun getHistory(before: Long, size: Int, callback: Answer<HistoryListResponse>) =
         api.getHistory(before, size).answer(callback)

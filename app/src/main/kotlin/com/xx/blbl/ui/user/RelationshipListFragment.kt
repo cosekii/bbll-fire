@@ -3,16 +3,23 @@ package com.xx.blbl.ui.user
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.user.UserInfoModel
 import com.xx.blbl.network.ApiFailure
+import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.FollowGroup
 import com.xx.blbl.network.response.GetFollowUserWrapper
 import com.xx.blbl.platform.ImageLoader
+import com.xx.blbl.platform.RequestMessages
+import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.navigation.ScreenNavigator
 import com.xx.blbl.ui.screen.PagedListFragment
+import com.xx.blbl.ui.screen.ScreenResult
 
 private const val PAGE = 50
 
@@ -20,6 +27,10 @@ private const val PAGE = 50
 class RelationshipListFragment : PagedListFragment<UserInfoModel>() {
     private val user get() = arguments?.getString("userId") ?: "0"
     private val followers get() = arguments?.getInt("type") == 1
+
+    /** The group that shows; null for everybody. */
+    private var group: FollowGroup? = null
+    private var askingForGroups = false
 
     override fun hasToolbar() = true
 
@@ -38,10 +49,59 @@ class RelationshipListFragment : PagedListFragment<UserInfoModel>() {
         super.bindScreen(view)
         setScreenTitle(getString(if (followers) R.string.my_follower else R.string.my_following))
         setHasMore(false)
+        askingForGroups = false
+        val button: TextView = checkNotNull(screenView).findViewById(R.id.button_group)
+        button.isVisible = !followers && user == "${applicationState().userId}"
+        group?.let { button.text = it.name }
+        button.setOnClickListener { askForGroups(button) }
+    }
+
+    private fun askForGroups(button: TextView) {
+        if (askingForGroups) return
+        askingForGroups = true
+        AppController.network().getFollowGroups(
+            ScreenResult.bind(
+                this,
+                { answer: BaseResponse<List<FollowGroup>> ->
+                    askingForGroups = false
+                    chooseGroup(button, answer.data.orEmpty())
+                },
+                {
+                    askingForGroups = false
+                    UiSupport.toast(requireContext(), RequestMessages.error(requireContext(), it))
+                }
+            )
+        )
+    }
+
+    private fun chooseGroup(button: TextView, groups: List<FollowGroup>) {
+        val all = getString(R.string.all_groups)
+        val names = listOf(all) + groups.map { "${it.name}（${it.count}）" }
+        val now = groups.indexOfFirst { it.tagid == group?.tagid } + 1
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.follow_group)
+            .setSingleChoiceItems(names.toTypedArray(), now) { dialog, position ->
+                dialog.dismiss()
+                group = groups.getOrNull(position - 1)
+                button.text = group?.name ?: all
+                listAdapter?.replaceItems(emptyList())
+                showContent()
+                refresh()
+            }
+            .show()
     }
 
     override fun loadPage(page: Int) {
         if (page == 1) setLoading(true)
+        val group = group
+        if (group != null) {
+            load(page, {
+                AppController.network().getFollowGroup(group.tagid, page, it)
+            }) { users: List<UserInfoModel>? ->
+                showItems(page, users, users.orEmpty().size >= PAGE)
+            }
+            return
+        }
         load(page, {
             val network = AppController.network()
             if (followers) {

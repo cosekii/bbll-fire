@@ -11,3 +11,10 @@ class FollowingResponse : Serializable {
 class GetFollowUserWrapper : Serializable {
     var list: List<UserInfoModel>? = null
 }
+
+/** People that the user follows, put together under a name. */
+class FollowGroup : Serializable {
+    var tagid: Long = 0
+    var name: String? = ""
+    var count: Int = 0
+}

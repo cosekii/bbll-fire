@@ -24,6 +24,7 @@ import com.xx.blbl.model.user.ScanQrModel
 import com.xx.blbl.model.user.SignInResultModel
 import com.xx.blbl.model.user.SignOutModel
 import com.xx.blbl.model.user.UserDetailInfoModel
+import com.xx.blbl.model.user.UserInfoModel
 import com.xx.blbl.model.user.UserSpaceInfo
 import com.xx.blbl.model.user.UserStatModel
 import com.xx.blbl.model.video.VideoModel
@@ -38,6 +39,7 @@ import com.xx.blbl.network.response.CollectionVideosResponse
 import com.xx.blbl.network.response.CollectionsResponse
 import com.xx.blbl.network.response.FavoriteFolderDetailWrapper
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
+import com.xx.blbl.network.response.FollowGroup
 import com.xx.blbl.network.response.FollowingResponse
 import com.xx.blbl.network.response.GetAllSeriesWrapper
 import com.xx.blbl.network.response.GetFollowUserWrapper
@@ -195,6 +197,15 @@ internal interface ApiService {
 
     @GET("https://api.vc.bilibili.com/dynamic_svr/v1/dynamic_svr/w_dyn_uplist?teenagers_mode=0")
     fun getFollowing(): Call<BaseResponse<FollowingResponse>>
+
+    @GET("x/relation/tags")
+    fun getFollowGroups(): Call<BaseResponse<List<FollowGroup>>>
+
+    @GET("x/relation/tag?ps=50")
+    fun getFollowGroup(
+        @Query("tagid") group: Long,
+        @Query("pn") page: Int
+    ): Call<BaseResponse<List<UserInfoModel>>>
 
     @GET("x/relation/followings?ps=50")
     fun getFollowing(

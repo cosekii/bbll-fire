@@ -111,6 +111,10 @@ class RequestsTest(private val name: String) {
 
         "getFollowing" -> getFollowing(got())
 
+        "getFollowGroups" -> getFollowGroups(got())
+
+        "getFollowGroup" -> getFollowGroup(-10, 2, got())
+
         "getFollowingOf" -> getFollowing("42", 2, got())
 
         "getHistory" -> getHistory(1766600000, 20, got())
