@@ -5,15 +5,19 @@ import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.ui.playback.PlaybackFragment
+import kotlinx.coroutines.Job
 
-/** Starts the live stream, in the quality that Bilibili gives. */
-internal fun PlaybackCoordinator.loadLiveStreams() {
-    val room = video ?: return
+/** Starts the live stream, in the quality that Bilibili gives, once [room] was answered. */
+internal fun PlaybackCoordinator.loadLiveStreams(room: Job? = null) {
+    val id = video?.aid ?: return
     liveRequest?.cancel()
     liveRequest = requests.start { page ->
-        requests.ask<BaseResponse<LivePlayUrlDataModel>> {
-            network().getLiveUrl(room.aid, liveQuality, it)
-        }.onSuccess { response ->
+        val answer = requests.ask<BaseResponse<LivePlayUrlDataModel>> {
+            network().getLiveUrl(id, liveQuality, it)
+        }
+        room?.join()
+        if (openPage == null) return@start
+        answer.onSuccess { response ->
             response?.data?.let { onLiveStreams(page, it) }
             if (response?.code != 0) {
                 val failure = ApiFailure.fromResponse(response)

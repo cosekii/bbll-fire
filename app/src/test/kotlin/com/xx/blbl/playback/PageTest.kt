@@ -31,6 +31,7 @@ import org.junit.Before
 import org.mockito.MockedConstruction
 import org.mockito.Mockito.RETURNS_DEFAULTS
 import org.mockito.Mockito.RETURNS_SELF
+import org.mockito.Mockito.clearInvocations
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockConstruction
 import org.mockito.Mockito.`when`
@@ -192,6 +193,8 @@ abstract class PageTest : AppTest() {
             )
         )
         state.liveStreams = json<List<LiveDUrlModel>>(streams)
+        // Tests count what is asked for from here on.
+        clearInvocations(network)
         page.playLive()
     }
 

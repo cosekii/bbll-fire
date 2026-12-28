@@ -20,6 +20,8 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anyLong
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockConstruction
+import org.mockito.Mockito.never
+import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.shadows.ShadowLooper
@@ -73,6 +75,38 @@ class LiveTest : PlaybackTest() {
     }
 
     @Test
+    fun asksForTheStreamAndTheRoomTogether() {
+        enter("")
+        answer("getLiveUrl", urls(10000))
+        verify(page, never()).playLive()
+        answer("getLiveRoom", roomInfo(1))
+        verify(page).playLive()
+        assertEquals("now", playing.title)
+    }
+
+    @Test
+    fun ignoresTheStreamOfARoomOffAir() {
+        enter()
+        val late = callback("getLiveUrl")
+        answer("getLiveRoom", roomInfo(0))
+        late.onResponse(urls(10000))
+        enter()
+        answer("getLiveUrl", urls(10000))
+        answer("getLiveRoom", roomInfo(0))
+        verify(page, never()).playLive()
+        verify(page, times(2)).showLiveOffAir()
+    }
+
+    @Test
+    fun ignoresTheStreamOfAPageThatIsGone() {
+        enter()
+        answer("getLiveUrl", urls(10000))
+        `when`(page.isOpen).thenReturn(false)
+        answer("getLiveRoom", roomInfo(1))
+        verify(page, never()).playLive()
+    }
+
+    @Test
     fun saysThatARoomIsOffAir() {
         enter()
         answer("getLiveRoom", roomInfo(0))
@@ -86,7 +120,7 @@ class LiveTest : PlaybackTest() {
         `when`(page.isOpen).thenReturn(false)
         answer("getLiveRoom", roomInfo(0))
         verify(page).showLiveOffAir()
-        assertTrue(asked("getLiveUrl").isEmpty())
+        verify(page, never()).playLive()
     }
 
     @Test

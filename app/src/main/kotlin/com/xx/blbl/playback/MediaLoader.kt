@@ -307,11 +307,18 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
     }
 
     /** Bilibili gives out addresses for rooms that are off air too, and those never load. */
-    private fun loadLive(room: VideoModel) = requests.start { page ->
-        val answer = requests.ask<BaseResponse<LiveRoomModel>> { network.getLiveRoom(room.aid, it) }
-        val info = answer.getOrNull()?.data
-        if (info != null && room.title.isNullOrEmpty()) room.title = info.title
-        if (info == null || info.status == 1) state.loadLiveStreams() else page.showLiveOffAir()
+    private fun loadLive(room: VideoModel) {
+        val asked = requests.start { page ->
+            val answer = requests.ask<BaseResponse<LiveRoomModel>> {
+                network.getLiveRoom(room.aid, it)
+            }
+            val info = answer.getOrNull()?.data
+            if (info != null && room.title.isNullOrEmpty()) room.title = info.title
+            if (info == null || info.status == 1) return@start
+            state.liveRequest?.cancel()
+            page.showLiveOffAir()
+        }
+        state.loadLiveStreams(asked)
     }
 
     private fun toastInApp(error: Throwable?) {
