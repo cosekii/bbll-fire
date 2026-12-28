@@ -13,6 +13,11 @@ class RecommendListDataModel<T> {
     var item: ArrayList<T>? = null
 }
 
+/** A list of videos that the editors pick each week. */
+class WeekModel {
+    var number = 0
+}
+
 class ListDataModel<T> {
     var list: ArrayList<T>? = null
 }

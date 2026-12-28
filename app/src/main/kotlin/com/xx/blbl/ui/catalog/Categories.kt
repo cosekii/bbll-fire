@@ -7,10 +7,16 @@ import com.xx.blbl.model.series.SeriesTypeEnum
 import com.xx.blbl.platform.Look
 import com.xx.blbl.ui.screen.ScreenEvents
 
+/** Lists that the editors of Bilibili pick. The app made up these numbers. */
+internal const val WEEKLY = -1
+internal const val PRECIOUS = -2
+
 /** The numbers under which the server ranks each category. */
 // Films and series have a ranking of their own, by the number of SeriesTypeEnum.
 private val ZONES = listOf(
     0 to R.string.allWeb,
+    WEEKLY to R.string.weekly,
+    PRECIOUS to R.string.precious,
     1005 to R.string.cartoon,
     1003 to R.string.music,
     1004 to R.string.dance,

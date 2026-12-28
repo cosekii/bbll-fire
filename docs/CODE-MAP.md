@@ -86,7 +86,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 首页：推荐、热门、番剧影视 | `HomeFragment`、`RecommendedVideosFragment`、`PopularVideosFragment`、`SeriesLanesFragment` |
 | 动态 | `DynamicFragment`，图文动态（含转发）的卡片和全文是 `PostCard`、`PostDialog`，测试在 `DynamicTest`、`PostsTest` |
 | 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveCategoriesFragment`、`LiveAreaFragment`，测试在 `LivePagesTest` |
-| 分区、排行榜 | `CategoryFragment`、`Categories`（有哪些分区、什么顺序）、`RankingFragment`（视频）、`SeriesRankingFragment`（电影、电视剧、纪录片） |
+| 分区、排行榜 | `CategoryFragment`、`Categories`（有哪些分区、什么顺序）、`RankingFragment`（视频，以及每周必看、入站必刷）、`SeriesRankingFragment`（电影、电视剧、纪录片） |
 | 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment`，视频详情的测试在 `VideoDetailTest` |
 | 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog`，测试在 `SearchTest`、`ClassicSearchTest` |
 | 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment`、`CollectionsFragment`、`PostsFragment`，测试在 `LibraryTest`、`PeopleTest` |

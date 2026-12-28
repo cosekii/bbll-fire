@@ -54,6 +54,7 @@ import com.xx.blbl.network.response.SearchResponseWrapper
 import com.xx.blbl.network.response.SearchSuggestWrapper
 import com.xx.blbl.network.response.SubtitleResponse
 import com.xx.blbl.network.response.UserDynamicResponse
+import com.xx.blbl.network.response.WeekModel
 import retrofit2.Call
 
 /**
@@ -237,6 +238,10 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
 
     fun getQRLoginInfo(callback: Answer<ScanQrModel>) = api.getQRLoginInfo().answer(callback)
 
+    /** What every newcomer should see. */
+    fun getPrecious(callback: Answer<ListDataModel<VideoModel>>) =
+        api.getPrecious().answer(callback)
+
     fun getRanking(zone: Int, callback: Answer<ListDataModel<VideoModel>>) =
         api.getRanking(signed("rid" to zone, "type" to "all", "web_location" to "333.934"))
             .answer(callback)
@@ -262,6 +267,13 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
 
     fun getSubtitle(url: String, callback: NetResultCallback<SubtitleResponse>) =
         api.getSubtitle(url).answer(callback)
+
+    /** The picks of a week, by the number from [getWeeks]. */
+    fun getWeek(number: Int, callback: Answer<ListDataModel<VideoModel>>) =
+        api.getWeek(signed("number" to number, "web_location" to "333.934")).answer(callback)
+
+    /** The newest comes first. */
+    fun getWeeks(callback: Answer<ListDataModel<WeekModel>>) = api.getWeeks().answer(callback)
 
     fun getUserDetailInfo(callback: Answer<UserDetailInfoModel>) =
         api.getUserDetailInfo().answer(callback)

@@ -6,6 +6,8 @@
     <string name="accept">接受</string>
     <string name="after_play">播放完成后</string>
     <string name="allWeb">全站</string>
+    <string name="weekly">每周必看</string>
+    <string name="precious">入站必刷</string>
     <string name="all_dynamic">全部动态</string>
     <string name="all_posts">图文动态</string>
     <string name="allow_vip_colorful_dm">允许会员彩色弹幕</string>

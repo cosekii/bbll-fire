@@ -56,6 +56,7 @@ import com.xx.blbl.network.response.SearchResponseWrapper
 import com.xx.blbl.network.response.SearchSuggestWrapper
 import com.xx.blbl.network.response.SubtitleResponse
 import com.xx.blbl.network.response.UserDynamicResponse
+import com.xx.blbl.network.response.WeekModel
 import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.http.Body
@@ -268,6 +269,15 @@ internal interface ApiService {
 
     @GET("$PASSPORT/x/passport-login/web/qrcode/generate")
     fun getQRLoginInfo(): Call<BaseResponse<ScanQrModel>>
+
+    @GET("x/web-interface/popular/precious?page=1&page_size=100")
+    fun getPrecious(): Call<BaseResponse<ListDataModel<VideoModel>>>
+
+    @GET("x/web-interface/popular/series/one")
+    fun getWeek(@QueryMap query: Map<String, String>): Call<BaseResponse<ListDataModel<VideoModel>>>
+
+    @GET("x/web-interface/popular/series/list")
+    fun getWeeks(): Call<BaseResponse<ListDataModel<WeekModel>>>
 
     @GET("x/web-interface/ranking/v2")
     @Headers("Referer: https://www.bilibili.com/v/popular/rank/all")

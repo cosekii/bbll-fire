@@ -11,6 +11,7 @@ import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.GetAllSeriesWrapper
 import com.xx.blbl.network.response.ListDataModel
 import com.xx.blbl.network.response.RecommendListDataModel
+import com.xx.blbl.network.response.WeekModel
 import com.xx.blbl.platform.DisplayFormat
 import com.xx.blbl.ui.catalog.RankingFragment
 import com.xx.blbl.ui.catalog.SeriesDetailFragment
@@ -317,6 +318,58 @@ class VideoListsTest : ListTest() {
         answer(RANKING, hot())
         idle()
         assertTrue(page.showsStatus())
+    }
+
+    private fun picks(id: Int) = RankingFragment().also {
+        it.arguments = bundleOf("model" to CategoryModel(id, "name"))
+        show(it)
+    }
+
+    private fun weeks(data: String) {
+        answer("getWeeks", json<BaseResponse<ListDataModel<WeekModel>>>(data))
+        idle()
+    }
+
+    @Test
+    fun goesBackWeekByWeek() {
+        val page = picks(-1)
+        weeks("""{"data":{"list":[{"number":2},{"number":1}]}}""")
+        assertEquals(2, asked("getWeek").last()[0])
+        answer("getWeek", hot(1..50))
+        idle()
+        assertTrue(page.hasMore())
+        page.list().scrollToPosition(49)
+        idle()
+        assertEquals(1, asked("getWeek").last()[0])
+        answer("getWeek", hot(51..60))
+        idle()
+        assertEquals((1..60).map { "$it" }, page.titles())
+        assertFalse("this was the first week", page.hasMore())
+        assertEquals(0, asked(RANKING).size)
+    }
+
+    @Test
+    fun saysWhyThereAreNoWeeks() {
+        val page = picks(-1)
+        fail("getWeeks", IOException())
+        idle()
+        assertTrue(page.showsStatus())
+        page.reloadContent()
+        weeks("""{"code":-352,"message":"-352"}""")
+        assertTrue("-352" in page.requireView().label(R.id.text_error).orEmpty())
+        page.reloadContent()
+        weeks("""{"data":{"list":[]}}""")
+        assertTrue(page.showsStatus())
+        assertEquals(0, asked("getWeek").size)
+    }
+
+    @Test
+    fun showsWhatEveryNewcomerShouldSee() {
+        val page = picks(-2)
+        answer("getPrecious", hot(1..98))
+        idle()
+        assertEquals(98, page.titles().size)
+        assertFalse(page.hasMore())
     }
 
     @Test

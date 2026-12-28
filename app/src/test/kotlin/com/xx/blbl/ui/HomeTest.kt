@@ -202,16 +202,16 @@ class HomeTest : ScreenTest() {
         val page = show(CategoryFragment())
         val tabs = page.requireView().findViewById<TabLayout>(R.id.tabLayout)
         val pager = page.requireView().findViewById<ViewPager>(R.id.viewPager)
-        assertEquals(19, tabs.tabCount)
-        val names = listOf(0, 1, 18).map { tabs.getTabAt(it)?.text }
-        assertEquals(listOf(R.string.allWeb, R.string.cartoon, R.string.series).map(::text), names)
+        assertEquals(21, tabs.tabCount)
+        val names = listOf(0, 1, 2, 20).map { tabs.getTabAt(it)?.text }
+        assertEquals(listOf("全站", "每周必看", "入站必刷", "电视剧"), names)
         val seen = (0 until tabs.tabCount).map { position ->
             pager.currentItem = position
             idle(100)
             val ranking = pager.adapter?.instantiateItem(pager, position) as Fragment
             (ranking.requireArguments().getSerializable("model") as CategoryModel).id
         }
-        val zones = listOf(0, 1005, 1003, 1004, 1008, 1010, 1012, 1018, 1013, 160) +
+        val zones = listOf(0, -1, -2, 1005, 1003, 1004, 1008, 1010, 1012, 1018, 1013, 160) +
             listOf(1020, 1024, 1007, 1014, 1002, 1001, 3, 2, 5)
         assertEquals(zones, seen)
         activity.back()

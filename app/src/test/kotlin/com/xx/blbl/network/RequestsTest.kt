@@ -143,6 +143,12 @@ class RequestsTest(private val name: String) {
 
         "getQRLoginInfo" -> getQRLoginInfo(got())
 
+        "getPrecious" -> getPrecious(got())
+
+        "getWeek" -> getWeek(405, got())
+
+        "getWeeks" -> getWeeks(got())
+
         "getRanking" -> getRanking(1005, got())
 
         "getRecommendVideos" -> getRecommendVideos(1, 20, got())
