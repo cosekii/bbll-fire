@@ -226,11 +226,15 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     override fun focusSearch(focused: View?, direction: Int): View? =
         FocusFinder.getInstance().findNextFocus(this, focused, direction)
 
-    /** The clock sits where the panel opens. */
+    /** The clock and long subtitles sit where the panel opens. */
     override fun onVisibilityChanged(changed: View, visibility: Int) {
         super.onVisibilityChanged(changed, visibility)
         if (changed !== this) return
-        rootView.findViewById<View>(R.id.text_clock)?.alpha = if (visibility == VISIBLE) 0f else 1f
+        // A page below this one can have a subtitle of its own.
+        val page = rootView.findViewById<View>(R.id.text_clock)?.parent as? View ?: return
+        for (id in intArrayOf(R.id.text_clock, R.id.text_subtitle)) {
+            page.findViewById<View>(id)?.alpha = if (visibility == VISIBLE) 0f else 1f
+        }
     }
 
     fun setLiveQualities(qualities: List<LiveQualityModel>?, playing: Int) {

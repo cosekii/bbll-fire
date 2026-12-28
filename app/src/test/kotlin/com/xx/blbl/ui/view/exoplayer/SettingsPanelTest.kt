@@ -2,6 +2,7 @@ package com.xx.blbl.ui.view.exoplayer
 
 import android.view.KeyEvent.KEYCODE_BACK
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.kuaishou.akdanmaku.DanmakuConfig
@@ -55,6 +56,22 @@ class SettingsPanelTest : PlayerViewTest() {
         idle(400)
         assertFalse(settings.isShown)
         assertFalse(settings.hasFocus())
+    }
+
+    @Test
+    fun hidesWhatWouldCoverIt() {
+        val covers = listOf(R.id.text_clock, R.id.text_subtitle).map { id ->
+            View(view.context).also {
+                it.id = id
+                (view.parent as ViewGroup).addView(it)
+            }
+        }
+        play()
+        open()
+        assertEquals(listOf(0f, 0f), covers.map { it.alpha })
+        view.showHideSettingView(false)
+        idle(400)
+        assertEquals(listOf(1f, 1f), covers.map { it.alpha })
     }
 
     /** The buttons of the player lie behind a short page. */
