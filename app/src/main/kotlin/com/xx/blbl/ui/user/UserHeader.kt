@@ -24,6 +24,7 @@ import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
 import com.xx.blbl.ui.dialog.ALREADY_FOLLOWED
+import com.xx.blbl.ui.dialog.askForText
 import com.xx.blbl.ui.navigation.ScreenNavigator
 
 private const val FOLLOWED = 2
@@ -46,6 +47,7 @@ class UserHeader(
     private val follow: Button = itemView.findViewById(R.id.button_follow)
     private val collections: View = itemView.findViewById(R.id.button_collections)
     private val posts: View = itemView.findViewById(R.id.button_posts)
+    private val search: View = itemView.findViewById(R.id.button_search)
 
     private var follows = false
 
@@ -60,7 +62,8 @@ class UserHeader(
         follow.setOnClickListener { change(!follows) }
         collections.setOnClickListener { ScreenNavigator.openCollections(context, user) }
         posts.setOnClickListener { ScreenNavigator.openPosts(context, user) }
-        for (button in listOf(follow, posts, collections)) {
+        search.setOnClickListener { askWhatToFind() }
+        for (button in listOf(follow, posts, collections, search)) {
             button.setOnFocusChangeListener { view, hasFocus -> if (hasFocus) focused(view) }
         }
     }
@@ -85,6 +88,13 @@ class UserHeader(
                 collections.isVisible = (it?.data?.items_lists?.page?.total ?: 0) > 0
             }
         )
+    }
+
+    private fun askWhatToFind() {
+        val name = title.text.toString()
+        context.askForText(context.getString(R.string.search_videos_of, name), "") {
+            if (it.isNotEmpty()) ScreenNavigator.openUserSearch(context, user, name, it)
+        }
     }
 
     private fun show(info: UserSpaceInfo) {

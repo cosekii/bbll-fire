@@ -174,6 +174,7 @@
     <string name="science">科学</string>
     <string name="screen_ratio">画面缩放</string>
     <string name="search">搜索</string>
+    <string name="search_videos_of">搜索%s的视频</string>
     <string name="no_videos">还没有投稿的视频</string>
     <string name="search_empty">搜不到东西，换个词试试</string>
     <string name="series">电视剧</string>

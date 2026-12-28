@@ -89,7 +89,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 分区、排行榜 | `CategoryFragment`、`Categories`（有哪些分区、什么顺序）、`RankingFragment`（视频，以及每周必看、入站必刷）、`SeriesRankingFragment`（电影、电视剧、纪录片） |
 | 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment`，视频详情的测试在 `VideoDetailTest` |
 | 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog`，测试在 `SearchTest`、`ClassicSearchTest` |
-| 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment`、`CollectionsFragment`、`PostsFragment`，测试在 `LibraryTest`、`PeopleTest` |
+| 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`WatchLaterFragment`、`UserSpaceFragment`、`CollectionsFragment`、`PostsFragment`、`UserSearchFragment`，测试在 `LibraryTest`、`PeopleTest` |
 | 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment`，测试在 `LoginTest` |
 | 设置 | `SettingsFragment`，各组设置在 `SettingGroups`，检查更新在 `UpdateCheck`，播放器自己读取的开关在 `ExtraSettings`，测试在 `SettingsTest` |

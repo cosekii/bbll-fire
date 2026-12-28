@@ -14,6 +14,7 @@ private val CLOCK = Regex("\\d{1,6}(:\\d{1,2}){1,2}")
 object DisplayFormat {
     /** 123456 as 12.3万. */
     fun count(count: Long): String = when {
+        count < 0 -> "—" // unknown
         count > 100_000_000 -> shorten(count, 10_000_000) + "亿"
         count > 10_000 -> shorten(count, 1000) + "万"
         else -> count.toString()

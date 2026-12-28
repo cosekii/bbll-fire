@@ -140,6 +140,14 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         api.getSeriesVideos(of.mid, of.series_id, page, size).answer(callback)
     }
 
+    fun searchUserVideos(
+        user: String,
+        keyword: String,
+        page: Int,
+        size: Int,
+        callback: Answer<CollectionVideosResponse>
+    ) = api.searchUserVideos(user, keyword, page, size).answer(callback)
+
     /** The complete danmaku of a video, without the newest features. */
     fun getDm(cid: Long, callback: NetResultCallback<List<DanmakuItem>>) =
         api.getDanmaku(cid).answer(callback, ::readDanmaku)

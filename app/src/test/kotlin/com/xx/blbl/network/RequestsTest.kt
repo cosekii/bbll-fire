@@ -95,6 +95,8 @@ class RequestsTest(private val name: String) {
         "getCollectionVideosOfSeries" ->
             getCollectionVideos(collection { series_id = 8 }, 2, 30, got())
 
+        "searchUserVideos" -> searchUserVideos("42", "kw", 2, 30, got())
+
         "getFavoriteDetail" -> getFavoriteDetail(52, got())
 
         "getFavoriteFolderDetail" -> getFavoriteFolderDetail(52, 1, 20, got())

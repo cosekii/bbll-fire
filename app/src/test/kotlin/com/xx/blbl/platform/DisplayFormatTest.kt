@@ -14,7 +14,7 @@ class DisplayFormatTest {
     @Test
     fun shortensCounts() {
         val counts = mapOf(
-            -1L to "-1", 0L to "0", 10_000L to "10000", 10_001L to "1万", 15_000L to "1.5万",
+            -1L to "—", 0L to "0", 10_000L to "10000", 10_001L to "1万", 15_000L to "1.5万",
             129_999L to "12.9万", 100_000_000L to "10000万", 100_000_001L to "1亿",
             250_000_000L to "2.5亿"
         )

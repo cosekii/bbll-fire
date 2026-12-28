@@ -26,6 +26,8 @@
   "response": {"code": 0, "data": {"archives": [{"aid": 117766996624755, "duration": 21, "pubdate": 1797055200, "stat": {"danmaku": 4624, "view": 2304747}, "title": "title 示例", "bvid": "BV1jvCtzNErj", "pic": "http://example.com/pic"}], "page": {"total": 31}}, "message": "OK"}},
 "getCollectionVideosOfSeries": {"request": "GET https://api.bilibili.com/x/series/archives?mid=42&only_normal=true&pn=2&ps=30&series_id=8&sort=desc",
   "response": {"code": 0, "data": {"archives": [{"aid": 117766996624755, "duration": 21, "pubdate": 1797055200, "stat": {"danmaku": 4624, "view": 2304747}, "title": "title 示例", "bvid": "BV1jvCtzNErj", "pic": "http://example.com/pic"}], "page": {"total": 31}}, "message": "0"}},
+"searchUserVideos": {"request": "GET https://api.bilibili.com/x/series/recArchivesByKeywords?keywords=kw&mid=42&pn=2&ps=30",
+  "response": {"code": 0, "data": {"archives": [{"aid": 116181197396129, "duration": 777, "pubdate": 1772787600, "stat": {"view": 7814293}, "title": "title 示例", "bvid": "BV1GPPxznEAb", "pic": "http://example.com/pic"}], "page": {"total": 65}}, "message": "OK"}},
 "getFavoriteDetail": {"request": "GET https://api.bilibili.com/x/v3/fav/folder/info?media_id=52",
   "response": {"code": 0, "data": {"id": 52, "cover": "https://example.com/cover"}, "message": "OK"}},
 "getFavoriteFolderDetail": {"request": "GET https://api.bilibili.com/x/v3/fav/resource/list?jsonp=jsonp&media_id=52&order=mtime&platform=web&pn=1&ps=20&type=0",

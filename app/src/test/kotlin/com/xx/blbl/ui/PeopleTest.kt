@@ -3,7 +3,9 @@
 package com.xx.blbl.ui
 
 import android.view.View
+import android.widget.EditText
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
@@ -25,6 +27,7 @@ import com.xx.blbl.ui.user.CollectionFragment
 import com.xx.blbl.ui.user.CollectionsFragment
 import com.xx.blbl.ui.user.PostsFragment
 import com.xx.blbl.ui.user.RelationshipListFragment
+import com.xx.blbl.ui.user.UserSearchFragment
 import com.xx.blbl.ui.user.UserSpaceFragment
 import java.io.IOException
 import org.junit.Assert.assertEquals
@@ -38,6 +41,7 @@ private const val SPACE = "getUserSpace"
 private const val FOLLOW = "userRelationModify"
 private const val COLLECTIONS = "getCollections"
 private const val COLLECTED = "getCollectionVideos"
+private const val FOUND = "searchUserVideos"
 
 /** The page of a user and the lists of users. */
 class PeopleTest : ListTest() {
@@ -201,6 +205,42 @@ class PeopleTest : ListTest() {
         val answer = """{"data":{"archives":${ids.map(::plain)},"page":{"total":$total}}}"""
         answer(COLLECTED, json<BaseResponse<CollectionVideosResponse>>(answer))
         idle()
+    }
+
+    @Test
+    fun searchesTheVideosOfAUser() {
+        val page = space()
+        videos(1..3)
+        val button: View = page.list().row(0).findViewById(R.id.button_search)
+
+        fun search(words: String) {
+            button.performClick()
+            idle()
+            val prompt = dialog() as AlertDialog
+            checkNotNull(prompt.window).decorView.all().filterIsInstance<EditText>().single()
+                .setText(words)
+            prompt.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            idle()
+        }
+        search(" ")
+        assertEquals("nothing to search for", page, opened)
+        search(" cat ")
+        val found = opened as UserSearchFragment
+        assertEquals("Ann：cat", found.requireView().label(R.id.text_main_title))
+        assertEquals(listOf<Any?>("5", "cat", 1, 30), asked(FOUND).last().dropLast(1))
+        val videos = """{"aid":1,"title":"a","stat":{"view":7}}"""
+        answer(
+            FOUND,
+            json<BaseResponse<CollectionVideosResponse>>(
+                """{"data":{"archives":[$videos],"page":{"total":31}}}"""
+            )
+        )
+        idle()
+        val card = found.list().row(0)
+        assertTrue(card.isFocused)
+        assertEquals("7", card.label(R.id.text_play_count))
+        assertEquals("the search does not tell", "—", card.label(R.id.text_danmaku_count))
+        assertEquals("the total tells of more", 2, asked(FOUND).last()[2])
     }
 
     @Test

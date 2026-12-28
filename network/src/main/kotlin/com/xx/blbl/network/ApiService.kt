@@ -152,6 +152,14 @@ internal interface ApiService {
         @Query("ps") size: Int
     ): Call<BaseResponse<CollectionVideosResponse>>
 
+    @GET("x/series/recArchivesByKeywords")
+    fun searchUserVideos(
+        @Query("mid") user: String,
+        @Query("keywords") keyword: String,
+        @Query("pn") page: Int,
+        @Query("ps") size: Int
+    ): Call<BaseResponse<CollectionVideosResponse>>
+
     @GET("x/v1/dm/list.so")
     fun getDanmaku(@Query("oid") cid: Long): Call<String>
 
