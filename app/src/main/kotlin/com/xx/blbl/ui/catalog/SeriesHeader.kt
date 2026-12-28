@@ -82,14 +82,20 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
         val progress = detail.user_status?.progress
         // The last one watched can be a trailer, which this list leaves out.
         val last = progress?.let { episodes.find { episode -> episode.id == it.last_ep_id } }
-        episode = last ?: episodes.firstOrNull()
+        val finished = last != null && progress.last_time < 0
+        val next = if (finished) episodes.getOrNull(episodes.indexOf(last) + 1) else null
+        episode = next ?: last ?: episodes.firstOrNull()
         watched.isVisible = last != null
         play.setText(if (last == null) R.string.start_watch else R.string.continue_watch)
         progressMs = 0
         if (last != null) {
             val seconds = progress.last_time
-            progressMs = seconds * 1000
-            val time = "%02d:%02d".format(seconds / 60, seconds % 60)
+            progressMs = seconds.coerceAtLeast(0) * 1000
+            val time = if (finished) {
+                context.getString(R.string.watched)
+            } else {
+                "%02d:%02d".format(seconds / 60, seconds % 60)
+            }
             watched.text = context.getString(R.string.last_watch_, progress.last_ep_index, time)
         }
     }

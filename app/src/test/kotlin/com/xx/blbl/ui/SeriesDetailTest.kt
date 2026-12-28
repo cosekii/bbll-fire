@@ -132,6 +132,18 @@ class SeriesDetailTest : ScreenTest() {
     }
 
     @Test
+    fun goesOnWithTheEpisodeAfterAFinishedOne() {
+        val page = shown(",$episodes,\"user_status\":{}")
+        ScreenEvents.post("playEpisode|2|-1000|2")
+        idle()
+        assertEquals("上次观看到第2集 已看完", page.line(0).label(R.id.text_watch_info))
+        page.play.performClick()
+        idle()
+        assertEquals(103L, played().first[0])
+        assertEquals(0L, played().second)
+    }
+
+    @Test
     fun followsWhatThePlayerShowed() {
         val page = shown(",$episodes,\"user_status\":{}")
         for (broken in listOf("playEpisode|3|65000", "playEpisode|x|65000|3", "other")) {

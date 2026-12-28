@@ -6,7 +6,11 @@ import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.platform.ContinueWatching
 import com.xx.blbl.playback.MediaKind
+import com.xx.blbl.playback.NEARLY_FINISHED_MS
 import com.xx.blbl.ui.screen.ScreenEvents
+
+/** Bilibili reports a video watched to its end as -1 second. */
+private const val FINISHED_MS = -1000L
 
 /** Remembers how far a video was watched: on the TV, on its card and in the account. */
 internal class WatchProgress(private val page: PlaybackFragment) {
@@ -15,7 +19,9 @@ internal class WatchProgress(private val page: PlaybackFragment) {
         val video = state.video
         val player = page.player
         if (video != null && player != null && page.loaded()) {
-            val progress = player.currentPosition + 1
+            val left = player.duration - player.currentPosition
+            val finished = player.duration > 0 && left <= NEARLY_FINISHED_MS
+            val progress = if (finished) FINISHED_MS else player.currentPosition + 1
             keep(player)
             val episode = state.seriesEpisodes?.getOrNull(state.shownEpisode)
             if (state.kind == MediaKind.SERIES && episode != null) {

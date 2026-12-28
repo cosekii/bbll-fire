@@ -8,6 +8,7 @@ import androidx.media3.common.Player
 import com.xx.blbl.R
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.chat.WebSocketEcho
+import com.xx.blbl.platform.ContinueWatching
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,6 +67,27 @@ class PageAwayTest : PageTest() {
         hide(false)
         assertFalse(fake.playWhenReady)
         verify(player, never()).seekTo(org.mockito.ArgumentMatchers.anyLong())
+    }
+
+    /** Otherwise the detail page would start it at its last second. */
+    @Test
+    fun tellsOtherScreensThatAVideoWasFinished() {
+        start()
+        fake.position = 589_000
+        page.saveProgress()
+        assertEquals("playUgc|1|11|589001", events.last())
+        fake.position = 590_000
+        page.saveProgress()
+        assertEquals("playUgc|1|11|-1000", events.last())
+    }
+
+    @Test
+    fun forgetsAVideoThatEndedBeforeThePageCloses() {
+        val video = checkNotNull(start().let { state.video }).apply { bvid = "BV1xx411c7mD" }
+        ContinueWatching.save(video, 580_000, 600_000)
+        fake.position = 600_000
+        fake.end()
+        assertNull(ContinueWatching.load())
     }
 
     @Test

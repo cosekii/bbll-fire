@@ -116,6 +116,7 @@ class PlaybackFragment :
             } else if (state == Player.STATE_ENDED && !ended) {
                 ended = true
                 if (recovery.rejoinLive()) return
+                player?.let(progress::keep)
                 if (views?.related?.isVisible != true) coordinator.playNext(false)
                 if (coordinator.interactive) interaction?.askAtEnd()
             }
