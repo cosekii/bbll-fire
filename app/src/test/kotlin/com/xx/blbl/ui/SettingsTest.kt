@@ -123,6 +123,7 @@ class SettingsTest : ListTest() {
         assertEquals(0, preferences.getInt("cacheLimit", -1))
         saves("默认启动页面", "推荐", "defaultStartPage", 0)
         saves("默认启动页面", "稍后观看", "defaultStartPage", 8)
+        saves("默认启动页面", "订阅合集", "defaultStartPage", 9)
         saves("图片质量", "原图", "imageQualityLevel", 3)
         assertEquals(3, account.imageQuality)
         saves("以全屏模式运行", "关", "fullscreenEnable", false)
@@ -130,7 +131,7 @@ class SettingsTest : ListTest() {
         saves("接收手机投屏", "关", CastReceiver.ENABLED, false)
         choose(player)
         choose(common)
-        assertEquals("稍后观看", info("默认启动页面"))
+        assertEquals("订阅合集", info("默认启动页面"))
         assertEquals("关", info("接收手机投屏"))
     }
 

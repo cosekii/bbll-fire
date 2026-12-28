@@ -70,7 +70,7 @@ class MainActivityTest : ScreenTest() {
 
     @Test
     fun startsOnTheChosenPage() {
-        val pages = listOf(0, 0, 1, 2, 4, 4, 4, 4, 4, 0)
+        val pages = listOf(0, 0, 1, 2, 4, 4, 4, 4, 4, 4, 0)
         pages.forEachIndexed { setting, tab ->
             launch({ putInt("defaultStartPage", setting) }) {
                 assertEquals("start page $setting", tab, it.selectedTab)

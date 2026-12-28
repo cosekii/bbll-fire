@@ -8,7 +8,7 @@ import java.io.ObjectOutputStream
 import java.io.Serializable
 
 private val ACCOUNT_LISTS = listOf(
-    "historyCacheList", "watchLaterCacheList", "collectionCacheList",
+    "historyCacheList", "watchLaterCacheList", "collectionCacheList", "subscriptionCacheList",
     "followingSeriesCacheList", "followingAnimationCacheList", "dynamicAllCacheList",
     "dynamicUserCacheList", "recommendCacheList", "laneCacheList1", "laneCacheList2"
 )

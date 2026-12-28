@@ -57,6 +57,7 @@ class TabPagerAdapter(private val manager: FragmentManager, private val kind: In
                 0 -> create("user.HistoryFragment")
                 1 -> create("user.FavoriteFoldersFragment")
                 4 -> create("user.WatchLaterFragment")
+                5 -> create("user.SubscriptionsFragment")
                 else -> create("user.FollowedSeriesFragment", type)
             }
         }

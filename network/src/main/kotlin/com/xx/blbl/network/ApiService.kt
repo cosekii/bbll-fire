@@ -54,6 +54,7 @@ import com.xx.blbl.network.response.PlayerInfoDataWrapper
 import com.xx.blbl.network.response.RecommendListDataModel
 import com.xx.blbl.network.response.SearchResponseWrapper
 import com.xx.blbl.network.response.SearchSuggestWrapper
+import com.xx.blbl.network.response.SubscriptionsResponse
 import com.xx.blbl.network.response.SubtitleResponse
 import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.network.response.WeekModel
@@ -178,6 +179,13 @@ internal interface ApiService {
         @Query("up_mid") user: Long,
         @Query("rid") aid: Long?
     ): Call<BaseResponse<FavoriteFoldersWrapper>>
+
+    @GET("x/v3/fav/folder/collected/list?platform=web")
+    fun getSubscriptions(
+        @Query("up_mid") user: Long,
+        @Query("pn") page: Int,
+        @Query("ps") size: Int
+    ): Call<BaseResponse<SubscriptionsResponse>>
 
     @GET("x/relation/followers?ps=50")
     fun getFollower(

@@ -105,6 +105,8 @@ class RequestsTest(private val name: String) {
 
         "getFavoriteFoldersOfVideo" -> getFavoriteFolders(42, 170001, got())
 
+        "getSubscriptions" -> getSubscriptions(42, 2, 20, got())
+
         "getFollower" -> getFollower("42", 2, got())
 
         "getFollowing" -> getFollowing(got())

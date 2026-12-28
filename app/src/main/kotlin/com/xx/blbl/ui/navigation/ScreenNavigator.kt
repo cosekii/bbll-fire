@@ -136,6 +136,12 @@ object ScreenNavigator {
         activity(context)?.open("user.FavoriteFolderFragment", "favoriteDetail", arguments)
     }
 
+    /** Someone else's folder, which the user can't change. */
+    fun openSharedFavorites(context: Context?, id: Long, title: String?) {
+        val arguments = bundleOf("id" to id, "title" to title, "shared" to true)
+        activity(context)?.open("user.FavoriteFolderFragment", "favoriteDetail", arguments)
+    }
+
     fun openCollections(context: Context?, userId: String) {
         val arguments = bundleOf("userId" to userId)
         activity(context)?.open("user.CollectionsFragment", "collections", arguments)

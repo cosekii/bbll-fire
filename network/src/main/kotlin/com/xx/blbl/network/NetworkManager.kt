@@ -52,6 +52,7 @@ import com.xx.blbl.network.response.PlayerInfoDataWrapper
 import com.xx.blbl.network.response.RecommendListDataModel
 import com.xx.blbl.network.response.SearchResponseWrapper
 import com.xx.blbl.network.response.SearchSuggestWrapper
+import com.xx.blbl.network.response.SubscriptionsResponse
 import com.xx.blbl.network.response.SubtitleResponse
 import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.network.response.WeekModel
@@ -161,6 +162,13 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         size: Int,
         callback: Answer<FavoriteFolderDetailWrapper>
     ) = api.getFavoriteFolderDetail(folder, page, size).answer(callback)
+
+    fun getSubscriptions(
+        user: Long,
+        page: Int,
+        size: Int,
+        callback: Answer<SubscriptionsResponse>
+    ) = api.getSubscriptions(user, page, size).answer(callback)
 
     /** With an [aid], each folder tells whether it holds that video. */
     fun getFavoriteFolders(user: Long, aid: Long?, callback: Answer<FavoriteFoldersWrapper>) =

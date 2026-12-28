@@ -19,7 +19,7 @@ import com.xx.blbl.ui.screen.PagedListFragment
 private const val PAGE = 20
 private val RELOADS = setOf("signIn", "updateUserInfo", "signOut", "clickTab4")
 
-/** The videos of one folder of favourites. */
+/** The videos of one folder of favourites, of the user or of someone else. */
 class FavoriteFolderFragment : PagedListFragment<HistoryVideoModel>() {
     private val folder get() = arguments?.getLong("id") ?: 0
 
@@ -36,13 +36,18 @@ class FavoriteFolderFragment : PagedListFragment<HistoryVideoModel>() {
         if (applicationState().signedIn) refresh() else hostActivity()?.showLogin()
     }
 
-    override fun removalRequest(item: HistoryVideoModel) = arrayOf(
-        "x/v3/fav/resource/batch-del",
-        "resources",
-        "${item.id}:${item.type}",
-        "media_id",
-        folder.toString()
-    )
+    override fun removalRequest(item: HistoryVideoModel) =
+        if (arguments?.getBoolean("shared") == true) {
+            null
+        } else {
+            arrayOf(
+                "x/v3/fav/resource/batch-del",
+                "resources",
+                "${item.id}:${item.type}",
+                "media_id",
+                folder.toString()
+            )
+        }
 
     override fun loadPage(page: Int) {
         if (!applicationState().signedIn) return showSignIn()

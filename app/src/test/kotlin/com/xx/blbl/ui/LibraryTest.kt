@@ -17,9 +17,11 @@ import com.xx.blbl.model.favorite.FolderDetailModel
 import com.xx.blbl.model.series.SeriesModel
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.CollectionModel
 import com.xx.blbl.network.response.FavoriteFolderDetailWrapper
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.network.response.MyFollowingResponseWrapper
+import com.xx.blbl.network.response.SubscriptionsResponse
 import com.xx.blbl.platform.DisplayFormat
 import com.xx.blbl.ui.auth.QrLoginFragment
 import com.xx.blbl.ui.catalog.SeriesDetailFragment
@@ -32,16 +34,19 @@ import com.xx.blbl.ui.user.FavoriteFoldersFragment
 import com.xx.blbl.ui.user.FollowedSeriesFragment
 import com.xx.blbl.ui.user.HistorySearchFragment
 import com.xx.blbl.ui.user.MyLibraryFragment
+import com.xx.blbl.ui.user.SubscriptionsFragment
 import java.io.IOException
 import java.util.ArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val FOLDERS = "getFavoriteFolders"
 private const val COVER = "getFavoriteDetail"
 private const val FOLDER = "getFavoriteFolderDetail"
+private const val SUBSCRIPTIONS = "getSubscriptions"
 private const val SERIES = "getMyFollowingSeries"
 
 /** What the account collected: folders, their videos and the followed series. */
@@ -119,6 +124,64 @@ class LibraryTest : ListTest() {
         again.reloadContent()
         assertTrue(again.showsStatus())
         assertEquals(sent, asked(FOLDERS).size)
+    }
+
+    private fun subscriptions(more: Boolean, vararg rows: String) {
+        val answer = """{"data":{"has_more":$more,"list":${rows.toList()}}}"""
+        answer(SUBSCRIPTIONS, json<BaseResponse<SubscriptionsResponse>>(answer))
+        idle()
+    }
+
+    private fun subscription(id: Int, type: Int, state: Int = 0) =
+        """{"id":$id,"mid":5,"type":$type,"state":$state,"title":"row $id","media_count":3}"""
+
+    @Test
+    fun opensWhatTheUserSubscribedTo() = signedIn {
+        account.userId = 77
+        val page = show(SubscriptionsFragment())
+        assertEquals(listOf<Any?>(77L, 1, 20), asked(SUBSCRIPTIONS).last().dropLast(1))
+        subscriptions(true, subscription(7, 21), subscription(8, 21, state = 1))
+        assertEquals("the server tells of more", 2, asked(SUBSCRIPTIONS).last()[1])
+        subscriptions(false, subscription(9, 11))
+        assertFalse(page.hasMore())
+        val list = page.list()
+        assertEquals("without the one that is gone", 2, page.rows.size)
+        val card = list.row(0)
+        assertEquals("row 7" to "3个视频", card.label(R.id.textView) to card.label(R.id.text_sub))
+        card.performClick()
+        idle()
+        val collection = asked("getCollectionVideos").last()[0] as CollectionModel
+        assertEquals(5L to 7L, collection.mid to collection.season_id)
+        assertEquals("row 7", opened.requireView().label(R.id.text_main_title))
+        leave()
+        list.row(1).performClick()
+        idle()
+        val folder = opened as FavoriteFolderFragment
+        assertEquals(9L, asked(FOLDER).last()[0])
+        saved(1..2)
+        folder.list().row(0).performLongClick()
+        idle()
+        assertNull("someone else's folder offers no removal", dialog())
+    }
+
+    @Test
+    fun subscriptionsFollowTheAccount() = signedIn {
+        val page = show(SubscriptionsFragment())
+        subscriptions(false)
+        assertTrue(page.showsStatus())
+        page.followsEvents(
+            SUBSCRIPTIONS,
+            "signIn",
+            "updateUserInfo",
+            "signOut",
+            "clickTab4",
+            "clickTopTab5"
+        )
+        account.signedIn = false
+        val sent = asked(SUBSCRIPTIONS).size
+        page.reloadContent()
+        assertTrue(page.showsStatus())
+        assertEquals(sent, asked(SUBSCRIPTIONS).size)
     }
 
     private fun openFolder() = show(
@@ -356,7 +419,8 @@ class LibraryTest : ListTest() {
             R.string.collection,
             R.string.following_animation,
             R.string.following_series,
-            R.string.later_watch
+            R.string.later_watch,
+            R.string.subscriptions
         ).map(::text)
         assertEquals(names, List(tabs.tabCount) { "${tabs.getTabAt(it)?.text}" })
         assertEquals(0, pager.currentItem)

@@ -162,7 +162,7 @@ class MainActivity :
     private fun startTab() = when (preferences.getInt("defaultStartPage", 1)) {
         2 -> 1
         3 -> 2
-        in 4..8 -> 4
+        in 4..9 -> 4
         else -> 0
     }
 

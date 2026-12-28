@@ -178,16 +178,17 @@ class NavigationTest : AppTest() {
             ),
             List(4) { describe(home.getItem(it)) }
         )
-        val library = pager(3, 5)
+        val library = pager(3, 6)
         assertEquals(
             listOf(
                 "HistoryFragment" to null,
                 "FavoriteFoldersFragment" to null,
                 "FollowedSeriesFragment" to mapOf("type" to 1),
                 "FollowedSeriesFragment" to mapOf("type" to 2),
-                "WatchLaterFragment" to null
+                "WatchLaterFragment" to null,
+                "SubscriptionsFragment" to null
             ),
-            List(5) { describe(library.getItem(it)) }
+            List(6) { describe(library.getItem(it)) }
         )
         val live = TabPagerAdapter(manager, 2)
         val area = json<LiveAreaCategoryParent>("""{"name":"area"}""")

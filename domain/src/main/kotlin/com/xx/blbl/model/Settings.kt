@@ -13,7 +13,8 @@ enum class StartPageEnum(val order: Int, val showName: String) {
     Collection(5, "收藏"),
     FollowingAnimation(6, "追番"),
     FollowingSeries(7, "追剧"),
-    LaterWatch(8, "稍后观看")
+    LaterWatch(8, "稍后观看"),
+    Subscriptions(9, "订阅合集")
 }
 
 enum class ContinuationPlayEnum(val order: Int, val showName: String) {

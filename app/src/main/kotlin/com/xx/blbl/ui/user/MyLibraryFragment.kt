@@ -17,7 +17,8 @@ private val PAGES = listOf(
     R.string.collection,
     R.string.following_animation,
     R.string.following_series,
-    R.string.later_watch
+    R.string.later_watch,
+    R.string.subscriptions
 )
 
 /** The settings number the pages of the whole app; these start here. */

@@ -39,3 +39,26 @@ class CollectionVideosResponse : Serializable {
     var archives: List<VideoModel>? = null
     var page: PageTotal? = null
 }
+
+class SubscriptionModel : Serializable {
+    var id: Long = 0
+
+    /** Of its owner. */
+    var mid: Long = 0
+
+    /** 21 for a season (合集), 11 for a folder of favourites. */
+    var type: Int = 0
+
+    /** 1 once it is gone. */
+    var state: Int = 0
+    var media_count: Int = 0
+    var title: String? = ""
+    var cover: String? = ""
+
+    val isCollection get() = type == 21
+}
+
+class SubscriptionsResponse : Serializable {
+    var list: List<SubscriptionModel>? = null
+    var has_more: Boolean = false
+}
