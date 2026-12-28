@@ -1,5 +1,6 @@
 package com.xx.blbl.model.interaction
 
+import com.xx.blbl.model.video.VideoModel
 import java.io.Serializable
 
 /** One page of what the followed uploaders posted, as Bilibili sends it. */
@@ -21,7 +22,11 @@ class PostPage : Serializable {
         /** Where its comments are. */
         var basic: Basic? = null
         private val modules: Modules? = null
-        private val opus get() = modules?.module_dynamic?.major?.opus
+
+        /** The post or video that this one forwards. */
+        private val orig: Post? = null
+        private val major get() = modules?.module_dynamic?.major
+        private val opus get() = major?.opus
 
         fun author() = modules?.module_author?.name
 
@@ -30,9 +35,32 @@ class PostPage : Serializable {
         fun title() = opus?.title.orEmpty()
 
         /** Of an article only the beginning. */
-        fun text() = opus?.summary?.text.orEmpty().trim()
+        fun text(): String {
+            if (orig == null) return opus?.summary?.text.orEmpty().trim()
+            val from = orig.author()?.let { " @$it" }.orEmpty()
+            val words =
+                listOf(orig.title(), orig.video()?.title, orig.text(), orig.major?.none?.tips)
+            val original = words.filterNot { it.isNullOrEmpty() }.joinToString("\n")
+            return "${modules?.module_dynamic?.desc?.text.orEmpty()}\n转发$from：$original".trim()
+        }
 
-        fun pictures(): List<String> = opus?.pics.orEmpty().mapNotNull { it?.url }
+        fun pictures(): List<String> =
+            orig?.pictures() ?: opus?.pics.orEmpty().mapNotNull { it?.url }
+
+        /** The video that this post forwards. */
+        fun forwardedVideo() = orig?.video()
+
+        /** The first picture, or that of the forwarded video. */
+        fun cover() = pictures().firstOrNull() ?: forwardedVideo()?.cover
+
+        private fun video() = major?.archive?.let {
+            VideoModel().apply {
+                aid = it.aid
+                bvid = it.bvid
+                title = it.title
+                cover = it.cover
+            }
+        }
     }
 
     class Basic : Serializable {
@@ -52,11 +80,29 @@ class PostPage : Serializable {
     }
 
     private class Content : Serializable {
+        /** What a forwarding post adds. */
+        val desc: Summary? = null
         val major: Major? = null
     }
 
     private class Major : Serializable {
         val opus: Opus? = null
+        val archive: Archive? = null
+
+        /** Stands for a deleted post. */
+        val none: Gone? = null
+    }
+
+    /** Its counts are texts such as "1.2万", unlike those of a [VideoModel]. */
+    private class Archive : Serializable {
+        val aid = 0L
+        val bvid: String? = null
+        val title: String? = null
+        val cover: String? = null
+    }
+
+    private class Gone : Serializable {
+        val tips: String? = null
     }
 
     private class Opus : Serializable {

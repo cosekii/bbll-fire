@@ -8,13 +8,16 @@ import com.xx.blbl.R
 import com.xx.blbl.model.interaction.PostPage.Post
 import com.xx.blbl.platform.DisplayFormat
 import com.xx.blbl.platform.ImageLoader
+import com.xx.blbl.ui.navigation.ScreenNavigator
 
 /** The text of a post, and the way to its pictures and comments. */
 class PostDialog(context: Context, post: Post) : PanelDialog(context, R.layout.dialog_video_info) {
     init {
         val pictures = post.pictures()
-        part<View>(R.id.imageView).isVisible = pictures.isNotEmpty()
-        pictures.firstOrNull()?.let { ImageLoader.loadThumbnail(it, part(R.id.imageView)) }
+        val video = post.forwardedVideo()
+        val cover = post.cover()
+        part<View>(R.id.imageView).isVisible = cover != null
+        cover?.let { ImageLoader.loadThumbnail(it, part(R.id.imageView)) }
         val byline = DisplayFormat.byline(post.author(), post.time())
         val title = post.title()
         part<TextView>(R.id.text_title).text = title.ifEmpty { byline }
@@ -30,9 +33,17 @@ class PostDialog(context: Context, post: Post) : PanelDialog(context, R.layout.d
             }
         }
         part<TextView>(R.id.button_pictures).run {
-            isVisible = pictures.isNotEmpty()
-            text = context.getString(R.string.see_pictures, pictures.size)
-            setOnClickListener { PictureViewer(context, pictures).show() }
+            isVisible = pictures.isNotEmpty() || video != null
+            if (video == null) {
+                text = context.getString(R.string.see_pictures, pictures.size)
+                setOnClickListener { PictureViewer(context, pictures).show() }
+            } else {
+                setText(R.string.play)
+                setOnClickListener {
+                    dismiss()
+                    ScreenNavigator.openVideo(context, video, true)
+                }
+            }
         }
         // A long text keeps the focus, so that DOWN scrolls it.
         part<View>(R.id.scrollView).run {

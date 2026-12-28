@@ -19,20 +19,21 @@ class PostCard(parent: ViewGroup) : Card<Post>(parent, R.layout.cell_post) {
 
     override fun bind(item: Post) {
         val pictures = item.pictures()
+        val picture = item.cover()
         val text = item.text()
-        words.isVisible = pictures.isEmpty()
+        words.isVisible = picture == null
         words.text = text
-        title.text = item.title().ifEmpty { if (pictures.isEmpty()) "" else text }
+        title.text = item.title().ifEmpty { if (picture == null) "" else text }
         title.isVisible = title.text.isNotEmpty()
         owner.text = DisplayFormat.byline(item.author(), item.time())
         count.isVisible = pictures.size > 1
         count.text = count.context.getString(R.string.picture_count, pictures.size)
         val cover = itemView.findViewById<ImageView>(R.id.imageView)
-        if (pictures.isEmpty()) {
+        if (picture == null) {
             Glide.with(cover.context.applicationContext).clear(cover)
             cover.setImageDrawable(null)
         } else {
-            ImageLoader.loadThumbnail(pictures[0], cover)
+            ImageLoader.loadThumbnail(picture, cover)
         }
     }
 }

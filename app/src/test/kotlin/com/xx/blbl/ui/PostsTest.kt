@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xx.blbl.R
 import com.xx.blbl.model.interaction.PostPage
+import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.ui.dialog.CommentsPanel
 import com.xx.blbl.ui.dialog.PostDialog
@@ -32,6 +33,15 @@ class PostsTest : ListTest() {
         "modules":{"module_author":{"name":"author $id","pub_ts":1},"module_dynamic":{"major":{
         "opus":{"title":"$title","summary":{"text":"$text"},
         "pics":${List(pictures) { """{"url":"//i0.hdslb.com/$it.jpg"}""" }}}}}}}"""
+
+    /** What [original] says, or a major of its own, passed on by "fan". */
+    private fun forward(original: String, text: String = "look") =
+        """{"id_str":"8","basic":{"comment_id_str":"8","comment_type":17},"orig":$original,
+        "modules":{"module_author":{"name":"fan","pub_ts":1},
+        "module_dynamic":{"desc":{"text":"$text"}}}}"""
+
+    private fun original(major: String) =
+        """{"modules":{"module_author":{"name":"maker"},"module_dynamic":{"major":$major}}}"""
 
     private fun page(vararg items: String, offset: String = "77", more: Boolean = true) {
         val data = """{"data":{"items":${items.toList()},"offset":"$offset","has_more":$more}}"""
@@ -94,6 +104,47 @@ class PostsTest : ListTest() {
         val pictures = dialog() as PostDialog
         pictures.press(R.id.button_pictures)
         assertTrue("the pictures lie on it", dialog() !== pictures)
+    }
+
+    @Test
+    fun showsAForwardedPost() = signedIn {
+        val page = open()
+        page(forward(post(1, title = "title", pictures = 2)))
+        val card = page.cards.row(0)
+        assertEquals("look\n转发 @author 1：title\ntext 1", card.label(R.id.textView))
+        assertTrue(checkNotNull(card.label(R.id.textView_owner)).startsWith("fan"))
+        assertEquals("2 图", card.label(R.id.text_picture_count))
+        val post = page.openCard(0)
+        assertEquals("看图片（2）", post.findViewById<TextView>(R.id.button_pictures).text)
+        post.press(R.id.button_comments)
+        assertEquals("not those of the original", 17, asked("comments").last().first())
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun playsAForwardedVideo() = signedIn {
+        val page = open()
+        val archive = """{"archive":{"aid":"5","bvid":"BV5","title":"film","cover":"//c.jpg",
+            "stat":{"play":"1.2万"}}}"""
+        page(forward(original(archive)))
+        val card = page.cards.row(0)
+        assertEquals("look\n转发 @maker：film", card.label(R.id.textView))
+        assertEquals(null, card.label(R.id.text_picture_count))
+        val post = page.openCard(0)
+        assertEquals(text(R.string.play), post.findViewById<TextView>(R.id.button_pictures).text)
+        post.press(R.id.button_pictures)
+        assertFalse("does not lie on the video", post.isShowing)
+        val opened = activity.supportFragmentManager.fragments.last()
+        val video = opened.arguments?.getSerializable("model") as VideoModel
+        assertEquals(listOf(5L, "BV5", "film"), listOf(video.aid, video.bvid, video.title))
+    }
+
+    @Test
+    fun saysThatTheOriginalIsGone() = signedIn {
+        val page = open()
+        page(forward("""{"modules":{"module_dynamic":{"major":{"none":{"tips":"gone"}}}}}"""))
+        assertEquals("look\n转发：gone", page.cards.row(0).label(R.id.text_desc))
+        assertFalse(page.openCard(0).findViewById<View>(R.id.button_pictures).isShown)
     }
 
     private fun DynamicFragment.openCard(position: Int): Dialog {
