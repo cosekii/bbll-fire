@@ -48,6 +48,7 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         state.page?.showChapters(null)
         state.kind = video?.let(::kindOf) ?: MediaKind.VIDEO
         if (video == null) return
+        if (state.kind != MediaKind.LIVE) MediaHosts.connect()
         when (state.kind) {
             MediaKind.VIDEO -> loadParts(video)
             MediaKind.SERIES -> loadSeries(video)

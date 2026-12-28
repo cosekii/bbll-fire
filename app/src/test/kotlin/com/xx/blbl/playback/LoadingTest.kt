@@ -1,6 +1,7 @@
 package com.xx.blbl.playback
 
 import android.view.View
+import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.video.VideoPvModel
@@ -8,6 +9,7 @@ import com.xx.blbl.network.NetworkManager
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.ui.view.interaction.InteractionVideoHandleView
 import java.io.IOException
+import java.net.ServerSocket
 import java.net.SocketException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -44,6 +46,19 @@ class LoadingTest : PlaybackTest() {
         val dash = """{"video":[{"base_url":"https://v","codecs":"avc"}]}"""
         answerPlayInfo("getVideoPlayInfoWbi", """{"code":0,"data":{"dash":$dash}}""")
         assertEquals(1, shown("playVideo").size)
+    }
+
+    @Test
+    fun connectsToTheMediaServersWhileItAsks() = ServerSocket(0).use { server ->
+        server.soTimeout = 5000
+        val host = "http://127.0.0.1:${server.localPort}"
+        MediaHosts.remember(listOf("$host/v?sign=secret", "$host/other"))
+        val kept = AppController.instance().getSharedPreferences("BLBL", 0)
+        assertEquals("only the host is kept", host, kept.getString("mediaHosts", ""))
+        play(video())
+        val request = server.accept().getInputStream().bufferedReader().readLine()
+        assertEquals("HEAD / HTTP/1.1", request)
+        assertEquals("the addresses are still asked for", 1, asked("getVideoPv").size)
     }
 
     @Test

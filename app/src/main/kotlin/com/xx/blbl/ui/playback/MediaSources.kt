@@ -19,6 +19,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import com.xx.blbl.network.PlaybackLog
 import com.xx.blbl.playback.DashVideoExtractor
+import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.playback.ParallelRangeDataSource
 import com.xx.blbl.playback.PlaybackCoordinator
@@ -41,6 +42,7 @@ internal class MediaSources(private val context: Context, private val state: Pla
 
     /** Separate files for picture and sound. */
     fun dash(videoUrl: String, audioUrl: String?): MediaSource {
+        MediaHosts.remember(state.mirrors(videoUrl))
         val video = dashTrack(videoUrl, VIDEO_CONNECTIONS)
         if (audioUrl.isNullOrEmpty()) return video
         return MergingMediaSource(video, dashTrack(audioUrl, AUDIO_CONNECTIONS))

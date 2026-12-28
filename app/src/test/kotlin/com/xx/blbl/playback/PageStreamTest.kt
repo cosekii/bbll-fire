@@ -4,6 +4,7 @@ import android.view.View
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
+import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.live.LiveDUrlModel
 import com.xx.blbl.model.player.VideoCodecEnum
@@ -147,6 +148,13 @@ class PageStreamTest : PageTest() {
         verify(player).seekTo(3000)
         verify(view).selectVideoCodec(null)
         verify(view).setShowMultiWindowTimeBar(true)
+    }
+
+    @Test
+    fun remembersTheMediaServers() {
+        start()
+        val kept = AppController.instance().getSharedPreferences("BLBL", 0)
+        assertEquals("https://v", kept.getString("mediaHosts", ""))
     }
 
     @Test
