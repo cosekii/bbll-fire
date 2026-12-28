@@ -276,6 +276,61 @@ class PageRecoveryTest : PageTest() {
     }
 
     @Test
+    fun catchesUpWithALiveRoom() {
+        startLive()
+        fake.ready()
+
+        fun speed(buffered: Long): Float {
+            fake.buffered = buffered
+            idle(500)
+            return player.playbackParameters.speed
+        }
+        assertEquals("the server starts with some seconds", 1f, speed(12_000))
+        assertEquals(1.05f, speed(12_100))
+        assertEquals(1.05f, speed(6_100))
+        assertEquals("not for the next video", 1f, state.speed)
+        assertEquals("before it runs out", 1f, speed(6_000))
+        assertEquals(1f, speed(12_000))
+        assertTrue(asked("getLiveUrl").isEmpty())
+    }
+
+    @Test
+    fun joinsALiveRoomAgainAfterALongPause() {
+        startLive()
+        fake.ready()
+        idle(60_000)
+
+        fun joins() = asked("getLiveUrl").size
+        player.pause()
+        fake.buffered = 40_000
+        idle(2000)
+        assertEquals("not while it is paused", 0, joins())
+        player.play()
+        idle(500)
+        assertEquals(1, joins())
+        idle(59_000)
+        assertEquals("the answer may take a while", 1, joins())
+        idle(1000)
+        assertEquals(2, joins())
+    }
+
+    @Test
+    fun saysThatALiveRoomStandsStill() {
+        startLive()
+        fake.ready()
+        idle(12_000)
+        assertEquals(text(R.string.playback_stuck), errors().last())
+    }
+
+    @Test
+    fun leavesTheSpeedOfAVideoAlone() {
+        start()
+        fake.buffered = 100_000
+        idle(1000)
+        assertEquals(1f, player.playbackParameters.speed)
+    }
+
+    @Test
     fun asksAgainAboutARoomThatWasPlaying() {
         startLive()
 

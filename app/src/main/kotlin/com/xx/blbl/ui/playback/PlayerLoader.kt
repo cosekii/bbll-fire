@@ -221,6 +221,7 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         view.initDmPlayer()
         if (page.player?.isPlaying == true) view.startDm()
         page.views?.showClock(false)
+        page.ticker.start()
         page.chat.request()
     }
 

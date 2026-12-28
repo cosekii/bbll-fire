@@ -45,6 +45,7 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
         val position = player.currentPosition
         val duration = player.duration
         page.recovery.watchStall(position)
+        page.recovery.followLive(player)
         if (duration > 0) showProgress(position, duration)
         skipClip(player, position)
         // Every 15 s, so a killed app or a power cut loses little.

@@ -17,6 +17,7 @@ import androidx.media3.common.PlaybackException.ERROR_CODE_PARSING_CONTAINER_MAL
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlaybackException
+import androidx.media3.exoplayer.ExoPlayer
 import com.xx.blbl.R
 import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.playback.loadLiveStreams
@@ -36,6 +37,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private var requestFailed = false
     private var liveTries = 0
     private var addressRenewedAt = -RENEW_ADDRESS_EVERY_MS
+    private var caughtUpAt = -CATCH_UP_EVERY_MS
 
     private val reconnect = Runnable { page.player?.run { if (playerError != null) prepare() } }
 
@@ -138,6 +140,23 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         return more
     }
 
+    /** After a pause or a slow network the picture stays behind the chat, which is not delayed. */
+    @OptIn(UnstableApi::class)
+    fun followLive(player: ExoPlayer) {
+        if (!live) return
+        val behind = player.totalBufferedDuration
+        val now = SystemClock.elapsedRealtime()
+        if (behind > FAR_BEHIND_MS && now - caughtUpAt >= CATCH_UP_EVERY_MS) {
+            caughtUpAt = now
+            askLive(state.liveQuality)
+        } else if (behind > BEHIND_MS) {
+            player.setPlaybackSpeed(1.05f)
+        } else if (behind <= NEAR_MS) {
+            // Faster than live runs out of video and stops every few seconds.
+            player.setPlaybackSpeed(1f)
+        }
+    }
+
     fun showLiveOffAir() {
         showRequestError(page.getString(R.string.live_off_air))
         if (liveTries == 0 || liveTries >= LIVE_TRIES) return
@@ -206,6 +225,11 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         const val REJOIN_AFTER_MS = 10_000L
         const val RENEW_ADDRESS_EVERY_MS = 60_000L
         const val LIVE_TRIES = 12
+
+        const val CATCH_UP_EVERY_MS = 60_000L
+        const val FAR_BEHIND_MS = 30_000
+        const val BEHIND_MS = 12_000
+        const val NEAR_MS = 6000
 
         val TOO_MUCH = setOf(
             ERROR_CODE_DECODER_INIT_FAILED,

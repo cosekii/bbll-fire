@@ -131,6 +131,8 @@ class PlaybackFragment :
         override fun onPlayerError(error: PlaybackException) = recovery.onError(error)
 
         override fun onPlaybackParametersChanged(parameters: PlaybackParameters) {
+            // Live only speeds up to catch up; the next video does not.
+            if (live && parameters.speed != 1f) return
             if (!coordinator.speedChangesAudio(parameters.speed)) return
             // A reused audio output keeps timing Dolby by the previous speed.
             suspendPlayer()
