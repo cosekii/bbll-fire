@@ -18,6 +18,9 @@ class LiveChatCallback(private val state: PlaybackCoordinator, video: VideoModel
     private val room = video.aid
     private val generation = state.page?.liveChatGeneration() ?: -1
 
+    /** Many lines come in one moment, and the engine skips an id that it has seen. */
+    private var nextId = System.currentTimeMillis()
+
     override fun onFailure(error: Throwable?) {
         state.openPage?.liveChatLost(generation, room)
     }
@@ -46,7 +49,7 @@ class LiveChatCallback(private val state: PlaybackCoordinator, video: VideoModel
         line.progress = (player.currentDmTimeMs + SHOW_AFTER_MS).toInt()
         player.addOneDm(
             DanmakuItemData(
-                System.currentTimeMillis(),
+                nextId++,
                 line.progress.toLong(),
                 line.content,
                 shownMode(line.mode),

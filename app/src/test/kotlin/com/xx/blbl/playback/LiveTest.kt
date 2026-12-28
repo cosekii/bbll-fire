@@ -225,6 +225,18 @@ class LiveTest : PlaybackTest() {
         assertEquals(4, calls(playerView, "addOneDm").size)
     }
 
+    /** The engine shows only one of the lines that share an id. */
+    @Test
+    fun tellsLinesOfTheSameMomentApart() = withChat { sockets ->
+        LiveChatCallback(state, playing).onResponse(chat(chatRoom))
+        val listener = ArgumentCaptor.forClass(WebSocketEcho.DmListener::class.java)
+        verify(sockets.single()).onDmListener = listener.capture()
+        repeat(100) { listener.value.onDm(DmModel().apply { content = "$it" }) }
+        ShadowLooper.idleMainLooper()
+        val lines = calls(playerView, "addOneDm").map { it.single() as DanmakuItemData }
+        assertEquals(100, lines.map { it.danmakuId }.toSet().size)
+    }
+
     @Test
     fun staysWithoutAChatThatCannotBeReached() = withChat {
         val request = LiveChatCallback(state, playing)
