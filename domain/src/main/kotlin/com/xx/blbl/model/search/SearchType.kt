@@ -25,3 +25,12 @@ enum class SearchVideoLength(val value: Int, val showName: String) {
     Long(3, "30–60 分钟"),
     Longest(4, "60 分钟以上")
 }
+
+enum class SearchVideoTime(val days: Int, val showName: String) {
+    Any(0, "全部时间"),
+    Day(1, "一天内"),
+    Week(7, "一周内"),
+    Month(30, "一个月内"),
+    HalfYear(180, "半年内"),
+    Year(365, "一年内")
+}

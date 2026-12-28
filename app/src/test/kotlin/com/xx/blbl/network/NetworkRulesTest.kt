@@ -163,11 +163,16 @@ class NetworkRulesTest {
         manager.setWbiInfo(keys("https://i/bfs/wbi/$key.png", "https://i/bfs/wbi/$key.png"))
         // Keeps the keys that Bilibili leaves out.
         manager.setWbiInfo(keys("", ""))
-        ask { manager.searchByTypeWbi(SearchType.Video, "!'()*a+b 你~", 1, "", 0, it) }
+        ask { manager.searchByTypeWbi(SearchType.Video, "!'()*a+b 你~", 1, "", 0, 7, it) }
         val url = requests.single().url
         assertEquals("a+b 你~", url.queryParameter("keyword"))
         val now = System.currentTimeMillis() / 1000
         assertTrue(now - checkNotNull(url.queryParameter("wts")).toLong() in 0..20)
+        val (begin, end) = listOf("begin", "end").map {
+            checkNotNull(url.queryParameter("pubtime_${it}_s")).toLong()
+        }
+        assertTrue(now - end in 0..20)
+        assertEquals("a week", 604800L, end - begin)
         val query = (url.queryParameterNames - "w_rid").sorted().joinToString("&") {
             val value = URLEncoder.encode(url.queryParameter(it), "UTF-8")
             it + "=" + value.replace("+", "%20").replace("%7E", "~")

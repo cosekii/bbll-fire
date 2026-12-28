@@ -14,6 +14,7 @@ import com.xx.blbl.model.search.SearchItemModel
 import com.xx.blbl.model.search.SearchType
 import com.xx.blbl.model.search.SearchVideoLength
 import com.xx.blbl.model.search.SearchVideoOrder
+import com.xx.blbl.model.search.SearchVideoTime
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.BaseResponse
@@ -79,6 +80,13 @@ internal class ResultPages : RecyclerView.Adapter<ResultPage>() {
             notifyItemChanged(0)
         }
 
+    /** And of the videos, when they were published. */
+    var time = SearchVideoTime.Any
+        set(value) {
+            field = value
+            notifyItemChanged(0)
+        }
+
     fun show(term: String, found: SearchAllResponseData) {
         this.term = term
         this.found = found
@@ -113,11 +121,13 @@ internal class ResultPages : RecyclerView.Adapter<ResultPage>() {
         val type = types[position]
         val order = if (type == SearchType.Video) order else SearchVideoOrder.TotalRank
         val length = if (type == SearchType.Video) length else SearchVideoLength.Any
+        val time = if (type == SearchType.Video) time else SearchVideoTime.Any
         val first = found.result.orEmpty().takeUnless {
             type == SearchType.LiveRoom || type == SearchType.User ||
-                order != SearchVideoOrder.TotalRank || length != SearchVideoLength.Any
+                order != SearchVideoOrder.TotalRank || length != SearchVideoLength.Any ||
+                time != SearchVideoTime.Any
         }?.firstOrNull { it.result_type == type.value }?.data
-        holder.show(type, term, order, length, first.orEmpty())
+        holder.show(type, term, order, length, time, first.orEmpty())
     }
 }
 
@@ -150,11 +160,12 @@ internal class ResultPage(parent: ViewGroup) :
         term: String,
         order: SearchVideoOrder,
         length: SearchVideoLength,
+        time: SearchVideoTime,
         first: List<SearchItemModel>
     ) {
         ask = { page, answer ->
             AppController.network()
-                .searchByTypeWbi(type, term, page, order.value, length.value, answer)
+                .searchByTypeWbi(type, term, page, order.value, length.value, time.days, answer)
         }
         cards = type.cards()
         cards.setHasLoadMoreRow(false)

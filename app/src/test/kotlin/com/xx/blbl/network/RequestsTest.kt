@@ -218,7 +218,7 @@ class RequestsTest(private val name: String) {
         "searchAll" -> searchAll("海贼 王", got())
 
         "searchByTypeWbi" ->
-            searchByTypeWbi(SearchType.Video, "(海贼 王)", 2, "totalrank", 4, got())
+            searchByTypeWbi(SearchType.Video, "(海贼 王)", 2, "totalrank", 4, 0, got())
 
         "signOut" -> signOut(got())
 

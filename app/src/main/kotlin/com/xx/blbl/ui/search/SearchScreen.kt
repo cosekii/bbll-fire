@@ -18,6 +18,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.search.HotWordModel
 import com.xx.blbl.model.search.SearchVideoLength
 import com.xx.blbl.model.search.SearchVideoOrder
+import com.xx.blbl.model.search.SearchVideoTime
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.HotWordWrapper
@@ -87,6 +88,8 @@ abstract class SearchScreen :
         order.setOnClickListener { chooseOrder() }
         val length: View = part(R.id.button_length)
         length.setOnClickListener { chooseLength() }
+        val time: View = part(R.id.button_time)
+        time.setOnClickListener { chooseTime() }
         val pager: ViewPager2 = part(R.id.view_pager_result)
         pager.adapter = pages
         // Its own list takes the focus where no card lies below a button, and OK does nothing there.
@@ -96,6 +99,7 @@ abstract class SearchScreen :
                 override fun onPageSelected(position: Int) {
                     order.isVisible = position == 0
                     length.isVisible = position == 0
+                    time.isVisible = position == 0
                 }
             }
         )
@@ -117,6 +121,14 @@ abstract class SearchScreen :
         val names = lengths.map { it.showName }
         pick(R.string.video_length, names, pages.length.ordinal, R.id.text_length) {
             pages.length = lengths[it]
+        }
+    }
+
+    private fun chooseTime() {
+        val times = SearchVideoTime.entries
+        val names = times.map { it.showName }
+        pick(R.string.publish_time, names, pages.time.ordinal, R.id.text_time) {
+            pages.time = times[it]
         }
     }
 

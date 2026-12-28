@@ -434,19 +434,27 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         page: Int,
         order: String,
         duration: Int,
+        days: Int,
         callback: Answer<SearchResponseWrapper>
-    ) = api.searchByTypeWbi(
-        signed(
-            "search_type" to type.value,
-            "keyword" to keyword,
-            "order" to order,
-            "web_location" to "1430654",
-            "duration" to duration,
-            "tids" to 0,
-            "page" to page,
-            "page_size" to 42,
-            "platform" to "pc",
-            "highlight" to 0
-        )
-    ).answer(callback)
+    ) {
+        val now = System.currentTimeMillis() / 1000
+        // Bilibili ignores a beginning without an end.
+        val (begin, end) = if (days == 0) 0L to 0L else now - days * 86400L to now
+        api.searchByTypeWbi(
+            signed(
+                "search_type" to type.value,
+                "keyword" to keyword,
+                "order" to order,
+                "web_location" to "1430654",
+                "duration" to duration,
+                "pubtime_begin_s" to begin,
+                "pubtime_end_s" to end,
+                "tids" to 0,
+                "page" to page,
+                "page_size" to 42,
+                "platform" to "pc",
+                "highlight" to 0
+            )
+        ).answer(callback)
+    }
 }
