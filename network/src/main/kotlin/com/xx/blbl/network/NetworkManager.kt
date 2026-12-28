@@ -425,6 +425,7 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         keyword: String,
         page: Int,
         order: String,
+        duration: Int,
         callback: Answer<SearchResponseWrapper>
     ) = api.searchByTypeWbi(
         signed(
@@ -432,7 +433,7 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
             "keyword" to keyword,
             "order" to order,
             "web_location" to "1430654",
-            "duration" to 0,
+            "duration" to duration,
             "tids" to 0,
             "page" to page,
             "page_size" to 42,

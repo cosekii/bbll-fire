@@ -164,11 +164,12 @@ class SearchTest : SearchPageTest() {
         val columns = listOf(4, 6, 6, 4, 6)
         for ((tab, kind) in kinds.withIndex()) {
             page.choose(tab)
-            val request = listOf<Any?>(kind, "cats", 1, "totalrank")
+            val request = listOf<Any?>(kind, "cats", 1, "totalrank", 0)
             assertTrue("$kind", asked(KIND).any { it.dropLast(1) == request })
             val layout = page.found().layoutManager as GridLayoutManager
             assertEquals(columns[tab], layout.spanCount)
             assertEquals("$kind", tab == 0, page.sees(R.id.button_order))
+            assertEquals("$kind", tab == 0, page.sees(R.id.button_length))
         }
         assertEquals(text(R.string.search_result_loading), "${page.status().text}")
         assertFalse(page.status().isFocusable)
@@ -294,7 +295,7 @@ class SearchTest : SearchPageTest() {
         assertEquals(0, list.checkedItemPosition)
         list.performItemClick(null, 1, 1)
         idle()
-        assertEquals(listOf<Any?>(SearchType.Video, "cats", 1, "click"), sent(KIND))
+        assertEquals(listOf<Any?>(SearchType.Video, "cats", 1, "click", 0), sent(KIND))
         assertEquals("not the unsorted ones", emptyList<String>(), page.titles())
         assertEquals("最多点击", "${page.view<TextView>(R.id.text_order).text}")
         page.choose(1)
@@ -302,6 +303,26 @@ class SearchTest : SearchPageTest() {
         page.view<View>(R.id.button_order).performClick()
         idle()
         assertEquals(1, (dialog() as AlertDialog).listView.checkedItemPosition)
+    }
+
+    @Test
+    fun findsVideosOfOneLength() {
+        val page = search("video" to items(1..2), "live_room" to items(1..1))
+        page.view<View>(R.id.button_length).performClick()
+        idle()
+        val list = (dialog() as AlertDialog).listView
+        assertEquals(5, list.adapter.count)
+        assertEquals(0, list.checkedItemPosition)
+        list.performItemClick(null, 4, 4)
+        idle()
+        assertEquals(listOf<Any?>(SearchType.Video, "cats", 1, "totalrank", 4), sent(KIND))
+        assertEquals("not those of any length", emptyList<String>(), page.titles())
+        assertEquals("60 分钟以上", "${page.view<TextView>(R.id.text_length).text}")
+        page.choose(1)
+        assertEquals("only videos have one", 0, sent(KIND)[4])
+        page.view<View>(R.id.button_length).performClick()
+        idle()
+        assertEquals(4, (dialog() as AlertDialog).listView.checkedItemPosition)
     }
 
     @Test

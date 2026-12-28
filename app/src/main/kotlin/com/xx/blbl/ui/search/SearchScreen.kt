@@ -16,6 +16,7 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.search.HotWordModel
+import com.xx.blbl.model.search.SearchVideoLength
 import com.xx.blbl.model.search.SearchVideoOrder
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
@@ -84,12 +85,15 @@ abstract class SearchScreen :
         pages = ResultPages()
         val order: View = part(R.id.button_order)
         order.setOnClickListener { chooseOrder() }
+        val length: View = part(R.id.button_length)
+        length.setOnClickListener { chooseLength() }
         val pager: ViewPager2 = part(R.id.view_pager_result)
         pager.adapter = pages
         pager.registerOnPageChangeCallback(
             object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     order.isVisible = position == 0
+                    length.isVisible = position == 0
                 }
             }
         )
@@ -100,12 +104,26 @@ abstract class SearchScreen :
 
     private fun chooseOrder() {
         val orders = SearchVideoOrder.entries
-        val names = orders.map { it.showName }.toTypedArray()
+        val names = orders.map { it.showName }
+        pick(R.string.video_order, names, pages.order.ordinal, R.id.text_order) {
+            pages.order = orders[it]
+        }
+    }
+
+    private fun chooseLength() {
+        val lengths = SearchVideoLength.entries
+        val names = lengths.map { it.showName }
+        pick(R.string.video_length, names, pages.length.ordinal, R.id.text_length) {
+            pages.length = lengths[it]
+        }
+    }
+
+    private fun pick(title: Int, names: List<String>, now: Int, label: Int, use: (Int) -> Unit) {
         AlertDialog.Builder(requireContext())
-            .setTitle(R.string.video_order)
-            .setSingleChoiceItems(names, pages.order.ordinal) { dialog, position ->
-                pages.order = orders[position]
-                part<TextView>(R.id.text_order).text = names[position]
+            .setTitle(title)
+            .setSingleChoiceItems(names.toTypedArray(), now) { dialog, position ->
+                use(position)
+                part<TextView>(label).text = names[position]
                 dialog.dismiss()
             }
             .show()

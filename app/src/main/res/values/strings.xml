@@ -218,6 +218,8 @@
     <string name="video">视频</string>
     <string name="video_codec">视频编码</string>
     <string name="video_order">视频排序</string>
+    <string name="video_length">视频时长</string>
+    <string name="any_length">全部时长</string>
     <string name="video_quality">画质</string>
     <string name="view_">%s次观看</string>
     <string name="watch">观看</string>

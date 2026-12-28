@@ -12,6 +12,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.search.SearchAllResponseData
 import com.xx.blbl.model.search.SearchItemModel
 import com.xx.blbl.model.search.SearchType
+import com.xx.blbl.model.search.SearchVideoLength
 import com.xx.blbl.model.search.SearchVideoOrder
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
@@ -71,6 +72,13 @@ internal class ResultPages : RecyclerView.Adapter<ResultPage>() {
             notifyItemChanged(0)
         }
 
+    /** Of the videos too. */
+    var length = SearchVideoLength.Any
+        set(value) {
+            field = value
+            notifyItemChanged(0)
+        }
+
     fun show(term: String, found: SearchAllResponseData) {
         this.term = term
         this.found = found
@@ -104,11 +112,12 @@ internal class ResultPages : RecyclerView.Adapter<ResultPage>() {
     override fun onBindViewHolder(holder: ResultPage, position: Int) {
         val type = types[position]
         val order = if (type == SearchType.Video) order else SearchVideoOrder.TotalRank
+        val length = if (type == SearchType.Video) length else SearchVideoLength.Any
         val first = found.result.orEmpty().takeUnless {
             type == SearchType.LiveRoom || type == SearchType.User ||
-                order != SearchVideoOrder.TotalRank
+                order != SearchVideoOrder.TotalRank || length != SearchVideoLength.Any
         }?.firstOrNull { it.result_type == type.value }?.data
-        holder.show(type, term, order, first.orEmpty())
+        holder.show(type, term, order, length, first.orEmpty())
     }
 }
 
@@ -140,10 +149,12 @@ internal class ResultPage(parent: ViewGroup) :
         type: SearchType,
         term: String,
         order: SearchVideoOrder,
+        length: SearchVideoLength,
         first: List<SearchItemModel>
     ) {
         ask = { page, answer ->
-            AppController.network().searchByTypeWbi(type, term, page, order.value, answer)
+            AppController.network()
+                .searchByTypeWbi(type, term, page, order.value, length.value, answer)
         }
         cards = type.cards()
         cards.setHasLoadMoreRow(false)

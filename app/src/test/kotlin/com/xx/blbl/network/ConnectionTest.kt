@@ -55,7 +55,7 @@ class ConnectionTest {
     fun reportsAChallengeAsARefusal() = withServer { server, manager ->
         fun code(body: String): Int? {
             server.enqueue(MockResponse().setBody(body))
-            val answer = ask { manager.searchByTypeWbi(SearchType.User, "a", 1, "", it) }
+            val answer = ask { manager.searchByTypeWbi(SearchType.User, "a", 1, "", 0, it) }
             return ApiFailure.fromResponse(answer)?.code
         }
         val start = """{"code":0,"message":"OK","ttl":1,"data":{"""

@@ -16,3 +16,12 @@ enum class SearchVideoOrder(val value: String, val showName: String) {
     MostCollection("stow", "最多收藏"),
     MostComment("scores", "最多评论")
 }
+
+/** As Bilibili numbers them. */
+enum class SearchVideoLength(val value: Int, val showName: String) {
+    Any(0, "全部时长"),
+    Short(1, "10 分钟以下"),
+    Medium(2, "10–30 分钟"),
+    Long(3, "30–60 分钟"),
+    Longest(4, "60 分钟以上")
+}
