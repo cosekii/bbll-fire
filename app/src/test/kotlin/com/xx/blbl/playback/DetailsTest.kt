@@ -217,7 +217,7 @@ class DetailsTest : PlaybackTest() {
         start()
         page.playerView = null
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
-        assertEquals(2, state.subtitle)
+        assertEquals("after both languages and the pair", 3, state.subtitle)
         assertTrue(asked("getSubtitle").isEmpty())
     }
 
@@ -234,10 +234,29 @@ class DetailsTest : PlaybackTest() {
         ask()
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
         assertEquals(1, state.subtitle)
-        state.chooseSubtitle(2)
+        state.chooseSubtitle(3)
         ask()
         answer("getPlayerInfoWbi", playerInfo(twoLanguages))
-        assertEquals(2, state.subtitle)
+        assertEquals("off", 3, state.subtitle)
+    }
+
+    @Test
+    fun showsTwoLanguagesTogether() {
+        start()
+        answer("getPlayerInfoWbi", playerInfo(twoLanguages))
+        state.chooseSubtitle(2)
+        assertEquals("https://s/zh", asked("getSubtitle").last().first())
+        answer("getSubtitle", json<SubtitleResponse>("""{"body":[{"content":"你好"}]}"""))
+        assertEquals("https://s/en", asked("getSubtitle").last().first())
+        answer("getSubtitle", json<SubtitleResponse>("""{"body":[{"content":"hello"}]}"""))
+        assertEquals(listOf("你好", "hello"), state.subtitleLines?.map { it.content })
+        ask()
+        answer("getPlayerInfoWbi", playerInfo(twoLanguages))
+        assertEquals("the next video too", 2, state.subtitle)
+        state.chooseSubtitle(2)
+        fail("getSubtitle", IOException())
+        answer("getSubtitle", json<SubtitleResponse>("""{"body":[{"content":"hello"}]}"""))
+        assertEquals("one is enough", listOf("hello"), state.subtitleLines?.map { it.content })
     }
 
     @Test
@@ -264,7 +283,7 @@ class DetailsTest : PlaybackTest() {
         state.fragmentReference.clear()
         state.showSubtitles(null)
         state.showSubtitles(json<PlayerInfoDataWrapper>(twoLanguages).subtitle?.subtitles.orEmpty())
-        assertEquals(2, state.subtitles?.size)
+        assertEquals(3, state.subtitles?.size)
         verify(page).showSubtitles(null)
     }
 
@@ -276,7 +295,7 @@ class DetailsTest : PlaybackTest() {
         answer("getPlayerInfoWbi", null)
         assertEquals(listOf<Any?>(1L, "BV1", 11L), asked("getPlayerInfo").single().dropLast(1))
         answer("getPlayerInfo", playerInfo(twoLanguages))
-        assertEquals(2, state.subtitles?.size)
+        assertEquals(3, state.subtitles?.size)
         ask()
         answer("getPlayerInfoWbi", null)
         fail("getPlayerInfo", IOException())

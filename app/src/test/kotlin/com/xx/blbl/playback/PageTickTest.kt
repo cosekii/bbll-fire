@@ -104,6 +104,20 @@ class PageTickTest : PageTest() {
         }
     }
 
+    @Test
+    fun showsBothLanguagesOfTheMoment() {
+        start()
+        state.subtitleLines =
+            json<List<SubtitleModel>>(
+                """[{"content":"一","from":1,"to":3},{"content":"one","from":2,"to":4}]"""
+            )
+        val line = find<TextView>(R.id.text_subtitle)
+        for ((position, text) in mapOf(2000L to "一", 2001L to "一\none", 3001L to "one")) {
+            at(position)
+            assertEquals("$position", text, "${line.text}")
+        }
+    }
+
     private fun clips(info: PlayInfoModel) = info.clips.orEmpty().map { it.clipType }
 
     @Test

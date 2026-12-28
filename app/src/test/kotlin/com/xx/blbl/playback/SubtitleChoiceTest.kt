@@ -17,6 +17,34 @@ class SubtitleChoiceTest {
     }
 
     @Test
+    fun keepsOneOfTheChosenPair() {
+        assertEquals(1, chosen("en-US+ja", false))
+        assertEquals(1, chosen("ja+en-US", false))
+        assertEquals(2, chosen("ko+ja", false))
+    }
+
+    @Test
+    fun pairsChineseWithTheOthers() {
+        fun pairs(vararg languages: String) = PlaybackCoordinator
+            .withPairs(
+                languages.map {
+                    SubtitleInfoModel().apply {
+                        lan = it
+                        lan_doc = it.uppercase()
+                    }
+                }
+            )
+            .drop(languages.size).map { it.lan to it.lan_doc }
+        assertEquals(
+            listOf("ai-zh+en" to "AI-ZH + EN", "ai-zh+ja" to "AI-ZH + JA"),
+            pairs("en", "ai-zh", "zh-Hant", "ja")
+        )
+        assertEquals("without Chinese", listOf("en+ja" to "EN + JA"), pairs("en", "ja"))
+        assertEquals(emptyList<Any>(), pairs("zh-Hans", "zh-Hant"))
+        assertEquals(emptyList<Any>(), pairs("en"))
+    }
+
+    @Test
     fun followsTheSettingWithoutTheChosenLanguage() {
         assertEquals(0, chosen(null, true))
         assertEquals(2, chosen(null, false))

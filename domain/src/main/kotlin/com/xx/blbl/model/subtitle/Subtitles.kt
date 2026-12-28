@@ -11,6 +11,9 @@ class SubtitleInfoModel : Serializable {
     var lan_doc: String? = ""
     var lan: String? = ""
     var subtitle_url: String? = ""
+
+    /** Shown below this one. */
+    var second: SubtitleInfoModel? = null
 }
 
 class SubtitleModel : Serializable {

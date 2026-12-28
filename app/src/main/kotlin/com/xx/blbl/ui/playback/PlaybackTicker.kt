@@ -112,12 +112,12 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
     }
 
     private fun showSubtitle(position: Long) {
-        val line = state.subtitleLines?.find {
+        val lines = state.subtitleLines.orEmpty().filter {
             it.from * 1000 < position && it.to * 1000 >= position
         }
         val view = page.views?.subtitle ?: return
-        view.isVisible = line != null
-        if (line != null) view.text = line.content
+        view.isVisible = lines.isNotEmpty()
+        if (lines.isNotEmpty()) view.text = lines.joinToString("\n") { it.content.orEmpty() }
     }
 
     private fun previewNext() {

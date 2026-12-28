@@ -145,7 +145,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
     // Subtitles and danmaku.
 
-    /** The subtitle languages, and the index of the chosen one. The list size means off. */
+    /** The subtitle languages and pairs, and the index of the chosen one. The size means off. */
     var subtitles: List<SubtitleInfoModel>? = null
 
     var subtitle = 0
@@ -309,9 +309,10 @@ class PlaybackCoordinator(page: PlaybackFragment) {
             page?.showSubtitles(null)
             return
         }
-        this.subtitles = subtitles
-        subtitle = subtitleIndex(subtitles, chosenSubtitle, subtitlesByDefault)
-        page?.showSubtitles(subtitles)
+        val offered = withPairs(subtitles)
+        this.subtitles = offered
+        subtitle = subtitleIndex(offered, chosenSubtitle, subtitlesByDefault)
+        page?.showSubtitles(offered)
         openPage?.playerView?.selectSubtitle(subtitle)
         loadSubtitle()
     }
@@ -319,14 +320,18 @@ class PlaybackCoordinator(page: PlaybackFragment) {
     private fun loadSubtitle() {
         val subtitles = subtitles ?: return
         val index = subtitle
-        val url = subtitles.getOrNull(index)?.subtitle_url
-        if (url.isNullOrEmpty()) {
+        val chosen = subtitles.getOrNull(index)
+        val urls = listOfNotNull(chosen, chosen?.second)
+            .mapNotNull { it.subtitle_url?.ifEmpty { null } }
+        if (urls.isEmpty()) {
             subtitleLines = null
             return
         }
         requests.start {
-            val response = requests.ask<SubtitleResponse> { network().getSubtitle(url, it) }
-            if (subtitle == index) response.getOrNull()?.body?.let { subtitleLines = it }
+            val lines = urls.mapNotNull { url ->
+                requests.ask<SubtitleResponse> { network().getSubtitle(url, it) }.getOrNull()?.body
+            }
+            if (subtitle == index && lines.isNotEmpty()) subtitleLines = lines.flatten()
         }
     }
 
@@ -443,6 +448,20 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
         fun defaultResolution(context: Context) = DeviceDecoders.defaultResolution(context)
 
+        /** The languages, then Chinese above each other one. Without Chinese, the first is on top. */
+        fun withPairs(list: List<SubtitleInfoModel>): List<SubtitleInfoModel> {
+            fun chinese(it: SubtitleInfoModel) = "zh" in it.lan.orEmpty()
+            val top = list.firstOrNull(::chinese) ?: list.first()
+            return list + list.filter { it !== top && !chinese(it) }.map {
+                SubtitleInfoModel().apply {
+                    lan = "${top.lan}+${it.lan}"
+                    lan_doc = "${top.lan_doc} + ${it.lan_doc}"
+                    subtitle_url = top.subtitle_url
+                    second = it
+                }
+            }
+        }
+
         /** The list size means off. Without the chosen language, the setting decides. */
         fun subtitleIndex(
             list: List<SubtitleInfoModel>,
@@ -450,14 +469,10 @@ class PlaybackCoordinator(page: PlaybackFragment) {
             onByDefault: Boolean
         ): Int {
             if (chosen == "") return list.size
-            val index = if (chosen == null) -1 else list.indexOfFirst { it.lan == chosen }
-            return if (index >= 0) {
-                index
-            } else if (onByDefault) {
-                0
-            } else {
-                list.size
-            }
+            // The next video may have only one language of a pair.
+            val wanted = chosen?.let { listOf(it) + it.split('+') }.orEmpty()
+            return wanted.map { language -> list.indexOfFirst { it.lan == language } }
+                .firstOrNull { it >= 0 } ?: if (onByDefault) 0 else list.size
         }
     }
 }
