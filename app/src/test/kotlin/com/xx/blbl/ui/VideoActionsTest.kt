@@ -25,7 +25,7 @@ class VideoActionsTest : ListTest() {
     private val sent = mutableListOf<String>()
 
     private fun open(video: VideoModel = video()) =
-        VideoActionsDialog(activity, video, 4000) { sent += it }.apply {
+        VideoActionsDialog(activity, video, 4000) { text, _ -> sent += text }.apply {
             show()
             idle()
         }
@@ -276,6 +276,46 @@ class VideoActionsTest : ListTest() {
         answer("postForm", json<BaseBaseResponse>("""{"code":0}"""))
         assertEquals(listOf("again"), sent)
         assertFalse(dialog.isShowing)
+    }
+
+    private fun pick(index: Int) {
+        val list = (dialog() as AlertDialog).listView
+        list.performItemClick(list.getChildAt(index), index, index.toLong())
+        idle()
+    }
+
+    private fun style() = (dialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEUTRAL)
+
+    @Test
+    fun sendsDanmakuInAnotherStyle() {
+        val dialog = open(video().apply { cid = 11 })
+        dialog.press(R.id.button_send_danmaku)
+        assertEquals("样式：滚动、白色", style().text)
+        checkNotNull(promptField).setText("hello")
+        style().performClick()
+        idle()
+        pick(1)
+        pick(1)
+        assertEquals("样式：顶部、红色", style().text)
+        assertEquals("the text is kept", "hello", promptField?.text.toString())
+        style().performClick()
+        idle()
+        dialog()?.cancel()
+        idle()
+        assertEquals("BACK changes nothing", "样式：顶部、红色", style().text)
+        confirm()
+        val form = (asked("postForm").single()[0] as Array<*>).toList()
+        val fields = form.drop(1).chunked(2).associate { it[0] to it[1] }
+        assertEquals("5", fields["mode"])
+        assertEquals("${0xFE0302}", fields["color"])
+        answer("postForm", json<BaseBaseResponse>("""{"code":0}"""))
+        assertEquals(listOf("hello"), sent)
+        open(video()).press(R.id.button_send_danmaku)
+        assertEquals("the style stays", "样式：顶部、红色", style().text)
+        style().performClick()
+        idle()
+        pick(0)
+        pick(0)
     }
 
     @Test

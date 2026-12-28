@@ -4,6 +4,8 @@ import android.content.Context
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import com.kuaishou.akdanmaku.data.DanmakuItemData
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.video.VideoModel
@@ -13,17 +15,42 @@ import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
 
-private const val WHITE = 0xFFFFFF
+private val PLACES = listOf(
+    "滚动" to DanmakuItemData.DANMAKU_MODE_ROLLING,
+    "顶部" to DanmakuItemData.DANMAKU_MODE_CENTER_TOP,
+    "底部" to DanmakuItemData.DANMAKU_MODE_CENTER_BOTTOM
+)
+
+/** From the palette of the web player. */
+private val COLORS = listOf(
+    "白色" to 0xFFFFFF,
+    "红色" to 0xFE0302,
+    "橙色" to 0xFF7204,
+    "黄色" to 0xFFD302,
+    "绿色" to 0x00CD00,
+    "蓝色" to 0x4266BE,
+    "紫色" to 0xCC0273
+)
+
+/** The look of sent danmaku, kept until the app closes. */
+class DanmakuStyle(internal val place: Int, internal val hue: Int) {
+    val mode get() = PLACES[place].second
+    val color get() = COLORS[hue].second
+
+    override fun toString() = "样式：${PLACES[place].first}、${COLORS[hue].first}"
+}
+
+private var style = DanmakuStyle(0, 0)
 
 /**
  * Likes, gives coins to and keeps the running video, and sends danmaku to it at [positionMs].
- * Holding a button asks for more. [sent] gets the text that Bilibili took.
+ * Holding a button asks for more. [sent] gets what Bilibili took.
  */
 class VideoActionsDialog(
     context: Context,
     private val video: VideoModel,
     private val positionMs: Long,
-    private val sent: (String) -> Unit
+    private val sent: (String, DanmakuStyle) -> Unit
 ) : PanelDialog(context, R.layout.dialog_action) {
     private val reactions = VideoReactions(getContext(), video, ::show)
     private val coin: View = part(R.id.button_coin)
@@ -50,25 +77,56 @@ class VideoActionsDialog(
         }
     }
 
-    private fun write() = context.askForText(context.getString(R.string.send_danmaku), draft) {
+    private fun write() = context.askForText(
+        context.getString(R.string.send_danmaku),
+        draft,
+        "$style" to ::chooseStyle
+    ) {
         if (it.isNotEmpty()) send(it)
     }
 
+    private fun chooseStyle(text: String) {
+        draft = text
+        choose("弹幕位置", PLACES, style.place) { place ->
+            choose("弹幕颜色", COLORS, style.hue) { hue ->
+                style = DanmakuStyle(place, hue)
+                write()
+            }
+        }
+    }
+
+    /** BACK returns to the text. */
+    private fun choose(
+        title: String,
+        options: List<Pair<String, Int>>,
+        now: Int,
+        done: (Int) -> Unit
+    ) = AlertDialog.Builder(context)
+        .setTitle(title)
+        .setSingleChoiceItems(options.map { it.first }.toTypedArray(), now) { dialog, index ->
+            dialog.dismiss()
+            done(index)
+        }
+        .setOnCancelListener { write() }
+        .show()
+
     private fun send(text: String) {
         draft = text
+        val look = style
 
         fun done(error: Throwable?) {
             if (error != null) {
                 return UiSupport.toast(context, "弹幕没有发出去：" + RequestMessages.error(context, error))
             }
             draft = ""
-            sent(text)
+            sent(text, look)
             dismiss()
         }
         val now = System.currentTimeMillis()
         val request = listOf(
             "x/v2/dm/post", "type", 1, "oid", video.cid, "aid", video.aid, "bvid", video.bvid,
-            "msg", text, "progress", positionMs, "mode", 1, "fontsize", 25, "color", WHITE,
+            "msg", text, "progress", positionMs, "mode", look.mode,
+            "fontsize", 25, "color", look.color,
             // Without the time in microseconds Bilibili allows one danmaku in 90 seconds, not in 5.
             "pool", 0, "rnd", now * 1000
         )

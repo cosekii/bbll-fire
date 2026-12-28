@@ -4,8 +4,11 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import androidx.media3.common.Player
+import com.kuaishou.akdanmaku.DanmakuConfig
+import com.kuaishou.akdanmaku.data.DanmakuItem
 import com.kuaishou.akdanmaku.data.DanmakuItemData
 import com.kuaishou.akdanmaku.ui.DanmakuPlayer
+import com.kuaishou.akdanmaku.utils.DanmakuTimer
 import com.xx.blbl.R
 import com.xx.blbl.model.video.quality.VideoQuality
 import org.junit.Assert.assertEquals
@@ -14,6 +17,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.ArgumentCaptor
 import org.mockito.Mockito.clearInvocations
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
@@ -253,6 +257,29 @@ class PlayerControlsTest : PlayerViewTest() {
         assertNull(view.player)
         view.addOneDm(comments[0])
         verify(engine, org.mockito.Mockito.never()).send(comments[0])
+    }
+
+    @Test
+    fun hidesDanmakuAtTheTopButNotOnesOwn() {
+        view.initDmPlayer()
+        play()
+        val engine = engines().single()
+        val used = ArgumentCaptor.forClass(DanmakuConfig::class.java)
+        verify(engine, org.mockito.Mockito.atLeastOnce()).start(used.capture())
+        val filter = used.value.dataFilter.single()
+
+        fun hidden(mode: Int, style: Int): Boolean {
+            val line = DanmakuItemData(1, 0, "a", mode, 25, 0, 0, style)
+            return filter.filter(DanmakuItem(line, engine), DanmakuTimer(), used.value)
+        }
+        val own = DanmakuItemData.DANMAKU_STYLE_SELF_SEND
+        for (mode in listOf(
+            DanmakuItemData.DANMAKU_MODE_CENTER_TOP,
+            DanmakuItemData.DANMAKU_MODE_CENTER_BOTTOM
+        )) {
+            assertTrue(hidden(mode, DanmakuItemData.DANMAKU_STYLE_NONE))
+            assertFalse(hidden(mode, own))
+        }
     }
 
     @Test

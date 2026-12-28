@@ -5,6 +5,7 @@ import com.kuaishou.akdanmaku.data.DanmakuItemData
 import com.xx.blbl.R
 import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.ui.dialog.CommentsPanel
+import com.xx.blbl.ui.dialog.DanmakuStyle
 import com.xx.blbl.ui.dialog.OwnerDialog
 import com.xx.blbl.ui.dialog.VideoActionsDialog
 import com.xx.blbl.ui.dialog.VideoInfoDialog
@@ -40,16 +41,16 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
     }
 
     /** Bilibili sends the danmaku of a video in parts, so the new one would not come by itself. */
-    private fun showSent(text: String) {
+    private fun showSent(text: String, style: DanmakuStyle) {
         val view = page.playerView ?: return
         view.addOneDm(
             DanmakuItemData(
                 System.currentTimeMillis(),
                 view.currentDmTimeMs + 500,
                 text,
-                DanmakuItemData.DANMAKU_MODE_ROLLING,
+                style.mode,
                 25,
-                Color.WHITE,
+                style.color or Color.BLACK,
                 0,
                 DanmakuItemData.DANMAKU_STYLE_SELF_SEND,
                 0,

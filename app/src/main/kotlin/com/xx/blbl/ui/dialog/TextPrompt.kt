@@ -14,8 +14,13 @@ private var latest = WeakReference<EditText>(null)
 /** The field of the open prompt. A dialog has the focus of its own window, not the activity's. */
 internal val promptField get() = latest.get()?.takeIf { it.isAttachedToWindow }
 
-/** Asks for one line of text that starts as [text]. */
-fun Context.askForText(title: String, text: String, done: (String) -> Unit) {
+/** Asks for one line of text that starts as [text]. [other] is one more button. */
+fun Context.askForText(
+    title: String,
+    text: String,
+    other: Pair<String, (String) -> Unit>? = null,
+    done: (String) -> Unit
+) {
     val field = EditText(this)
     latest = WeakReference(field)
     field.hint = "扫过码的手机也能在这里打字"
@@ -31,6 +36,9 @@ fun Context.askForText(title: String, text: String, done: (String) -> Unit) {
         .setView(inset)
         .setNegativeButton("取消", null)
         .setPositiveButton("确定") { _, _ -> done(field.text.toString().trim()) }
+        .setNeutralButton(other?.first) { _, _ ->
+            other?.second?.invoke(field.text.toString().trim())
+        }
         .show()
     field.setOnEditorActionListener { _, action, _ ->
         // An enter key without an action opens the keyboard.

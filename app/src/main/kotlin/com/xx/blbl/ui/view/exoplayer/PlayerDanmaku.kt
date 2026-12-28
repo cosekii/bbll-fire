@@ -5,7 +5,8 @@ import androidx.media3.common.Player
 import com.kuaishou.akdanmaku.DanmakuConfig
 import com.kuaishou.akdanmaku.data.DanmakuItemData
 import com.kuaishou.akdanmaku.data.DataSource
-import com.kuaishou.akdanmaku.ecs.component.filter.TypeFilter
+import com.kuaishou.akdanmaku.ecs.component.filter.DanmakuFilters
+import com.kuaishou.akdanmaku.ecs.component.filter.SimpleDanmakuFilter
 import com.kuaishou.akdanmaku.render.TypedDanmakuRenderer
 import com.kuaishou.akdanmaku.ui.DanmakuPlayer
 import com.kuaishou.akdanmaku.ui.DanmakuView
@@ -21,7 +22,11 @@ internal class PlayerDanmaku(
     private val view: DanmakuView,
     private val settings: MyPlayerSettingView
 ) {
-    private val types = TypeFilter()
+    /** Hides modes. The user's own danmaku have none here, or they would seem not to be sent. */
+    private val types = object : SimpleDanmakuFilter<Int>(DanmakuFilters.FILTER_TYPE_TYPE, false) {
+        override fun filterField(data: DanmakuItemData) =
+            if (data.danmakuStyle == DanmakuItemData.DANMAKU_STYLE_SELF_SEND) 0 else data.mode
+    }
     private val config = DanmakuConfig().apply { dataFilter = listOf(types) }
     private val received = ArrayList<DanmakuItemData>()
     private var engine: DanmakuPlayer? = null
@@ -70,7 +75,7 @@ internal class PlayerDanmaku(
         config.visibility = settings.dmEnable
     }
 
-    private fun TypeFilter.allow(mode: Int, allowed: Boolean) =
+    private fun SimpleDanmakuFilter<Int>.allow(mode: Int, allowed: Boolean) =
         if (allowed) removeFilterItem(mode) else addFilterItem(mode)
 
     private fun create() {
