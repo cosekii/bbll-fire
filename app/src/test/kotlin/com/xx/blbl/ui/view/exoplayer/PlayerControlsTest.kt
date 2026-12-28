@@ -225,6 +225,20 @@ class PlayerControlsTest : PlayerViewTest() {
     }
 
     @Test
+    fun backOnlyHidesTheControlsAsLongAsTheyShow() {
+        play()
+        for (tenths in 0..80) {
+            view.showController()
+            idle(tenths * 100L)
+            val shown = view.appController.isShown
+            assertEquals("after $tenths tenths", shown, view.hideControllerOnBack())
+            assertFalse("a second BACK leaves", view.hideControllerOnBack())
+            idle(1000)
+            assertFalse(view.appController.isShown)
+        }
+    }
+
+    @Test
     fun danmakuFollowsTheVideo() {
         view.initDmPlayer()
         play()

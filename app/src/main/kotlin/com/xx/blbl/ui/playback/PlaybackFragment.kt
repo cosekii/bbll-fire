@@ -299,7 +299,7 @@ class PlaybackFragment :
             exiting -> false
             view?.dismissSettingsOnBack() == true -> true
             views?.related?.isVisible == true -> true.also { showRelated(false) }
-            view?.isControllerFullyVisible == true -> true.also { view.hideController() }
+            view?.hideControllerOnBack() == true -> true
             else -> false
         }
         if (!stays) saveProgress()

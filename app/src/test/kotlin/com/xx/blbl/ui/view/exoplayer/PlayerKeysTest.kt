@@ -219,6 +219,19 @@ class PlayerKeysTest : PlayerViewTest() {
     }
 
     @Test
+    fun backEndsASeekAndStays() {
+        play()
+        view.setSeekSecond(15)
+        press(KEYCODE_DPAD_RIGHT)
+        assertTrue(down(KEYCODE_BACK))
+        assertTrue(up(KEYCODE_BACK))
+        idle(1500)
+        assertEquals(75_000L, fake.position)
+        assertFalse(down(KEYCODE_BACK))
+        assertFalse(up(KEYCODE_BACK))
+    }
+
+    @Test
     fun aHeldBackKeyClosesOnePageOnly() {
         play()
         view.showHideSettingView(true)

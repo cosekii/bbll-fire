@@ -67,6 +67,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
     private var visibilityListener: ControllerVisibilityListener? = null
     private var consumeBackUp = false
     private var waiting = false
+    private var hiding = false
 
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(playing: Boolean) {
@@ -268,7 +269,13 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
             if (down) skip(event)
             return true
         }
-        if (down && seekOverlay.isSeeking) seekOverlay.finish()
+        if (down && seekOverlay.isSeeking) {
+            seekOverlay.finish()
+            if (key == KeyEvent.KEYCODE_BACK) {
+                consumeBackUp = true
+                return true
+            }
+        }
         if (useController && key in DPAD) return toControls(event)
         val play = key == KeyEvent.KEYCODE_MEDIA_PLAY || key == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
         if (play && down && (player == null || player.mediaItemCount == 0)) {
@@ -325,6 +332,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
 
     fun showController() {
         if (!useController) return
+        hiding = false
         val player = player
         val stays = player == null || !player.playWhenReady ||
             player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED
@@ -333,7 +341,18 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         appController.show()
     }
 
-    fun hideController() = appController.hide()
+    fun hideController() {
+        hiding = true
+        appController.hide()
+    }
+
+    /** False when they are gone, or on their way out because BACK was pressed before. */
+    fun hideControllerOnBack(): Boolean {
+        // They go by themselves in two steps, and the progress bar stays longer than the buttons.
+        val shown = appController.isVisible && !hiding
+        if (shown) hideController()
+        return shown
+    }
 
     val isControllerFullyVisible get() = appController.isFullyVisible
 
