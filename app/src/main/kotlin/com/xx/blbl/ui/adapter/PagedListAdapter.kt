@@ -47,7 +47,11 @@ abstract class PagedListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>(
     open fun replaceItems(data: List<Any?>) {
         val next = ArrayList(data)
         // The focused row is about to go, and the focus would fall to the first button of the window.
-        val focused = list?.takeIf { it.focusedChild != null }
+        val focused = list?.takeIf { rows ->
+            val row = rows.focusedChild?.let(rows::getChildViewHolder)
+            // A header has an adapter of its own, and keeps the focus.
+            row != null && row.bindingAdapter.let { it == null || it === this }
+        }
         lastFocusedItem = null
         val before = items.size
         items.clear()

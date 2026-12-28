@@ -193,6 +193,97 @@ class PeopleTest : ListTest() {
         assertFalse(page.isAdded)
     }
 
+    private val UserSpaceFragment.years get() =
+        list().row(0).findViewById<TextView>(R.id.button_years)
+
+    /** Answers page [page] of 70 videos: 1 to 30 are from 2024, 31 to 55 from 2022, then 2021. */
+    private fun dated(page: Int) {
+        assertEquals("the page it asks for", page, asked(VIDEOS).last()[1])
+        val rows = ((page - 1) * 20 + 1..minOf(page * 20, 70)).map {
+            val day = if (it <= 30) {
+                1717200000
+            } else if (it <= 55) {
+                1654041600
+            } else {
+                1622505600
+            }
+            """{"aid":$it,"title":"video $it","pubdate":$day}"""
+        }
+        val answer = """{"data":{"archives":$rows,"page":{"count":70}}}"""
+        answer(VIDEOS, json<BaseResponse<UserDynamicResponse>>(answer))
+        idle()
+    }
+
+    private fun UserSpaceFragment.choose(position: Int, vararg names: String) {
+        years.requestFocus()
+        years.performClick()
+        dated(4)
+        val options = (dialog() as AlertDialog).listView
+        assertEquals(names.toList(), (0 until options.count).map(options::getItemAtPosition))
+        options.performItemClick(null, position, position.toLong())
+        idle()
+    }
+
+    private val names = arrayOf("全部时间", "2024年", "2023年", "2022年", "2021年")
+
+    @Test
+    fun showsTheVideosOfAYear() {
+        val page = space()
+        assertFalse("not before it knows", page.years.isShown)
+        dated(1)
+        assertEquals("全部时间", "${page.years.text}")
+        assertEquals("18", page.titles(18..18).single())
+        val next = callback(VIDEOS)
+        page.choose(3, *names)
+        page.years.performClick()
+        assertEquals("already looking", 2, asked(VIDEOS).last()[1])
+        val old = """{"data":{"archives":[${plain(99)}]}}"""
+        next.onResponse(json<BaseResponse<UserDynamicResponse>>(old))
+        idle()
+        assertEquals("the page before the choice", 1, page.list().adapter?.itemCount)
+        val late = callback(VIDEOS)
+        dated(2)
+        dated(1)
+        dated(2)
+        assertEquals("2022年", "${page.years.text}")
+        assertTrue("the focus stays", page.years.isFocused)
+        assertEquals((31..33).map { "$it" }, page.titles(1..3))
+        dated(3)
+        assertEquals("55", page.titles(25..25).single())
+        assertEquals("and no older one", 26, page.list().adapter?.itemCount)
+        val sent = asked(VIDEOS).size
+        page.list().scrollToPosition(0)
+        page.list().scrollToPosition(25)
+        idle()
+        assertEquals("that was the year", sent, asked(VIDEOS).size)
+        page.choose(0, *names)
+        late.onResponse(json<BaseResponse<UserDynamicResponse>>("""{"data":{"archives":[]}}"""))
+        idle()
+        dated(1)
+        assertEquals("1", page.titles(1..1).single())
+        assertEquals("全部时间", "${page.years.text}")
+    }
+
+    @Test
+    fun saysThatAYearHasNoVideos() {
+        val page = space()
+        dated(1)
+        page.choose(2, *names)
+        fail(VIDEOS, IOException())
+        idle()
+        assertTrue(page.showsStatus())
+        page.reloadContent()
+        idle()
+        dated(2)
+        dated(1)
+        dated(2)
+        val note: TextView = page.requireView().findViewById(R.id.text_no_videos)
+        assertTrue(note.isShown)
+        assertEquals(text(R.string.no_videos_in_year), "${note.text}")
+        page.choose(4, *names)
+        assertFalse("only when it is known", note.isShown)
+    }
+
     private fun collections(total: Int, seasons: String = "", series: String = "") {
         val rows = """"seasons_list":[$seasons],"series_list":[$series]"""
         val lists = """{"page":{"total":$total},$rows}"""

@@ -29,6 +29,11 @@ class AllDynamicResponse : Serializable {
 
 class UserDynamicResponse : Serializable {
     var archives: List<VideoModel>? = null
+    var page: PageCount? = null
+}
+
+class PageCount : Serializable {
+    var count = 0
 }
 
 class HistoryListResponse : Serializable {

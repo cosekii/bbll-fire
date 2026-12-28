@@ -48,6 +48,7 @@ class UserHeader(
     private val collections: View = itemView.findViewById(R.id.button_collections)
     private val posts: View = itemView.findViewById(R.id.button_posts)
     private val search: View = itemView.findViewById(R.id.button_search)
+    val years: TextView = itemView.findViewById(R.id.button_years)
 
     private var follows = false
 
@@ -63,7 +64,7 @@ class UserHeader(
         collections.setOnClickListener { ScreenNavigator.openCollections(context, user) }
         posts.setOnClickListener { ScreenNavigator.openPosts(context, user) }
         search.setOnClickListener { askWhatToFind() }
-        for (button in listOf(follow, posts, collections, search)) {
+        for (button in listOf(follow, posts, collections, search, years)) {
             button.setOnFocusChangeListener { view, hasFocus -> if (hasFocus) focused(view) }
         }
     }
