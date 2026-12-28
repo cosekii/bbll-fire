@@ -21,6 +21,7 @@ import com.xx.blbl.ui.catalog.RankingFragment
 import com.xx.blbl.ui.home.PopularVideosFragment
 import com.xx.blbl.ui.home.RecommendedVideosFragment
 import com.xx.blbl.ui.screen.BLOCKED
+import com.xx.blbl.ui.screen.PagedListFragment
 import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.settings.SettingsFragment
 import com.xx.blbl.ui.user.WatchLaterFragment
@@ -139,26 +140,32 @@ class BlockedTest : ListTest() {
         assertEquals(24, page.rows.size)
     }
 
+    private fun PagedListFragment<*>.offers(position: Int): List<String> {
+        list().row(position).performLongClick()
+        idle()
+        val menu = (dialog() as AlertDialog).listView
+        return List(menu.count) { "${menu.adapter.getItem(it)}" }
+    }
+
     @Test
     fun namesAnOwnerWithoutANameByNumber() {
         val page = hot(listOf("""{"aid":1,"title":"one","owner":{"mid":"3"}}"""))
-        page.list().row(0).performLongClick()
-        idle()
-        val title = checkNotNull(dialog()).views().filterIsInstance<TextView>()
-        assertTrue(title.any { it.text.toString() == "不再推荐“3”的视频？" })
+        assertEquals("不再推荐“3”的视频", page.offers(0).last())
     }
 
     @Test
     fun aLongPressBlocksTheOwner() {
         val page = hot(listOf(row(1), row(2, by = 9), row(3, by = 9), row(4)))
-        assertTrue(remove(page, 1))
+        assertEquals(listOf("稍后观看", "不再推荐“up 9”的视频"), page.offers(1))
+        (dialog() as AlertDialog).listView.performItemClick(null, 1, 1)
+        idle()
         page.shows(1, 4)
         assertEquals("9 up 9", preferences.getString("blockedOwners", ""))
         page.refresh()
         answer(HOT, list(listOf(row(5, by = 9), row(6))))
         idle()
         page.shows(6)
-        assertFalse("nobody to block", remove(hot(listOf(plain(1))), 0))
+        assertFalse("nobody to block", hot(listOf(plain(1))).offers(0).size > 1)
     }
 
     @Test

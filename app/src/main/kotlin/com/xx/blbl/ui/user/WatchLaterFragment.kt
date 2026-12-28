@@ -3,6 +3,7 @@ package com.xx.blbl.ui.user
 import com.xx.blbl.AppController
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.LaterWatchWrapper
+import com.xx.blbl.ui.card.PUT_ASIDE
 import com.xx.blbl.ui.card.VideosAdapter
 import com.xx.blbl.ui.screen.PagedListFragment
 
@@ -28,6 +29,7 @@ class WatchLaterFragment : PagedListFragment<VideoModel>() {
     }
 
     override fun onMessageEvent(event: String) {
-        if (event in RELOADS && !isHidden) refresh()
+        // The user puts videos aside on other pages, which hide this one.
+        if (event == PUT_ASIDE || (event in RELOADS && !isHidden)) refresh()
     }
 }

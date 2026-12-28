@@ -20,6 +20,7 @@ import com.xx.blbl.platform.Toasts
 import com.xx.blbl.ui.adapter.CellPrefill
 import com.xx.blbl.ui.adapter.PagedListAdapter
 import com.xx.blbl.ui.card.VideosAdapter
+import com.xx.blbl.ui.card.offerActions
 import com.xx.blbl.ui.home.PopularVideosFragment
 import com.xx.blbl.ui.home.RecommendedVideosFragment
 import com.xx.blbl.ui.home.SeriesLanesFragment
@@ -77,7 +78,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     protected open fun wanted(items: List<MODEL>) = items
 
     /** For a list that is not the user's own. False when there is nothing to ask. */
-    protected open fun askOnLongPress(item: MODEL) = false
+    protected open fun askOnLongPress(item: MODEL) = offerActions(requireContext(), item)
 
     /** Tells an item from the others in its list, also when the server sends it again. */
     protected open fun itemKey(item: MODEL): Any? = removalRequest(item)?.toList()

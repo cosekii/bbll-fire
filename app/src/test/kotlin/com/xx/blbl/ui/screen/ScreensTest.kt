@@ -244,16 +244,6 @@ class ScreensTest : ScreenTest() {
         assertEquals(text(R.string.empty), page.message().toString())
     }
 
-    @Test
-    fun aPageWithoutRemovalIgnoresALongPress() {
-        val page = showHot()
-        answer(HOT, hot(1, 2))
-        idle()
-        page.list().row(0).performLongClick()
-        idle()
-        assertNull(dialog())
-    }
-
     /** A page with a header row and a back button over it. */
     class HeaderPage : BaseScreenFragment() {
         val seen = mutableListOf<String>()

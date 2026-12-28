@@ -57,6 +57,10 @@ open class CardAdapter<T>(
             val item = cards.getOrNull(position)
             if (item != null) open(it.context, item, cards.drop(position + 1))
         }
+        // A PagedListFragment puts its own in this place.
+        target.setOnLongClickListener {
+            offerActions(it.context, cards.getOrNull(holder.bindingAdapterPosition))
+        }
         target.onFocusChangeListener = View.OnFocusChangeListener { view, focused ->
             if (focused) rememberFocusedItem(view, holder.bindingAdapterPosition)
         }
