@@ -79,11 +79,12 @@ internal class VideoDetails(private val state: PlaybackCoordinator) {
         }.onSuccess { showPlayerInfo(video, it?.data) }
     }
 
-    private fun resumeLastPart(cid: Long) {
+    private suspend fun resumeLastPart(cid: Long) {
         // Episodes of a series can share one video number, so it may be another episode.
         if (state.kind != MediaKind.VIDEO || !state.resumeAnyPart) return
         state.resumeAnyPart = false
         if (cid == state.video?.cid) return
+        state.partsRequest?.join()
         val part = state.videoParts().firstOrNull { it.cid == cid } ?: return
         state.playEpisode(part)
         state.resume = true

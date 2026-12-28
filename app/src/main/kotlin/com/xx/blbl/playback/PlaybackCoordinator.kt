@@ -64,6 +64,9 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
     var seriesType = 0
 
+    /** Ends once the list of parts is known. */
+    var partsRequest: Job? = null
+
     /** The part or episode to start with. */
     var startEpisode = 0
 

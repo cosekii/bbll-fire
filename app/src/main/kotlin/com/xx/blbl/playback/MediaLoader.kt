@@ -48,13 +48,20 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         state.page?.showChapters(null)
         state.kind = video?.let(::kindOf) ?: MediaKind.VIDEO
         if (video == null) return
+        video.fillIds()
         if (state.kind != MediaKind.LIVE) MediaHosts.connect()
         when (state.kind) {
-            MediaKind.VIDEO -> loadParts(video)
+            MediaKind.VIDEO -> {
+                // A known part need not wait for the list of them.
+                val known = video.cid > 0
+                if (known) loadStreams()
+                state.partsRequest = loadParts(video, known)
+            }
+
             MediaKind.SERIES -> loadSeries(video)
+
             MediaKind.LIVE -> loadLive(video)
         }
-        video.fillIds()
     }
 
     private fun kindOf(video: VideoModel): MediaKind {
@@ -109,28 +116,25 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         }
     }
 
-    private fun loadParts(video: VideoModel) = requests.start { page ->
+    private fun loadParts(video: VideoModel, known: Boolean) = requests.start { page ->
         requests.ask<BaseResponse<List<VideoPvModel>>> {
             network.getVideoPv(video.aid, video.bvid, it)
-        }.onSuccess { onParts(page, it) }.onFailure { error ->
-            val message = RequestMessages.error(page.requireContext(), error)
-            when {
-                page.retryStart(error) -> Unit
-
-                video.cid <= 0 -> page.showPlaybackRequestError(message)
-
-                else -> {
-                    UiSupport.toast(page.requireContext(), message)
-                    loadStreams()
-                }
+        }.onSuccess { onParts(page, it, known) }.onFailure { error ->
+            // The details of a video that plays bring the list too.
+            if (!known && !page.retryStart(error)) {
+                page.showPlaybackRequestError(RequestMessages.error(page.requireContext(), error))
             }
         }
     }
 
-    private fun onParts(page: PlaybackFragment, response: BaseResponse<List<VideoPvModel>>?) {
+    private fun onParts(
+        page: PlaybackFragment,
+        response: BaseResponse<List<VideoPvModel>>?,
+        known: Boolean
+    ) {
         val video = state.video ?: return
         ApiFailure.fromResponse(response)?.let { failure ->
-            if (video.cid <= 0) {
+            if (!known) {
                 val message = RequestMessages.error(page.requireContext(), failure)
                 return page.showPlaybackRequestError(message)
             }
@@ -142,12 +146,13 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
             // Search and dynamic feeds omit the part; history knows which one it was.
             val asked = parts.getOrNull(state.startEpisode)?.takeIf { state.startEpisode > 0 }
             state.startEpisode = 0
-            if (video.cid <= 0) {
+            if (!known) {
                 val part = asked?.takeIf { it.cid > 0 } ?: parts.firstOrNull { it.cid > 0 }
                 part?.let { video.cid = it.cid }
             }
             page.updateEpisodeHeader()
         }
+        if (known) return
         if (video.cid > 0) {
             loadStreams()
         } else {

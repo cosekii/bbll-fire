@@ -7,6 +7,7 @@ import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.network.NetworkManager
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.network.response.PlayerInfoDataWrapper
 import com.xx.blbl.ui.view.interaction.InteractionVideoHandleView
 import java.io.IOException
 import java.net.ServerSocket
@@ -62,6 +63,31 @@ class LoadingTest : PlaybackTest() {
     }
 
     @Test
+    fun asksForAKnownPartWithoutWaitingForTheList() {
+        play(video())
+        assertEquals(1, asked("getVideoPlayInfoWbi").size)
+        answer("getVideoPv", parts(11, 12))
+        assertEquals(1, asked("getVideoPlayInfoWbi").size)
+        assertEquals(listOf(11L, 12L), state.videoParts().map { it.cid })
+    }
+
+    @Test
+    fun findsTheLastPartInAListThatComesLate() {
+        state.resumeAnyPart = true
+        play(video())
+        state.onPlayInfo(playInfo())
+        answer(
+            "getPlayerInfoWbi",
+            json<BaseResponse<PlayerInfoDataWrapper>>(
+                """{"code":0,"data":{"last_play_cid":12}}"""
+            )
+        )
+        assertEquals(11L, playing.cid)
+        answer("getVideoPv", parts(11, 12))
+        assertEquals(12L, playing.cid)
+    }
+
+    @Test
     fun findsThePartOfVideosWithoutOne() {
         play(video(cid = 0))
         answer("getVideoPv", parts(0, 21, 22))
@@ -111,8 +137,8 @@ class LoadingTest : PlaybackTest() {
     @Test
     fun playsAKnownPartAfterAFailedList() {
         play(video())
-        fail("getVideoPv", IOException())
-        assertEquals(text(R.string.no_connection), lastToast())
+        fail("getVideoPv", SocketException())
+        verify(page, never()).retryStart(any())
         assertEquals(1, asked("getVideoPlayInfoWbi").size)
     }
 
@@ -126,7 +152,7 @@ class LoadingTest : PlaybackTest() {
     @Test
     fun waitsForTheNetwork() {
         `when`(page.retryStart(any())).thenReturn(true)
-        play(video())
+        play(video(cid = 0))
         fail("getVideoPv", SocketException())
         assertTrue(asked("getVideoPlayInfoWbi").isEmpty())
         state.requestVodPlayback()
@@ -136,11 +162,11 @@ class LoadingTest : PlaybackTest() {
 
     @Test
     fun ignoresPartsOfAnotherVideo() {
-        play(video())
+        play(video(cid = 0))
         val late = callback("getVideoPv")
         state.video = video(2, 22)
         late.onResponse(parts(11))
-        play(video())
+        play(video(cid = 0))
         val failed = callback("getVideoPv")
         state.video = video(2, 22)
         failed.onFailure(IOException())
@@ -151,9 +177,9 @@ class LoadingTest : PlaybackTest() {
 
     @Test
     fun ignoresAnswersAfterThePageIsGone() {
-        play(video())
+        play(video(cid = 0))
         val late = callback("getVideoPv")
-        play(video())
+        play(video(cid = 0))
         `when`(page.isOpen).thenReturn(false)
         late.onResponse(parts(11))
         fail("getVideoPv", IOException())
@@ -222,11 +248,11 @@ class LoadingTest : PlaybackTest() {
 
     @Test
     fun cancelsTheRequestsOfTheVideoItLeaves() {
-        play(video())
+        play(video(cid = 0))
         verify(request, never()).cancel()
         state.video = video(2, 22)
         verify(request).cancel()
-        play(video())
+        play(video(cid = 0))
         answer("getVideoPv", parts(11))
         verify(request).cancel()
         state.requestVodPlayback()
