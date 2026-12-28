@@ -134,6 +134,18 @@ class LiveChatTest {
     }
 
     @Test
+    fun readsPaidMessages() {
+        val room = connect()
+        val paid = """{"id":1,"price":30,"message":"加油","user_info":{"uname":"Ann"}}"""
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE","data":$paid}"""))
+        assertEquals(Triple("¥30 Ann：加油", 1, 0xFFD84D), events.next())
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE_DELETE","data":{"ids":[1]}}"""))
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE","data":{}}"""))
+        room.send(line("after"))
+        assertEquals("after", (events.next() as Triple<*, *, *>).first)
+    }
+
+    @Test
     fun survivesBrokenFrames() {
         val room = connect()
         val good = line("good")

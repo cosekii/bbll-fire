@@ -1,6 +1,7 @@
 package com.xx.blbl.network.chat
 
 import com.google.gson.Gson
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.xx.blbl.model.dm.DmModel
 import com.xx.blbl.model.live.ChatAuthModel
@@ -27,6 +28,8 @@ private const val HEARTBEAT = 2
 private const val MESSAGE = 5
 private const val ENTER = 7
 private const val ENTERED = 8
+private const val PAID = "SUPER_CHAT_MESSAGE"
+private const val GOLD = 0xFFD84D
 
 /** One connection to the chat of a live room. The listeners are called on its own threads. */
 class WebSocketEcho : WebSocketListener() {
@@ -130,18 +133,32 @@ class WebSocketEcho : WebSocketListener() {
     }
 
     private fun message(json: String) {
-        if ("DANMU_MSG" !in json) return
+        if ("DANMU_MSG" !in json && PAID !in json) return
         val message = Gson().fromJson(json, JsonObject::class.java)
-        // Some rooms add numbers to the name: DANMU_MSG:4:0:2:2:2:0
-        if (!message["cmd"].asString.startsWith("DANMU_MSG")) return
-        val info = message.getAsJsonArray("info")
-        val style = info[0].asJsonArray
-        val line = DmModel().apply {
-            mode = style[1].asInt
-            color = style[3].asInt
-            content = info[1].asString
+        val name = message["cmd"].asString
+        val line = when {
+            // Some rooms add numbers to the name: DANMU_MSG:4:0:2:2:2:0
+            name.startsWith("DANMU_MSG") -> written(message.getAsJsonArray("info"))
+
+            name == PAID -> paid(message.getAsJsonObject("data"))
+
+            else -> return
         }
         if (!released) onDmListener?.onDm(line)
+    }
+
+    private fun written(info: JsonArray) = DmModel().apply {
+        val style = info[0].asJsonArray
+        mode = style[1].asInt
+        color = style[3].asInt
+        content = info[1].asString
+    }
+
+    private fun paid(data: JsonObject) = DmModel().apply {
+        val writer = data.getAsJsonObject("user_info")["uname"].asString
+        mode = 1
+        color = GOLD
+        content = "¥${data["price"].asString} $writer：${data["message"].asString}"
     }
 
     /** What is broken must not end the connection. */
