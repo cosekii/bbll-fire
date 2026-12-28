@@ -89,6 +89,8 @@ abstract class SearchScreen :
         length.setOnClickListener { chooseLength() }
         val pager: ViewPager2 = part(R.id.view_pager_result)
         pager.adapter = pages
+        // Its own list takes the focus where no card lies below a button, and OK does nothing there.
+        pager.getChildAt(0).isFocusable = false
         pager.registerOnPageChangeCallback(
             object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {

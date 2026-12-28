@@ -26,6 +26,7 @@ import com.xx.blbl.ui.user.UserSpaceFragment
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -303,6 +304,13 @@ class SearchTest : SearchPageTest() {
         page.view<View>(R.id.button_order).performClick()
         idle()
         assertEquals(1, (dialog() as AlertDialog).listView.checkedItemPosition)
+    }
+
+    @Test
+    fun goesDownToTheOnlyVideo() {
+        val page = search("video" to items(1..1))
+        val order: View = page.view(R.id.button_order)
+        assertSame(page.found().row(0), order.focusSearch(View.FOCUS_DOWN))
     }
 
     @Test
