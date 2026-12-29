@@ -80,7 +80,16 @@ class SettingsTest : ListTest() {
     private fun info(title: String) = lines.first { it.first == title }.second
 
     private fun saves(title: String, option: String, key: String, value: Any) {
-        pick(title, option)
+        val row = list.row(lines.indexOfFirst { it.first == title })
+        if (row.findViewById<View>(R.id.icon_more).isVisible) {
+            pick(title, option)
+        } else {
+            row.requestFocusFromTouch()
+            row.performClick()
+            idle()
+            assertEquals("a switch needs one press", null, dialog())
+            assertTrue(title, row.isFocused)
+        }
         assertEquals(title, value, preferences.all[key])
         assertEquals(title, option + if (key == "ffSeekSecond") "s" else "", info(title))
     }
@@ -99,17 +108,39 @@ class SettingsTest : ListTest() {
         assertTrue(page.requireView().findViewById<View>(common).isSelected)
         assertEquals(
             listOf(
-                "清除缓存", "缓存限制", "检查更新", "默认启动页面", "图片质量", "主题",
-                "以全屏模式运行", "接收手机投屏", "投屏设备名称", "手机投放与输入",
-                "屏蔽关键词", "屏蔽的 UP 主", "分区顺序"
+                "默认启动页面", "图片质量", "主题", "接收手机投屏", "投屏设备名称",
+                "手机投放与输入", "检查更新", "屏蔽关键词", "屏蔽的 UP 主", "分区顺序",
+                "以全屏模式运行", "缓存限制", "清除缓存"
             ),
             lines.map { it.first }
         )
         assertEquals("不限制", info("缓存限制"))
-        assertEquals(listOf("热门", "中尺寸", "黑色", "开"), lines.subList(3, 7).map { it.second })
+        assertEquals(listOf("热门", "中尺寸", "黑色", "开"), lines.subList(0, 4).map { it.second })
         assertEquals("扫码打开", info("手机投放与输入"))
         assertTrue("(" in info("检查更新"))
         assertTrue(list.row(0).findViewById<View>(R.id.icon_more).isVisible)
+    }
+
+    @Test
+    fun switchesHaveNoArrow() {
+        open()
+        val switches = mutableListOf<String?>()
+        for (group in listOf(common, appearance, player, danmaku)) {
+            choose(group)
+            switches += lines.indices
+                .filterNot { list.row(it).findViewById<View>(R.id.icon_more).isVisible }
+                .map { lines[it].first }
+        }
+        assertEquals(
+            listOf(
+                "接收手机投屏", "以全屏模式运行", "减少动画", "都播完后退出播放器",
+                "显示快进快退按钮", "默认启用字幕", "显示视频调试信息", "显示视频详情页",
+                "显示底部常驻进度条", "简化操作按键", "显示上下集切换按钮", "显示弹幕开关按钮",
+                "播放时显示时钟", "高能进度条", "番剧自动跳过片头片尾", "弹幕开关",
+                "允许顶部悬停弹幕", "允许底部悬停弹幕", "允许会员彩色弹幕"
+            ),
+            switches
+        )
     }
 
     @Test
@@ -127,6 +158,7 @@ class SettingsTest : ListTest() {
         saves("图片质量", "原图", "imageQualityLevel", 3)
         assertEquals(3, account.imageQuality)
         saves("以全屏模式运行", "关", "fullscreenEnable", false)
+        assertEquals(text(R.string.fullscreen_app_tip), lastToast())
         saves("以全屏模式运行", "开", "fullscreenEnable", true)
         saves("接收手机投屏", "关", CastReceiver.ENABLED, false)
         choose(player)
@@ -255,7 +287,6 @@ class SettingsTest : ListTest() {
             return label
         }
         assertEquals("0.3", marked("弹幕透明度"))
-        assertEquals("开", marked("弹幕开关"))
         choose(player)
         assertEquals("25", marked("快进快退间隔"))
         assertEquals("40", marked("字幕字号"))
@@ -285,7 +316,7 @@ class SettingsTest : ListTest() {
         preferences.edit().putInt("theme", 1).commit()
         open()
         val pages = activity.supportFragmentManager
-        list.row(5).performClick()
+        list.row(2).performClick()
         idle()
         options().run { row(labels().indexOf("黑色")).performClick() }
         idle()
@@ -383,7 +414,7 @@ class SettingsTest : ListTest() {
         File(app.cacheDir, "big").writeBytes(ByteArray(3 shl 20))
         open()
         waitFor("the size") { info("清除缓存").startsWith("3.") }
-        list.row(0).performClick()
+        list.row(lines.lastIndex).performClick()
         File(app.cacheDir, "big").delete()
         waitFor("the new size") { info("清除缓存") == "0.00 MB" }
     }
@@ -393,7 +424,7 @@ class SettingsTest : ListTest() {
         open()
 
         fun rename(name: String) {
-            list.row(8).performClick()
+            list.row(4).performClick()
             idle()
             val dialog = dialog() as AlertDialog
             window(dialog).all().filterIsInstance<EditText>().single().setText(name)

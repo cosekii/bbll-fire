@@ -36,26 +36,33 @@ private fun <T : Any> SettingsFragment.choice(
     saved: (T, Boolean) -> Unit = { _, _ -> }
 ): Setting {
     val prefs = Look.prefs(requireContext())
+    val switch = options.map { it.first }.toSet() == setOf("开", "关")
+
+    fun save(value: T, before: Any) {
+        prefs.edit {
+            when (value) {
+                is Boolean -> putBoolean(key, value)
+                is Float -> putFloat(key, value)
+                is Int -> putInt(key, value)
+            }
+        }
+        refresh()
+        saved(value, value != before)
+    }
     return Setting(title, {
         (options.find { it.second == current() }?.first ?: "${current()}") + unit
-    }) {
+    }, switch) {
         val before = current()
+        if (switch) {
+            save(options.first { it.second != before }.second, before)
+            if (tip != 0) UiSupport.toast(requireContext(), getString(tip))
+            return@Setting
+        }
         TvSettingsDialog(requireContext(), question).choose(
             options.map { it.first },
             options.indexOfFirst { it.second == before }.coerceAtLeast(0),
             if (tip == 0) "方向键选择 · 确认保存 · 返回取消" else getString(tip)
-        ) {
-            val value = options[it].second
-            prefs.edit {
-                when (value) {
-                    is Boolean -> putBoolean(key, value)
-                    is Float -> putFloat(key, value)
-                    is Int -> putInt(key, value)
-                }
-            }
-            refresh()
-            saved(value, value != before)
-        }
+        ) { save(options[it].second, before) }
     }
 }
 
@@ -68,15 +75,8 @@ private fun <T : Any> SettingsFragment.choice(
     saved: (T, Boolean) -> Unit = { _, _ -> }
 ) = choice(getString(title), key, default, options, tip = tip, saved = saved)
 
+/** What people change most comes first. */
 internal fun SettingsFragment.commonSettings() = listOf(
-    cache(),
-    choice(
-        R.string.cache_limit,
-        "cacheLimit",
-        0,
-        resources.getStringArray(R.array.cache_limits).zip(listOf(0, 10, 30, 50, 100))
-    ),
-    version(),
     choice(
         R.string.default_start_page,
         "defaultStartPage",
@@ -90,6 +90,15 @@ internal fun SettingsFragment.commonSettings() = listOf(
         numbered(*resources.getStringArray(R.array.image_qualities))
     ) { quality, _ -> applicationState().imageQuality = quality },
     theme(getString(R.string.theme)),
+    choice("接收手机投屏", CastReceiver.ENABLED, true, ON_OFF) { _, _ ->
+        requireHostActivity().restartCastReceiver()
+    },
+    castName(),
+    phonePage(),
+    version(),
+    blockedWords(),
+    blockedOwners(),
+    categoryOrder(),
     choice(
         R.string.fullscreen_app,
         "fullscreenEnable",
@@ -97,14 +106,13 @@ internal fun SettingsFragment.commonSettings() = listOf(
         ON_OFF,
         R.string.fullscreen_app_tip
     ),
-    choice("接收手机投屏", CastReceiver.ENABLED, true, ON_OFF) { _, _ ->
-        requireHostActivity().restartCastReceiver()
-    },
-    castName(),
-    phonePage(),
-    blockedWords(),
-    blockedOwners(),
-    categoryOrder()
+    choice(
+        R.string.cache_limit,
+        "cacheLimit",
+        0,
+        resources.getStringArray(R.array.cache_limits).zip(listOf(0, 10, 30, 50, 100))
+    ),
+    cache()
 )
 
 private fun SettingsFragment.theme(title: String) =

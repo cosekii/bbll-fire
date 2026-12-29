@@ -37,8 +37,13 @@ private const val REOPEN = "appearance"
 private const val OWNERS = "屏蔽的 UP 主"
 private const val ORDER = "分区顺序"
 
-/** One line of a group. Without [open] it is a fact. */
-internal class Setting(val title: String, val value: () -> String, val open: (() -> Unit)? = null)
+/** One line of a group. Without [open] it is a fact; a [switch] changes without a dialog. */
+internal class Setting(
+    val title: String,
+    val value: () -> String,
+    val switch: Boolean = false,
+    val open: (() -> Unit)? = null
+)
 
 /** The groups of settings on the left and the lines of one group on the right. */
 class SettingsFragment : BaseScreenFragment() {
@@ -117,7 +122,7 @@ class SettingsFragment : BaseScreenFragment() {
     }
 
     internal fun castName() =
-        Setting("投屏设备名称", { CastReceiver.deviceName(requireContext()) }, ::renameCast)
+        Setting("投屏设备名称", { CastReceiver.deviceName(requireContext()) }, open = ::renameCast)
 
     private fun renameCast() =
         ask("投屏设备名称（留空恢复默认）", CastReceiver.deviceName(requireContext())) { name ->
@@ -167,7 +172,7 @@ class SettingsFragment : BaseScreenFragment() {
         } else {
             "默认"
         }
-    }, ::orderCategories)
+    }, open = ::orderCategories)
 
     /** Opens again after each choice, so that several can be put first. */
     private fun orderCategories() {
@@ -243,6 +248,6 @@ private class Line(parent: ViewGroup) : Card<Setting>(parent, R.layout.cell_sett
     override fun bind(item: Setting) {
         itemView.findViewById<TextView>(R.id.text_title).text = item.title
         itemView.findViewById<TextView>(R.id.text_sub).text = item.value()
-        itemView.findViewById<View>(R.id.icon_more).isInvisible = item.open == null
+        itemView.findViewById<View>(R.id.icon_more).isInvisible = item.open == null || item.switch
     }
 }

@@ -40,7 +40,7 @@ class UpdateTest : ListTest() {
         } else {
             FakeWeb.serve(url to FakeWeb.Page(answer.toByteArray()))
         }
-        list.row(2).performClick()
+        list.row(6).performClick()
         waitFor("the answer") { dialog() != null }
         val said = words().joinToString("\n")
         checkNotNull(dialog()).dismiss()
@@ -73,7 +73,7 @@ class UpdateTest : ListTest() {
         val pages = listOf(latest to FakeWeb.Page(answer.toByteArray())) +
             listOfNotNull(body?.let { file to FakeWeb.Page(it, hold = hold) })
         FakeWeb.serve(*pages.toTypedArray())
-        list.row(2).performClick()
+        list.row(6).performClick()
         waitFor("the offer") { dialog() != null }
         assertTrue(words().any { "新版本 99.0" in it })
         assertEquals(listOf("下载并安装"), listOf(options().row(0).label(R.id.text_view_primary)))
