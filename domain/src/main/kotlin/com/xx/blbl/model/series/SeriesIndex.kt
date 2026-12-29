@@ -18,7 +18,6 @@ class BadgeInfoModel : Serializable {
 
 class AllSeriesFilterModel : Serializable {
     var currentSelect: Int = 0
-    var iconResourceId: Int = 0
     var options: List<AllSeriesFilterOption>? = null
     var title: String? = ""
     var key: String? = ""

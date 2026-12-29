@@ -73,6 +73,7 @@ class LoginTest : ScreenTest() {
     @Test
     fun showsACodeForThePhone() {
         val page = show(QrLoginFragment())
+        assertTrue(page.requireView().findViewById<View>(R.id.button_check_result).isFocused)
         assertTrue(page.waits())
         answer(CODE, code("k1"))
         waitFor("shows the code") { !page.waits() }

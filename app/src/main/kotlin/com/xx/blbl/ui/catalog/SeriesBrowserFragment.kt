@@ -1,17 +1,13 @@
 package com.xx.blbl.ui.catalog
 
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.AppController
@@ -21,10 +17,8 @@ import com.xx.blbl.model.series.AllSeriesFilterModel
 import com.xx.blbl.model.series.SeriesTypeEnum
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.GetAllSeriesWrapper
-import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.RequestMessages
-import com.xx.blbl.platform.TvMotion
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.ui.MainActivity
 import com.xx.blbl.ui.card.Card
@@ -38,7 +32,7 @@ import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
 private const val PAGE = 24
 private const val PREFETCH = 12
 
-/** The index of one kind of series, with filters that slide in from the right. */
+/** The index of one kind of series, with its filters on the right. */
 class SeriesBrowserFragment :
     BaseScreenFragment(),
     MainActivity.BackHandler {
@@ -54,7 +48,7 @@ class SeriesBrowserFragment :
         if (hidden) index?.leave() else index?.comeBack()
     }
 
-    override fun handleBack() = index?.closeFilters() == true
+    override fun handleBack() = index?.leaveFilters() == true
 
     override fun releaseScreenView() {
         index?.release()
@@ -66,38 +60,26 @@ class SeriesBrowserFragment :
         private val back: View = root.findViewById(R.id.button_back_1)
         private val list: RecyclerView = root.findViewById(R.id.recyclerView)
         private val filterList: RecyclerView = root.findViewById(R.id.recyclerViewFilter)
-        private val panel: View = root.findViewById(R.id.viewFilter)
         private val info: View = root.findViewById(R.id.view_info)
         private val message: TextView = root.findViewById(R.id.text_info)
-        private val layout = WrapContentGirdLayoutManager(requireContext(), 6)
+        private val layout = WrapContentGirdLayoutManager(requireContext(), 5)
 
         private var pageNumber = 1
         private var generation = 0
         private var loading = true
         private var hasMore = true
-        private var filtersOpen = false
         private var awaitsFirstAnswer = true
         private var returningPosition = -1
 
-        private val series = object : CardAdapter<LaneItemModel>(
+        private val series = CardAdapter<LaneItemModel>(
             ::SeriesCard,
             { context, item, _ ->
                 ScreenNavigator.openSeries(context, item.season_id, null, item.title)
             }
-        ) {
-            /** The open filters would cover the last column. */
-            override fun rememberFocusedItem(view: View, position: Int) {
-                super.rememberFocusedItem(view, position)
-                showFilters(false)
-            }
-        }
+        )
 
-        private val filters = object : CardAdapter<AllSeriesFilterModel>(
-            ::FilterCard,
-            { _, filter, _ -> choose(filter) }
-        ) {
-            override fun rememberFocusedItem(view: View, position: Int) = showFilters(true)
-        }
+        private val filters =
+            CardAdapter<AllSeriesFilterModel>(::FilterCard, { _, filter, _ -> choose(filter) })
 
         init {
             val kind = SeriesTypeEnum.entries.find { it.type == type }
@@ -115,7 +97,6 @@ class SeriesBrowserFragment :
                 awaitsFirstAnswer = true
                 load()
             }
-            message.setOnFocusChangeListener { _, focused -> if (focused) showFilters(false) }
 
             // Until the first answer, the focus of the page before would choose a lower poster.
             list.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
@@ -136,8 +117,6 @@ class SeriesBrowserFragment :
             filterList.adapter = filters
             filters.setHasLoadMoreRow(false)
             if (kind != null) filters.appendItems(SeriesFilters(requireContext(), kind).all())
-            panel.background.mutate().alpha = 0
-            panel.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = -Look.px(227) }
 
             list.post(::load)
         }
@@ -198,7 +177,7 @@ class SeriesBrowserFragment :
         private fun showFailure(page: Int, reason: String) {
             if (page == 1) {
                 showInfo(R.mipmap.net_error, getString(R.string.search_result_retry, reason), true)
-                if (isVisible && !filtersOpen) message.requestFocus()
+                if (isVisible && !filterList.hasFocus()) message.requestFocus()
             } else {
                 // Ask for this page again, or its titles would be missing.
                 pageNumber = page - 1
@@ -217,7 +196,7 @@ class SeriesBrowserFragment :
         }
 
         private fun replace(found: List<LaneItemModel>) {
-            val focusFirst = awaitsFirstAnswer && !filtersOpen &&
+            val focusFirst = awaitsFirstAnswer &&
                 (back.hasFocus() || list.hasFocus() || screenView?.hasFocus() == false)
             awaitsFirstAnswer = false
             returningPosition = -1
@@ -246,7 +225,6 @@ class SeriesBrowserFragment :
         }
 
         private fun choose(filter: AllSeriesFilterModel) {
-            showFilters(true)
             val titles = filter.options.orEmpty().map { it.title }.toTypedArray()
             AlertDialog.Builder(requireContext())
                 .setTitle(filter.title)
@@ -260,30 +238,15 @@ class SeriesBrowserFragment :
                 .show()
         }
 
-        fun closeFilters(): Boolean {
-            if (!filtersOpen) return false
-            showFilters(false)
+        /** Back goes from the filters to the posters first. */
+        fun leaveFilters(): Boolean {
+            if (!filterList.hasFocus()) return false
             if (message.isFocusable && info.isVisible) {
                 message.requestFocus()
             } else {
                 series.restoreFocus()
             }
             return true
-        }
-
-        /** Closed, only their icons show, on the background of the page. */
-        private fun showFilters(open: Boolean) {
-            if (filtersOpen == open) return
-            filtersOpen = open
-            val left = if (open) -Look.px(227 + 40).toFloat() else 0f
-            AnimatorSet().apply {
-                playTogether(
-                    ObjectAnimator.ofFloat(panel, View.TRANSLATION_X, left),
-                    ObjectAnimator.ofInt(panel.background, "alpha", if (open) 255 else 0)
-                )
-                duration = TvMotion.duration(250)
-                interpolator = DecelerateInterpolator()
-            }.start()
         }
     }
 }
@@ -293,14 +256,11 @@ private class FilterCard(parent: ViewGroup) :
     Card<AllSeriesFilterModel>(parent, R.layout.cell_series_filter) {
     override fun bind(item: AllSeriesFilterModel) {
         val colour = if (item.currentSelect > 0) R.color.tv_text else R.color.tv_text_sub
-        val tint = AppCompatResources.getColorStateList(itemView.context, colour)
-        itemView.findViewById<ImageView>(R.id.image_icon).run {
-            setImageResource(item.iconResourceId)
-            imageTintList = tint
-        }
         itemView.findViewById<TextView>(R.id.text_filter).run {
-            text = item.options?.getOrNull(item.currentSelect)?.title
-            setTextColor(tint)
+            val choice = item.options?.getOrNull(item.currentSelect)?.title
+            text =
+                if (item.key == "order") context.getString(R.string.sorted_by, choice) else choice
+            setTextColor(AppCompatResources.getColorStateList(context, colour))
         }
     }
 }

@@ -235,7 +235,6 @@
     <id name="transitionToEnd" />
     <id name="transitionToStart" />
     <id name="useLogo" />
-    <id name="viewFilter" />
     <id name="viewPager" />
     <id name="view_bottom_controller" />
     <id name="view_button" />

@@ -52,7 +52,11 @@ class QrLoginFragment : BaseScreenFragment() {
 
     override fun bindScreen(view: View) {
         setScreenTitle(getString(R.string.sign_in))
-        view.findViewById<View>(R.id.button_check_result).setOnClickListener { check(true) }
+        view.findViewById<View>(R.id.button_check_result).run {
+            setOnClickListener { check(true) }
+            // Not the back button.
+            post { if (this@QrLoginFragment.isVisible) requestFocusFromTouch() }
+        }
         view.findViewById<View>(R.id.button_other_way_login).setOnClickListener {
             hostActivity()?.run {
                 goBack()

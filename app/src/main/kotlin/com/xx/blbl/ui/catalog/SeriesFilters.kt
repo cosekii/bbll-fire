@@ -23,7 +23,6 @@ internal class SeriesFilters(
             filter(
                 "spoken_language_type",
                 R.string.filter_spoken,
-                R.drawable.ic_voice,
                 options("全部配音=-1 原声=1 中文配音=2")
             ),
             area(),
@@ -32,7 +31,6 @@ internal class SeriesFilters(
             filter(
                 "season_month",
                 R.string.filter_season,
-                R.drawable.ic_flower,
                 options("全部季度=-1 一月=1 四月=4 七月=7 十月=10")
             ),
             year(),
@@ -51,11 +49,10 @@ internal class SeriesFilters(
         SeriesTypeEnum.Variety -> listOf(order(), payment(), style())
     }
 
-    private fun filter(key: String, title: Int, icon: Int, options: List<AllSeriesFilterOption>) =
+    private fun filter(key: String, title: Int, options: List<AllSeriesFilterOption>) =
         AllSeriesFilterModel().also {
             it.key = key
             it.title = context.getString(title)
-            it.iconResourceId = icon
             it.options = options
         }
 
@@ -71,7 +68,6 @@ internal class SeriesFilters(
     private fun order() = filter(
         "order",
         R.string.filter_order,
-        R.drawable.ic_sort,
         options(orders())
     )
 
@@ -95,21 +91,18 @@ internal class SeriesFilters(
     private fun version() = filter(
         "season_version",
         R.string.filter_type,
-        R.drawable.tab_recommend,
         options("全部类型=-1 正片=1 电影=2 其他=3")
     )
 
     private fun status() = filter(
         "is_finish",
         R.string.filter_status,
-        R.drawable.ic_status,
         options("全部状态=-1 完结=1 连载=0")
     )
 
     private fun payment() = filter(
         "season_status",
         R.string.filter_pay_type,
-        R.drawable.ic_pay,
         options(
             when (kind) {
                 SeriesTypeEnum.Anime, SeriesTypeEnum.ChinaAnime, SeriesTypeEnum.Movie ->
@@ -123,7 +116,6 @@ internal class SeriesFilters(
     private fun producer() = filter(
         "producer_id",
         R.string.filter_publish,
-        R.drawable.ic_publish,
         options(
             "全部出品=-1 央视=4 BBC=1 探索频道=7 国家地理=14 NHK=2 历史频道=6 卫视=8 自制=9 ITV=5 SKY=3 " +
                 "ZDF=10 合作机构=11 国内其他=12 国外其他=13 索尼=15 环球=16 迪士尼=19"
@@ -145,7 +137,6 @@ internal class SeriesFilters(
         return filter(
             "area",
             R.string.filter_area,
-            R.drawable.ic_earth,
             areas + option("其他", others.joinToString(","))
         )
     }
@@ -153,14 +144,12 @@ internal class SeriesFilters(
     private fun year() = filter(
         "year",
         R.string.filter_year,
-        R.drawable.ic_calendar,
         years(2015) { "$it" }
     )
 
     private fun releaseDate() = filter(
         "release_date",
         R.string.filter_year,
-        R.drawable.ic_calendar,
         years(2016) { "$it-01-01 00:00:00" }
     )
 
@@ -183,7 +172,6 @@ internal class SeriesFilters(
     private fun style() = filter(
         "style_id",
         R.string.filter_style,
-        R.drawable.tab_dynamic,
         options("全部风格=-1 " + styles())
     )
 

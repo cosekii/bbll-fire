@@ -2,6 +2,7 @@ package com.xx.blbl.ui
 
 import android.view.KeyEvent
 import android.view.View
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.recyclerview.widget.RecyclerView
@@ -46,8 +47,6 @@ class SeriesBrowserTest : ListTest() {
 
     private fun SeriesBrowserFragment.filters() = view(R.id.recyclerViewFilter) as RecyclerView
 
-    private fun SeriesBrowserFragment.isOpen() = view(R.id.viewFilter).translationX < 0
-
     private fun SeriesBrowserFragment.focusedCard() = list().run {
         focusedChild?.let { getChildAdapterPosition(it) }
     }
@@ -73,7 +72,9 @@ class SeriesBrowserTest : ListTest() {
             val page = open(kind.type)
             assertEquals(kind.title, page.requireView().label(R.id.text_top_title))
             assertEquals(kind.type, asked(INDEX).last()[1])
-            assertEquals(sentFilters().map { it.options?.first()?.title }, page.filterTexts())
+            val texts = sentFilters().map { "${it.options?.first()?.title}" }.toMutableList()
+            if (texts.isNotEmpty()) texts[0] = "按${texts[0]}"
+            assertEquals(texts, page.filterTexts())
             sentFilters().joinToString(" ") {
                 val grows = it.key == "year" || it.key == "release_date"
                 "${it.key}:${if (grows) "any" else it.options?.size}"
@@ -292,27 +293,23 @@ class SeriesBrowserTest : ListTest() {
     }
 
     @Test
-    fun filtersSlideInAndOut() {
+    fun filtersStayInSight() {
         val page = open()
         answer(1..24)
-        assertFalse(page.isOpen())
-        assertEquals(0, page.view(R.id.viewFilter).background.alpha)
-        page.filters().row(1).requestFocus()
-        idle()
-        assertTrue(page.isOpen())
-        assertEquals(255, page.view(R.id.viewFilter).background.alpha)
-        page.filters().row(2).requestFocus()
-        idle()
-        assertTrue("between two filters", page.isOpen())
+        val filters = page.filters()
+        val margin = app.resources.getDimensionPixelSize(R.dimen.px60)
+        assertTrue("whole, within the margin", filters.right <= page.requireView().width - margin)
+        assertTrue("beside the posters", page.list().row(4).right <= filters.left)
+        for (row in 0 until 9) {
+            val text: TextView = filters.row(row).findViewById(R.id.text_filter)
+            assertTrue("$row", text.isShown && text.layout.getEllipsisCount(0) == 0)
+        }
         page.list().row(5).requestFocus()
-        idle()
-        assertFalse(page.isOpen())
-        page.filters().row(1).requestFocus()
+        filters.row(1).requestFocus()
         idle()
         leave()
         idle()
-        assertTrue("back closes them first", page.isAdded)
-        assertFalse(page.isOpen())
+        assertTrue("back goes to the posters first", page.isAdded)
         assertEquals(5, page.focusedCard())
         leave()
         idle()
@@ -330,7 +327,6 @@ class SeriesBrowserTest : ListTest() {
         row.requestFocus()
         row.performClick()
         idle()
-        assertTrue(page.isOpen())
         assertEquals("全部地区", (dialog() as AlertDialog).listView.adapter.getItem(0))
         choose(2)
         assertEquals(null, dialog())

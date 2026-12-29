@@ -74,6 +74,7 @@
     <string name="favorite_">%s次收藏</string>
     <string name="ff_duration">快进快退间隔</string>
     <string name="film_and_television">影视</string>
+    <string name="sorted_by">按%s</string>
     <string name="filter_area">地区</string>
     <string name="filter_order">排序方式</string>
     <string name="filter_pay_type">付费形式</string>
@@ -215,7 +216,7 @@
     <string name="time_separator" translatable="false">/</string>
     <string name="tuesday">周二</string>
     <string name="up_info">UP主信息</string>
-    <string name="use_blbl_scan">打开手机上的哔哩哔哩，在“我的”页点右上角的扫一扫</string>
+    <string name="use_blbl_scan">打开手机上的哔哩哔哩，在“我的”页点右上角的扫一扫。确认后，电视会自动登录</string>
     <string name="user">用户</string>
     <string name="user_agree">火幕是非官方的第三方客户端，与哔哩哔哩、Amazon 和 BBLL 没有隶属关系，仅供个人学习交流。视频内容和账号数据来自哔哩哔哩，请遵守平台规则。</string>
     <string name="user_agree_title">使用前请知悉</string>
