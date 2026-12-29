@@ -90,6 +90,21 @@ class PageRecoveryTest : PageTest() {
     }
 
     @Test
+    fun goesOnWhenTheSystemTookTheDecoder() {
+        start(playInfo(video = listOf(track(80, "avc1", "https://v/avc"))))
+        val taken = PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED
+        crash(rendererFailure("video/avc", taken))
+        assertEquals(2, prepared())
+        assertFalse(page.recovery.failed)
+        crash(rendererFailure("video/avc", taken))
+        assertEquals("once a minute", 2, prepared())
+        assertEquals(failed(R.string.decoder_stuck, taken), errors().last())
+        idle(60_001)
+        crash(rendererFailure("video/avc", taken))
+        assertEquals(3, prepared())
+    }
+
+    @Test
     fun goesOnWhereTheViewerMovedToWithTheNewAddress() {
         start()
         fake.position = 7000

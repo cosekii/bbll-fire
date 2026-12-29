@@ -8,6 +8,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
 import androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES
 import androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+import androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED
 import androidx.media3.common.PlaybackException.ERROR_CODE_DRM_UNSPECIFIED
 import androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
 import androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
@@ -27,6 +28,7 @@ import java.net.SocketException
 import java.net.UnknownHostException
 
 /** Gets a video going again after a failure, or says what is wrong with it. */
+@OptIn(UnstableApi::class)
 internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private val state get() = page.coordinator
     private val handler get() = page.playbackHandler
@@ -40,6 +42,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private var stallShown = false
     private var liveTries = 0
     private var addressRenewedAt = -RENEW_ADDRESS_EVERY_MS
+    private var decoderTakenAt = -DECODER_AGAIN_EVERY_MS
     private var caughtUpAt = -CATCH_UP_EVERY_MS
 
     private val reconnect = Runnable { page.player?.run { if (playerError != null) prepare() } }
@@ -91,6 +94,13 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
                 state.loadCurrentMedia()
             }
 
+            // Android takes decoders away when another app needs them.
+            error.errorCode == ERROR_CODE_DECODING_RESOURCES_RECLAIMED &&
+                now - decoderTakenAt > DECODER_AGAIN_EVERY_MS -> {
+                decoderTakenAt = now
+                page.player?.prepare()
+            }
+
             !pictureFailed(error) || !changeCodec() -> {
                 failed = true
                 page.showError(message(error))
@@ -109,7 +119,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         return page.getString(R.string.playback_failed, page.getString(advice), error.errorCode)
     }
 
-    @OptIn(UnstableApi::class)
     private fun pictureFailed(error: PlaybackException) =
         MimeTypes.isVideo((error as? ExoPlaybackException)?.rendererFormat?.sampleMimeType) &&
             error.errorCode in DECODING
@@ -149,7 +158,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     }
 
     /** After a pause or a slow network the picture stays behind the chat, which is not delayed. */
-    @OptIn(UnstableApi::class)
     fun followLive(player: ExoPlayer) {
         if (!live) return
         val behind = player.totalBufferedDuration
@@ -211,7 +219,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     }
 
     /** Some decoders take a stream and stop returning pictures, without an error. */
-    @OptIn(UnstableApi::class)
     fun watchDecoder() {
         val player = page.player ?: return
         val waiting = player.playWhenReady &&
@@ -232,6 +239,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         const val RECONNECT_AFTER_MS = 3000L
         const val REJOIN_AFTER_MS = 10_000L
         const val RENEW_ADDRESS_EVERY_MS = 60_000L
+        const val DECODER_AGAIN_EVERY_MS = 60_000L
         const val LIVE_TRIES = 12
 
         const val CATCH_UP_EVERY_MS = 60_000L
@@ -246,7 +254,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         )
         val LOADING = ERROR_CODE_IO_UNSPECIFIED until
             ERROR_CODE_PARSING_CONTAINER_MALFORMED
-        val DECODING = ERROR_CODE_DECODER_INIT_FAILED..ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+        val DECODING = ERROR_CODE_DECODER_INIT_FAILED..ERROR_CODE_DECODING_RESOURCES_RECLAIMED
         val DECODING_AND_SOUND = ERROR_CODE_DECODER_INIT_FAILED until
             ERROR_CODE_DRM_UNSPECIFIED
     }
