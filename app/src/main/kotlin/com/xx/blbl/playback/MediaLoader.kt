@@ -166,12 +166,21 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
             val id = page.drop(2).toLongOrNull() ?: 0
             if (page.startsWith("ss")) video.sid = id else video.epid = id
         }
+        // A known episode need not wait for the list of them.
+        val named = video.aid != 0L || !video.bvid.isNullOrEmpty()
+        val known = video.epid != 0L && video.cid > 0 && named
+        if (known) loadStreams()
         requests.start { page ->
             requests.ask<Base2Response<EpisodesDetailModel>> { answer ->
                 val season = video.sid.takeIf { it != 0L }
                 network.getVideoEpisodes(season, video.epid.takeIf { it != 0L }, answer)
-            }.onSuccess { onSeries(page, video, it) }.onFailure { error ->
-                if (!page.retryStart(error)) {
+            }.onSuccess {
+                onSeries(page, video, it)
+                if (!known) loadStreams()
+            }.onFailure { error ->
+                if (known) {
+                    toastInApp(error)
+                } else if (!page.retryStart(error)) {
                     toastInApp(error)
                     loadStreams()
                 }
@@ -205,7 +214,6 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
             }
         }
         page.updateEpisodeHeader()
-        loadStreams()
     }
 
     /** The list with this video: the series itself, or a section with trailers or clips. */

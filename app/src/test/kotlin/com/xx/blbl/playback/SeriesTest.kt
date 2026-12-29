@@ -15,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 
@@ -89,6 +90,26 @@ class SeriesTest : PlaybackTest() {
         play(json("""{"epid":1,"aid":1,"bvid":"BV1","cid":42}"""))
         answer("getVideoEpisodes", series())
         assertEquals(42L, playing.cid)
+    }
+
+    @Test
+    fun startsAKnownEpisodeBeforeTheListArrives() {
+        play(json("""{"epid":2,"aid":20,"cid":200}"""))
+        assertEquals(1, asked("getVideoPlayPgcInfo").size)
+        answer("getVideoEpisodes", series())
+        assertEquals("series", playing.title)
+        assertEquals(3, state.seriesEpisodes?.size)
+        assertEquals("only once", 1, asked("getVideoPlayPgcInfo").size)
+    }
+
+    /** The streams were asked for at the same time and say by themselves whether they failed. */
+    @Test
+    fun keepsPlayingAKnownEpisodeWhenTheListFails() {
+        `when`(page.retryStart(any())).thenReturn(true)
+        play(json("""{"epid":2,"aid":20,"cid":200}"""))
+        fail("getVideoEpisodes", SocketException())
+        assertEquals(1, asked("getVideoPlayPgcInfo").size)
+        verify(page, never()).retryStart(any())
     }
 
     /** Trailers and clips are episodes too, in lists of their own. */
