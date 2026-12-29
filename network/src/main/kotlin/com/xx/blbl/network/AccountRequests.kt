@@ -59,13 +59,18 @@ abstract class AccountRequests internal constructor(private val environment: Net
 
     /** Visits the website, which sets the cookies of a new visitor. */
     fun getMainPage() {
-        api.getMainPage().answer(
-            object : NetResultCallback<String> {
-                override fun onFailure(error: Throwable?) = Unit
+        api.getMainPage().answer(Ignored())
+    }
 
-                override fun onResponse(value: String?) = Unit
-            }
-        )
+    /** Live has a server of its own. From overseas a new connection takes half a second. */
+    fun connectLive() {
+        api.connectLive().answer(Ignored())
+    }
+
+    private class Ignored<T> : NetResultCallback<T> {
+        override fun onFailure(error: Throwable?) = Unit
+
+        override fun onResponse(value: T?) = Unit
     }
 
     fun loadCookie() = environment.reloadCookies()

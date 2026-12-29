@@ -23,6 +23,9 @@ class TabBarView(context: Context, attributes: AttributeSet?) : FrameLayout(cont
         fun onAccount(signedIn: Boolean)
     }
 
+    /** The focus came from the content, or the app was just opened. */
+    var onFocusEnters: () -> Unit = {}
+
     private val tabs: List<View>
     private val homePages: List<View>
     private val avatar: ImageView
@@ -63,6 +66,11 @@ class TabBarView(context: Context, attributes: AttributeSet?) : FrameLayout(cont
         avatar.setOnClickListener { actionListener?.onAccount(signedIn) }
         showSelection()
         ImageLoader.loadDefaultAvatar(avatar)
+    }
+
+    override fun requestChildFocus(child: View?, focused: View?) {
+        if (!hasFocus()) onFocusEnters()
+        super.requestChildFocus(child, focused)
     }
 
     fun setOnTabClick(listener: OnTabClick) {

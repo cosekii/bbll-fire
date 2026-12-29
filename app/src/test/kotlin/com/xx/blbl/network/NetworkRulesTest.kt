@@ -452,6 +452,16 @@ class NetworkRulesTest {
     }
 
     @Test
+    fun connectsToTheLiveServerWithoutLoadingAnything() {
+        answer("")
+        manager.connectLive()
+        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        while (requests.isEmpty() && System.nanoTime() < until) Thread.sleep(5)
+        val asked = requests.map { "${it.method} ${it.url}" }
+        assertEquals(listOf("HEAD https://api.live.bilibili.com/"), asked)
+    }
+
+    @Test
     fun visitsTheMainPageForItsCookies() {
         answer("<html>")
         manager.getMainPage()

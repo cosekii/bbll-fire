@@ -188,6 +188,8 @@ class MainActivity :
                 override fun onHomePage(page: Int) = selectHomePage(page)
             }
         )
+        // Not when live itself has the focus: a quick press would come before the connection.
+        tabBar.onFocusEnters = { AppController.network().connectLive() }
         tabBar.setActionListener(
             object : TabBarView.ActionListener {
                 override fun onSettings() = showScreen(SettingsFragment(), "setting")

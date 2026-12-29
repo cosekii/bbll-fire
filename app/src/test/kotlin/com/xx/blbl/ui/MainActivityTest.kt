@@ -55,6 +55,20 @@ class MainActivityTest : ScreenTest() {
         return used
     }
 
+    @Test
+    fun connectsToTheLiveServerWhenTheFocusComesToTheTabs() {
+        assertEquals("when the app opens", 1, asked("connectLive").size)
+        assertTrue(item(R.id.button_home_movie).requestFocus())
+        assertTrue(item(R.id.button_live).requestFocus())
+        assertEquals("not for every tab", 1, asked("connectLive").size)
+        val outside = View(activity).apply { isFocusableInTouchMode = true }
+        activity.addContentView(outside, ViewGroup.LayoutParams(9, 9))
+        idle()
+        assertTrue(outside.requestFocus())
+        assertTrue(item(R.id.button_live).requestFocus())
+        assertEquals("when it comes back", 2, asked("connectLive").size)
+    }
+
     /** Another start of the app. */
     private fun launch(
         settings: SharedPreferences.Editor.() -> Unit = {},

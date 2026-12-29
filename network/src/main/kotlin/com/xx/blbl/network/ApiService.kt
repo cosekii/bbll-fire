@@ -64,6 +64,7 @@ import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.HEAD
 import retrofit2.http.Header
 import retrofit2.http.Headers
 import retrofit2.http.POST
@@ -241,6 +242,10 @@ internal interface ApiService {
 
     @GET("x/v2/history/toview")
     fun getLaterWatch(): Call<BaseResponse<LaterWatchWrapper>>
+
+    /** Only for the connection: Bilibili answers 404, without a body. */
+    @HEAD("$LIVE/")
+    fun connectLive(): Call<Void>
 
     @GET("$LIVE/room/v1/Area/getList")
     fun getLiveArea(): Call<BaseResponse<List<LiveAreaCategoryParent>>>
