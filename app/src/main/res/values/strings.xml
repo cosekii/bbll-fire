@@ -211,6 +211,7 @@
     <string name="total_rank">综合排序</string>
     <string name="triple_action">一键三连</string>
     <string name="send_danmaku">发弹幕</string>
+    <string name="hold_for_more">长按投币选数量，长按收藏选收藏夹</string>
     <string name="write_comment">写评论</string>
     <string name="write_reply">写回复</string>
     <string name="time_separator" translatable="false">/</string>

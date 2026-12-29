@@ -1,5 +1,7 @@
 package com.xx.blbl.ui
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.view.KeyEvent
 import android.view.View
 import androidx.appcompat.app.AlertDialog
@@ -19,6 +21,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.robolectric.annotation.GraphicsMode
 
 /** Like, coin and favourite over the player. */
 class VideoActionsTest : ListTest() {
@@ -51,6 +54,27 @@ class VideoActionsTest : ListTest() {
     fun signIn() {
         account.signedIn = true
         account.userId = 6
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun everyButtonLooksLikeOneBeforeItIsFocused() {
+        val panel = open()
+        val buttons = listOf(
+            R.id.button_like,
+            R.id.button_coin,
+            R.id.button_collection,
+            R.id.button_triple,
+            R.id.button_send_danmaku
+        )
+        for (id in buttons) {
+            val background = checkNotNull(panel.findViewById<View>(id)).background.mutate()
+            background.state = intArrayOf()
+            background.setBounds(0, 0, 100, 100)
+            val picture = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888)
+            background.draw(Canvas(picture))
+            assertTrue(activity.resources.getResourceName(id), picture.getPixel(50, 50) != 0)
+        }
     }
 
     /** Folders 77, 78 and so on; 1 for each that holds the video. */
