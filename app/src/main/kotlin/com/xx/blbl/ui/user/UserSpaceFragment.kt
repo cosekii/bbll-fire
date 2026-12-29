@@ -30,8 +30,12 @@ private const val COLUMNS = 4
 private const val PAGE = 20
 private const val PREFETCH = 12
 
-private val VideoModel.year
-    get() = Calendar.getInstance().apply { timeInMillis = pubdate * 1000 }.get(Calendar.YEAR)
+/** Months are counted from the year 0. */
+private val VideoModel.month
+    get() = Calendar.getInstance().run {
+        timeInMillis = pubdate * 1000
+        get(Calendar.YEAR) * 12 + get(Calendar.MONTH)
+    }
 
 /** A user and their videos. */
 class UserSpaceFragment : BaseScreenFragment() {
@@ -42,7 +46,7 @@ class UserSpaceFragment : BaseScreenFragment() {
     private var first = 1
     private var lastPage = 1
     private var newest = 0
-    private var year: Int? = null
+    private var months: IntRange? = null
     private var search = 0
     private var loading = false
     private var hasMore = false
@@ -130,15 +134,15 @@ class UserSpaceFragment : BaseScreenFragment() {
         start()
     }
 
-    /** Shows the videos from the newest one, or from the newest one of the chosen year. */
+    /** Shows the videos from the newest one, or from the newest one of the chosen months. */
     private fun start() {
         search++
         first = 1
         setLoading(true)
-        if (year == null) load(1) else seek(1, lastPage)
+        if (months == null) load(1) else seek(1, lastPage)
     }
 
-    /** The videos come newest first: halves the pages until the one where the year begins. */
+    /** The videos come newest first: halves the pages until the one where the months begin. */
     private fun seek(low: Int, high: Int) {
         if (low >= high) {
             first = low
@@ -146,30 +150,31 @@ class UserSpaceFragment : BaseScreenFragment() {
         }
         val middle = (low + high) / 2
         ask(middle) {
-            val oldest = it.lastOrNull()?.year ?: 0
-            if (oldest > checkNotNull(year)) seek(middle + 1, high) else seek(low, middle)
+            val oldest = it.lastOrNull()?.month ?: 0
+            if (oldest > checkNotNull(months).last) seek(middle + 1, high) else seek(low, middle)
         }
     }
 
     private fun load(next: Int) = ask(next) { found ->
         page = next
         setLoading(false)
-        val shown = found.filter { year == null || it.year == year }
-        hasMore = found.isNotEmpty() && (year == null || found.last().year == year)
+        val wanted = { video: VideoModel -> months?.contains(video.month) != false }
+        val shown = found.filter(wanted)
+        hasMore = found.isNotEmpty() && wanted(found.last())
         noVideos?.isVisible = next == first && shown.isEmpty()
-        noVideos?.setText(if (year == null) R.string.no_videos else R.string.no_videos_in_year)
+        noVideos?.setText(if (months == null) R.string.no_videos else R.string.no_videos_then)
         if (next > first) {
             videos.appendItems(shown)
         } else if (shown.isNotEmpty()) {
             videos.replaceItems(shown)
         }
-        if (next == 1) newest = found.firstOrNull()?.year ?: 0
+        if (next == 1) newest = found.firstOrNull()?.month ?: 0
         view?.findViewById<TextView>(R.id.button_years)?.let(::showYears)
     }
 
     private fun showYears(button: TextView) {
         button.isVisible = lastPage > 1
-        button.text = year?.let(::nameOf) ?: getString(R.string.any_time)
+        button.text = months?.let(::nameOf) ?: getString(R.string.any_time)
         button.setOnClickListener {
             // Leaving now would leave the page empty.
             if (loading && videos.items.isEmpty()) return@setOnClickListener
@@ -178,30 +183,56 @@ class UserSpaceFragment : BaseScreenFragment() {
             setLoading(true)
             ask(lastPage) {
                 setLoading(false)
-                chooseYear((it.lastOrNull()?.year ?: newest)..newest)
+                chooseYear((it.lastOrNull()?.month ?: newest)..newest)
             }
         }
     }
 
-    private fun nameOf(year: Int) = getString(R.string.year_, year)
+    private fun nameOf(months: IntRange): String {
+        val year = getString(R.string.year_, months.first / 12)
+        return if (months.first == months.last) year + monthName(months.first) else year
+    }
+
+    private fun monthName(month: Int) = getString(R.string.month_, month % 12 + 1)
 
     private fun chooseYear(known: IntRange) {
-        val years = listOf(null) + known.reversed()
-        val names = years.map { it?.let(::nameOf) ?: getString(R.string.any_time) }
+        val years = (known.first / 12..known.last / 12).reversed().map { it * 12..it * 12 + 11 }
+        val names = listOf(getString(R.string.any_time)) + years.map(::nameOf)
+        val chosen = years.indexOfFirst { months?.first in it } + 1
+        choose(getString(R.string.publish_time), names, chosen) {
+            if (it == 0) show(null) else chooseMonth(years[it - 1], known)
+        }
+    }
+
+    private fun chooseMonth(year: IntRange, known: IntRange) {
+        val possible = year.reversed().filter(known::contains)
+        if (possible.size == 1) return show(year)
+        val names = listOf(getString(R.string.whole_year)) + possible.map(::monthName)
+        val chosen = if (months == year) 0 else possible.indexOf(months?.first) + 1
+        choose(nameOf(year), names, chosen) {
+            show(if (it == 0) year else possible[it - 1]..possible[it - 1])
+        }
+    }
+
+    private fun choose(title: String, names: List<String>, chosen: Int, done: (Int) -> Unit) {
         AlertDialog.Builder(requireContext())
-            .setTitle(R.string.publish_time)
-            .setSingleChoiceItems(names.toTypedArray(), years.indexOf(year)) { dialog, position ->
+            .setTitle(title)
+            .setSingleChoiceItems(names.toTypedArray(), chosen) { dialog, position ->
                 dialog.dismiss()
-                year = years[position]
-                videos.replaceItems(emptyList())
-                hasMore = false
-                noVideos?.isVisible = false
-                start()
+                done(position)
             }
             .show()
     }
 
-    /** Asks for a page, and forgets the answer when another year was chosen since. */
+    private fun show(chosen: IntRange?) {
+        months = chosen
+        videos.replaceItems(emptyList())
+        hasMore = false
+        noVideos?.isVisible = false
+        start()
+    }
+
+    /** Asks for a page, and forgets the answer when another time was chosen since. */
     private fun ask(page: Int, got: (List<VideoModel>) -> Unit) {
         val asking = search
         loading = true

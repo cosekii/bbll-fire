@@ -196,16 +196,15 @@ class PeopleTest : ListTest() {
     private val UserSpaceFragment.years get() =
         list().row(0).findViewById<TextView>(R.id.button_years)
 
-    /** Answers page [page] of 70 videos: 1 to 30 are from 2024, 31 to 55 from 2022, then 2021. */
+    /** Page [page] of 70: June 2024, from 31 June 2022, from 41 March, from 56 June 2021. */
     private fun dated(page: Int) {
         assertEquals("the page it asks for", page, asked(VIDEOS).last()[1])
         val rows = ((page - 1) * 20 + 1..minOf(page * 20, 70)).map {
-            val day = if (it <= 30) {
-                1717200000
-            } else if (it <= 55) {
-                1654041600
-            } else {
-                1622505600
+            val day = when {
+                it <= 30 -> 1718409600
+                it <= 40 -> 1655251200
+                it <= 55 -> 1647216000
+                else -> 1623715200
             }
             """{"aid":$it,"title":"video $it","pubdate":$day}"""
         }
@@ -214,17 +213,21 @@ class PeopleTest : ListTest() {
         idle()
     }
 
-    private fun UserSpaceFragment.choose(position: Int, vararg names: String) {
-        years.requestFocus()
-        years.performClick()
-        dated(4)
+    private fun pick(position: Int, names: List<String>) {
         val options = (dialog() as AlertDialog).listView
-        assertEquals(names.toList(), (0 until options.count).map(options::getItemAtPosition))
+        assertEquals(names, (0 until options.count).map(options::getItemAtPosition))
         options.performItemClick(null, position, position.toLong())
         idle()
     }
 
-    private val names = arrayOf("全部时间", "2024年", "2023年", "2022年", "2021年")
+    private fun UserSpaceFragment.choose(position: Int) {
+        years.requestFocus()
+        years.performClick()
+        dated(4)
+        pick(position, listOf("全部时间", "2024年", "2023年", "2022年", "2021年"))
+    }
+
+    private fun months(range: IntRange) = listOf("全年") + range.reversed().map { "${it}月" }
 
     @Test
     fun showsTheVideosOfAYear() {
@@ -234,7 +237,8 @@ class PeopleTest : ListTest() {
         assertEquals("全部时间", "${page.years.text}")
         assertEquals("18", page.titles(18..18).single())
         val next = callback(VIDEOS)
-        page.choose(3, *names)
+        page.choose(3)
+        pick(0, months(1..12))
         page.years.performClick()
         assertEquals("already looking", 2, asked(VIDEOS).last()[1])
         val old = """{"data":{"archives":[${plain(99)}]}}"""
@@ -256,7 +260,7 @@ class PeopleTest : ListTest() {
         page.list().scrollToPosition(25)
         idle()
         assertEquals("that was the year", sent, asked(VIDEOS).size)
-        page.choose(0, *names)
+        page.choose(0)
         late.onResponse(json<BaseResponse<UserDynamicResponse>>("""{"data":{"archives":[]}}"""))
         idle()
         dated(1)
@@ -265,10 +269,25 @@ class PeopleTest : ListTest() {
     }
 
     @Test
+    fun showsTheVideosOfAMonth() {
+        val page = space()
+        dated(1)
+        page.choose(3)
+        pick(10, months(1..12))
+        dated(2)
+        dated(3)
+        dated(3)
+        assertEquals("2022年3月", "${page.years.text}")
+        assertEquals((41..55).map { "$it" }, page.titles(1..15))
+        assertEquals("only that month", 16, page.list().adapter?.itemCount)
+    }
+
+    @Test
     fun saysThatAYearHasNoVideos() {
         val page = space()
         dated(1)
-        page.choose(2, *names)
+        page.choose(2)
+        pick(0, months(1..12))
         fail(VIDEOS, IOException())
         idle()
         assertTrue(page.showsStatus())
@@ -279,8 +298,9 @@ class PeopleTest : ListTest() {
         dated(2)
         val note: TextView = page.requireView().findViewById(R.id.text_no_videos)
         assertTrue(note.isShown)
-        assertEquals(text(R.string.no_videos_in_year), "${note.text}")
-        page.choose(4, *names)
+        assertEquals(text(R.string.no_videos_then), "${note.text}")
+        page.choose(1)
+        pick(6, months(1..6))
         assertFalse("only when it is known", note.isShown)
     }
 
