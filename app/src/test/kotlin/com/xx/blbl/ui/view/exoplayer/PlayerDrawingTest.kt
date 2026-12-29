@@ -3,9 +3,12 @@ package com.xx.blbl.ui.view.exoplayer
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.view.KeyEvent.KEYCODE_DPAD_RIGHT
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import com.kuaishou.akdanmaku.DanmakuConfig
 import com.kuaishou.akdanmaku.data.DanmakuItem
 import com.kuaishou.akdanmaku.data.DanmakuItemData
@@ -61,6 +64,33 @@ class PlayerDrawingTest : PlayerViewTest() {
         assertNotEquals(0, Color.alpha(draw(bar).getPixel(bar.width / 2, top)))
         bar.setDuration(0)
         assertEquals(0f, bar.x(5))
+    }
+
+    /** How well a text stands out where its letters begin when the picture is all white. */
+    private fun View.onWhite(id: Int): Double {
+        val text: TextView = findViewById(id)
+        val place = Rect(0, text.height / 4, 1, text.height)
+        (this as ViewGroup).offsetDescendantRectToMyCoords(text, place)
+        val white = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        white.eraseColor(Color.WHITE)
+        background.setBounds(0, 0, width, height)
+        background.draw(Canvas(white))
+        return ColorUtils.calculateContrast(text.currentTextColor, white.getPixel(0, place.top))
+    }
+
+    @Test
+    fun theTextsCanBeReadOnAWhitePicture() {
+        showControls()
+        val controls = find<View>(R.id.exo_bottom_bar)
+        val contrasts = listOf(
+            R.id.text_title,
+            R.id.text_sub_title,
+            R.id.exo_position,
+            R.id.exo_duration,
+            R.id.tv_player_action_text,
+            R.id.tv_player_summary
+        ).associate { view.resources.getResourceEntryName(it) to controls.onWhite(it) }
+        assertTrue("$contrasts", contrasts.values.all { it >= 4.5 })
     }
 
     @Test

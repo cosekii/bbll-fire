@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 <dimen name="tv_bar_height">@dimen/px128</dimen>
-<dimen name="tv_panel_width">@dimen/px560</dimen><color name="tv_muted">#B8B8BE</color>
+<dimen name="tv_panel_width">@dimen/px560</dimen><color name="tv_muted">#D0D0D6</color>
  <color name="tv_base">#0B0B0D</color><color name="tv_accent">#F5F5F7</color>
  <string name="tv_play_from_start">从头播放</string>
  <string name="tv_resumed_position">已从上次观看位置继续播放</string>
