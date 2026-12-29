@@ -3,6 +3,7 @@ package com.xx.blbl.playback
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.media3.common.C
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import com.xx.blbl.cast.CastReceiver
 import com.xx.blbl.cast.CastRequest
@@ -224,6 +225,31 @@ class CastPlaybackTest : PageTest() {
         cast.castPause(false)
         assertEquals(before + 1, asked("getVideoPv").size)
         assertEquals("TRANSITIONING", status().first())
+    }
+
+    private fun crash(code: Int) {
+        fake.state = Player.STATE_IDLE
+        fake.each { onPlayerError(PlaybackException("test", null, code)) }
+    }
+
+    @Test
+    fun goesOnFromThePhoneAfterAFailure() {
+        start()
+        crash(PlaybackException.ERROR_CODE_IO_UNSPECIFIED)
+        assertEquals("STOPPED", status().first())
+        val before = calls(player, "prepare").size
+        cast.castPause(false)
+        assertEquals(before + 1, calls(player, "prepare").size)
+        crash(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED)
+        assertEquals("tries again by itself", "TRANSITIONING", status().first())
+    }
+
+    @Test
+    fun playsAgainFromThePhoneAfterTheEnd() {
+        start()
+        fake.end()
+        cast.castPause(false)
+        assertEquals(1, calls(player, "seekToDefaultPosition").size)
     }
 
     @Test

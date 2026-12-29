@@ -3,8 +3,11 @@ package com.xx.blbl.ui.playback
 import android.os.Bundle
 import android.widget.EditText
 import android.widget.Toast
+import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import com.xx.blbl.cast.CastReceiver
 import com.xx.blbl.cast.CastRequest
 import com.xx.blbl.platform.Toasts
@@ -135,12 +138,13 @@ class CastPlayback(private val activity: MainActivity) : CastReceiver.Player {
 
     private fun toast(text: String) = Toasts.makeText(activity, text, Toast.LENGTH_SHORT).show()
 
+    @OptIn(UnstableApi::class)
     override fun castPause(pause: Boolean) {
         val page = page ?: return
-        if (page.loaded()) {
-            page.player?.playWhenReady = !pause
-        } else if (!pause) {
-            page.retry()
+        when {
+            pause -> page.player?.pause()
+            page.loaded() -> Util.handlePlayButtonAction(page.player)
+            else -> page.retry()
         }
     }
 
@@ -161,13 +165,14 @@ class CastPlayback(private val activity: MainActivity) : CastReceiver.Player {
         if (player == null || !page.loaded()) {
             val name = when {
                 page.isHidden -> "PAUSED_PLAYBACK"
-                page.recovery.requestFailed -> "STOPPED"
+                page.recovery.failed -> "STOPPED"
                 else -> "TRANSITIONING"
             }
             return CastReceiver.Status(name, page.coordinator.startPosition, 0)
         }
         val name = when {
             player.playbackState == Player.STATE_ENDED -> "STOPPED"
+            player.playbackState == Player.STATE_IDLE && page.recovery.failed -> "STOPPED"
             !player.playWhenReady -> "PAUSED_PLAYBACK"
             player.playbackState == Player.STATE_READY -> "PLAYING"
             else -> "TRANSITIONING"

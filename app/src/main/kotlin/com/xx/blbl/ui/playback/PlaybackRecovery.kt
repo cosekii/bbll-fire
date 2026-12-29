@@ -33,7 +33,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private val live get() = state.kind == MediaKind.LIVE
 
     /** Nothing more happens until someone presses play. */
-    var requestFailed = false
+    var failed = false
         private set
 
     private val stall = StallWatch()
@@ -55,7 +55,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     /** Forgets the failures of the video before. */
     fun reset() {
         handler.removeCallbacks(restart)
-        requestFailed = false
+        failed = false
         stallShown = false
         stall.reset()
     }
@@ -73,6 +73,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     /** Goes on from the same position once the network is back or the address is renewed. */
     fun onError(error: PlaybackException) {
         val now = SystemClock.elapsedRealtime()
+        failed = false
         when {
             error.errorCode == ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
                 error.errorCode == ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> {
@@ -90,7 +91,10 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
                 state.loadCurrentMedia()
             }
 
-            !pictureFailed(error) || !changeCodec() -> page.showError(message(error))
+            !pictureFailed(error) || !changeCodec() -> {
+                failed = true
+                page.showError(message(error))
+            }
         }
     }
 
@@ -135,6 +139,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     fun rejoinLive(): Boolean {
         if (!live) return false
         val more = liveTries < LIVE_TRIES
+        failed = !more
         page.showError(
             page.getString(if (more) R.string.live_reconnecting else R.string.live_stopped)
         )
@@ -180,7 +185,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
 
     fun showRequestError(message: String) {
         page.views?.progress?.isVisible = false
-        requestFailed = true
+        failed = true
         val shown = if (page.loaded()) {
             message
         } else {
@@ -190,8 +195,8 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     }
 
     fun retry() {
-        if (!requestFailed || page.loaded()) return
-        requestFailed = false
+        if (!failed || page.loaded()) return
+        failed = false
         handler.removeCallbacks(restart)
         page.showError(null)
         state.reload()
