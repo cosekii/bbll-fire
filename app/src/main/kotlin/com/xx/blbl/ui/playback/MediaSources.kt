@@ -21,6 +21,7 @@ import com.xx.blbl.network.PlaybackLog
 import com.xx.blbl.playback.DashVideoExtractor
 import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.playback.MediaKind
+import com.xx.blbl.playback.MediaRetries
 import com.xx.blbl.playback.ParallelRangeDataSource
 import com.xx.blbl.playback.PlaybackCoordinator
 import java.net.CookieHandler
@@ -51,15 +52,20 @@ internal class MediaSources(private val context: Context, private val state: Pla
     @Suppress("DEPRECATION")
     fun segments(urls: List<String>): MediaSource {
         val sources = urls.map {
-            source(it, DefaultMediaSourceFactory(ranged(it, VIDEO_CONNECTIONS)))
+            source(it, retrying(DefaultMediaSourceFactory(ranged(it, VIDEO_CONNECTIONS))))
         }
         return androidx.media3.exoplayer.source.ConcatenatingMediaSource(*sources.toTypedArray())
     }
 
     private fun dashTrack(url: String, connections: Int) = source(
         url,
-        DefaultMediaSourceFactory(ranged(url, connections), DashVideoExtractor.FACTORY)
+        retrying(
+            DefaultMediaSourceFactory(ranged(url, connections), DashVideoExtractor.FACTORY)
+        )
     )
+
+    private fun retrying(factory: MediaSource.Factory) =
+        factory.setLoadErrorHandlingPolicy(MediaRetries)
 
     private fun source(url: String, factory: MediaSource.Factory) =
         factory.createMediaSource(MediaItem.fromUri(url))
