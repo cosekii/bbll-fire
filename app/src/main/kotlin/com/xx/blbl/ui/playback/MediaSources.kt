@@ -24,6 +24,7 @@ import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.playback.MediaRetries
 import com.xx.blbl.playback.ParallelRangeDataSource
 import com.xx.blbl.playback.PlaybackCoordinator
+import com.xx.blbl.playback.RewindableSource
 import java.net.CookieHandler
 
 /** Builds the player and what it plays. */
@@ -45,14 +46,15 @@ internal class MediaSources(private val context: Context, private val state: Pla
     fun dash(videoUrl: String, audioUrl: String?): MediaSource {
         MediaHosts.remember(state.mirrors(videoUrl))
         val video = dashTrack(videoUrl, VIDEO_CONNECTIONS)
-        if (audioUrl.isNullOrEmpty()) return video
-        return MergingMediaSource(video, dashTrack(audioUrl, AUDIO_CONNECTIONS))
+        if (audioUrl.isNullOrEmpty()) return rewindable(video)
+        return rewindable(MergingMediaSource(video, dashTrack(audioUrl, AUDIO_CONNECTIONS)))
     }
 
     @Suppress("DEPRECATION")
     fun segments(urls: List<String>): MediaSource {
         val sources = urls.map {
-            source(it, retrying(DefaultMediaSourceFactory(ranged(it, VIDEO_CONNECTIONS))))
+            val factory = DefaultMediaSourceFactory(ranged(it, VIDEO_CONNECTIONS))
+            rewindable(source(it, retrying(factory)))
         }
         return androidx.media3.exoplayer.source.ConcatenatingMediaSource(*sources.toTypedArray())
     }
@@ -63,6 +65,8 @@ internal class MediaSources(private val context: Context, private val state: Pla
             DefaultMediaSourceFactory(ranged(url, connections), DashVideoExtractor.FACTORY)
         )
     )
+
+    private fun rewindable(source: MediaSource) = RewindableSource(source, bufferBytes())
 
     private fun retrying(factory: MediaSource.Factory) =
         factory.setLoadErrorHandlingPolicy(MediaRetries)
@@ -99,15 +103,20 @@ internal class MediaSources(private val context: Context, private val state: Pla
      * Up to five minutes ahead within 1/32 of the TV's memory. With 128 MB of buffer, Android
      * killed the app during 4K on a TV with 1.7 GB.
      */
-    private fun loadControl(): DefaultLoadControl {
+    private fun bufferBytes(): Int {
         val memory = ActivityManager.MemoryInfo()
         context.getSystemService<ActivityManager>()?.getMemoryInfo(memory)
-        val bytes =
-            minOf(128L shl 20, memory.totalMem / 32, Runtime.getRuntime().maxMemory() / 3)
+        val heap = Runtime.getRuntime().maxMemory()
+        return minOf(128L shl 20, memory.totalMem / 32, heap / 3).toInt()
+    }
+
+    private fun loadControl(): DefaultLoadControl {
+        val kept = if (state.kind == MediaKind.LIVE) 0 else RewindableSource.KEPT_MS
         return DefaultLoadControl.Builder()
             .setBufferDurationsMs(300_000, 300_000, 1_000, 2_000)
-            .setTargetBufferBytes(bytes.toInt())
+            .setTargetBufferBytes(bufferBytes())
             .setPrioritizeTimeOverSizeThresholds(false)
+            .setBackBuffer(kept, kept > 0)
             .build()
     }
 

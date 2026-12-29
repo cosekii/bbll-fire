@@ -31,6 +31,7 @@ import org.robolectric.shadows.ShadowToast
 /** From the answer with the streams to a player that plays. */
 class PageStreamTest : PageTest() {
     private fun sources() = calls(player, "setMediaSource").map { it.first() as MediaSource }
+        .map { (it as? RewindableSource)?.source ?: it }
 
     @Test
     fun startsThePlayer() {

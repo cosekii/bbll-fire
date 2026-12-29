@@ -42,6 +42,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 播放页的生命周期、返回键、播放器事件 | `PlaybackFragment`、`PageViews` | `PageOpenTest`、`PageAwayTest` |
 | 创建播放器，开始播放，切换画质、音轨和编码 | `PlayerLoader`、`MediaSources` | `PageStreamTest` |
 | 播放地址过期（403）不重试，直接换新地址 | `MediaRetries`、`PlaybackRecovery` | `MediaRetriesTest`、`PageRecoveryTest` |
+| 后退时不用重新下载：留着刚看过的 30 秒，内存满时先保后面一分钟 | `RewindableSource`、`MediaSources` | `RewindableSourceTest` |
 | 出错恢复、卡住检测、直播重连和落后追赶 | `PlaybackRecovery`、`StallWatch` | `PageRecoveryTest`、`StallTest` |
 | 随播放进度更新的内容：进度条、字幕、跳过片头、下一个预告 | `PlaybackTicker` | `PageTickTest` |
 | 保存和上报进度 | `WatchProgress` | `PageTickTest`、`PageOpenTest` |
