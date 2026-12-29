@@ -84,6 +84,8 @@ const clock = ms => {
   const s = Math.floor(ms / 1000), two = n => String(n).padStart(2, '0');
   return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
 };
+// Bilibili does not always tell the title, so that says nothing about whether a video is open.
+const open = () => 'live' in tv;
 const playing = () => tv.state === 'PLAYING';
 const position = () => Math.min(tv.duration || 0, tv.position + (playing() ? (Date.now() - read) * tv.speed : 0));
 async function post(path, body) {
@@ -102,8 +104,8 @@ function offline() {
 // Leaves a control alone while the finger or the picker is on it.
 const set = (field, value) => { if (document.activeElement !== field) field.value = value; };
 function draw() {
-  $('tv').textContent = tv.name + (tv.title ? '' : ' · 没有在播放');
-  $('now').hidden = !tv.title;
+  $('tv').textContent = tv.name + (open() ? '' : ' · 没有在播放');
+  $('now').hidden = !open();
   set($('volume'), tv.volume);
   if (JSON.stringify(tv.queue) !== queueShown) {
     queueShown = JSON.stringify(tv.queue);
@@ -117,8 +119,8 @@ function draw() {
       return row;
     }));
   }
-  if (!tv.title) return;
-  $('title').textContent = tv.title;
+  if (!open()) return;
+  $('title').textContent = tv.title || tv.bvid || '没有拿到标题';
   $('owner').textContent = tv.owner || '';
   const cover = (tv.cover || '').replace(/^http:/, 'https:').replace(/^\/\//, 'https://');
   $('cover').hidden = !cover;

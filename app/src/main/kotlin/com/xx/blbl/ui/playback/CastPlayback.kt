@@ -159,7 +159,11 @@ class CastPlayback(private val activity: MainActivity) : CastReceiver.Player {
         val page = page ?: return CastReceiver.Status("STOPPED", 0, 0)
         val player = page.player
         if (player == null || !page.loaded()) {
-            val name = if (page.isHidden) "PAUSED_PLAYBACK" else "TRANSITIONING"
+            val name = when {
+                page.isHidden -> "PAUSED_PLAYBACK"
+                page.recovery.requestFailed -> "STOPPED"
+                else -> "TRANSITIONING"
+            }
             return CastReceiver.Status(name, page.coordinator.startPosition, 0)
         }
         val name = when {

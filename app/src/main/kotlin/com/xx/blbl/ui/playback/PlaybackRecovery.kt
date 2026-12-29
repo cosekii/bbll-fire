@@ -32,9 +32,12 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private val handler get() = page.playbackHandler
     private val live get() = state.kind == MediaKind.LIVE
 
+    /** Nothing more happens until someone presses play. */
+    var requestFailed = false
+        private set
+
     private val stall = StallWatch()
     private var stallShown = false
-    private var requestFailed = false
     private var liveTries = 0
     private var addressRenewedAt = -RENEW_ADDRESS_EVERY_MS
     private var caughtUpAt = -CATCH_UP_EVERY_MS

@@ -217,11 +217,13 @@ class CastPlaybackTest : PageTest() {
     fun retriesFromThePhone() {
         open()
         page.showPlaybackRequestError("failed")
+        assertEquals("STOPPED", status().first())
         val before = asked("getVideoPv").size
         cast.castPause(true)
         assertEquals(before, asked("getVideoPv").size)
         cast.castPause(false)
         assertEquals(before + 1, asked("getVideoPv").size)
+        assertEquals("TRANSITIONING", status().first())
     }
 
     @Test
