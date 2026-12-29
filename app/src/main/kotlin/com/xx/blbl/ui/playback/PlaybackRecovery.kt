@@ -6,6 +6,7 @@ import androidx.core.view.isVisible
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
+import androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FAILED
 import androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES
 import androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
 import androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED
@@ -42,7 +43,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private var stallShown = false
     private var liveTries = 0
     private var addressRenewedAt = -RENEW_ADDRESS_EVERY_MS
-    private var decoderTakenAt = -DECODER_AGAIN_EVERY_MS
+    private var decoderLostAt = -DECODER_AGAIN_EVERY_MS
     private var caughtUpAt = -CATCH_UP_EVERY_MS
 
     private val reconnect = Runnable { page.player?.run { if (playerError != null) prepare() } }
@@ -94,11 +95,10 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
                 state.loadCurrentMedia()
             }
 
-            // Android takes decoders away when another app needs them.
-            error.errorCode == ERROR_CODE_DECODING_RESOURCES_RECLAIMED &&
-                now - decoderTakenAt > DECODER_AGAIN_EVERY_MS -> {
-                decoderTakenAt = now
-                page.player?.prepare()
+            // Android takes decoders away for other apps, and its decoder process can crash.
+            error.errorCode in DECODER_LOST && now - decoderLostAt > DECODER_AGAIN_EVERY_MS -> {
+                decoderLostAt = now
+                again(reconnect, DECODER_AGAIN_AFTER_MS)
             }
 
             !pictureFailed(error) || !changeCodec() -> {
@@ -239,6 +239,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         const val RECONNECT_AFTER_MS = 3000L
         const val REJOIN_AFTER_MS = 10_000L
         const val RENEW_ADDRESS_EVERY_MS = 60_000L
+        const val DECODER_AGAIN_AFTER_MS = 1000L
         const val DECODER_AGAIN_EVERY_MS = 60_000L
         const val LIVE_TRIES = 12
 
@@ -254,6 +255,8 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         )
         val LOADING = ERROR_CODE_IO_UNSPECIFIED until
             ERROR_CODE_PARSING_CONTAINER_MALFORMED
+        val DECODER_LOST =
+            setOf(ERROR_CODE_DECODING_FAILED, ERROR_CODE_DECODING_RESOURCES_RECLAIMED)
         val DECODING = ERROR_CODE_DECODER_INIT_FAILED..ERROR_CODE_DECODING_RESOURCES_RECLAIMED
         val DECODING_AND_SOUND = ERROR_CODE_DECODER_INIT_FAILED until
             ERROR_CODE_DRM_UNSPECIFIED

@@ -90,17 +90,21 @@ class PageRecoveryTest : PageTest() {
     }
 
     @Test
-    fun goesOnWhenTheSystemTookTheDecoder() {
+    fun goesOnWhenTheDecoderIsLost() {
         start(playInfo(video = listOf(track(80, "avc1", "https://v/avc"))))
         val taken = PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED
+        val crashed = PlaybackException.ERROR_CODE_DECODING_FAILED
         crash(rendererFailure("video/avc", taken))
-        assertEquals(2, prepared())
         assertFalse(page.recovery.failed)
+        idle(1000)
+        assertEquals(2, prepared())
         crash(rendererFailure("video/avc", taken))
+        idle(1000)
         assertEquals("once a minute", 2, prepared())
         assertEquals(failed(R.string.decoder_stuck, taken), errors().last())
         idle(60_001)
-        crash(rendererFailure("video/avc", taken))
+        crash(rendererFailure("video/avc", crashed))
+        idle(1000)
         assertEquals(3, prepared())
     }
 
@@ -152,6 +156,8 @@ class PageRecoveryTest : PageTest() {
         start(playInfo(video = listOf(track(80, "avc1", "https://v/avc"))))
         val decoding = PlaybackException.ERROR_CODE_DECODING_FAILED
         crash(rendererFailure("audio/mp4a-latm", decoding))
+        assertNull("the first time it tries again", errors().last())
+        crash(rendererFailure("audio/mp4a-latm", decoding))
         assertEquals(failed(R.string.sound_failed, decoding), errors().last())
         crash(rendererFailure("video/avc", decoding))
         assertEquals(failed(R.string.decoder_stuck, decoding), errors().last())
@@ -178,12 +184,15 @@ class PageRecoveryTest : PageTest() {
     fun triesAnotherCodecForThePicture() {
         startWithTwoCodecs()
         fake.position = 7000
-        crash(rendererFailure("video/hevc", PlaybackException.ERROR_CODE_DECODING_FAILED))
+        val decoding = PlaybackException.ERROR_CODE_DECODING_FAILED
+        crash(rendererFailure("video/hevc", decoding))
+        idle(1000)
+        assertEquals(VideoCodecEnum.HEVC, state.playingVideoCodec)
+        crash(rendererFailure("video/hevc", decoding))
         assertEquals(VideoCodecEnum.AVC, state.playingVideoCodec)
         assertEquals("画面放不出来，已换一种编码", lastToast())
         verify(player).seekTo(7000)
-        assertEquals(2, prepared())
-        val decoding = PlaybackException.ERROR_CODE_DECODING_FAILED
+        assertEquals(3, prepared())
         crash(rendererFailure("video/avc", decoding))
         assertEquals(failed(R.string.decoder_stuck, decoding), errors().last())
     }
