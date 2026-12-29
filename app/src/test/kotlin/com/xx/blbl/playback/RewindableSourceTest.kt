@@ -33,22 +33,24 @@ class RewindableSourceTest {
         source.createPeriod(id, allocator, 0)
     }
 
-    /** What is let go of at 100 s, when the player asks for everything before 70 s. */
-    private fun discarded(loadedTo: Long): Long {
+    /** Up to where it lets go at 100 s, when the player asks for all before 70 s. */
+    private fun discarded(loadedTo: Long): Pair<Long, Boolean> {
         `when`(real.bufferedPositionUs).thenReturn(loadedTo)
         period.discardBuffer(70 * SECOND, true)
         val calls = mockingDetails(real).invocations.filter { it.method.name == "discardBuffer" }
-        return calls.last().getArgument<Long>(0) / SECOND
+        return calls.last().run { getArgument<Long>(0) / SECOND to getArgument<Boolean>(1) }
     }
 
     @Test
     fun keepsWhatWasWatchedUnlessTheNextMinuteNeedsTheMemory() {
+        val kept = 70L to true
+        val gone = 100L to false
         allocator.allocate()
-        assertEquals("room left", 70, discarded(110 * SECOND))
+        assertEquals("room left", kept, discarded(110 * SECOND))
         allocator.allocate()
-        assertEquals("full", 100, discarded(110 * SECOND))
-        assertEquals("a minute ahead", 70, discarded(160 * SECOND))
-        assertEquals("all loaded", 70, discarded(C.TIME_END_OF_SOURCE))
+        assertEquals("full", gone, discarded(110 * SECOND))
+        assertEquals("a minute ahead", kept, discarded(160 * SECOND))
+        assertEquals("the next part needs it", gone, discarded(C.TIME_END_OF_SOURCE))
     }
 
     @Test

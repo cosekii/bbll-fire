@@ -38,10 +38,13 @@ internal class RewindableSource(val source: MediaSource, private val maxBytes: I
         /** The player asks to let go of everything before [positionUs], [KEPT_MS] ago. */
         override fun discardBuffer(positionUs: Long, toKeyframe: Boolean) {
             val playing = positionUs + KEPT_MS * 1000L
-            // Negative once the whole video is loaded.
-            val short = period.bufferedPositionUs in 0 until playing + AHEAD_US
-            val full = allocator.totalBytesAllocated >= maxBytes
-            period.discardBuffer(if (short && full) playing else positionUs, toKeyframe)
+            // Also once all is loaded: the next part of the video may be waiting for memory.
+            val short = period.bufferedPositionUs < playing + AHEAD_US
+            if (short && allocator.totalBytesAllocated >= maxBytes) {
+                period.discardBuffer(playing, false)
+            } else {
+                period.discardBuffer(positionUs, toKeyframe)
+            }
         }
     }
 
