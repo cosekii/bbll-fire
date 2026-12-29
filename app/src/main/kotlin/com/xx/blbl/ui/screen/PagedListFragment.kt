@@ -32,6 +32,9 @@ private const val HIDDEN_PAGES = 5
 /** The next page is asked for this many items before the end. */
 private const val PREFETCH = 12
 
+/** While moving down: a DOWN key held passes up to 18 rows of four a second. */
+private const val MOVING_PREFETCH = 36
+
 /** A list that loads page after page, and drops a row on a long press where the page allows it. */
 abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     var recyclerView: RecyclerView? = null
@@ -142,7 +145,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         setHasMore(more && hiddenPages < HIDDEN_PAGES)
         // Too little may show to scroll, and scrolling asks for the next page.
         val fewer = repeated > 0 || found.size < all.size
-        if (fewer) recyclerView?.post { listLayout?.let(::loadAhead) }
+        if (fewer) recyclerView?.post { listLayout?.let { loadAhead(it) } }
     }
 
     /** Of the card that the user went to in the saved list. [VideosAdapter] follows it itself. */
@@ -167,7 +170,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         if (left.size == adapter.items.size) return
         adapter.replaceItems(left)
         if (left.isEmpty()) showEmptyState()
-        recyclerView?.post { listLayout?.let(::loadAhead) }
+        recyclerView?.post { listLayout?.let { loadAhead(it) } }
     }
 
     /** A slow disk must not replace the answer of the server. */
@@ -214,16 +217,19 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
             list.addOnScrollListener(
                 object : RecyclerView.OnScrollListener() {
                     override fun onScrolled(recycler: RecyclerView, dx: Int, dy: Int) =
-                        loadAhead(layout)
+                        loadAhead(layout, movingDown = dy > 0)
                 }
             )
         }
         refresh()
     }
 
-    private fun loadAhead(layout: LinearLayoutManager) {
+    private fun loadAhead(layout: LinearLayoutManager, movingDown: Boolean = false) {
         if (refreshPending) return // The first page comes first.
-        val nearEnd = layout.itemCount <= layout.findLastVisibleItemPosition() + PREFETCH
+        // A server that refuses pages should not be asked for one at every row.
+        val calm = !movingDown || listAdapter?.loadFailed() == true
+        val ahead = if (calm) PREFETCH else MOVING_PREFETCH
+        val nearEnd = layout.itemCount <= layout.findLastVisibleItemPosition() + ahead
         if (nearEnd && hasMorePages && !loadingPage && pageNumber != 0) loadNextPage()
     }
 

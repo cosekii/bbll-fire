@@ -287,6 +287,28 @@ class VideoListsTest : ListTest() {
     }
 
     @Test
+    fun asksEarlierWhileMovingDown() {
+        val page = show(PopularVideosFragment())
+
+        fun lastPage() = asked(HOT).last()[0]
+        answer(HOT, hot(1..40))
+        idle()
+        assertEquals("nothing moves", 1, lastPage())
+        page.list().scrollBy(0, 1)
+        idle()
+        assertEquals("long before the end", 2, lastPage())
+        fail(HOT, IOException())
+        idle()
+        val sent = asked(HOT).size
+        page.list().scrollBy(0, 1)
+        idle()
+        assertEquals("not at every row after a failure", sent, asked(HOT).size)
+        page.list().scrollToPosition(39)
+        idle()
+        assertEquals("again at the end", sent + 1, asked(HOT).size)
+    }
+
+    @Test
     fun popularFollowsEvents() {
         val page = show(PopularVideosFragment())
         answer(HOT, hot(1..23))
