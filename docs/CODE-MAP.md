@@ -46,7 +46,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 标题和副标题 | `PlayerHeader` | `PageOpenTest` |
 | 播放页的按钮、选集、相关推荐、人机验证 | `PlayerButtons`、`EpisodePicker`、`RelatedPanel`、`VerificationPrompt` | `PageDialogTest`、`PageAwayTest` |
 | 分段并行下载 | `ParallelRangeDataSource` | `ParallelRangeDataSourceTest` |
-| 等视频地址时先连好片源服务器 | `MediaHosts` | `LoadingTest`、`PageStreamTest` |
+| 打开详情页或等视频地址时先连好片源服务器 | `MediaHosts` | `LoadingTest`、`PageStreamTest`、`SeriesDetailTest`、`VideoDetailTest` |
 | 修正 DASH 时间轴 | `DashVideoExtractor` | `DashVideoExtractorTest` |
 | Alexa 和蓝牙遥控器 | `RemoteSession` | `RemoteSessionTest` |
 

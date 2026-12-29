@@ -16,12 +16,14 @@ import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
+import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.ui.catalog.VideoDetailFragment
 import com.xx.blbl.ui.playback.PlaybackFragment
 import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.search.ClassicSearchFragment
 import com.xx.blbl.ui.user.UserSpaceFragment
 import java.io.IOException
+import java.net.ServerSocket
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -95,6 +97,17 @@ class VideoDetailTest : ListTest() {
 
     private fun state(code: Int, data: String = "null"): BaseResponse<Any> =
         json("""{"code":$code,"message":"refused","data":$data}""")
+
+    /** The button that plays has the focus, so the servers are needed soon. */
+    @Test
+    fun connectsToTheMediaServersWhenItOpens() = ServerSocket(0).use { server ->
+        server.soTimeout = 5000
+        MediaHosts.remember(listOf("http://127.0.0.1:${server.localPort}/v"))
+        open()
+        val request = server.accept().getInputStream().bufferedReader().readLine()
+        preferences.edit().remove("mediaHosts").commit()
+        assertEquals("HEAD / HTTP/1.1", request)
+    }
 
     @Test
     fun describesTheVideo() {

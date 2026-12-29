@@ -11,10 +11,12 @@ import com.xx.blbl.model.series.EpisodesDetailModel
 import com.xx.blbl.model.series.FollowSeriesResult
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.Base2Response
+import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.ui.catalog.SeriesDetailFragment
 import com.xx.blbl.ui.playback.PlaybackFragment
 import com.xx.blbl.ui.screen.ScreenEvents
 import java.io.IOException
+import java.net.ServerSocket
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,6 +78,17 @@ class SeriesDetailTest : ScreenTest() {
         @Suppress("DEPRECATION")
         val video = it.getSerializable("model") as VideoModel
         listOf(video.aid, video.cid, video.bvid, video.title, video.pic) to it.getLong("progress")
+    }
+
+    /** The button that plays has the focus, so the servers are needed soon. */
+    @Test
+    fun connectsToTheMediaServersWhenItOpens() = ServerSocket(0).use { server ->
+        server.soTimeout = 5000
+        MediaHosts.remember(listOf("http://127.0.0.1:${server.localPort}/v"))
+        open()
+        val request = server.accept().getInputStream().bufferedReader().readLine()
+        preferences.edit().remove("mediaHosts").commit()
+        assertEquals("HEAD / HTTP/1.1", request)
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.xx.blbl.model.series.EpisodeProgressModel
 import com.xx.blbl.model.series.EpisodesDetailModel
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.platform.RequestMessages
+import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.ScreenResult
 
@@ -28,6 +29,7 @@ class SeriesDetailFragment : BaseScreenFragment() {
             itemAnimator = null
             scrollWithHeader(back, this)
         }
+        MediaHosts.connect()
         reloadContent()
     }
 

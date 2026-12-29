@@ -14,6 +14,7 @@ import com.xx.blbl.platform.Blocked
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.platform.fillIds
+import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.ScreenResult
 
@@ -43,6 +44,7 @@ class VideoDetailFragment : BaseScreenFragment() {
             itemAnimator = null
             scrollWithHeader(back, this)
         }
+        MediaHosts.connect()
         load()
     }
 
