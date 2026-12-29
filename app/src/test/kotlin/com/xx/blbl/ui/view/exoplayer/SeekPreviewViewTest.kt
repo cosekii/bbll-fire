@@ -7,12 +7,18 @@ import android.view.KeyEvent.KEYCODE_DPAD_RIGHT
 import android.view.KeyEvent.KEYCODE_DPAD_UP
 import android.view.View
 import androidx.core.view.children
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.model.GlideUrl
+import com.bumptech.glide.load.model.stream.HttpGlideUrlLoader
 import com.xx.blbl.FakeWeb
 import com.xx.blbl.R
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 private const val ASK = "https://api.bilibili.com/x/player/videoshot?index=1&aid=1&cid="
@@ -23,6 +29,17 @@ class SeekPreviewViewTest : PlayerViewTest() {
     private val sheet = "https://sheets/${System.nanoTime()}.png"
     private val preview get() = view.children.first { it is SeekPreviewView }
     private val asked get() = synchronized(FakeWeb) { FakeWeb.requests.map { "${it.url}" } }
+
+    /** [FakeWeb] stands in for the HTTP client of the system. */
+    @Before
+    fun loadFromFakeWeb() {
+        val loader = HttpGlideUrlLoader.Factory()
+        Glide.get(app).registry
+            .replace(GlideUrl::class.java, InputStream::class.java, loader)
+    }
+
+    @After
+    fun loadAsBefore() = Glide.tearDown()
 
     private fun answer(columns: Int, starts: String = "[0,0,10,20,30,40,50,60,70]") = FakeWeb.Page(
         """{"data":{"img_x_len":$columns,"img_y_len":2,"index":$starts,"image":["$sheet"]}}"""

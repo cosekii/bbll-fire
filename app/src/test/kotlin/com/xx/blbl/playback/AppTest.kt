@@ -9,6 +9,7 @@ import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.NetworkManager
+import com.xx.blbl.platform.ImageCachePolicy
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -38,7 +39,10 @@ abstract class AppTest {
     }
 
     @Before
-    fun useFakeNetwork() = put(app, "network", network)
+    fun useFakeNetwork() {
+        put(app, "network", network)
+        ImageCachePolicy.hosts = emptyList()
+    }
 
     @After
     fun removeDecoders() = Decoders.clear()

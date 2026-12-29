@@ -37,5 +37,7 @@
         </activity>
         <meta-data android:name="whisperplay" android:resource="@xml/whisperplay" />
         <meta-data android:name="com.xx.blbl.platform.ImageCachePolicy" android:value="GlideModule" />
+        <!-- Would replace the HTTP client that ImageCachePolicy sets. -->
+        <meta-data android:name="com.bumptech.glide.integration.okhttp3.OkHttpGlideModule" tools:node="remove" />
     </application>
 </manifest>

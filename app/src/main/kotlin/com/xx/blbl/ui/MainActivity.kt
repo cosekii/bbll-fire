@@ -31,6 +31,7 @@ import com.xx.blbl.R
 import com.xx.blbl.cast.CastReceiver
 import com.xx.blbl.platform.CacheMaintenance
 import com.xx.blbl.platform.CellStash
+import com.xx.blbl.platform.ImageCachePolicy
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.Toasts
@@ -131,6 +132,7 @@ class MainActivity :
         val known = state.takeIf { preferences.getInt(SCHEMA, 0) == 3 }
         preferences.edit { putInt(SCHEMA, 3) }
         super.onCreate(known)
+        ImageCachePolicy.connect()
         setContentView(R.layout.activity_main)
         tabBar = findViewById(R.id.myTabView)
         supportFragmentManager.registerFragmentLifecycleCallbacks(pages, false)
