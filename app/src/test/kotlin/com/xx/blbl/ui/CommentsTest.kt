@@ -128,9 +128,29 @@ class CommentsTest : ListTest() {
     }
 
     @Test
+    fun saysThatMoreNeedAnAccount() {
+        val panel = open()
+        page(List(3) { comment(it) })
+        page(emptyList(), count = 0)
+        assertEquals("评论 30　最热 ⇄　登录后看全部", panel.header.text.toString())
+        panel.press()
+        page(List(3) { comment(it) }, count = 3)
+        page(emptyList(), count = 0)
+        assertEquals("these are all", "评论 3　最新 ⇄", panel.header.text.toString())
+    }
+
+    @Test
+    fun saysNothingAboutAccountsWhenSignedIn() = signedIn {
+        val panel = open()
+        page(List(3) { comment(it) })
+        page(emptyList(), count = 0)
+        assertEquals("评论 30　最热 ⇄", panel.header.text.toString())
+    }
+
+    @Test
     fun opensTheReplies() {
         val panel = open()
-        page(List(3) { comment(it, ""","rcount":2""") })
+        page(List(3) { comment(it, ""","rcount":2""") }, count = 3)
         page(emptyList())
         panel.list.row(1).performClick()
         idle()
@@ -145,12 +165,12 @@ class CommentsTest : ListTest() {
         val late = callback(COMMENTS)
         panel.back()
         idle()
-        assertEquals("评论 30　最热 ⇄", panel.header.text.toString())
+        assertEquals("评论 3　最热 ⇄", panel.header.text.toString())
         assertEquals(3, panel.size())
         assertTrue(panel.list.row(1).isFocused)
         late.onFailure(IOException())
         idle()
-        assertEquals("评论 30　最热 ⇄", panel.header.text.toString())
+        assertEquals("评论 3　最热 ⇄", panel.header.text.toString())
         panel.list.row(0).performClick()
         idle()
         panel.press()

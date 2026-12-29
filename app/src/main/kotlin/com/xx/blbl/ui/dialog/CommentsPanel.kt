@@ -60,6 +60,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
     private var page = 0
     private var loading = false
     private var end = false
+    private var total = 0
 
     /** What could not be sent, to try again. */
     private var draft = ""
@@ -192,6 +193,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
         val more = data.comments()
         end = more.isEmpty()
         if (page++ == 0) {
+            if (root == null) total = data.page?.count ?: 0
             showTitle(data.page)
             if (end && root == null) {
                 // Bilibili sends signed-out viewers nothing in this order.
@@ -202,6 +204,9 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
                     "还没有评论，或 UP 主关闭了评论区"
                 }
             }
+        } else if (end && root == null && shown.size < total && !AppController.state().signedIn) {
+            // Bilibili sends signed-out viewers only the first few.
+            header.append("　登录后看全部")
         }
         shown += more
         rows.notifyItemRangeInserted(shown.size - more.size, more.size)
