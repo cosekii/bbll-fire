@@ -34,9 +34,9 @@
     },
     {
       "file": "player.png",
-      "source_version": "0.3.16",
+      "source_version": "0.3.30",
       "emulator": "Google TV 14",
-      "sha256": "7142a3575e6d484ef131f2df5c29175bfa885bdd9e3f7ef14d7da85954833641",
+      "sha256": "c310940949d576315e34d0aaa1480fe26f20cc0ffcdc38bfed5c86cf85397a48",
       "width": 1920,
       "height": 1080,
       "redactions": [],
