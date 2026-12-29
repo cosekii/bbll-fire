@@ -37,6 +37,7 @@ import com.xx.blbl.ui.user.MyLibraryFragment
 import com.xx.blbl.ui.user.SubscriptionsFragment
 import java.io.IOException
 import java.util.ArrayList
+import java.util.Collections
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -285,6 +286,19 @@ class LibraryTest : ListTest() {
 
     private fun openSeries(type: Int) =
         show(FollowedSeriesFragment().apply { arguments = bundleOf("type" to type) })
+
+    @Test
+    fun anOlderListNeverReplacesANewerOne() = signedIn {
+        val page = openSeries(2)
+        val written = Collections.synchronizedList(mutableListOf<String>())
+        page.runIo {
+            Thread.sleep(200)
+            written += "older"
+        }
+        page.runIo { written += "newer" }
+        waitFor("both are written") { written.size == 2 }
+        assertEquals(listOf("older", "newer"), written)
+    }
 
     @Test
     fun loadsTheFollowedSeries() = signedIn {

@@ -18,7 +18,8 @@ import com.xx.blbl.ui.MainActivity
 import java.io.Serializable
 import java.util.concurrent.Executors
 
-private val cacheIo = Executors.newFixedThreadPool(2)
+/** One thread, so that an older list never replaces a newer one. */
+private val cacheIo = Executors.newSingleThreadExecutor()
 
 /** A page: a title, the content or a message with a button, and a list kept for the next start. */
 abstract class BaseScreenFragment :
