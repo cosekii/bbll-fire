@@ -192,15 +192,6 @@ class PageDialogTest : PageTest() {
         assertEquals(7, fake.position)
     }
 
-    @Test
-    fun leavesWithTheExitButton() {
-        start()
-        buttons.onButtonClick(4)
-        assertTrue(page.exiting)
-        assertFalse(page.isOpen)
-        buttons.onButtonClick(4)
-    }
-
     private val parts =
         """[{"cid":11,"part":"one"},{"cid":12,"part":"two"},{"cid":13,"part":"three"}]"""
 

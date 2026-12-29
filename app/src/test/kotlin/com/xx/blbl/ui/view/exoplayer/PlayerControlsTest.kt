@@ -42,7 +42,6 @@ class PlayerControlsTest : PlayerViewTest() {
             R.id.button_up_info to 1,
             R.id.button_more to 2,
             R.id.button_related to 3,
-            R.id.button_close to 4,
             R.id.button_restart to 5,
             R.id.button_comments to 6,
             R.id.text_title to -1

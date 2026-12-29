@@ -27,8 +27,6 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
 
             RELATED -> page.showRelated(true)
 
-            EXIT -> page.leave()
-
             REPLAY -> replay()
 
             OWNER -> showOwner()
@@ -170,7 +168,6 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
         const val OWNER = 1
         const val ACTIONS = 2
         const val RELATED = 3
-        const val EXIT = 4
         const val REPLAY = 5
         const val COMMENTS = 6
     }
