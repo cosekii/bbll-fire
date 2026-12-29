@@ -106,6 +106,39 @@ class LivePagesTest : ListTest() {
         idle()
     }
 
+    /** Bilibili takes a while for the areas, which the recommended rooms do not need. */
+    @Test
+    fun showsRoomsBeforeTheAreasAreThere() {
+        val page = show(LiveFragment())
+        lanes(1..4)
+        val rooms = page.childFragmentManager.fragments.first { it is LiveRecommendationsFragment }
+        assertEquals(1, rooms.lines().size)
+        assertFalse(page.requireView().findViewById<View>(R.id.loading_progress_bar).isShown)
+
+        val tabs: TabLayout = page.requireView().findViewById(R.id.tabLayout)
+        assertTrue(checkNotNull(tabs.getTabAt(0)).view.requestFocus())
+        val areas = """{"data":[{"name":"games","list":[]}]}"""
+        answer(AREAS, json<BaseResponse<List<LiveAreaCategoryParent>>>(areas))
+        idle()
+        assertEquals(2, tabs.tabCount)
+        assertTrue("keeps the focus", checkNotNull(tabs.getTabAt(0)).view.isFocused)
+        assertEquals("asks once", 1, asked(LANES).size)
+    }
+
+    @Test
+    fun oneRetryLoadsRoomsAndAreas() {
+        val page = show(LiveFragment())
+        fail(LANES, IOException())
+        fail(AREAS, IOException())
+        idle()
+        assertTrue(page.showsStatus())
+        page.reloadContent()
+        answer(AREAS, json<BaseResponse<List<LiveAreaCategoryParent>>>("{}"))
+        idle()
+        assertFalse(page.showsStatus())
+        assertEquals(2, asked(LANES).size)
+    }
+
     /** The row of tabs is wide, so a button of the top bar may be nearer to the first card. */
     @Test
     fun upFromTheFirstRowGoesToTheTabs() {
