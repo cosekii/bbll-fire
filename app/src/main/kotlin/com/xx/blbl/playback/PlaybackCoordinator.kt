@@ -340,6 +340,8 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
     fun loadCurrentMedia() = loader.loadStreams()
 
+    fun prepareNext(next: Any?) = loader.prepare(next)
+
     fun requestVodPlayback() = loader.requestVideo()
 
     fun loadVideoDetails() = loader.load(video?.ugc_season)

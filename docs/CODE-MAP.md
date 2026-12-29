@@ -31,6 +31,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 |---|---|---|
 | 播放状态、下一集、字幕选择 | `PlaybackCoordinator` | `EpisodeChoiceTest`、`DetailsTest` |
 | 请求分 P、番剧和播放地址，从上次的位置继续 | `MediaLoader` | `LoadingTest`、`SeriesTest` |
+| 片尾先问好下一集的播放地址 | `MediaLoader` | `NextStreamsTest`、`PageTickTest` |
 | 选择画质、编码、音轨和备用地址 | `OfferedStreams` | `StreamChoiceTest` |
 | 默认画质和编码、8K 与 HDR 判断 | `DeviceDecoders` | `DefaultsTest` |
 | 选集列表、上一集和下一集 | `EpisodeList` | `EpisodeChoiceTest` |

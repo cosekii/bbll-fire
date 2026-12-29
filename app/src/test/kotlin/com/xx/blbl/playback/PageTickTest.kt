@@ -203,6 +203,7 @@ class PageTickTest : PageTest() {
         assertEquals("second", nextTitle())
         assertEquals(View.GONE, find<View>(R.id.imageView_next).visibility)
         assertTrue(state.nextPreviewed)
+        assertEquals("its streams too", 12L, asked("getVideoPlayInfoWbi").last()[2])
         idle(5000)
         assertEquals(View.GONE, next().visibility)
         at(590_000)

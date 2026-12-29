@@ -7,6 +7,7 @@ import com.xx.blbl.model.episode.EpisodeModel
 import com.xx.blbl.model.live.LiveRoomModel
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.series.EpisodesDetailModel
+import com.xx.blbl.model.series.UgcEpisodeModel
 import com.xx.blbl.model.series.UgcSeriesModel
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.model.video.VideoPvModel
@@ -22,10 +23,20 @@ import com.xx.blbl.ui.playback.PlaybackFragment
 import java.net.MalformedURLException
 import java.net.URL
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.yield
 
 /** DASH, HDR, 4K, Dolby Atmos, Dolby Vision, 8K and AV1, whatever quality is asked for. */
 private const val ALL_FORMATS = 4048
 private const val WITH_4K = 1
+
+/** Which streams to ask for. Without an [epid] they are an ordinary video's. */
+private data class Wanted(
+    val aid: Long,
+    val bvid: String?,
+    val epid: Long,
+    val cid: Long,
+    val quality: Int
+)
 
 /** The requests between choosing a video and having its streams. */
 internal class MediaLoader(private val state: PlaybackCoordinator) {
@@ -35,6 +46,54 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
 
     /** Only the last stream request may start the player. */
     private var streams: Job? = null
+
+    /** The streams of what plays next, which came while the current one was ending. */
+    private var early: Pair<Wanted, PlayInfoModel>? = null
+
+    private fun wanted(video: VideoModel) =
+        Wanted(video.aid, video.bvid, video.epid, video.cid, state.requestedQuality.code)
+
+    /** Asks for the streams of [next], a part, an episode or a video, before it plays. */
+    fun prepare(next: Any?) {
+        val current = wanted(state.video ?: return)
+        val wanted = when (next) {
+            is EpisodeModel ->
+                current.copy(aid = next.aid, bvid = next.bvid, epid = next.id, cid = next.cid)
+
+            is VideoPvModel -> current.copy(cid = next.cid)
+
+            is UgcEpisodeModel -> current.copy(aid = next.aid, bvid = next.bvid, cid = next.cid)
+
+            is VideoModel -> wanted(next)
+
+            else -> return
+        }
+        if (wanted.cid <= 0) return
+        MediaHosts.connect()
+        requests.start {
+            // Any other outcome is left to the request that starts the video.
+            val info = if (wanted.epid != 0L) {
+                val answer = askForEpisode(wanted).getOrNull()
+                val playable = VideoPlayResponse.classifyPgc(answer) == VideoPlayResponse.PLAYABLE
+                answer?.result.takeIf { playable }
+            } else {
+                val answer = askForStreams(wanted).getOrNull()
+                val playable = VideoPlayResponse.classify(answer) == VideoPlayResponse.PLAYABLE
+                answer?.data.takeIf { playable }
+            }
+            early = info?.let { wanted to it }
+        }
+    }
+
+    private suspend fun playEarly(wanted: Wanted): Boolean {
+        val info = early?.takeIf { it.first == wanted }?.second
+        early = null
+        if (info == null) return false
+        // The player may still be telling its listeners that the last video ended.
+        yield()
+        state.onPlayInfo(info)
+        return true
+    }
 
     fun load(collection: UgcSeriesModel?) {
         val video = state.video
@@ -90,18 +149,9 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         if (video.epid == 0L && video.sid == 0L) return requestVideo()
         streams?.cancel()
         streams = requests.start { page ->
-            requests.ask<Base2Response<PlayInfoModel>> {
-                network.getVideoPlayPgcInfo(
-                    video.aid,
-                    video.bvid,
-                    video.epid,
-                    video.cid,
-                    state.requestedQuality.code,
-                    ALL_FORMATS,
-                    WITH_4K,
-                    it
-                )
-            }.onSuccess { response ->
+            val wanted = wanted(video)
+            if (playEarly(wanted)) return@start
+            askForEpisode(wanted).onSuccess { response ->
                 val outcome = VideoPlayResponse.classifyPgc(response)
                 onStreams(page, outcome, response?.result) {
                     val failure = ApiFailure.fromResponse(response)
@@ -113,6 +163,13 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
                     page.showPlaybackRequestError(message)
                 }
             }
+        }
+    }
+
+    private suspend fun askForEpisode(wanted: Wanted): Result<Base2Response<PlayInfoModel>?> {
+        val (aid, bvid, epid, cid, quality) = wanted
+        return requests.ask<Base2Response<PlayInfoModel>> {
+            network.getVideoPlayPgcInfo(aid, bvid, epid, cid, quality, ALL_FORMATS, WITH_4K, it)
         }
     }
 
@@ -270,7 +327,9 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
         streams = requests.start { page ->
             page.clearPlaybackVerification()
             val failure = page.getString(R.string.playback_request_failed)
-            askForStreams(video).onSuccess { response ->
+            val wanted = wanted(video)
+            if (playEarly(wanted)) return@start
+            askForStreams(wanted).onSuccess { response ->
                 val outcome = VideoPlayResponse.classify(response)
                 onStreams(page, outcome, response?.data) {
                     response?.message?.ifEmpty { null } ?: failure
@@ -280,11 +339,8 @@ internal class MediaLoader(private val state: PlaybackCoordinator) {
     }
 
     /** Some videos have streams only in the old interface. */
-    private suspend fun askForStreams(video: VideoModel): Result<BaseResponse<PlayInfoModel>?> {
-        val aid = video.aid
-        val bvid = video.bvid
-        val cid = video.cid
-        val quality = state.requestedQuality.code
+    private suspend fun askForStreams(wanted: Wanted): Result<BaseResponse<PlayInfoModel>?> {
+        val (aid, bvid, _, cid, quality) = wanted
         val answer = requests.ask<BaseResponse<PlayInfoModel>> {
             network.getVideoPlayInfoWbi(aid, bvid, cid, quality, ALL_FORMATS, WITH_4K, it)
         }

@@ -131,7 +131,9 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
             ContinuationPlayEnum.Recommend.order -> state.related
             else -> null
         }.takeIf { state.kind == MediaKind.VIDEO && state.autoplay }
-        when (val next = state.adjacentEpisode(1) ?: list?.firstOrNull()) {
+        val next = state.adjacentEpisode(1) ?: list?.firstOrNull()
+        state.prepareNext(next)
+        when (next) {
             is VideoModel -> announce(next.title, next.pic)
             is EpisodeModel -> announce(next.fullTitle)
             is VideoPvModel -> announce(next.part)
