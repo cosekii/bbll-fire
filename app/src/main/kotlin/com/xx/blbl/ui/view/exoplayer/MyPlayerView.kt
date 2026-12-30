@@ -179,10 +179,10 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         settingView.onClose = closed@{
             val origin = settingsOrigin
             settingsOrigin = null
-            // The menu key opens the settings straight from the picture.
-            if (origin !== this) showController()
+            val fromBar = generateSequence(origin) { it.parent as? View }.contains(appController)
+            if (fromBar) showController()
             if (origin?.isShown == true && origin.requestFocus()) return@closed
-            appController.restoreActionFocus()
+            if (fromBar) appController.restoreActionFocus() else requestFocus()
         }
         settingView.onPlayerSettingInnerChange = object : OnPlayerSettingInnerChange {
             override fun onAspectRatioChange(ratio: Int) = setResizeMode(ratio)
@@ -493,7 +493,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         settingView.isShowing.also { if (it) settingView.onBack() }
 
     fun showHideSettingView(show: Boolean) {
-        if (show) settingsOrigin = findFocus()
+        if (show && !settingView.isShowing) settingsOrigin = rootView.findFocus() ?: this
         settingView.showHide(show)
     }
 }
