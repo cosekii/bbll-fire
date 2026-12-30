@@ -242,9 +242,10 @@ abstract class SearchScreen :
                 showContent()
                 remember(text)
                 answer.data?.let {
-                    hideKeyboard()
                     pages.show(text, it)
+                    parkFocus()
                     showResults(true)
+                    hideKeyboard()
                     part<PageTabLayout>(R.id.tab_search_result).focusWhenShown()
                 }
             }
@@ -260,32 +261,28 @@ abstract class SearchScreen :
     protected fun leaveResults(list: RecyclerView?, reload: () -> Unit) {
         val origin = originFocus
         originFocus = null
-        if (list == null) {
-            field.requestFocus()
-            showResults(false)
-            reload()
-            if (origin != null && origin.isAttachedToWindow && origin.isShown) origin.requestFocus()
-            return
-        }
         parkFocus()
         showResults(false)
         reload()
-        if (origin != null && origin.isAttachedToWindow && origin.isShown &&
-            !isUnder(origin, list)
+        val restored = if (origin != null && origin.isAttachedToWindow && origin.isShown &&
+            (list == null || !isUnder(origin, list))
         ) {
             origin.requestFocus()
         } else {
-            focusTermRow(list)
+            focusMissingOrigin(origin, list)
         }
+        if (!restored) showContent()
         hideKeyboard()
     }
 
-    private fun focusTermRow(list: RecyclerView) {
-        val adapter = list.adapter as? PagedListAdapter
-        val position = (0 until (adapter?.itemCount ?: 0)).firstOrNull {
-            (adapter?.itemAt(it) as? Term)?.keyword == term
+    protected open fun focusMissingOrigin(origin: View?, list: RecyclerView?): Boolean {
+        val adapter = list?.adapter as? PagedListAdapter ?: return false
+        if (adapter.itemCount == 0) return false
+        val position = (0 until adapter.itemCount).firstOrNull {
+            (adapter.itemAt(it) as? Term)?.keyword == term
         } ?: 0
         RecyclerFocus.request(list, position)
+        return true
     }
 
     private fun isUnder(view: View?, parent: View) =

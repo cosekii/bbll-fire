@@ -15,6 +15,7 @@ import com.google.android.flexbox.FlexboxLayout
 import com.xx.blbl.R
 import com.xx.blbl.model.search.HotWordModel
 import com.xx.blbl.platform.Look
+import com.xx.blbl.platform.RecyclerFocus
 
 /** The search page that tags and the phone open, with the keyboard of the system. */
 class ClassicSearchFragment : SearchScreen() {
@@ -88,6 +89,22 @@ class ClassicSearchFragment : SearchScreen() {
         super.showResults(shown)
         part<View>(R.id.view_hot_search).isVisible = !shown
         suggestions.isVisible = false
+    }
+
+    override fun focusMissingOrigin(origin: View?, list: RecyclerView?): Boolean {
+        val text = (origin as? TextView)?.text?.toString()
+        if (text != null) {
+            val chips: FlexboxLayout = part(R.id.view_flex_layout)
+            for (i in 0 until chips.childCount) {
+                val child = chips.getChildAt(i)
+                if (child is TextView && child.text.toString() == text) {
+                    return child.requestFocus()
+                }
+            }
+        }
+        if ((hotWords.adapter?.itemCount ?: 0) == 0) return false
+        RecyclerFocus.request(hotWords, 0)
+        return true
     }
 
     override fun handleBack(): Boolean {
