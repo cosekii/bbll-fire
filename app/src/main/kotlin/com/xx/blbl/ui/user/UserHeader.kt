@@ -21,6 +21,7 @@ import com.xx.blbl.network.response.CollectionsResponse
 import com.xx.blbl.platform.ImageLoader
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RequestMessages
+import com.xx.blbl.platform.TvMotion
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
 import com.xx.blbl.ui.dialog.ALREADY_FOLLOWED
@@ -65,7 +66,11 @@ class UserHeader(
         posts.setOnClickListener { ScreenNavigator.openPosts(context, user) }
         search.setOnClickListener { askWhatToFind() }
         for (button in listOf(follow, posts, collections, search, years)) {
-            button.setOnFocusChangeListener { view, hasFocus -> if (hasFocus) focused(view) }
+            button.setOnFocusChangeListener { view, hasFocus ->
+                TvMotion.focus(view, hasFocus)
+                if (hasFocus) focused(view)
+            }
+            if (button.isFocused) TvMotion.focus(button, true)
         }
     }
 

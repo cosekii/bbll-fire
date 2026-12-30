@@ -79,6 +79,9 @@ class PeopleTest : ListTest() {
         val layout = page.list().layoutManager as GridLayoutManager
         assertEquals(listOf(4, 1), listOf(0, 1).map(layout.spanSizeLookup::getSpanSize))
         val header = page.list().row(0)
+        page.button.requestFocus()
+        idle()
+        assertTrue(page.button.scaleX > 1f)
         assertEquals("Ann", header.label(R.id.text_title))
         assertEquals(null, header.label(R.id.text_subtitle))
         val info = """{"data":{"name":"Anna","sign":"hello","face":"//f","top_photo":"//t"}}"""

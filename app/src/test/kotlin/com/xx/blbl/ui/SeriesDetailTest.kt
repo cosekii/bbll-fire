@@ -11,6 +11,7 @@ import com.xx.blbl.model.series.EpisodesDetailModel
 import com.xx.blbl.model.series.FollowSeriesResult
 import com.xx.blbl.model.video.VideoModel
 import com.xx.blbl.network.response.Base2Response
+import com.xx.blbl.platform.Look
 import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.ui.catalog.SeriesDetailFragment
 import com.xx.blbl.ui.playback.PlaybackFragment
@@ -173,6 +174,20 @@ class SeriesDetailTest : ScreenTest() {
         page.play.performClick()
         idle()
         assertEquals(3_725_000L, played().second)
+    }
+
+    @Test
+    fun growsHeaderButtonsWhenFocused() {
+        Look.reduceMotion = false
+        Look.focus = Look.SHADOW
+        val page = shown("")
+        page.play.requestFocus()
+        idle()
+        assertTrue(page.play.scaleX > 1f)
+        page.follow.requestFocus()
+        idle()
+        assertEquals(1f, page.play.scaleX, 0f)
+        assertTrue(page.follow.scaleX > 1f)
     }
 
     private fun state(follow: Int) {

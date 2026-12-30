@@ -21,6 +21,7 @@ import com.xx.blbl.model.video.detail.VideoDetailModel
 import com.xx.blbl.platform.DisplayFormat
 import com.xx.blbl.platform.ImageLoader
 import com.xx.blbl.platform.Look
+import com.xx.blbl.platform.TvMotion
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.dialog.VideoReactions
@@ -71,9 +72,11 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
             true
         }
         for (button in listOf<View>(playButton, owner, like, coin, keep)) {
-            button.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+            button.onFocusChangeListener = View.OnFocusChangeListener { view, hasFocus ->
+                TvMotion.focus(view, hasFocus)
                 if (hasFocus) focused()
             }
+            if (button.isFocused) TvMotion.focus(button, true)
         }
     }
 

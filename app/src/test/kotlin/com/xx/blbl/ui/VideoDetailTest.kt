@@ -16,6 +16,7 @@ import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
+import com.xx.blbl.platform.Look
 import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.ui.catalog.VideoDetailFragment
 import com.xx.blbl.ui.playback.PlaybackFragment
@@ -334,6 +335,31 @@ class VideoDetailTest : ListTest() {
         page.reloadContent()
         answerDetail("")
         assertEquals(0, page.line(0).findViewById<ViewGroup>(R.id.view_flex_layout).childCount)
+    }
+
+    @Test
+    fun growsHeaderButtonsWhenFocused() {
+        Look.reduceMotion = false
+        Look.focus = Look.SHADOW
+        val head = shown("").line(0)
+        val ids = listOf(
+            R.id.button_play,
+            R.id.button_uploader,
+            R.id.button_like,
+            R.id.button_coin,
+            R.id.button_favorite
+        )
+        for (id in ids) {
+            val button = head.findViewById<View>(id)
+            button.requestFocus()
+            idle()
+            assertTrue("$id not grown", button.scaleX > 1f)
+        }
+        head.findViewById<View>(R.id.button_play).requestFocus()
+        idle()
+        for (id in ids.filter { it != R.id.button_play }) {
+            assertEquals(1f, head.findViewById<View>(id).scaleX, 0f)
+        }
     }
 
     private fun answerStates(liked: Int, coins: Int, kept: Boolean) {
