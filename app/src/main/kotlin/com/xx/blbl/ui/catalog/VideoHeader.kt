@@ -99,7 +99,7 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
             itemView.findViewById<TextView>(R.id.text_name).text = view.ownerNames()
             ImageLoader.loadAvatar(it.face.orEmpty(), itemView.findViewById(R.id.image_avatar))
         }
-        item.tag?.let(::showTags)
+        showTags(item.tag.orEmpty())
         if (AppController.state().signedIn) reactions.check()
     }
 

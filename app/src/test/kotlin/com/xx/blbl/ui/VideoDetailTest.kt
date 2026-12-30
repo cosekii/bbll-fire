@@ -316,6 +316,26 @@ class VideoDetailTest : ListTest() {
         }
     }
 
+    @Test
+    fun skipsAnEmptyTagBox() {
+        val page = shown("")
+        val head = page.line(0)
+        val box: ViewGroup = head.findViewById(R.id.view_flex_layout)
+        assertFalse(box.isFocusable)
+        val play = head.findViewById<View>(R.id.button_play)
+        assertNotEquals(box, play.focusSearch(View.FOCUS_UP))
+
+        val tags = """{"tag_id":4,"tag_name":"cats","tag_type":"old_channel"}"""
+        page.reloadContent()
+        answerDetail("", ""","Tags":[$tags]""")
+        val withTags: ViewGroup = page.line(0).findViewById(R.id.view_flex_layout)
+        assertEquals(1, withTags.childCount)
+        assertTrue(withTags.getChildAt(0).isFocusable)
+        page.reloadContent()
+        answerDetail("")
+        assertEquals(0, page.line(0).findViewById<ViewGroup>(R.id.view_flex_layout).childCount)
+    }
+
     private fun answerStates(liked: Int, coins: Int, kept: Boolean) {
         answer("hasLike", json<BaseResponse<Int>>("""{"data":$liked}"""))
         answer(
