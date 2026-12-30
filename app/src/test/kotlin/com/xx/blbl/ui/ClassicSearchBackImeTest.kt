@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexboxLayout
 import com.xx.blbl.R
 import com.xx.blbl.ui.search.ClassicSearchFragment
+import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -135,5 +136,23 @@ class ClassicSearchBackImeTest : SearchPageTest() {
             "focus lands on visible hot search content, was $focused",
             inside(page.view(R.id.view_hot_search), focused)
         )
+    }
+
+    @Test
+    fun lateHotWordsDoNotHideAVisibleSearchError() {
+        val page = classic("cats")
+        fail(ALL, IOException("offline"))
+        idle()
+
+        assertTrue(page.showsStatus())
+        val retry = page.view<View>(R.id.button_retry)
+        val retryFocused = retry.isFocused
+
+        hotWords()
+        idle()
+
+        assertTrue("late hot words must not hide the visible error", page.showsStatus())
+        assertTrue(page.sees(R.id.button_retry))
+        if (retryFocused) assertTrue("retry keeps focus", retry.isFocused)
     }
 }

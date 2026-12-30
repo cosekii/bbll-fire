@@ -53,7 +53,7 @@ class ClassicSearchFragment : SearchScreen() {
     override fun showHotWords(words: List<HotWordModel>) {
         (hotWords.adapter as TermsAdapter)
             .replaceItems(words.map { Term(it.keyword.orEmpty(), "${it.pos}、${it.show_name}") })
-        showContent()
+        if (!showsStatus()) showContent()
     }
 
     override fun showSuggestions(terms: List<Term>) {
