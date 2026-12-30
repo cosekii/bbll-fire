@@ -6,6 +6,7 @@
     <id name="META" />
     <id name="SHIFT" />
     <id name="SYM" />
+    <id name="action_caption" />
     <id name="adjust_height" />
     <id name="adjust_width" />
     <id name="all" />

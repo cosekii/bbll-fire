@@ -4,6 +4,7 @@ import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.ViewTreeObserver
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
@@ -40,11 +41,26 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
         UiSupport.tint(like, it.liked)
         UiSupport.tint(coin, it.coined)
         UiSupport.tint(keep, it.kept)
+        describeActions()
     }
     private val like: ImageView = itemView.findViewById(R.id.button_like)
     private val coin: ImageView = itemView.findViewById(R.id.button_coin)
     private val keep: ImageView = itemView.findViewById(R.id.button_favorite)
+    private val caption: TextView = itemView.findViewById(R.id.action_caption)
     private val tags: FlexboxLayout = itemView.findViewById(R.id.view_flex_layout)
+
+    private val globalFocus = ViewTreeObserver.OnGlobalFocusChangeListener { _, _ ->
+        showCaption()
+    }
+    private val attach = object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(view: View) {
+            view.viewTreeObserver.addOnGlobalFocusChangeListener(globalFocus)
+        }
+
+        override fun onViewDetachedFromWindow(view: View) {
+            view.viewTreeObserver.removeOnGlobalFocusChangeListener(globalFocus)
+        }
+    }
 
     init {
         val playButton: View = itemView.findViewById(R.id.button_play)
@@ -74,10 +90,38 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
         for (button in listOf<View>(playButton, owner, like, coin, keep)) {
             button.onFocusChangeListener = View.OnFocusChangeListener { view, hasFocus ->
                 TvMotion.focus(view, hasFocus)
+                showCaption()
                 if (hasFocus) focused()
             }
             if (button.isFocused) TvMotion.focus(button, true)
         }
+        itemView.addOnAttachStateChangeListener(attach)
+        describeActions()
+    }
+
+    private fun describeActions() {
+        describe(like, reactions.liked, R.string.liked_, R.string.like)
+        describe(coin, reactions.coined, R.string.give_coin_, R.string.give_coin)
+        describe(keep, reactions.kept, R.string.collection_, R.string.collection)
+        showCaption()
+    }
+
+    private fun describe(button: View, active: Boolean, done: Int, plain: Int) {
+        button.contentDescription = context.getString(if (active) done else plain)
+    }
+
+    private fun showCaption() {
+        val active = listOf(like, coin, keep).firstOrNull { it.isFocused }
+        caption.isVisible = active != null
+        if (active != null) {
+            caption.text = active.contentDescription
+            caption.post { centreCaptionUnder() }
+        }
+    }
+
+    private fun centreCaptionUnder() {
+        val active = listOf(like, coin, keep).firstOrNull { it.isFocused } ?: return
+        caption.translationX = active.left + active.width / 2f - caption.width / 2f
     }
 
     private fun openSpace(user: OwnerModel) = ScreenNavigator.openUserSpace(
@@ -103,6 +147,7 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
             ImageLoader.loadAvatar(it.face.orEmpty(), itemView.findViewById(R.id.image_avatar))
         }
         showTags(item.tag.orEmpty())
+        describeActions()
         if (AppController.state().signedIn) reactions.check()
     }
 
