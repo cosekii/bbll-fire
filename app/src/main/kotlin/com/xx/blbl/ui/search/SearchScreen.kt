@@ -30,7 +30,6 @@ import com.xx.blbl.platform.Toasts
 import com.xx.blbl.ui.MainActivity
 import com.xx.blbl.ui.adapter.PagedListAdapter
 import com.xx.blbl.ui.screen.BaseScreenFragment
-import com.xx.blbl.ui.view.PageTabLayout
 import com.xx.blbl.ui.view.keyboard.KeyboardInput
 
 private const val RECENT = "recentSearch"
@@ -87,14 +86,17 @@ abstract class SearchScreen :
     }
 
     private fun bindResults() {
-        pages = ResultPages()
+        val pager: ViewPager2 = part(R.id.view_pager_result)
+        pages = ResultPages(
+            isCurrent = { position -> position == pager.currentItem },
+            showsResults = { showsResults }
+        )
         val order: View = part(R.id.button_order)
         order.setOnClickListener { chooseOrder() }
         val length: View = part(R.id.button_length)
         length.setOnClickListener { chooseLength() }
         val time: View = part(R.id.button_time)
         time.setOnClickListener { chooseTime() }
-        val pager: ViewPager2 = part(R.id.view_pager_result)
         pager.adapter = pages
         // Its own list takes the focus where no card lies below a button, and OK does nothing there.
         pager.getChildAt(0).isFocusable = false
@@ -242,11 +244,10 @@ abstract class SearchScreen :
                 showContent()
                 remember(text)
                 answer.data?.let {
-                    pages.show(text, it)
                     parkFocus()
                     showResults(true)
+                    pages.show(text, it)
                     hideKeyboard()
-                    part<PageTabLayout>(R.id.tab_search_result).focusWhenShown()
                 }
             }
         )

@@ -61,7 +61,10 @@ private fun SearchType.cards() = when (this) {
 }
 
 /** The results of one search, with a page for every kind that it found. */
-internal class ResultPages : RecyclerView.Adapter<ResultPage>() {
+internal class ResultPages(
+    private val isCurrent: (Int) -> Boolean = { true },
+    private val showsResults: () -> Boolean = { true }
+) : RecyclerView.Adapter<ResultPage>() {
     private var term = ""
     private var found = SearchAllResponseData()
     private var types = emptyList<SearchType>()
@@ -115,7 +118,8 @@ internal class ResultPages : RecyclerView.Adapter<ResultPage>() {
 
     override fun getItemCount() = types.size
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = ResultPage(parent)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+        ResultPage(parent, isCurrent, showsResults)
 
     override fun onBindViewHolder(holder: ResultPage, position: Int) {
         val type = types[position]
@@ -132,10 +136,13 @@ internal class ResultPages : RecyclerView.Adapter<ResultPage>() {
 }
 
 /** The results of one kind, or why there are none. */
-internal class ResultPage(parent: ViewGroup) :
-    RecyclerView.ViewHolder(
-        LayoutInflater.from(parent.context).inflate(R.layout.view_search_results, parent, false)
-    ) {
+internal class ResultPage(
+    parent: ViewGroup,
+    private val isCurrent: (Int) -> Boolean = { true },
+    private val showsResults: () -> Boolean = { true }
+) : RecyclerView.ViewHolder(
+    LayoutInflater.from(parent.context).inflate(R.layout.view_search_results, parent, false)
+) {
     private val context = itemView.context
     private val list: RecyclerView = itemView.findViewById(R.id.recyclerView)
     private val status: TextView = itemView.findViewById(R.id.search_result_status)
@@ -179,6 +186,19 @@ internal class ResultPage(parent: ViewGroup) :
         loadedPages = 0
         hasMore = true
         load(1)
+        if (cards.items.isNotEmpty()) {
+            // ViewPager2 clears the focus of its pages when it settles, after the pages lay out.
+            list.post {
+                if (focusUnplaced()) RecyclerFocus.request(list, 0)
+            }
+        }
+    }
+
+    /** True when the page on screen has not put focus on a tab, a filter or a card of its own. */
+    private fun focusUnplaced(): Boolean {
+        if (!isCurrent(bindingAdapterPosition) || !showsResults()) return false
+        val focused = itemView.rootView.findFocus() ?: return true
+        return focused.id == R.id.view_park || focused === list || status.hasFocus()
     }
 
     private fun loadMore() {
@@ -224,9 +244,10 @@ internal class ResultPage(parent: ViewGroup) :
         if (cards.items.isEmpty()) {
             return showStatus(context.getString(R.string.search_empty), true)
         }
-        val retried = status.isFocused
+        val focusHere = focusUnplaced()
+        list.isFocusable = true
         status.isVisible = false
-        if (retried) RecyclerFocus.request(list, 0)
+        if (focusHere) RecyclerFocus.request(list, 0)
     }
 
     private val SearchItemModel.key get() = listOf(aid, pgc_season_id, roomid, mid)
@@ -249,6 +270,12 @@ internal class ResultPage(parent: ViewGroup) :
         // While it tries again, the focus would fall to the first button of the window.
         status.isFocusable = retry || status.isFocused
         status.isEnabled = status.isFocusable
+        list.isFocusable = !retry
         status.isVisible = true
+        if (retry) {
+            status.post {
+                if (status.isVisible && focusUnplaced()) status.requestFocus()
+            }
+        }
     }
 }
