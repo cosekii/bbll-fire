@@ -27,6 +27,7 @@ import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.card.openVideo
 import com.xx.blbl.ui.card.playsList
 import com.xx.blbl.ui.navigation.ScreenNavigator
+import com.xx.blbl.ui.view.FadingRecyclerView
 import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
 
 /** Bilibili sends this many results at once. */
@@ -144,7 +145,7 @@ internal class ResultPage(
     LayoutInflater.from(parent.context).inflate(R.layout.view_search_results, parent, false)
 ) {
     private val context = itemView.context
-    private val list: RecyclerView = itemView.findViewById(R.id.recyclerView)
+    private val list: FadingRecyclerView = itemView.findViewById(R.id.recyclerView)
     private val status: TextView = itemView.findViewById(R.id.search_result_status)
     private lateinit var cards: CardAdapter<SearchItemModel>
     private lateinit var ask: (Int, NetResultCallback<BaseResponse<SearchResponseWrapper>>) -> Unit
@@ -154,6 +155,7 @@ internal class ResultPage(
     private var hasMore = true
 
     init {
+        list.fadeBottom = true
         status.setOnClickListener { if (!loading) load(1) }
         list.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {

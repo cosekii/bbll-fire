@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.platform.Look
 
 private const val LENGTH = 72
+private const val BOTTOM_LENGTH = 40
 
 /**
  * Rows that scroll out at the top fade instead of being cut. The fading edge of View starts below
@@ -36,28 +37,50 @@ class FadingRecyclerView(context: Context, attributes: AttributeSet?) :
     private var drawnFrom = Int.MIN_VALUE
     private var drawnTo = Int.MAX_VALUE
 
+    /** Fades a row cut off at the bottom too, where another row continues below the screen. */
+    var fadeBottom = false
+
     override fun dispatchDraw(canvas: Canvas) {
-        val length = fadeLength()
-        if (length == 0) {
+        val top = fadeLength()
+        val bottom = if (fadeBottom) bottomFadeLength() else 0
+        if (top == 0 && bottom == 0) {
             super.dispatchDraw(canvas)
             return
         }
-        canvas.withClip(0, length, width, height) {
-            drawnFrom = length
+        val right = width.toFloat()
+        val h = height.toFloat()
+        val edge = if (bottom > 0) height - bottom else height
+        canvas.withClip(0, top, width, edge) {
+            drawnFrom = top
+            drawnTo = edge
             super.dispatchDraw(canvas)
             drawnFrom = Int.MIN_VALUE
+            drawnTo = Int.MAX_VALUE
         }
-        // Only this strip needs a layer.
-        val right = width.toFloat()
-        val bottom = length.toFloat()
-        val save = canvas.saveLayer(0f, 0f, right, bottom, null)
-        drawnTo = length
-        super.dispatchDraw(canvas)
-        drawnTo = Int.MAX_VALUE
-        size.setScale(1f, bottom)
-        gradient.setLocalMatrix(size)
-        canvas.drawRect(0f, 0f, right, bottom, erase)
-        canvas.restoreToCount(save)
+        // Only a cut strip needs a layer of its own.
+        if (top > 0) {
+            val strip = top.toFloat()
+            val save = canvas.saveLayer(0f, 0f, right, strip, null)
+            drawnTo = top
+            super.dispatchDraw(canvas)
+            drawnTo = Int.MAX_VALUE
+            size.setScale(1f, strip)
+            gradient.setLocalMatrix(size)
+            canvas.drawRect(0f, 0f, right, strip, erase)
+            canvas.restoreToCount(save)
+        }
+        if (bottom > 0) {
+            val topEdge = edge.toFloat()
+            val save = canvas.saveLayer(0f, topEdge, right, h, null)
+            drawnFrom = edge
+            super.dispatchDraw(canvas)
+            drawnFrom = Int.MIN_VALUE
+            size.setScale(1f, -bottom.toFloat())
+            size.postTranslate(0f, h)
+            gradient.setLocalMatrix(size)
+            canvas.drawRect(0f, topEdge, right, h, erase)
+            canvas.restoreToCount(save)
+        }
     }
 
     /** Leaves out rows outside that part, with room for a grown card and its shadow. */
@@ -72,5 +95,12 @@ class FadingRecyclerView(context: Context, attributes: AttributeSet?) :
     private fun fadeLength(): Int {
         val cut = children.firstOrNull { it.top < 0 && it.bottom > 0 } ?: return 0
         return minOf(Look.px(LENGTH), -cut.top, cut.bottom)
+    }
+
+    /** Never fades past the cut-off part, so a whole row on screen stays crisp. */
+    private fun bottomFadeLength(): Int {
+        val h = height
+        val cut = children.lastOrNull { it.top < h && it.bottom > h } ?: return 0
+        return minOf(Look.px(BOTTOM_LENGTH), h - cut.top, cut.bottom - h)
     }
 }
