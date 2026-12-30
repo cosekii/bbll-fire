@@ -261,6 +261,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         val player = player
         if (player?.isPlayingAd == true) return super.dispatchKeyEvent(event)
         if (settingView.isShowing) return toSettings(event)
+        if (settingView.isShown && key == KeyEvent.KEYCODE_BACK) return true
         val media =
             key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || key == KeyEvent.KEYCODE_MEDIA_REWIND
         val sideways = key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT
@@ -490,7 +491,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
     fun showSettingButton(show: Boolean) = appController.setShown(show, R.id.exo_settings)
 
     fun dismissSettingsOnBack(): Boolean =
-        settingView.isShowing.also { if (it) settingView.onBack() }
+        settingView.isShown.also { if (settingView.isShowing) settingView.onBack() }
 
     fun showHideSettingView(show: Boolean) {
         if (show && !settingView.isShowing) settingsOrigin = rootView.findFocus() ?: this
