@@ -3,6 +3,7 @@
 package com.xx.blbl.ui
 
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -82,6 +83,8 @@ class PeopleTest : ListTest() {
         page.button.requestFocus()
         idle()
         assertTrue(page.button.scaleX > 1f)
+        val row = page.button.parent.parent as ViewGroup
+        assertFalse("cuts the grown button", row.clipChildren)
         assertEquals("Ann", header.label(R.id.text_title))
         assertEquals(null, header.label(R.id.text_subtitle))
         val info = """{"data":{"name":"Anna","sign":"hello","face":"//f","top_photo":"//t"}}"""
