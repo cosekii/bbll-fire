@@ -12,6 +12,8 @@ import com.xx.blbl.model.series.EpisodeProgressModel
 import com.xx.blbl.model.series.EpisodesDetailModel
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.platform.RequestMessages
+import com.xx.blbl.platform.cardBelow
+import com.xx.blbl.platform.frame
 import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.ScreenResult
@@ -111,7 +113,7 @@ private class SeriesListLayout(context: Context) :
 
             View.FOCUS_DOWN -> {
                 val lane = findViewByPosition(1)?.findViewById<RecyclerView>(R.id.recyclerView)
-                cardBelow(focused, if (lane == null) emptyList() else cards(lane)) ?: focused
+                focused.cardBelow(lane?.let(::cards).orEmpty()) ?: focused
             }
 
             else -> super.onInterceptFocusSearch(focused, direction)
@@ -127,12 +129,12 @@ private class SeriesListLayout(context: Context) :
                 val buttons = listOfNotNull(
                     header?.findViewById<View>(R.id.button_continue_watch),
                     header?.findViewById<View>(R.id.button_follow_series)
-                ).filter { it.isVisible && frame(it).bottom <= frame(order).top }
+                ).filter { it.isVisible && it.frame().bottom <= order.frame().top }
                 buttons.minByOrNull { distanceTo(it, order) }
                     ?: super.onInterceptFocusSearch(order, direction)
             }
 
-            View.FOCUS_DOWN -> cardBelow(order, cards(lane)) ?: order
+            View.FOCUS_DOWN -> order.cardBelow(cards(lane)) ?: order
 
             else -> super.onInterceptFocusSearch(order, direction)
         }
@@ -148,7 +150,7 @@ private class SeriesListLayout(context: Context) :
             header?.findViewById<View>(R.id.button_follow_series),
             item.findViewById<View>(R.id.button_order)
         ).filter {
-            it.isVisible && frame(it).bottom <= frame(focused).top &&
+            it.isVisible && it.frame().bottom <= focused.frame().top &&
                 it.getGlobalVisibleRect(Rect())
         }
         if (candidates.isEmpty()) return super.onInterceptFocusSearch(focused, direction)
@@ -161,41 +163,10 @@ private class SeriesListLayout(context: Context) :
             .sortedBy { lane.getChildAdapterPosition(it) }
 }
 
-private fun cardBelow(button: View, cards: List<View>): View? {
-    val center = centerX(button)
-    return cards.firstOrNull {
-        val r = frame(it)
-        center in r.left..r.right
-    } ?: cards.firstOrNull()
-}
-
-private fun centerX(view: View): Int {
-    val r = frame(view)
-    return (r.left + r.right) / 2
-}
-
 private fun distanceTo(a: View, b: View): Int {
-    val ra = frame(a)
-    val rb = frame(b)
-    val dx = (ra.left + ra.right) / 2 - (rb.left + rb.right) / 2
-    val dy = (ra.top + ra.bottom) / 2 - (rb.top + rb.bottom) / 2
+    val from = a.frame()
+    val to = b.frame()
+    val dx = from.centerX() - to.centerX()
+    val dy = from.centerY() - to.centerY()
     return dx * dx + dy * dy
-}
-
-/** Layout bounds in window coordinates, ignoring the focus scale animation. */
-private fun frame(view: View): Rect {
-    var left = 0
-    var top = 0
-    var current: View? = view
-    while (current != null) {
-        left += current.left
-        top += current.top
-        val parent = current.parent as? View
-        if (parent != null) {
-            left -= parent.scrollX
-            top -= parent.scrollY
-        }
-        current = parent
-    }
-    return Rect(left, top, left + view.width, top + view.height)
 }

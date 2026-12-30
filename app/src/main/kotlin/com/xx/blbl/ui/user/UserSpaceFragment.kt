@@ -18,6 +18,8 @@ import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.UiSupport
+import com.xx.blbl.platform.cardBelow
+import com.xx.blbl.platform.frame
 import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.card.VideoCard
 import com.xx.blbl.ui.card.openVideo
@@ -37,37 +39,6 @@ private val VideoModel.month
         timeInMillis = pubdate * 1000
         get(Calendar.YEAR) * 12 + get(Calendar.MONTH)
     }
-
-private fun cardBelowInRow(button: View, cards: List<View>): View? {
-    val center = centerXInWindow(button)
-    return cards.firstOrNull {
-        val r = cardFrame(it)
-        center in r.left..r.right
-    } ?: cards.firstOrNull()
-}
-
-private fun centerXInWindow(view: View): Int {
-    val r = cardFrame(view)
-    return (r.left + r.right) / 2
-}
-
-/** Layout bounds in window coordinates, ignoring the focus scale animation. */
-private fun cardFrame(view: View): Rect {
-    var left = 0
-    var top = 0
-    var current: View? = view
-    while (current != null) {
-        left += current.left
-        top += current.top
-        val parent = current.parent as? View
-        if (parent != null) {
-            left -= parent.scrollX
-            top -= parent.scrollY
-        }
-        current = parent
-    }
-    return Rect(left, top, left + view.width, top + view.height)
-}
 
 /** A user and their videos. */
 class UserSpaceFragment : BaseScreenFragment() {
@@ -148,13 +119,13 @@ class UserSpaceFragment : BaseScreenFragment() {
                     View.FOCUS_LEFT -> buttons.getOrElse(index - 1) { focused }
                     View.FOCUS_RIGHT -> buttons.getOrElse(index + 1) { focused }
                     View.FOCUS_UP -> focused
-                    View.FOCUS_DOWN -> cardBelowInRow(focused, firstRowCards()) ?: focused
+                    View.FOCUS_DOWN -> focused.cardBelow(firstRowCards()) ?: focused
                     else -> super.onInterceptFocusSearch(focused, direction)
                 }
             }
             if (position in 1..COLUMNS && direction == View.FOCUS_UP && buttons.isNotEmpty()) {
-                val center = centerXInWindow(focused)
-                return buttons.minBy { abs(centerXInWindow(it) - center) }
+                val center = focused.frame().centerX()
+                return buttons.minBy { abs(it.frame().centerX() - center) }
             }
             return super.onInterceptFocusSearch(focused, direction)
         }

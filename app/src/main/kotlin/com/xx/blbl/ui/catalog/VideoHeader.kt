@@ -4,7 +4,6 @@ import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.ViewTreeObserver
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
@@ -49,19 +48,6 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
     private val caption: TextView = itemView.findViewById(R.id.action_caption)
     private val tags: FlexboxLayout = itemView.findViewById(R.id.view_flex_layout)
 
-    private val globalFocus = ViewTreeObserver.OnGlobalFocusChangeListener { _, _ ->
-        showCaption()
-    }
-    private val attach = object : View.OnAttachStateChangeListener {
-        override fun onViewAttachedToWindow(view: View) {
-            view.viewTreeObserver.addOnGlobalFocusChangeListener(globalFocus)
-        }
-
-        override fun onViewDetachedFromWindow(view: View) {
-            view.viewTreeObserver.removeOnGlobalFocusChangeListener(globalFocus)
-        }
-    }
-
     init {
         val playButton: View = itemView.findViewById(R.id.button_play)
         val owner: View = itemView.findViewById(R.id.button_uploader)
@@ -95,7 +81,6 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
             }
             if (button.isFocused) TvMotion.focus(button, true)
         }
-        itemView.addOnAttachStateChangeListener(attach)
         describeActions()
     }
 
