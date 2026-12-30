@@ -445,6 +445,41 @@ class SearchTest : SearchPageTest() {
     }
 
     @Test
+    fun backFromResultsFocusesTheHotWordItCameFrom() {
+        val page = open()
+        hotWords()
+        val row = page.view<RecyclerView>(R.id.recycler_view_end).row(1)
+        assertTrue(row.requestFocus())
+        row.performClick()
+        idle()
+        answerAll("video" to items(1..2))
+        assertTrue(page.sees(R.id.view_search_result))
+        leave()
+        idle()
+        assertFalse(page.sees(R.id.view_search_result))
+        assertTrue("focus was ${activity.window.decorView.findFocus()}", row.isFocused)
+    }
+
+    @Test
+    fun backFromResultsLandsOnTheHistoryTermItCameFrom() {
+        recent("one", "two")
+        val page = open()
+        val center: RecyclerView = page.view(R.id.recycler_view_center)
+        waitFor("recent terms") { page.words(R.id.recycler_view_center) == listOf("two", "one") }
+        val row = center.row(0)
+        assertTrue(row.requestFocus())
+        row.performClick()
+        idle()
+        answerAll("video" to items(1..2))
+        assertTrue(page.sees(R.id.view_search_result))
+        leave()
+        idle()
+        assertFalse(page.sees(R.id.view_search_result))
+        assertTrue("focus is in the recent terms list", center.hasFocus())
+        assertEquals(0, center.getChildAdapterPosition(center.focusedChild))
+    }
+
+    @Test
     fun backGoesToTheFirstPage() {
         activity.selectTab(5)
         idle()

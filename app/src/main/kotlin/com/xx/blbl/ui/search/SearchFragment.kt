@@ -85,10 +85,7 @@ class SearchFragment :
                 loadRecent()
             }
 
-            showsResults -> {
-                showResults(false)
-                type("")
-            }
+            showsResults -> leaveResults(terms) { type("") }
 
             else -> requireHostActivity().selectTab(0)
         }

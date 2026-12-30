@@ -92,8 +92,7 @@ class ClassicSearchFragment : SearchScreen() {
 
     override fun handleBack(): Boolean {
         if (!showsResults && !suggestions.isVisible) return false
-        showResults(false)
-        loadRecent()
+        leaveResults(null) { loadRecent() }
         return true
     }
 }

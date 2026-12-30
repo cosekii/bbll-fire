@@ -96,6 +96,24 @@ class ClassicSearchTest : SearchPageTest() {
     }
 
     @Test
+    fun backFromResultsFocusesTheHotWordItCameFrom() {
+        val page = classic()
+        hotWords()
+        val hot: RecyclerView = page.view(R.id.recyclerViewHotSearch)
+        val row = hot.row(1)
+        assertTrue(row.requestFocus())
+        row.performClick()
+        idle()
+        answerAll("video" to items(1..2))
+        assertTrue(page.sees(R.id.view_search_result))
+        leave()
+        idle()
+        assertFalse(page.sees(R.id.view_search_result))
+        val now = activity.window.decorView.findFocus()
+        assertTrue("focus returns to the hot word, was $now", row.isFocused)
+    }
+
+    @Test
     fun suggestsWhileTyping() {
         val page = classic()
         val edit: EditText = page.view(R.id.edit_search)

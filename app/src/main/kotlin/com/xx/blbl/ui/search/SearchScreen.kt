@@ -11,6 +11,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.getSystemService
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayoutMediator
 import com.xx.blbl.AppController
@@ -23,6 +24,7 @@ import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.HotWordWrapper
 import com.xx.blbl.platform.FieldFocus
+import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.ui.MainActivity
@@ -43,6 +45,7 @@ abstract class SearchScreen :
     private var pages = ResultPages()
     private var suggestionRequest = 0
     private var searchRequest = 0
+    private var originFocus: View? = null
 
     protected abstract val fieldId: Int
     protected val field: EditText get() = part(fieldId)
@@ -219,6 +222,9 @@ abstract class SearchScreen :
             Toasts.makeText(requireContext(), R.string.empty_keyword, Toast.LENGTH_SHORT).show()
             return
         }
+        if (!showsResults && !showsStatus()) {
+            originFocus = screenView?.findFocus()?.takeIf { it.id != R.id.view_park }
+        }
         hideKeyboard()
         cancelSuggestions()
         val request = ++searchRequest
@@ -248,6 +254,22 @@ abstract class SearchScreen :
         requireContext().getSystemService<InputMethodManager>()
             ?.hideSoftInputFromWindow(field.windowToken, 0)
     }
+
+    /** Hides the results and gives the focus back to what started the search, never the top bar. */
+    protected fun leaveResults(list: RecyclerView?, reload: () -> Unit) {
+        val origin = originFocus
+        originFocus = null
+        field.requestFocus()
+        showResults(false)
+        reload()
+        when {
+            origin != null && origin.isAttachedToWindow && origin.isShown -> origin.requestFocus()
+            list != null && isUnder(origin, list) -> RecyclerFocus.request(list, 0)
+        }
+    }
+
+    private fun isUnder(view: View?, parent: View) =
+        view != null && generateSequence(view.parent) { it.parent }.any { it === parent }
 
     private fun remember(term: String) {
         recent.remove(term)
