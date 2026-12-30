@@ -56,19 +56,16 @@ class EpisodePickerTest : PageTest() {
             val icon = row.findViewById<View>(R.id.icon_playing).visibility
             assertEquals(if (playing) View.VISIBLE else View.INVISIBLE, icon)
         }
-        val titleLeft = Look.px(24) + Look.px(25) + Look.px(128)
         assertEquals(
-            listOf(titleLeft),
-            visible.map { it.findViewById<TextView>(R.id.text_title).left }.distinct()
+            1,
+            visible.map { it.findViewById<TextView>(R.id.text_title).left }.distinct().size
         )
         for (holder in list.children) {
             val number = holder.findViewById<TextView>(R.id.text_number)
-            assertEquals(Look.px(128), number.width)
-            val avail = number.width - number.paddingStart - number.paddingEnd
-            assertTrue(
-                "three digits fit: ${number.paint.measureText("536、")} <= $avail",
-                number.paint.measureText("536、") <= avail
-            )
+            val spare = number.width - number.paddingStart -
+                number.paint.measureText("${list.adapter?.itemCount}、")
+            assertTrue("no empty column before the title: $spare", spare <= Look.px(24))
+            assertTrue(number.paint.measureText(number.text.toString()) <= number.width)
         }
         val focus = list.focusedChild
         if (focus != null) {

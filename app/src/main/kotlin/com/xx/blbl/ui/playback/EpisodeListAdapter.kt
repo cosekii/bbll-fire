@@ -10,6 +10,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.episode.EpisodeModel
 import com.xx.blbl.model.series.UgcEpisodeModel
 import com.xx.blbl.model.video.VideoPvModel
+import kotlin.math.ceil
 
 /** The episodes of a series, or the numbered parts of a video or videos of a collection. */
 internal class EpisodeListAdapter(
@@ -47,31 +48,49 @@ internal class EpisodeListAdapter(
         LayoutInflater.from(parent.context).inflate(R.layout.cell_episode_list, parent, false)
     )
 
+    /** Every number takes the width of the longest, so that the titles line up. */
+    private val longest = List(entries.size, ::number).maxOfOrNull(String::length) ?: 0
+
     override fun onBindViewHolder(row: Row, position: Int) {
         val playing = position == current
         row.icon.visibility = if (playing) View.VISIBLE else View.INVISIBLE
-        val entry = entries[position]
-        val number: String
-        val text: CharSequence?
-        if (entry is EpisodeModel) {
-            // Series and extras may split a sentence across title/long_title (6f007db); only
-            // numeric episode numbers belong in the fixed number column.
-            val num = entry.title.orEmpty()
-            val sub = entry.long_title.orEmpty()
-            val split = num.isNotEmpty() && num.all(Char::isDigit) && sub.isNotEmpty()
-            number = if (split) "$num、" else ""
-            val body = if (split) sub else entry.fullTitle
-            text = if (entry.badge.isNullOrEmpty()) body else "(${entry.badge})$body"
+        val text = row.number
+        text.minWidth = if (longest == 0) {
+            0
         } else {
-            number = if (entries.size > 1) "${position + 1}、" else ""
-            text = when (entry) {
-                is VideoPvModel -> entry.part
-                is UgcEpisodeModel -> entry.title
-                else -> null
-            }
+            val widest = "0".repeat(longest - 1) + "、"
+            text.paddingStart + ceil(text.paint.measureText(widest)).toInt()
         }
-        row.number.text = number
-        row.title.text = text
+        text.text = number(position)
+        row.title.text = title(entries[position])
         row.button.isSelected = playing
+    }
+
+    private fun number(position: Int): String {
+        val entry = entries[position]
+        return when {
+            entry is EpisodeModel -> if (entry.isNumbered()) "${entry.title}、" else ""
+            entries.size > 1 -> "${position + 1}、"
+            else -> ""
+        }
+    }
+
+    private fun title(entry: Any?): CharSequence? = when (entry) {
+        is VideoPvModel -> entry.part
+
+        is UgcEpisodeModel -> entry.title
+
+        is EpisodeModel -> {
+            val name = if (entry.isNumbered()) entry.long_title else entry.fullTitle
+            if (entry.badge.isNullOrEmpty()) name else "(${entry.badge})$name"
+        }
+
+        else -> null
+    }
+
+    /** Extras split one sentence across title and long_title; only a number is a number. */
+    private fun EpisodeModel.isNumbered(): Boolean {
+        val number = title.orEmpty()
+        return number.isNotEmpty() && number.all(Char::isDigit) && !long_title.isNullOrEmpty()
     }
 }
