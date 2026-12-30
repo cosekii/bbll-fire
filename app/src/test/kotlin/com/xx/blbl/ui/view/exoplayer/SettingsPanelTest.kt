@@ -61,6 +61,21 @@ class SettingsPanelTest : PlayerViewTest() {
     }
 
     @Test
+    fun showingAnOpenPanelAgainKeepsItsSubpage() {
+        play()
+        open()
+        choose(7)
+        assertEquals(text(R.string.dm_setting), rows()[0])
+        view.showHideSettingView(true)
+        idle(400)
+        assertTrue(settings.isShowing)
+        assertEquals(text(R.string.dm_setting), rows()[0])
+        settings.onBack()
+        idle(400)
+        assertEquals(text(R.string.setting), rows()[0])
+    }
+
+    @Test
     fun longChoicesOpenCenteredOnTheChosenRowWithAScrollbar() {
         play()
         open()

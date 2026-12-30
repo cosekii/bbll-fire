@@ -454,6 +454,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         animate().cancel()
         val travel =
             resources.getDimension(R.dimen.tv_panel_width) + resources.getDimension(R.dimen.px150)
+        val reopen = show && isShowing
         isShowing = show
         if (show) {
             if (!isVisible) {
@@ -462,8 +463,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
             }
             descendantFocusability = FOCUS_AFTER_DESCENDANTS
             isVisible = true
-            parents.clear()
-            render(mainPage())
+            render(if (reopen) page else mainPage().also { parents.clear() })
         } else {
             clearFocus()
             descendantFocusability = FOCUS_BLOCK_DESCENDANTS
