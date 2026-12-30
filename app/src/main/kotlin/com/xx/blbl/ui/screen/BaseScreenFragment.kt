@@ -6,9 +6,10 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
@@ -33,7 +34,7 @@ abstract class BaseScreenFragment :
         val statusImage: ImageView = root.findViewById(R.id.image_error)
         val retry: TextView = root.findViewById(R.id.button_retry)
         val toolbar: View = root.findViewById(R.id.top_bar)
-        val back: View = root.findViewById(R.id.button_back)
+        val park: View = root.findViewById(R.id.view_park)
         val title: TextView = root.findViewById(R.id.text_main_title)
         val loading: View = root.findViewById(R.id.loading_progress_bar)
     }
@@ -107,14 +108,76 @@ abstract class BaseScreenFragment :
 
     fun showContent() {
         shownFrame()?.run {
+            val refocus = status.hasFocus() || focusIsParked()
             content.isVisible = true
-            // Hiding a focused button would send the focus to the first one of the window.
-            if (status.hasFocus()) content.requestFocus()
+            if (refocus) {
+                // Park before hiding the status: hiding a focused view would otherwise send
+                // the focus to an arbitrary view of the window.
+                parkFocus()
+                focusFirstContent()
+            }
             status.isVisible = false
         }
     }
 
     fun showsStatus() = frame?.status?.isVisible == true
+
+    /** Where the focus waits while a secondary page loads. Remote BACK stays unhandled by it. */
+    fun parkFocus() {
+        shownFrame()?.park?.run {
+            isFocusableInTouchMode = true
+            if (!requestFocus()) {
+                isFocusableInTouchMode = false
+                isFocusable = false
+            }
+        }
+    }
+
+    /** True while the focus has not been moved to anything the user could choose. */
+    protected fun focusIsParked(): Boolean {
+        val view = screenView ?: return false
+        return frame?.park?.isFocused == true ||
+            (isResumed && view.rootView.findFocus() == null)
+    }
+
+    private fun focusFirstContent() {
+        if (focusFirstContentNow()) return
+        val content = frame?.content ?: return
+        val observer = content.viewTreeObserver
+        val listener = object : ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                val parked = isAdded && screenView != null && frame?.park?.isFocused == true
+                if (!parked || focusFirstContentNow()) {
+                    if (observer.isAlive) observer.removeOnGlobalLayoutListener(this)
+                }
+            }
+        }
+        observer.addOnGlobalLayoutListener(listener)
+    }
+
+    private fun focusFirstContentNow(): Boolean {
+        val content = frame?.content ?: return false
+        val target = firstFocusable(content) ?: return false
+        return target.requestFocus()
+    }
+
+    private fun firstFocusable(view: View): View? {
+        if (!view.isShown || view is EditText) return null
+        if (view is ViewGroup &&
+            view.descendantFocusability != ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        ) {
+            for (i in 0 until view.childCount) {
+                firstFocusable(view.getChildAt(i))?.let { return it }
+            }
+        }
+        return if (view.isFocusable && view !is RecyclerView &&
+            view.id != R.id.view_park
+        ) {
+            view
+        } else {
+            null
+        }
+    }
 
     fun showStatus(image: Int, message: String) {
         shownFrame()?.run {
@@ -190,13 +253,32 @@ abstract class BaseScreenFragment :
         screenView = root
         frame = views
         views.toolbar.isVisible = hasToolbar()
-        views.back.setOnClickListener { hostActivity()?.goBack() }
+        views.park.setOnFocusChangeListener { view, focused ->
+            if (!focused) {
+                view.isFocusableInTouchMode = false
+                view.isFocusable = false
+            }
+        }
         bindScreen(inflater.inflate(layoutResource(), views.content, true))
         return root
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
         super.onViewCreated(view, state)
+        // Secondary pages opened by the activity have no parent page and no "tab" tag.
+        // Tabs, pages inside a tab and pages inside a dialog choose their own focus.
+        if (state == null && parentFragment == null &&
+            this !is TabScreenFragment && tag?.startsWith("tab") != true
+        ) {
+            // Posted past the transition's initial visibility change, which clears focus.
+            view.post {
+                if (!isAdded || view.visibility != View.VISIBLE) return@post
+                val focused = view.findFocus()
+                if (focused == null || focused === frame?.park || focused is RecyclerView) {
+                    parkFocus()
+                }
+            }
+        }
         screenViewCreated(view)
     }
 
@@ -234,17 +316,4 @@ abstract class BaseScreenFragment :
         ScreenEvents.unregister(this)
         super.onDestroy()
     }
-
-    /** The back button leaves with the page header instead of covering the rows below. */
-    protected fun scrollWithHeader(back: View, list: RecyclerView) = list.addOnScrollListener(
-        object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) {
-                val header = view.findViewHolderForAdapterPosition(0)?.itemView
-                val top = header?.top ?: -back.bottom
-                back.translationY = minOf(0, top).toFloat()
-                // Off the screen it must not take the focus. Its bottom is 0 before its layout.
-                back.isInvisible = back.bottom > 0 && top <= -back.bottom
-            }
-        }
-    )
 }

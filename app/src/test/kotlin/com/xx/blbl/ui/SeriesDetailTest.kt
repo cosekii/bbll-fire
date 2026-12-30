@@ -360,7 +360,7 @@ class SeriesDetailTest : ScreenTest() {
         page.reloadContent()
         shown("", page)
         assertFalse(page.showsStatus())
-        page.requireView().findViewById<View>(R.id.button_back_1).performClick()
+        activity.back()
         idle()
         assertFalse(page.isAdded)
     }

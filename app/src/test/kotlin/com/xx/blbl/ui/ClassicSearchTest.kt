@@ -25,6 +25,16 @@ class ClassicSearchTest : SearchPageTest() {
     private fun ClassicSearchFragment.chips(): FlexboxLayout = view(R.id.view_flex_layout)
 
     @Test
+    fun landsOnContentOnceLoadedWithoutTheKeyboard() {
+        val page = classic()
+        assertTrue(page.view<View>(R.id.view_park).isFocused)
+        hotWords()
+        val hot = page.view<RecyclerView>(R.id.recyclerViewHotSearch)
+        assertTrue(hot.row(0).isFocused)
+        assertFalse(page.view<EditText>(R.id.edit_search).isFocused)
+    }
+
+    @Test
     fun offersTerms() {
         recent("one", "two")
         val page = classic()
@@ -80,7 +90,7 @@ class ClassicSearchTest : SearchPageTest() {
         assertTrue(page.sees(R.id.view_hot_search))
         assertFalse(page.sees(R.id.view_search_result))
         assertEquals("cats", "${(page.chips().getChildAt(0) as TextView).text}")
-        page.view<View>(R.id.button_back_1).performClick()
+        activity.back()
         idle()
         assertFalse(page.isAdded)
     }

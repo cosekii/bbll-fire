@@ -269,7 +269,10 @@ class SeriesBrowserTest : ListTest() {
         answer(emptyList())
         assertEquals(text(R.string.empty_data), page.message())
         assertFalse(message.isFocusable)
-        assertTrue(page.view(R.id.button_back_1).isFocused)
+        assertTrue(
+            "an empty list leaves a filter to press",
+            page.filters().row(0).isFocused
+        )
         val again = page.filters().row(3)
         again.requestFocus()
         again.performClick()
@@ -281,13 +284,26 @@ class SeriesBrowserTest : ListTest() {
     }
 
     @Test
-    fun waitsAtTheBackButton() {
+    fun backLeavesAnEmptyIndexFromItsFilters() {
         val page = open()
-        val back = page.view(R.id.button_back_1)
-        assertTrue(back.isFocused)
+        answer(emptyList())
+        assertEquals(text(R.string.empty_data), page.message())
+        assertTrue(page.filters().row(0).isFocused)
+        activity.back()
+        idle()
+        assertFalse(page.isAdded)
+    }
+
+    @Test
+    fun waitsForTheAnswerThenShowsIt() {
+        val page = open()
+        assertTrue(
+            "while the page loads the focus waits on the page itself",
+            page.view(R.id.view_park).isFocused
+        )
         answer(1..24)
         assertEquals(0, page.focusedCard())
-        back.performClick()
+        activity.back()
         idle()
         assertFalse(page.isAdded)
     }

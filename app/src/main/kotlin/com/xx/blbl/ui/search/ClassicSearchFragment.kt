@@ -26,7 +26,6 @@ class ClassicSearchFragment : SearchScreen() {
     override fun layoutResource() = R.layout.fragment_search
 
     override fun bindScreen(view: View) {
-        part<View>(R.id.button_back_1).setOnClickListener { hostActivity()?.goBack() }
         hotWords.layoutManager = GridLayoutManager(view.context, 2)
         suggestions.layoutManager = LinearLayoutManager(view.context)
         for (list in listOf(hotWords, suggestions)) {
@@ -50,8 +49,11 @@ class ClassicSearchFragment : SearchScreen() {
         super.bindScreen(view)
     }
 
-    override fun showHotWords(words: List<HotWordModel>) = (hotWords.adapter as TermsAdapter)
-        .replaceItems(words.map { Term(it.keyword.orEmpty(), "${it.pos}、${it.show_name}") })
+    override fun showHotWords(words: List<HotWordModel>) {
+        (hotWords.adapter as TermsAdapter)
+            .replaceItems(words.map { Term(it.keyword.orEmpty(), "${it.pos}、${it.show_name}") })
+        showContent()
+    }
 
     override fun showSuggestions(terms: List<Term>) {
         (suggestions.adapter as TermsAdapter).replaceItems(terms)

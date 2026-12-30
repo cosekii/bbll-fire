@@ -16,7 +16,6 @@
     <string name="app_name">火幕</string>
     <string name="audioTrack">音轨</string>
     <string name="auto">汽车</string>
-    <string name="back">返回</string>
     <string name="badge">BADGE</string>
     <string name="button_check_scan_result">查看扫码结果</string>
     <string name="cache_limit">缓存限制</string>

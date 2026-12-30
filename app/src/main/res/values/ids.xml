@@ -19,7 +19,6 @@
     <id name="bounceEnd" />
     <id name="bounceStart" />
     <id name="button_back" />
-    <id name="button_back_1" />
     <id name="button_bottom" />
     <id name="button_category" />
     <id name="button_center" />
@@ -249,6 +248,7 @@
     <id name="view_name" />
     <id name="view_next" />
     <id name="view_pager_result" />
+    <id name="view_park" />
     <id name="view_related" />
     <id name="view_search_result" />
     <id name="view_select" />

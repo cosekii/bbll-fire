@@ -57,7 +57,6 @@ class SeriesBrowserFragment :
     }
 
     private inner class Index(private val root: View, private val type: Int) {
-        private val back: View = root.findViewById(R.id.button_back_1)
         private val list: RecyclerView = root.findViewById(R.id.recyclerView)
         private val filterList: RecyclerView = root.findViewById(R.id.recyclerViewFilter)
         private val info: View = root.findViewById(R.id.view_info)
@@ -86,11 +85,7 @@ class SeriesBrowserFragment :
             root.findViewById<TextView>(R.id.text_top_title).run {
                 if (kind != null) text = kind.showName
             }
-            back.setOnClickListener { hostActivity()?.goBack() }
-            back.post {
-                if (awaitsFirstAnswer && isVisible) back.requestFocusFromTouch()
-                filterList.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
-            }
+            filterList.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
 
             message.setOnClickListener {
                 if (loading) return@setOnClickListener
@@ -112,7 +107,6 @@ class SeriesBrowserFragment :
             })
 
             filterList.isFocusable = false
-            filterList.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
             filterList.layoutManager = LinearLayoutManager(requireContext())
             filterList.adapter = filters
             filters.setHasLoadMoreRow(false)
@@ -143,7 +137,7 @@ class SeriesBrowserFragment :
             val answered = ScreenResult.Action<BaseResponse<GetAllSeriesWrapper>> { answer ->
                 if (asked == generation) {
                     loading = false
-                    if (message.isFocused) back.requestFocus()
+                    if (message.isFocused) parkFocus()
                     info.isVisible = false
                     list.isVisible = true
                     show(page, answer.data?.list)
@@ -187,17 +181,18 @@ class SeriesBrowserFragment :
         }
 
         private fun showInfo(image: Int, text: String, retry: Boolean) {
+            val fromMessage = message.isFocused || focusIsParked()
             info.isVisible = true
             list.isInvisible = true // Its posters would take the focus.
             info.findViewById<ImageView>(R.id.image_info).setImageResource(image)
             message.text = text
             message.isFocusable = retry
             message.isEnabled = retry
+            if (!retry && fromMessage) RecyclerFocus.request(filterList, 0)
         }
 
         private fun replace(found: List<LaneItemModel>) {
-            val focusFirst = awaitsFirstAnswer &&
-                (back.hasFocus() || list.hasFocus() || screenView?.hasFocus() == false)
+            val focusFirst = awaitsFirstAnswer && (focusIsParked() || list.hasFocus())
             awaitsFirstAnswer = false
             returningPosition = -1
             RecyclerFocus.cancel(list)
@@ -217,7 +212,7 @@ class SeriesBrowserFragment :
             list.post {
                 val card = list.findViewHolderForAdapterPosition(position)
                 when {
-                    !isVisible || index !== this -> Unit
+                    !isVisible || index !== this || list.focusedChild != null -> Unit
                     card != null -> card.itemView.requestFocusFromTouch()
                     position >= 0 -> RecyclerFocus.request(list, position)
                 }
@@ -243,9 +238,10 @@ class SeriesBrowserFragment :
             if (!filterList.hasFocus()) return false
             if (message.isFocusable && info.isVisible) {
                 message.requestFocus()
-            } else {
-                series.restoreFocus()
+                return true
             }
+            if (series.items.isEmpty()) return false
+            series.restoreFocus()
             return true
         }
     }

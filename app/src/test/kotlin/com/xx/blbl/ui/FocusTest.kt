@@ -12,12 +12,14 @@ import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.network.response.GetAllSeriesWrapper
 import com.xx.blbl.network.response.ListDataModel
 import com.xx.blbl.network.response.MyFollowingResponseWrapper
+import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.ui.catalog.SeriesRankingFragment
 import com.xx.blbl.ui.screen.PagedListFragment
 import com.xx.blbl.ui.user.FavoriteFoldersFragment
 import com.xx.blbl.ui.user.FollowedSeriesFragment
 import com.xx.blbl.ui.user.HistoryFragment
 import com.xx.blbl.ui.user.MyLibraryFragment
+import com.xx.blbl.ui.user.UserSpaceFragment
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -145,5 +147,23 @@ class FocusTest : ListTest() {
         answer(HISTORY, watched((9 downTo 6).map { entry(it) }))
         idle()
         assertEquals("9", page.focused())
+    }
+
+    @Test
+    fun aSpacePageMovesFocusOffTheParkingSpotOnceVideosArrive() {
+        val page = show(
+            UserSpaceFragment().apply {
+                arguments = bundleOf("mid" to "5", "name" to "Ann", "avatar" to "//a")
+            }
+        )
+        assertTrue(page.requireView().findViewById<View>(R.id.view_park).isFocused)
+        val answer = """{"data":{"archives":[${plain(1)},${plain(2)}]}}"""
+        answer("getUserDynamic", json<BaseResponse<UserDynamicResponse>>(answer))
+        idle()
+        val target = focused()
+        assertTrue(
+            "the focus lands in the user's page, not on the parking spot",
+            target != null && page.list().all().any { it === target }
+        )
     }
 }

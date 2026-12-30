@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
@@ -244,7 +245,7 @@ class ScreensTest : ScreenTest() {
         assertEquals(text(R.string.empty), page.message().toString())
     }
 
-    /** A page with a header row and a back button over it. */
+    /** A page with a title bar and a list under it. */
     class HeaderPage : BaseScreenFragment() {
         val seen = mutableListOf<String>()
 
@@ -257,9 +258,6 @@ class ScreensTest : ScreenTest() {
         override fun onMessageEvent(event: String) {
             seen += event
         }
-
-        fun follow(back: View) =
-            scrollWithHeader(back, requireView().findViewById(R.id.recyclerView))
     }
 
     @Test
@@ -280,7 +278,7 @@ class ScreensTest : ScreenTest() {
         idle()
         assertEquals(listOf("a", "b"), page.seen)
         ScreenEvents.register(page)
-        root.findViewById<View>(R.id.button_back).performClick()
+        activity.back()
         idle()
         assertFalse(page.isAdded)
         ScreenEvents.post("c")
@@ -291,21 +289,69 @@ class ScreensTest : ScreenTest() {
     }
 
     @Test
-    fun theBackButtonLeavesWithTheHeader() {
+    fun theFocusWaitsForTheContentAndFollowsIt() {
+        val page = show(HeaderPage())
+        val root = page.requireView()
+        val park = root.findViewById<View>(R.id.view_park)
+        val list = page.list()
+        assertTrue("while the page loads the focus waits on the parking spot", park.isFocused)
+        list.layoutManager = LinearLayoutManager(activity)
+        list.adapter = HeaderRows()
+        idle()
+        page.showContent()
+        idle()
+        assertTrue("loaded: the focus lands on the first row to press", list.row(0).isFocused)
+        assertFalse("the parking spot does not trap later keys", park.isFocusable)
+        activity.back()
+        idle()
+        assertFalse(page.isAdded)
+    }
+
+    @Test
+    fun backLeavesWhileThePageIsStillLoading() {
+        val page = show(HeaderPage())
+        assertTrue(page.requireView().findViewById<View>(R.id.view_park).isFocused)
+        activity.back()
+        idle()
+        assertFalse(page.isAdded)
+    }
+
+    @Test
+    fun aFocusTheUserMovedIsNotStolen() {
         val page = show(HeaderPage())
         val list = page.list()
         list.layoutManager = LinearLayoutManager(activity)
         list.adapter = HeaderRows()
-        val back = View(activity).apply { layout(0, 20, 100, 120) }
-        page.follow(back)
         idle()
-        list.scrollBy(0, 50)
-        val top = checkNotNull(list.findViewHolderForAdapterPosition(0)).itemView.top
-        assertEquals(minOf(0, top).toFloat(), back.translationY)
-        assertEquals(View.VISIBLE, back.visibility)
-        list.scrollBy(0, 5_000)
-        assertEquals(-120f, back.translationY)
-        assertEquals(View.INVISIBLE, back.visibility)
+        val row = list.row(3)
+        row.requestFocus()
+        page.showContent()
+        idle()
+        assertTrue("the row the user chose keeps the focus", row.isFocused)
+    }
+
+    @Test
+    fun aChoiceBeforeTheAnswerIsNotStolen() {
+        val page = show(HeaderPage())
+        val group = page.requireView().findViewById<View>(R.id.button_group)
+        group.isVisible = true
+        group.requestFocus()
+        idle()
+        val list = page.list()
+        list.layoutManager = LinearLayoutManager(activity)
+        list.adapter = HeaderRows()
+        idle()
+        page.showContent()
+        idle()
+        assertTrue("a button the user chose keeps the focus", group.isFocused)
+    }
+
+    @Test
+    fun theTitleStartsAtTheScreenEdge() {
+        val page = show(HeaderPage())
+        val title = page.requireView().findViewById<TextView>(R.id.text_main_title)
+        val margin = (title.layoutParams as ViewGroup.MarginLayoutParams).marginStart
+        assertEquals(app.resources.getDimensionPixelSize(R.dimen.px80), margin)
     }
 
     private inner class HeaderRows : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -313,7 +359,10 @@ class ScreensTest : ScreenTest() {
 
         override fun onCreateViewHolder(parent: ViewGroup, type: Int) = object :
             RecyclerView.ViewHolder(
-                View(activity).apply { minimumHeight = 300 }
+                View(activity).apply {
+                    minimumHeight = 300
+                    isFocusable = true
+                }
             ) {}
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit

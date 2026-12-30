@@ -114,10 +114,12 @@ class PeopleTest : ListTest() {
         videos(emptyList())
         assertTrue(note.isShown)
         assertTrue("the header stays", page.button.isShown)
-        assertTrue(page.requireView().findViewById<View>(R.id.button_back_1).isShown)
         page.reloadContent()
         videos(1..2)
         assertFalse(note.isShown)
+        activity.back()
+        idle()
+        assertFalse("the remote's back key still leaves the page", page.isAdded)
     }
 
     @Test
@@ -187,8 +189,7 @@ class PeopleTest : ListTest() {
         leave()
         idle()
         assertTrue("the focus comes back", card.isFocused)
-        val back: View = page.requireView().findViewById(R.id.button_back_1)
-        back.performClick()
+        activity.back()
         idle()
         assertFalse(page.isAdded)
     }
@@ -364,8 +365,12 @@ class PeopleTest : ListTest() {
         assertFalse("nothing to open", button.isShown)
         collections(21)
         assertTrue(button.isShown)
-        val back: View = page.requireView().findViewById(R.id.button_back_1)
-        assertEquals(page.button, back.focusSearch(View.FOCUS_RIGHT))
+        val park: View = page.requireView().findViewById(R.id.view_park)
+        val fromTop = checkNotNull(park.focusSearch(View.FOCUS_DOWN))
+        assertTrue(
+            "down from the top of the page lands on the user's header",
+            page.list().row(0).all().any { it === fromTop }
+        )
         button.requestFocus()
         button.performClick()
         idle()

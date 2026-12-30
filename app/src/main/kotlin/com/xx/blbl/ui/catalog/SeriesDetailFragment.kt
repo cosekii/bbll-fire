@@ -21,13 +21,10 @@ class SeriesDetailFragment : BaseScreenFragment() {
     override fun layoutResource() = R.layout.fragment_series_detail
 
     override fun bindScreen(view: View) {
-        val back: View = view.findViewById(R.id.button_back_1)
-        back.setOnClickListener { hostActivity()?.goBack() }
         list = view.findViewById<RecyclerView>(R.id.recyclerView).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = rows
             itemAnimator = null
-            scrollWithHeader(back, this)
         }
         MediaHosts.connect()
         reloadContent()
@@ -43,8 +40,8 @@ class SeriesDetailFragment : BaseScreenFragment() {
                 { answer: Base2Response<EpisodesDetailModel> ->
                     setLoading(false)
                     answer.result?.let {
-                        showContent()
                         rows.show(it)
+                        showContent()
                     }
                 },
                 { error ->

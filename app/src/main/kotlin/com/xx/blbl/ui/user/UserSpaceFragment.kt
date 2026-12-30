@@ -56,10 +56,6 @@ class UserSpaceFragment : BaseScreenFragment() {
     override fun layoutResource() = R.layout.fragment_series_detail
 
     override fun bindScreen(view: View) {
-        val back: View = view.findViewById(R.id.button_back_1)
-        back.setOnClickListener { hostActivity()?.goBack() }
-        // The first row of videos is nearer.
-        back.nextFocusRightId = R.id.button_follow
         val rows = Grid(requireContext())
         rows.downAtEnd = Runnable(::loadMore)
         layout = rows
@@ -69,7 +65,6 @@ class UserSpaceFragment : BaseScreenFragment() {
             layoutManager = rows
             adapter = ConcatAdapter(header, videos)
             itemAnimator = null
-            scrollWithHeader(back, this)
             addOnScrollListener(
                 object : RecyclerView.OnScrollListener() {
                     override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) = loadMore()
@@ -170,6 +165,7 @@ class UserSpaceFragment : BaseScreenFragment() {
         }
         if (next == 1) newest = found.firstOrNull()?.month ?: 0
         view?.findViewById<TextView>(R.id.button_years)?.let(::showYears)
+        showContent()
     }
 
     private fun showYears(button: TextView) {
