@@ -28,6 +28,7 @@ import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.ui.MainActivity
+import com.xx.blbl.ui.adapter.PagedListAdapter
 import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.view.PageTabLayout
 import com.xx.blbl.ui.view.keyboard.KeyboardInput
@@ -259,13 +260,32 @@ abstract class SearchScreen :
     protected fun leaveResults(list: RecyclerView?, reload: () -> Unit) {
         val origin = originFocus
         originFocus = null
-        field.requestFocus()
+        if (list == null) {
+            field.requestFocus()
+            showResults(false)
+            reload()
+            if (origin != null && origin.isAttachedToWindow && origin.isShown) origin.requestFocus()
+            return
+        }
+        parkFocus()
         showResults(false)
         reload()
-        when {
-            origin != null && origin.isAttachedToWindow && origin.isShown -> origin.requestFocus()
-            list != null && isUnder(origin, list) -> RecyclerFocus.request(list, 0)
+        if (origin != null && origin.isAttachedToWindow && origin.isShown &&
+            !isUnder(origin, list)
+        ) {
+            origin.requestFocus()
+        } else {
+            focusTermRow(list)
         }
+        hideKeyboard()
+    }
+
+    private fun focusTermRow(list: RecyclerView) {
+        val adapter = list.adapter as? PagedListAdapter
+        val position = (0 until (adapter?.itemCount ?: 0)).firstOrNull {
+            (adapter?.itemAt(it) as? Term)?.keyword == term
+        } ?: 0
+        RecyclerFocus.request(list, position)
     }
 
     private fun isUnder(view: View?, parent: View) =
