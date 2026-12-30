@@ -10,6 +10,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.interaction.CommentPage
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
+import com.xx.blbl.platform.Look
 import com.xx.blbl.ui.dialog.CommentsPanel
 import com.xx.blbl.ui.dialog.promptField
 import java.io.IOException
@@ -81,6 +82,40 @@ class CommentsTest : ListTest() {
         assertTrue(numbers, numbers.endsWith("　已赞 12　回复 3　图片 1"))
         assertEquals("user 1  LV4", panel.words(1)[0])
         assertTrue(panel.words(1)[2].endsWith("　赞 12"))
+    }
+
+    @Test
+    fun keepsPanelMarginsAndGaps() {
+        val panel = open()
+        page(listOf(comment(1), comment(2)))
+        val decor = checkNotNull(panel.window).decorView
+        assertEquals(0, decor.paddingRight)
+        assertEquals(Look.px(48), decor.paddingTop)
+        assertEquals(Look.px(48), decor.paddingBottom)
+        assertEquals(Look.px(16), panel.panel.paddingLeft)
+        assertEquals(Look.px(8), panel.panel.paddingTop)
+        assertEquals(Look.px(80), panel.panel.paddingRight)
+        val writeParams = panel.write.layoutParams as ViewGroup.MarginLayoutParams
+        assertEquals(Look.px(16), writeParams.leftMargin)
+        assertEquals(Look.px(16), panel.list.paddingBottom)
+        val row = panel.list.row(0)
+        val rowParams = row.layoutParams as ViewGroup.MarginLayoutParams
+        assertEquals(Look.px(16), rowParams.topMargin)
+        assertEquals(Look.px(24), row.paddingLeft)
+        assertEquals(Look.px(16), row.paddingTop)
+        assertEquals(Look.px(24), row.paddingRight)
+        assertEquals(Look.px(16), row.paddingBottom)
+        val column = (row as ViewGroup).getChildAt(1) as ViewGroup
+        assertEquals(Look.px(16), column.paddingLeft)
+    }
+
+    @Test
+    fun leavesRoomForHeaderText() {
+        val panel = open()
+        assertEquals(Look.px(16), panel.header.paddingLeft)
+        assertEquals(Look.px(16), panel.header.paddingRight)
+        assertEquals(Look.px(16), panel.write.paddingLeft)
+        assertEquals(1, panel.header.lineCount)
     }
 
     @Test

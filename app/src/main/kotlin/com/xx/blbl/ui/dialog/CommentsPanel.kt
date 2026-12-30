@@ -74,19 +74,21 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
         for (button in listOf(header, write)) {
             button.isFocusable = true
             button.setBackgroundResource(R.drawable.tv_setting_row)
-            button.setPadding(Look.px(24), Look.px(16), Look.px(24), Look.px(16))
+            button.setPadding(Look.px(16), Look.px(16), Look.px(16), Look.px(16))
         }
         header.setOnClickListener { turnRound() }
         write.setOnClickListener { write() }
         val top = LinearLayout(context)
         top.addView(header, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        top.addView(write, WRAP_CONTENT, WRAP_CONTENT)
+        val writeParams = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)
+        writeParams.leftMargin = Look.px(16)
+        top.addView(write, writeParams)
         list.run {
             layoutManager = WrapContentGirdLayoutManager(context, 1)
                 .apply { downAtEnd = Runnable(::load) }
             adapter = rows
             itemAnimator = null
-            setPadding(0, 0, 0, Look.px(18))
+            setPadding(0, 0, 0, Look.px(16))
             clipToPadding = false
             // An empty list would take the focus and turn grey.
             isFocusable = false
@@ -97,7 +99,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setBackgroundResource(R.drawable.tv_panel_bg)
-                setPadding(Look.px(18), Look.px(18), Look.px(18), 0)
+                setPadding(Look.px(16), Look.px(8), Look.px(80), 0)
                 clipToOutline = true
                 addView(top, MATCH_PARENT, WRAP_CONTENT)
                 addView(list, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
@@ -106,7 +108,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
         window?.run {
             setBackgroundDrawableResource(android.R.color.transparent)
             setLayout(Look.px(760), MATCH_PARENT)
-            decorView.setPadding(0, Look.px(40), Look.px(40), Look.px(40))
+            decorView.setPadding(0, Look.px(48), 0, Look.px(48))
             setGravity(Gravity.END)
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         }

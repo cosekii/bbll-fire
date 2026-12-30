@@ -33,7 +33,7 @@ internal class CommentRow(context: Context) : RecyclerView.ViewHolder(LinearLayo
         message.setPadding(0, Look.px(8), 0, Look.px(8))
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(Look.px(18), 0, 0, 0)
+            setPadding(Look.px(16), 0, 0, 0)
             isDuplicateParentStateEnabled = true
             for (part in listOf(name, message, numbers)) {
                 part.isDuplicateParentStateEnabled = true
@@ -41,11 +41,11 @@ internal class CommentRow(context: Context) : RecyclerView.ViewHolder(LinearLayo
             }
         }
         (itemView as LinearLayout).run {
-            setPadding(Look.px(24), Look.px(18), Look.px(24), Look.px(18))
+            setPadding(Look.px(24), Look.px(16), Look.px(24), Look.px(16))
             isFocusable = true
             setBackgroundResource(R.drawable.tv_setting_row)
             layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-                .apply { topMargin = Look.px(14) }
+                .apply { topMargin = Look.px(16) }
             addView(avatar, Look.px(60), Look.px(60))
             addView(column, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         }
