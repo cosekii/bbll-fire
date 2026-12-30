@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout android:id="@id/base_container" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="match_parent"
+<com.xx.blbl.ui.search.SearchHomeLayout android:id="@id/base_container" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="match_parent"
   xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
     <androidx.appcompat.widget.AppCompatImageView android:id="@+id/button_phone_input" android:background="@drawable/button_common" android:contentDescription="@string/phone_input" android:focusable="true" android:clickable="true" android:layout_width="@dimen/px80" android:layout_height="@dimen/px80" android:layout_marginEnd="@dimen/px80" android:padding="@dimen/px20" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="@id/edit_text" app:srcCompat="@drawable/ic_phone" app:tint="@color/tv_text" />
     <androidx.appcompat.widget.AppCompatEditText android:importantForAutofill="no" android:textSize="@dimen/px35" android:textStyle="bold" android:textColor="@color/tv_text" android:textColorHint="@color/tv_hint" android:id="@id/edit_text" android:background="@drawable/button_common" android:focusable="true" android:layout_width="0dp" android:layout_height="@dimen/px80" android:layout_marginTop="@dimen/px22" android:layout_marginStart="@dimen/px80" android:layout_marginEnd="@dimen/px20" android:gravity="center_vertical" android:includeFontPadding="false" android:textCursorDrawable="@drawable/search_cursor" android:hint="@string/search" android:maxLines="1" android:singleLine="true" android:imeOptions="actionSearch" android:paddingTop="0px" android:paddingBottom="0px" android:paddingStart="@dimen/px36" android:paddingEnd="@dimen/px36" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toStartOf="@id/button_phone_input" app:layout_constraintTop_toTopOf="parent" />
@@ -20,4 +20,4 @@
         </androidx.appcompat.widget.LinearLayoutCompat>
         <androidx.viewpager2.widget.ViewPager2 android:id="@id/view_pager_result" android:descendantFocusability="afterDescendants" android:layout_width="match_parent" android:layout_height="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toBottomOf="@id/tab_search_result" />
     </androidx.constraintlayout.widget.ConstraintLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+</com.xx.blbl.ui.search.SearchHomeLayout>
