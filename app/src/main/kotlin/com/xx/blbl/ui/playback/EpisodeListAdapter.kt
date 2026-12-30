@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.episode.EpisodeModel
@@ -50,26 +49,29 @@ internal class EpisodeListAdapter(
 
     override fun onBindViewHolder(row: Row, position: Int) {
         val playing = position == current
-        row.icon.isVisible = playing
-        // Its own view, so that the number stays while a long title scrolls.
-        val numbered = entries.size > 1 && entries[position] !is EpisodeModel
-        row.number.text = if (numbered) "${position + 1}、" else ""
-        row.title.text = title(entries[position])
-        row.button.isSelected = playing
-    }
-
-    private fun title(entry: Any?) = when (entry) {
-        is VideoPvModel -> entry.part
-
-        is UgcEpisodeModel -> entry.title
-
-        is EpisodeModel ->
-            if (entry.badge.isNullOrEmpty()) {
-                entry.fullTitle
-            } else {
-                "(${entry.badge})${entry.fullTitle}"
+        row.icon.visibility = if (playing) View.VISIBLE else View.INVISIBLE
+        val entry = entries[position]
+        val number: String
+        val text: CharSequence?
+        if (entry is EpisodeModel) {
+            // Series and extras may split a sentence across title/long_title (6f007db); only
+            // numeric episode numbers belong in the fixed number column.
+            val num = entry.title.orEmpty()
+            val sub = entry.long_title.orEmpty()
+            val split = num.isNotEmpty() && num.all(Char::isDigit) && sub.isNotEmpty()
+            number = if (split) "$num、" else ""
+            val body = if (split) sub else entry.fullTitle
+            text = if (entry.badge.isNullOrEmpty()) body else "(${entry.badge})$body"
+        } else {
+            number = if (entries.size > 1) "${position + 1}、" else ""
+            text = when (entry) {
+                is VideoPvModel -> entry.part
+                is UgcEpisodeModel -> entry.title
+                else -> null
             }
-
-        else -> null
+        }
+        row.number.text = number
+        row.title.text = text
+        row.button.isSelected = playing
     }
 }

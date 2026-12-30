@@ -7,12 +7,9 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.common.PlayerSettingModel
-import com.xx.blbl.platform.Look
-import com.xx.blbl.platform.RecyclerFocus
 
 /** What a row of the settings is, as [PlayerSettingModel.type] numbers it. */
 internal object RowType {
@@ -77,18 +74,5 @@ internal class SettingAdapter(private val onClick: (Int) -> Unit) :
         toggle.setImageResource(
             if (row.showValue == ON) R.drawable.tv_switch_on else R.drawable.tv_switch_off
         )
-    }
-}
-
-/** Focuses [focus] and, on a page longer than the list, scrolls it into the middle of the list. */
-internal fun focusSettingRow(list: RecyclerView, focus: Int) {
-    RecyclerFocus.request(list, focus)
-    list.post {
-        val manager = list.layoutManager as? LinearLayoutManager ?: return@post
-        val row = Look.px(90)
-        val height = list.height
-        val long = height > 0 && (list.adapter?.itemCount ?: 0) * row > height
-        val offset = minOf((height - row) / 2, focus * row).coerceAtLeast(0)
-        manager.scrollToPositionWithOffset(if (long) focus else 0, if (long) offset else 0)
     }
 }

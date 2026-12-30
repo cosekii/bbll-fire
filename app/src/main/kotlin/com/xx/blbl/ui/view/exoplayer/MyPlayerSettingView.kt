@@ -33,6 +33,7 @@ import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.platform.Toasts
 import com.xx.blbl.platform.TvMotion
+import com.xx.blbl.platform.focusSettingRow
 
 private const val SLIDE_MS = 180
 private val SPEEDS = listOf(.25f, .5f, .75f, 1f, 1.25f, 1.5f, 2f)

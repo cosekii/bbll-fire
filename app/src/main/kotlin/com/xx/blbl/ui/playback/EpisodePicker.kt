@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.playback
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.Window
@@ -14,6 +15,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RecyclerFocus
+import com.xx.blbl.platform.focusSettingRow
 import com.xx.blbl.playback.PlaybackCoordinator
 
 /** Lists the parts, the collection or the series that the video belongs to. */
@@ -37,7 +39,7 @@ internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<Str
         frame.clipToOutline = true
         // A few parts fit one below the other, with the whole width for their titles.
         val oneColumn = groups.size > 1 || groups.values.first().size <= 5
-        list.layoutManager = GridLayoutManager(page.requireContext(), if (oneColumn) 1 else 2)
+        list.layoutManager = EpisodeRows(page.requireContext(), if (oneColumn) 1 else 2)
         // The height must not change with the group under the focus.
         if (groups.size > 1) frame.minimumHeight = Look.px(615)
         (column.parent as View).isVisible = groups.size > 1
@@ -54,6 +56,26 @@ internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<Str
         focus(entries)
     }
 
+    private class EpisodeRows(context: Context, span: Int) : GridLayoutManager(context, span) {
+        override fun isAutoMeasureEnabled(): Boolean = false
+
+        override fun onMeasure(
+            recycler: RecyclerView.Recycler,
+            state: RecyclerView.State,
+            widthSpec: Int,
+            heightSpec: Int
+        ) {
+            // ConstraintLayout measures wrap_content with temporary heights; running layout from
+            // onMeasure would re-anchor the focused row mid-scroll and break whole-row steps.
+            val rows = (itemCount + spanCount - 1) / spanCount
+            val wantHeight = rows * Look.px(94) + paddingTop + paddingBottom
+            setMeasuredDimension(
+                View.resolveSize(minimumWidth, widthSpec),
+                View.resolveSize(wantHeight, heightSpec)
+            )
+        }
+    }
+
     private fun addGroup(name: String, entries: List<*>): View {
         val row = LayoutInflater.from(context)
             .inflate(R.layout.cell_episode_group, column, false) as TextView
@@ -66,8 +88,11 @@ internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<Str
         return row
     }
 
-    private fun focus(entries: List<*>) =
-        RecyclerFocus.request(list, state.currentEpisodeIndex(entries).coerceAtLeast(0))
+    private fun focus(entries: List<*>) = focusSettingRow(
+        list,
+        state.currentEpisodeIndex(entries).coerceAtLeast(0),
+        rowHeight = Look.px(94)
+    )
 
     private fun select(row: View, entries: List<*>) {
         column.children.forEach { it.isSelected = it === row }
@@ -78,6 +103,11 @@ internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<Str
             state.playEpisode(chosen)
             dismiss()
         }
-        list.scrollToPosition(current.coerceAtLeast(0))
+        focusSettingRow(
+            list,
+            current.coerceAtLeast(0),
+            rowHeight = Look.px(94),
+            requestFocus = false
+        )
     }
 }

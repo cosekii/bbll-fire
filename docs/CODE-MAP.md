@@ -47,7 +47,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 随播放进度更新的内容：进度条、字幕、跳过片头、下一个预告 | `PlaybackTicker` | `PageTickTest` |
 | 保存和上报进度 | `WatchProgress` | `PageTickTest`、`PageOpenTest` |
 | 标题和副标题 | `PlayerHeader` | `PageOpenTest` |
-| 播放页的按钮、选集、相关推荐、人机验证 | `PlayerButtons`、`EpisodePicker`、`RelatedPanel`、`VerificationPrompt` | `PageDialogTest`、`PageAwayTest` |
+| 播放页的按钮、选集、相关推荐、人机验证 | `PlayerButtons`、`EpisodePicker`、`RelatedPanel`、`VerificationPrompt` | `PageDialogTest`、`EpisodePickerTest`、`PageAwayTest` |
 | 分段并行下载 | `ParallelRangeDataSource` | `ParallelRangeDataSourceTest` |
 | 封面一起下载，打开应用时先连好图片服务器 | `ImageCachePolicy` | `ImageCachePolicyTest` |
 | 打开详情页或等视频地址时先连好片源服务器 | `MediaHosts` | `LoadingTest`、`PageStreamTest`、`SeriesDetailTest`、`VideoDetailTest` |
@@ -109,8 +109,8 @@ git ls-files '*/PlaybackCoordinator.kt'
 - `CellStash` 和 `CellPrefill` 提前创建卡片，避免滚动时掉帧。
 - `CoverView` 显示封面和焦点效果，`AmbientBackground` 显示页面背景，`KeyboardView` 是搜索页的键盘。
 - `ui/view` 里控件的测试在 `WidgetsTest` 和 `KeyboardViewTest`，页面跳转的在 `NavigationTest`。
-- `Look` 保存外观设置，`TvMotion` 提供焦点动画，`RecyclerFocus` 移动列表焦点。
-- `CellStash`、`TvMotion`、`RecyclerFocus` 和 `ImageLoader` 的测试在 `ViewsTest`，`Look` 的在 `AppStateTest`。
+- `Look` 保存外观设置，`TvMotion` 提供焦点动画，`RecyclerFocus` 移动列表焦点，`focusSettingRow` 让列表行居中（选集与设置共用，行高由参数给）。
+- `CellStash`、`TvMotion`、`RecyclerFocus` 和 `ImageLoader` 的测试在 `ViewsTest`，`focusSettingRow` 的在 `FocusSettingRowTest`，`Look` 的在 `AppStateTest`。
 - `DisplayFormat` 显示播放量、日期和时长，测试在 `DisplayFormatTest`。
 
 ## 网络与账号

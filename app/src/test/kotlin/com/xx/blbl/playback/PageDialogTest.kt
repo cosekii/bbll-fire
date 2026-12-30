@@ -297,8 +297,12 @@ class PageDialogTest : PageTest() {
             {"cid":12,"title":"2","long_title":"","show_title":"2","badge":"会员","id":5}]"""
         )
         buttons.onMenuDown()
-        assertEquals(listOf("第1话 one", "(会员)2"), titles())
-        assertEquals("the names have numbers", listOf("", ""), titles(R.id.text_number))
+        assertEquals(listOf("one", "(会员)2"), titles())
+        assertEquals(
+            "the number sits outside the title",
+            listOf("1、", ""),
+            titles(R.id.text_number)
+        )
         choose(1)
         assertEquals(5L, state.video?.epid)
     }

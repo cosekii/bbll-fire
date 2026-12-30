@@ -4,6 +4,8 @@ import android.app.Dialog
 import android.graphics.Rect
 import android.view.KeyEvent
 import android.view.View
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import java.lang.ref.WeakReference
@@ -86,5 +88,33 @@ object RecyclerFocus {
         }
 
         override fun onViewDetachedFromWindow(view: View) = cancel()
+    }
+}
+
+/**
+ * Focuses [focus] and scrolls its row to the middle of the list, with earlier rows above it and
+ * the last row on the bottom edge of a full-height list. When [requestFocus] is off, only scrolls
+ * (and cancels a pending focus request) so focus can stay on a side column.
+ */
+internal fun focusSettingRow(
+    list: RecyclerView,
+    focus: Int,
+    rowHeight: Int = Look.px(90),
+    requestFocus: Boolean = true
+) {
+    if (requestFocus) RecyclerFocus.request(list, focus) else RecyclerFocus.cancel(list)
+    list.post {
+        val manager = list.layoutManager as? LinearLayoutManager ?: return@post
+        val count = list.adapter?.itemCount ?: 0
+        // Keep paddingBottom outside the window that direction keys keep a row inside.
+        val height = list.height - list.paddingBottom
+        if (count == 0 || height <= 0) return@post
+        val span = (manager as? GridLayoutManager)?.spanCount ?: 1
+        val target = focus.coerceIn(0, count - 1)
+        val row = target / span
+        val rowCount = (count + span - 1) / span
+        val maxScroll = (rowCount * rowHeight - height).coerceAtLeast(0)
+        val scroll = (row * rowHeight - (height - rowHeight) / 2).coerceIn(0, maxScroll)
+        manager.scrollToPositionWithOffset(row * span, row * rowHeight - scroll)
     }
 }
