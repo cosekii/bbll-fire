@@ -25,6 +25,7 @@ import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.ScreenResult
 import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
 import java.util.Calendar
+import kotlin.math.abs
 
 private const val COLUMNS = 4
 private const val PAGE = 20
@@ -36,6 +37,37 @@ private val VideoModel.month
         timeInMillis = pubdate * 1000
         get(Calendar.YEAR) * 12 + get(Calendar.MONTH)
     }
+
+private fun cardBelowInRow(button: View, cards: List<View>): View? {
+    val center = centerXInWindow(button)
+    return cards.firstOrNull {
+        val r = cardFrame(it)
+        center in r.left..r.right
+    } ?: cards.firstOrNull()
+}
+
+private fun centerXInWindow(view: View): Int {
+    val r = cardFrame(view)
+    return (r.left + r.right) / 2
+}
+
+/** Layout bounds in window coordinates, ignoring the focus scale animation. */
+private fun cardFrame(view: View): Rect {
+    var left = 0
+    var top = 0
+    var current: View? = view
+    while (current != null) {
+        left += current.left
+        top += current.top
+        val parent = current.parent as? View
+        if (parent != null) {
+            left -= parent.scrollX
+            top -= parent.scrollY
+        }
+        current = parent
+    }
+    return Rect(left, top, left + view.width, top + view.height)
+}
 
 /** A user and their videos. */
 class UserSpaceFragment : BaseScreenFragment() {
@@ -99,6 +131,44 @@ class UserSpaceFragment : BaseScreenFragment() {
                 focusedChildVisible
             )
         }
+
+        override fun onInterceptFocusSearch(focused: View, direction: Int): View? {
+            val item = findContainingItemView(focused)
+                ?: return super.onInterceptFocusSearch(focused, direction)
+            val position = getPosition(item)
+            val buttons = headerButtons()
+            if (position == 0) {
+                val bar = item.findViewById<ViewGroup>(R.id.view_buttons)
+                    ?: return super.onInterceptFocusSearch(focused, direction)
+                if (focused.parent !== bar || focused !in buttons) {
+                    return super.onInterceptFocusSearch(focused, direction)
+                }
+                val index = buttons.indexOf(focused)
+                return when (direction) {
+                    View.FOCUS_LEFT -> buttons.getOrElse(index - 1) { focused }
+                    View.FOCUS_RIGHT -> buttons.getOrElse(index + 1) { focused }
+                    View.FOCUS_UP -> focused
+                    View.FOCUS_DOWN -> cardBelowInRow(focused, firstRowCards()) ?: focused
+                    else -> super.onInterceptFocusSearch(focused, direction)
+                }
+            }
+            if (position in 1..COLUMNS && direction == View.FOCUS_UP && buttons.isNotEmpty()) {
+                val center = centerXInWindow(focused)
+                return buttons.minBy { abs(centerXInWindow(it) - center) }
+            }
+            return super.onInterceptFocusSearch(focused, direction)
+        }
+
+        private fun headerButtons(): List<View> {
+            val header = (0 until childCount).mapNotNull { getChildAt(it) }
+                .firstOrNull { getPosition(it) == 0 } ?: return emptyList()
+            val bar = header.findViewById<ViewGroup>(R.id.view_buttons) ?: return emptyList()
+            return (0 until bar.childCount).map { bar.getChildAt(it) }.filter { it.isVisible }
+        }
+
+        private fun firstRowCards(): List<View> = (0 until childCount).mapNotNull { getChildAt(it) }
+            .filter { getPosition(it) in 1..COLUMNS && it.isVisible }
+            .sortedBy { getPosition(it) }
     }
 
     private inner class Header : RecyclerView.Adapter<UserHeader>() {
