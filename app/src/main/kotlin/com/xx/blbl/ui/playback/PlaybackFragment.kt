@@ -224,6 +224,7 @@ class PlaybackFragment :
         override fun onChoice(choice: InteractionEdgeQuestionChoiceModel) {
             val video = coordinator.video ?: return
             if (choice.cid == 0L) return
+            recovery.reset()
             coordinator.requests.cancel()
             video.cid = choice.cid
             coordinator.lastChoice = choice.id

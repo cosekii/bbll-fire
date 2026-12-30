@@ -135,6 +135,22 @@ class PageRecoveryTest : PageTest() {
     }
 
     @Test
+    fun aStoryChoiceGetsItsOwnInPlaceDecoderRetry() {
+        startWithTwoCodecs()
+        val decoding = PlaybackException.ERROR_CODE_DECODING_FAILED
+        crash(rendererFailure("video/hevc", decoding))
+        idle(1000)
+        checkNotNull(page.interaction?.callback).onChoice(json("""{"id":5,"cid":55}"""))
+        val both = listOf(track(80, "hev1.1", "https://v/hevc"), track(80, "avc1", "https://v/avc"))
+        state.onPlayInfo(playInfo(video = both))
+        fake.ready()
+        crash(rendererFailure("video/hevc", decoding))
+        idle(1000)
+        assertEquals(VideoCodecEnum.HEVC, state.playingVideoCodec)
+        assertFalse(page.recovery.failed)
+    }
+
+    @Test
     fun goesOnWhereTheViewerMovedToWithTheNewAddress() {
         start()
         fake.position = 7000
