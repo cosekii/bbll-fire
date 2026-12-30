@@ -68,6 +68,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
     private var consumeBackUp = false
     private var waiting = false
     private var hiding = false
+    private var settingsOrigin: View? = null
 
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(playing: Boolean) {
@@ -158,25 +159,28 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         appController.bind(R.id.button_dm_switch, settingView::dmEnableClick)
         appController.bind(R.id.exo_settings) { showHideSettingView(true) }
         appController.bind(R.id.button_subtitle) {
-            settingView.showHide(true)
+            showHideSettingView(true)
             settingView.showSubtitles()
         }
         appController.bind(R.id.button_chapters) {
-            settingView.showHide(true)
+            showHideSettingView(true)
             settingView.showChapters(
                 timeBar.chapters,
                 timeBar.chapterAt(player?.currentPosition ?: 0)
             )
         }
         appController.bind(R.id.button_live_settings) {
-            settingView.showHide(true)
+            showHideSettingView(true)
             settingView.showLiveQuality()
         }
     }
 
     private fun connectSettings() {
-        settingView.onClose = {
-            requestFocus()
+        settingView.onClose = closed@{
+            showController()
+            val origin = settingsOrigin
+            settingsOrigin = null
+            if (origin?.isShown == true && origin.requestFocus()) return@closed
             appController.restoreActionFocus()
         }
         settingView.onPlayerSettingInnerChange = object : OnPlayerSettingInnerChange {
@@ -360,9 +364,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         visibilityListener = listener
     }
 
-    private fun updateController() {
-        if (appController.isVisible) showController()
-    }
+    private fun updateController() = if (appController.isVisible) showController() else Unit
 
     private fun describe() {
         val text = if (isControllerFullyVisible) {
@@ -486,11 +488,11 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
 
     fun showSettingButton(show: Boolean) = appController.setShown(show, R.id.exo_settings)
 
-    fun dismissSettingsOnBack(): Boolean {
-        val showing = settingView.isShowing
-        if (showing) settingView.onBack()
-        return showing
-    }
+    fun dismissSettingsOnBack(): Boolean =
+        settingView.isShowing.also { if (it) settingView.onBack() }
 
-    fun showHideSettingView(show: Boolean) = settingView.showHide(show)
+    fun showHideSettingView(show: Boolean) {
+        if (show) settingsOrigin = findFocus()
+        settingView.showHide(show)
+    }
 }

@@ -1,10 +1,12 @@
 package com.xx.blbl.ui.view.exoplayer
 
+import android.view.KeyEvent
 import android.view.KeyEvent.KEYCODE_BACK
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
 import com.kuaishou.akdanmaku.DanmakuConfig
 import com.xx.blbl.R
 import com.xx.blbl.model.live.LiveQualityModel
@@ -56,6 +58,50 @@ class SettingsPanelTest : PlayerViewTest() {
         idle(400)
         assertFalse(settings.isShown)
         assertFalse(settings.hasFocus())
+    }
+
+    @Test
+    fun longChoicesOpenCenteredOnTheChosenRowWithAScrollbar() {
+        play()
+        open()
+        choose(7)
+        choose(3)
+        idle(400)
+        assertEquals(text(R.string.dm_text_size), rows()[0])
+        assertEquals("40*", rows()[11])
+        assertTrue("settings list shows a scrollbar", list.isVerticalScrollBarEnabled)
+        val chosen = checkNotNull(list.findViewHolderForAdapterPosition(11)).itemView
+        val cell = checkNotNull(chosen.findViewById<View>(R.id.click_view))
+        assertTrue("the chosen value has the focus", cell.isFocused)
+        val shown = list.children.map { list.getChildAdapterPosition(it) }
+            .filter { it != RecyclerView.NO_POSITION }
+        assertTrue("rows above 40 are shown: $shown", shown.any { it in 1 until 11 })
+        assertTrue("rows below 40 are shown: $shown", shown.any { it > 11 })
+        settings.onBack()
+        idle(400)
+        assertEquals(text(R.string.dm_setting), rows()[0])
+        assertTrue(list.findViewHolderForAdapterPosition(0) != null)
+    }
+
+    @Test
+    fun closingAfterTheControlsHidShowsThemAndFocusesTheOpener() {
+        play()
+        press(KeyEvent.KEYCODE_DPAD_UP)
+        idle(500)
+        assertTrue(controls.isShown)
+        val opener = find<View>(R.id.exo_settings)
+        assertTrue(opener.requestFocus())
+        opener.performClick()
+        idle(400)
+        assertTrue(settings.isShown)
+        idle(8000)
+        assertFalse("controls auto-hide while the settings stay open", controls.isShown)
+        assertTrue(settings.isShown)
+        press(KEYCODE_BACK)
+        idle(400)
+        assertFalse(settings.isShown)
+        assertTrue("controls come back when the settings close", controls.isShown)
+        assertEquals(R.id.exo_settings, focusedId())
     }
 
     @Test

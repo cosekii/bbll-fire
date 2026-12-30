@@ -181,6 +181,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         list.layoutManager = LinearLayoutManager(context)
         list.adapter = adapter
         list.clipToOutline = true
+        list.isVerticalScrollBarEnabled = true
         val width = resources.getDimension(R.dimen.tv_panel_width).toInt()
         val margin = Look.px(40)
         addView(
@@ -271,7 +272,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
             if (parents.isEmpty()) R.drawable.icon_close else R.drawable.icon_back
         )
         adapter.rows = next.rows
-        if (isShowing) RecyclerFocus.request(list, next.focus)
+        if (isShowing) focusSettingRow(list, next.focus)
     }
 
     private fun open(next: Page) {
@@ -445,9 +446,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         preferences.edit { save() }
     }
 
-    internal fun onBack() {
-        if (parents.isEmpty()) showHide(false) else render(parents.removeLast())
-    }
+    internal fun onBack() = if (parents.isEmpty()) showHide(false) else render(parents.removeLast())
 
     internal fun showHide(show: Boolean) {
         // Also drops the end action of a slide that is still running.
