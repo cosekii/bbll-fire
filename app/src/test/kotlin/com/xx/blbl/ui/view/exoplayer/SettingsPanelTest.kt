@@ -105,6 +105,22 @@ class SettingsPanelTest : PlayerViewTest() {
     }
 
     @Test
+    fun closingWhatTheMenuKeyOpenedLeavesThePictureClear() {
+        play()
+        view.hideController()
+        idle(1000)
+        assertFalse(controls.isShown)
+        press(KeyEvent.KEYCODE_MENU)
+        idle(400)
+        assertTrue(settings.isShown)
+        press(KEYCODE_BACK)
+        idle(400)
+        assertFalse(settings.isShown)
+        assertFalse("the controls were not there before", controls.isShown)
+        assertTrue(view.isFocused)
+    }
+
+    @Test
     fun hidesWhatWouldCoverIt() {
         val covers = listOf(R.id.text_clock, R.id.text_subtitle).map { id ->
             View(view.context).also {

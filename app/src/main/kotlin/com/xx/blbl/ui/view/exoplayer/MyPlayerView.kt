@@ -177,9 +177,10 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
 
     private fun connectSettings() {
         settingView.onClose = closed@{
-            showController()
             val origin = settingsOrigin
             settingsOrigin = null
+            // The menu key opens the settings straight from the picture.
+            if (origin !== this) showController()
             if (origin?.isShown == true && origin.requestFocus()) return@closed
             appController.restoreActionFocus()
         }
