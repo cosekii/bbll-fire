@@ -12,6 +12,7 @@ import com.xx.blbl.R
 import com.xx.blbl.model.live.LiveQualityModel
 import com.xx.blbl.model.player.VideoCodecEnum
 import com.xx.blbl.model.subtitle.SubtitleModel
+import com.xx.blbl.model.video.VideoPvModel
 import java.io.IOException
 import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
@@ -106,6 +107,31 @@ class PageRecoveryTest : PageTest() {
         crash(rendererFailure("video/avc", crashed))
         idle(1000)
         assertEquals(3, prepared())
+    }
+
+    @Test
+    fun aNewVideoRetriesInPlaceWhenItsDecoderIsLostSoonAfter() {
+        startWithTwoCodecs()
+        val decoding = PlaybackException.ERROR_CODE_DECODING_FAILED
+        crash(rendererFailure("video/hevc", decoding))
+        idle(1000)
+        assertEquals(VideoCodecEnum.HEVC, state.playingVideoCodec)
+
+        // Another part starts within the minute, and its decoder is lost too.
+        val both =
+            listOf(track(80, "hev1.1", "https://v/hevc"), track(80, "avc1", "https://v/avc"))
+        state.playEpisode(json<VideoPvModel>("""{"cid":12}"""))
+        state.onPlayInfo(playInfo(video = both))
+        fake.ready()
+        crash(rendererFailure("video/hevc", decoding))
+        idle(1000)
+
+        assertEquals(
+            "the new video gets its own try in place",
+            VideoCodecEnum.HEVC,
+            state.playingVideoCodec
+        )
+        assertFalse(page.recovery.failed)
     }
 
     @Test

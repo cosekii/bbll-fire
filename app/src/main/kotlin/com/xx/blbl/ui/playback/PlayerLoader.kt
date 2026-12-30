@@ -115,7 +115,8 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         if (pending || view == null) return
         val sources = MediaSources(page.requireContext(), state)
         val player = page.player ?: createPlayer(view, sources)
-        page.recovery.reset()
+        // Changing codec, audio or quality reloads the same video, which keeps its decoder budget.
+        page.recovery.reset(newVideo = false)
         page.ended = false
         view.setCustomErrorMessage(null)
         // A failure before had hidden it.

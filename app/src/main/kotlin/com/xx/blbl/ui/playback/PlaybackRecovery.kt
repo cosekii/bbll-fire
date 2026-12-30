@@ -57,11 +57,12 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     }
 
     /** Forgets the failures of the video before. */
-    fun reset() {
+    fun reset(newVideo: Boolean = true) {
         handler.removeCallbacks(restart)
         failed = false
         stallShown = false
         stall.reset()
+        if (newVideo) decoderLostAt = -DECODER_AGAIN_EVERY_MS
     }
 
     fun onReady() {
