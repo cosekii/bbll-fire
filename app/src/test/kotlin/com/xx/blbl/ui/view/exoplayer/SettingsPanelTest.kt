@@ -414,7 +414,8 @@ class SettingsPanelTest : PlayerViewTest() {
                 "${text(R.string.video_quality)} 原画",
                 "${text(R.string.screen_ratio)} " +
                     app.resources.getStringArray(R.array.screen_ratios)[0],
-                text(R.string.dm_setting)
+                text(R.string.dm_setting),
+                text(R.string.sleep_timer)
             ),
             rows()
         )

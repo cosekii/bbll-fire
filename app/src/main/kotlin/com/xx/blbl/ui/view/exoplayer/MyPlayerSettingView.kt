@@ -72,6 +72,8 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     )
     private val liveQualityRow =
         row(R.string.video_quality, icon = R.drawable.icon_video_play_count)
+    private val sleepRow = row(R.string.sleep_timer, icon = R.drawable.ic_history)
+    private val liveRows = listOf(mainRows[0], liveQualityRow, mainRows[6], mainRows[7], sleepRow)
 
     private val adapter = SettingAdapter({ position -> page.focus = position }) { position ->
         page.focus = position
@@ -92,6 +94,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     lateinit var onPlayerSettingChange: OnPlayerSettingChange
     lateinit var onPlayerSettingInnerChange: OnPlayerSettingInnerChange
     internal var onClose: () -> Unit = {}
+    internal var onSleepTimer: (() -> Unit)? = null
     internal var isShowing = false
         private set
 
@@ -246,11 +249,12 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
             }
         }
     } else {
-        Page(listOf(mainRows[0], liveQualityRow, mainRows[6], mainRows[7])) {
+        Page(liveRows) {
             when (it) {
                 1 -> showLiveQuality()
                 2 -> showScreenRatio()
                 3 -> showDanmaku()
+                4 -> onSleepTimer?.invoke()
             }
         }
     }
@@ -316,15 +320,19 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         live?.onLiveQualityChange(it.qn)
     }
 
-    fun showVideoQualityMenu() = choices(
-        R.string.video_quality,
-        videoQualities,
-        currentVideoQuality,
-        VideoQuality::showName
-    ) { index, quality ->
-        currentVideoQuality = quality
-        onPlayerSettingChange.onVideoQualityChange(index)
+    internal fun sleepStatus(value: String) = liveRows.show(4, value)
+
+    internal fun focusSleep() {
+        page.focus = 4
+        focusSettingRow(list, 4)
     }
+
+    fun showVideoQualityMenu() =
+        choices(R.string.video_quality, videoQualities, currentVideoQuality, VideoQuality::showName)
+        { index, quality ->
+            currentVideoQuality = quality
+            onPlayerSettingChange.onVideoQualityChange(index)
+        }
 
     internal fun showPlaybackSpeed() =
         choices(R.string.playSpeed, SPEEDS, currentSpeed, { "${it}x" }) { _, speed ->
@@ -359,12 +367,9 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     }
 
     /** The page shows another codec once it plays. */
-    private fun showVideoCodec() = choices(
-        R.string.video_codec,
-        videoCodecs,
-        currentVideoCodec,
-        VideoCodecEnum::showName
-    ) { index, _ -> onPlayerSettingChange.onVideoCodecChange(index) }
+    private fun showVideoCodec() =
+        choices(R.string.video_codec, videoCodecs, currentVideoCodec, VideoCodecEnum::showName)
+        { index, _ -> onPlayerSettingChange.onVideoCodecChange(index) }
 
     private fun showAudioQuality() = choices(
         R.string.audioTrack,
@@ -485,16 +490,11 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     }
 
     companion object {
-        /**
-         * A close button straight on the picture: panel material, since clear glass vanishes on
-         * white.
-         */
+        /** A close button on the picture: panel material, since clear glass vanishes on white. */
         fun roundButton(context: Context): Drawable = StateListDrawable().apply {
-            addState(
-                intArrayOf(android.R.attr.state_focused),
-                ContextCompat.getDrawable(context, R.drawable.tv_player_button)
-            )
-            addState(intArrayOf(), ContextCompat.getDrawable(context, R.drawable.tv_panel_bg))
+            val d = { id: Int -> ContextCompat.getDrawable(context, id) }
+            addState(intArrayOf(android.R.attr.state_focused), d(R.drawable.tv_player_button))
+            addState(intArrayOf(), d(R.drawable.tv_panel_bg))
         }
     }
 }

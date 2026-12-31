@@ -72,6 +72,7 @@ class PlaybackFragment :
     internal val loader = PlayerLoader(this)
     internal val header = PlayerHeader(this)
     internal val progress = WatchProgress(this)
+    internal val sleep = SleepTimer(this)
     internal val chat = LiveChatLink(this)
     private val related = RelatedPanel(this)
     private val danmaku = PendingDanmaku(this)
@@ -118,6 +119,7 @@ class PlaybackFragment :
                 ended = true
                 if (recovery.rejoinLive()) return
                 player?.let(progress::keep)
+                if (sleep.onEnded()) return
                 if (views?.related?.isVisible != true) coordinator.playNext(false)
                 if (coordinator.interactive) interaction?.askAtEnd()
             }
@@ -214,6 +216,7 @@ class PlaybackFragment :
         views.debug.isVisible = state.showDebug
         views.subtitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, state.subtitleSize)
         views.progress.isVisible = state.showProgressBar
+        sleep.setUp(view)
         state.loadVideoDetails()
     }
 
@@ -477,6 +480,7 @@ class PlaybackFragment :
     }
 
     override fun onDestroyView() {
+        sleep.cancel()
         verification.required = false
         verification.dismiss()
         danmaku.forget()

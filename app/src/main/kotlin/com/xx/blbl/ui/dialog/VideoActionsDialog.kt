@@ -14,6 +14,7 @@ import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.platform.RequestMessages
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
+import com.xx.blbl.ui.playback.SleepTimer
 
 private val PLACES = listOf(
     "滚动" to DanmakuItemData.DANMAKU_MODE_ROLLING,
@@ -46,19 +47,24 @@ private var style = DanmakuStyle(0, 0)
  * Likes, gives coins to and keeps the running video, and sends danmaku to it at [positionMs].
  * Holding a button asks for more. [sent] gets what Bilibili took.
  */
-class VideoActionsDialog(
+class VideoActionsDialog internal constructor(
     context: Context,
     private val video: VideoModel,
     private val positionMs: Long,
+    private val sleep: SleepTimer? = null,
     private val sent: (String, DanmakuStyle) -> Unit
 ) : PanelDialog(context, R.layout.dialog_action) {
     private val reactions = VideoReactions(getContext(), video, ::show)
     private val coin: View = part(R.id.button_coin)
     private val keep: View = part(R.id.button_collection)
+    private val sleepRow: View = part(R.id.button_sleep_timer)
+    private val sleepValue: TextView = part(R.id.text_sleep_value)
 
     /** What could not be sent, to try again. */
     private var draft = ""
     private var sending = false
+
+    private val sleepListener: () -> Unit = { refreshSleep() }
 
     init {
         onClick(part(R.id.button_like), reactions::like)
@@ -67,7 +73,34 @@ class VideoActionsDialog(
         onClick(part(R.id.button_triple), reactions::doAll)
         onClick(part(R.id.button_send_danmaku), ::write)
         for (button in listOf(coin, keep)) button.setOnLongClickListener(::askForMore)
+        sleepRow.setOnClickListener {
+            sleep?.showChoices(live = false) { sleepRow.post { focusSleepRow() } }
+        }
+        sleep?.track(this)
+        refreshSleep()
         reactions.check()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        sleep?.listen(sleepListener)
+        refreshSleep()
+    }
+
+    override fun onStop() {
+        sleep?.unlisten(sleepListener)
+        sleep?.untrack(this)
+        super.onStop()
+    }
+
+    private fun refreshSleep() {
+        val text = sleep?.status.orEmpty()
+        sleepValue.text = text
+        sleepValue.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun focusSleepRow() {
+        if (isShowing) sleepRow.requestFocus()
     }
 
     private fun onClick(button: View, action: () -> Unit) = button.setOnClickListener {

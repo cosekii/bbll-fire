@@ -34,7 +34,9 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
 
             ACTIONS -> video?.let {
                 val position = page.player?.currentPosition ?: 0
-                page.pauseFor(VideoActionsDialog(page.requireContext(), it, position, ::showSent))
+                page.pauseFor(
+                    VideoActionsDialog(page.requireContext(), it, position, page.sleep, ::showSent)
+                )
             }
 
             COMMENTS -> video?.let { comments(it.aid) }

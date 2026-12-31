@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/tv_panel_bg" android:padding="@dimen/px24" android:minWidth="@dimen/px600" android:layout_width="@dimen/px600" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/px35" android:textStyle="bold" android:textColor="@color/tv_text" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/px16" android:text="@string/sleep_timer" />
+    <androidx.appcompat.widget.LinearLayoutCompat android:id="@+id/sleep_choices" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" />
+</androidx.appcompat.widget.LinearLayoutCompat>

@@ -47,6 +47,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 后退时不用重新下载：留着刚看过的 30 秒，内存满时先保后面一分钟 | `RewindableSource`、`MediaSources` | `RewindableSourceTest` |
 | 出错恢复、卡住检测、直播重连和落后追赶 | `PlaybackRecovery`、`StallWatch` | `PageRecoveryTest`、`StallTest`、`PlaybackSelfRecoveryTest` |
 | 随播放进度更新的内容：进度条、字幕、跳过片头、下一个预告 | `PlaybackTicker` | `PageTickTest` |
+| 定时关闭（15/30/60/90 分钟或播完这一集，直播在设置主页） | `SleepTimer`、`SleepTimerDialog`、`MyPlayerSettingView` | `SleepTimerPageTest`、`SleepTimerPanelTest`、`SleepSettingsPanelTest` |
 | 保存和上报进度 | `WatchProgress` | `PageTickTest`、`PageOpenTest` |
 | 标题和副标题 | `PlayerHeader` | `PageOpenTest` |
 | 播放页的按钮、选集、相关推荐、人机验证 | `PlayerButtons`、`EpisodePicker`、`RelatedPanel`、`VerificationPrompt` | `PageDialogTest`、`EpisodePickerTest`、`PageAwayTest` |
