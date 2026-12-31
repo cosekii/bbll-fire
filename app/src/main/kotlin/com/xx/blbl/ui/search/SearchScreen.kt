@@ -253,7 +253,7 @@ abstract class SearchScreen :
         )
     }
 
-    private fun hideKeyboard() {
+    protected fun hideKeyboard() {
         requireContext().getSystemService<InputMethodManager>()
             ?.hideSoftInputFromWindow(field.windowToken, 0)
     }

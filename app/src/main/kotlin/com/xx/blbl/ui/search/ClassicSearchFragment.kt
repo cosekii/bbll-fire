@@ -42,7 +42,7 @@ class ClassicSearchFragment : SearchScreen() {
         }
         field.setOnFocusChangeListener { field, focused ->
             part<View>(R.id.image_search).isActivated = focused
-            if (focused) {
+            if (focused && isResumed && !isRemoving && !isDetached) {
                 field.context.getSystemService<InputMethodManager>()
                     ?.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT)
             }
@@ -107,10 +107,17 @@ class ClassicSearchFragment : SearchScreen() {
         return true
     }
 
+    override fun onDestroyView() {
+        if (view != null) hideKeyboard()
+        super.onDestroyView()
+    }
+
     override fun handleBack(): Boolean {
         if (showsStatus()) {
-            showContent()
+            parkFocus()
             loadRecent()
+            showContent()
+            hideKeyboard()
             return true
         }
         if (!showsResults && !suggestions.isVisible) return false

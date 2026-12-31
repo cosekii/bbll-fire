@@ -139,6 +139,80 @@ class ClassicSearchBackImeTest : SearchPageTest() {
     }
 
     @Test
+    fun keywordFirstSearchFailureBackClosesStatusWithoutSoftKeyboard() {
+        recent("one", "two")
+        val page = classic("cats")
+        hotWords()
+        fail(ALL, IOException("offline"))
+        idle()
+
+        assertTrue(page.showsStatus())
+        assertFalse("keyboard stays closed on error screen", softKeyboardShown())
+
+        leave()
+        idle(100)
+
+        assertFalse(page.showsStatus())
+        assertFalse(
+            "soft keyboard must not pop on back from first search error",
+            softKeyboardShown()
+        )
+        assertFalse(page.field().isFocused)
+        assertNotEquals(R.id.edit_search, activity.window.decorView.findFocus()?.id)
+    }
+
+    @Test
+    fun chipSearchFailureBackClosesStatusWithoutSoftKeyboard() {
+        recent("one", "two")
+        val page = classic()
+        hotWords()
+        waitFor("recent chips") { page.chips().childCount == 2 }
+        val chip = page.chips().getChildAt(1)
+        assertTrue(chip.requestFocus())
+        chip.performClick()
+        idle()
+        fail(ALL, IOException("offline"))
+        idle()
+        assertTrue(page.showsStatus())
+        assertFalse("keyboard stays closed on error screen", softKeyboardShown())
+
+        leave()
+        idle(100)
+
+        assertFalse(page.showsStatus())
+        assertFalse(
+            "soft keyboard must not pop on back from chip search error",
+            softKeyboardShown()
+        )
+        assertFalse(page.field().isFocused)
+        val focused = activity.window.decorView.findFocus()
+        assertTrue(
+            "focus stays off search input, was $focused",
+            focused != null && focused.id != R.id.edit_search
+        )
+    }
+
+    @Test
+    fun leavingSearchAfterFailureBackNeverPopsKeyboardOnUnderlyingPage() {
+        recent("one", "two")
+        val page = classic("cats")
+        hotWords()
+        fail(ALL, IOException("offline"))
+        idle()
+        assertTrue(page.showsStatus())
+
+        leave()
+        idle(100)
+        assertFalse(page.showsStatus())
+        assertFalse("keyboard closed after first back", softKeyboardShown())
+
+        leave()
+        idle(200)
+        assertFalse("second back leaves classic search", page.isAdded && page.view?.isShown == true)
+        assertFalse("keyboard must stay closed after leaving classic search", softKeyboardShown())
+    }
+
+    @Test
     fun lateHotWordsDoNotHideAVisibleSearchError() {
         val page = classic("cats")
         fail(ALL, IOException("offline"))
