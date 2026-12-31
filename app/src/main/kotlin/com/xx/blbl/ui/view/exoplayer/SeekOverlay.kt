@@ -43,6 +43,13 @@ internal class SeekOverlay(
     var isSeeking = false
         private set
 
+    var onVisibilityChange: () -> Unit = {}
+
+    override fun setVisibility(visibility: Int) {
+        super.setVisibility(visibility)
+        onVisibilityChange()
+    }
+
     init {
         orientation = VERTICAL
         setBackgroundResource(R.drawable.tv_player_scrim)

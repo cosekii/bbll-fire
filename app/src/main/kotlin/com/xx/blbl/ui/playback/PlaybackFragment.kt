@@ -154,6 +154,8 @@ class PlaybackFragment :
         view.setControllerVisibilityListener(
             MyPlayerView.ControllerVisibilityListener { onControls(it == View.VISIBLE) }
         )
+        view.seekOverlay.onVisibilityChange = { ticker.syncSubtitle() }
+        view.seekPreview.onVisibilityChange = { ticker.syncSubtitle() }
         interaction = root.findViewById<InteractionVideoHandleView>(R.id.interaction_view).also {
             it.callback = storyChoices
         }

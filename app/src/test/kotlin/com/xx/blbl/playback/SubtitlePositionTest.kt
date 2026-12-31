@@ -313,29 +313,34 @@ class SubtitlePositionTest : PageTest() {
         assertEquals(596f, box.top, 0.5f)
         assertEquals(830f, box.bottom, 0.5f)
         val thumb = Rect(box.left.toInt(), box.top.toInt(), box.right.toInt(), box.bottom.toInt())
-        // Measured: mid-video thumbnail intersects the lifted dual-line subtitle.
-        assertTrue("thumbnail $thumb vs subtitle $sub", Rect.intersects(sub, thumb))
+        assertTrue("thumbnail $thumb would overlap subtitle slot $sub", Rect.intersects(sub, thumb))
         assertTrue("subtitle stays above controls", sub.bottom < ctlRect(R.id.view_title).top)
+
+        preview.visibility = View.VISIBLE
+        assertFalse("subtitle shown over the preview picture", subtitle().isShown)
+
+        preview.end()
+        idle(50)
+        assertTrue("subtitle not restored after preview ended", subtitle().isShown)
+        assertEquals(sub, rect(subtitle()))
     }
 
     @Test
     fun measuresSubtitleWhenSkipOverlayPreviewShowsWithControlsHidden() {
         startVod()
-        fake.position = 300_000
         setLines(false)
         hideControls()
-
-        val right = KeyEvent.KEYCODE_DPAD_RIGHT
-        pv().dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, right, 0))
-        pv().dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_UP, right, 0))
-        idle(50)
 
         assertEquals(View.GONE, pv().appController.visibility)
         assertAtOrigin()
         val subSingle = rect(subtitle())
         val preview = pv().children.filterIsInstance<SeekPreviewView>().first()
+        val right = KeyEvent.KEYCODE_DPAD_RIGHT
+        pv().dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, right, 0))
+        pv().dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_UP, right, 0))
+        idle(50)
+
         val boxSingle = drawPreviewFrame(preview)
-        val seekBar = pv().findViewById<View>(R.id.seek_bar)
         val thumbSingle = Rect(
             boxSingle.left.toInt(),
             boxSingle.top.toInt(),
@@ -347,18 +352,26 @@ class SubtitlePositionTest : PageTest() {
         assertEquals(935, subSingle.top)
         assertEquals(1020, subSingle.bottom)
         assertFalse(
-            "single line stays below the skip thumbnail",
+            "single line slot stays below the skip thumbnail",
             Rect.intersects(subSingle, thumbSingle)
         )
 
-        setLines(true)
+        idle(1200)
+        state.subtitleLines = json<List<SubtitleModel>>(
+            """[{"content":"中文第一行字幕测试","from":0,"to":1000},
+                {"content":"Second line English 123","from":0,"to":1000}]"""
+        )
         fake.position = 300_000
         idle(600)
+        hideControls()
+        assertAtOrigin()
+        val subDual = rect(subtitle())
+        val seekBar = pv().findViewById<View>(R.id.seek_bar)
         pv().dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, right, 0))
         pv().dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_UP, right, 0))
         idle(50)
-        assertAtOrigin()
-        val subDual = rect(subtitle())
+
+        assertFalse("skip overlay up but subtitle still shown", subtitle().isShown)
         val boxDual = drawPreviewFrame(preview)
         val thumbDual = Rect(
             boxDual.left.toInt(),
@@ -370,8 +383,13 @@ class SubtitlePositionTest : PageTest() {
         assertEquals(1020, subDual.bottom)
         assertEquals(976, rect(seekBar).top)
         assertEquals(1032, rect(seekBar).bottom)
+        // The slot would overlap both the skip bar and the thumbnail, so it stays hidden.
         assertTrue(Rect.intersects(subDual, rect(seekBar)))
         assertTrue(Rect.intersects(subDual, thumbDual))
+
+        idle(1200)
+        assertTrue("subtitle not restored after skip overlay hid", subtitle().isShown)
+        assertAtOrigin()
     }
 
     private fun drawPreviewFrame(preview: SeekPreviewView): RectF {

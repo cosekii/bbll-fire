@@ -69,8 +69,15 @@ internal class SeekPreviewView(context: Context) :
 
     @Volatile private var wanted = -1
 
+    var onVisibilityChange: () -> Unit = {}
+
     init {
         isVisible = false
+    }
+
+    override fun setVisibility(visibility: Int) {
+        super.setVisibility(visibility)
+        onVisibilityChange()
     }
 
     /** Over the controller's bar, the preview takes the place of the [covered] views. */

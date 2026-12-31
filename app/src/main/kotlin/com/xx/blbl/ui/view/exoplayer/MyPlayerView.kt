@@ -14,6 +14,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.annotation.OptIn
+import androidx.core.view.isVisible
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -58,8 +59,8 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
     private val buffering: View = videoView.findViewById(androidx.media3.ui.R.id.exo_buffering)
     val appController = MyPlayerControlView(context, attributes)
     private val timeBar: RoundTimeBar = appController.findViewById(R.id.exo_progress)
-    private val seekPreview = SeekPreviewView(context)
-    private val seekOverlay = SeekOverlay(context, this, seekPreview)
+    internal val seekPreview = SeekPreviewView(context)
+    internal val seekOverlay = SeekOverlay(context, this, seekPreview)
     private val settingView = MyPlayerSettingView(context, attributes)
     private val danmakuView = DanmakuView(context)
     private val danmaku = PlayerDanmaku(danmakuView, settingView)
@@ -130,6 +131,8 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
             if (!value) hideController()
             describe()
         }
+
+    internal val isSeekLayerShowing get() = seekOverlay.isVisible || seekPreview.isVisible
 
     init {
         descendantFocusability = FOCUS_AFTER_DESCENDANTS

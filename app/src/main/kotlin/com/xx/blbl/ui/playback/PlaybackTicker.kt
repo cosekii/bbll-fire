@@ -112,11 +112,20 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
         page.toast(SKIPPED.getValue(clip.clipType.orEmpty()))
     }
 
+    fun syncSubtitle() {
+        if (!page.isPlaybackActive) return
+        showSubtitle(page.player?.currentPosition ?: 0L)
+    }
+
     private fun showSubtitle(position: Long) {
+        val view = page.views?.subtitle ?: return
+        if (page.playerView?.isSeekLayerShowing == true) {
+            view.isVisible = false
+            return
+        }
         val lines = state.subtitleLines.orEmpty().filter {
             it.from * 1000 < position && it.to * 1000 >= position
         }
-        val view = page.views?.subtitle ?: return
         view.isVisible = lines.isNotEmpty()
         if (lines.isNotEmpty()) view.text = lines.joinToString("\n") { it.content.orEmpty() }
     }

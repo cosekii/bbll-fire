@@ -46,7 +46,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 播放地址过期（403）不重试，直接换新地址 | `MediaRetries`、`PlaybackRecovery` | `MediaRetriesTest`、`PageRecoveryTest` |
 | 后退时不用重新下载：留着刚看过的 30 秒，内存满时先保后面一分钟 | `RewindableSource`、`MediaSources` | `RewindableSourceTest` |
 | 出错恢复、卡住检测、直播重连和落后追赶 | `PlaybackRecovery`、`StallWatch` | `PageRecoveryTest`、`StallTest`、`PlaybackSelfRecoveryTest` |
-| 随播放进度更新的内容：进度条、字幕、跳过片头、下一个预告 | `PlaybackTicker`、`SubtitleStyle`（字幕配色与底框，跟随系统字幕样式） | `PageTickTest`、`SubtitleDrawingTest` |
+| 随播放进度更新的内容：进度条、字幕、跳过片头、下一个预告 | `PlaybackTicker`、`SubtitleStyle`（字幕配色与底框，跟随系统字幕样式） | `PageTickTest`、`SubtitleDrawingTest`、`SubtitleSeekTest` |
 | 定时关闭（15/30/60/90 分钟或播完这一集，直播在设置主页） | `SleepTimer`、`SleepTimerDialog`、`MyPlayerSettingView` | `SleepTimerPageTest`、`SleepTimerPanelTest`、`SleepSettingsPanelTest` |
 | 保存和上报进度 | `WatchProgress` | `PageTickTest`、`PageOpenTest` |
 | 标题和副标题 | `PlayerHeader` | `PageOpenTest` |
@@ -64,7 +64,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 播放视图，连接控件、设置和弹幕 | `MyPlayerView`、`PlayerDanmaku` | `PlayerKeysTest`、`PlayerViewTest` |
 | 控制栏和按键 | `MyPlayerControlView`、`PlayerFocusNavigator` | `PlayerControlsTest`、`PlayerKeysTest` |
 | 播放中的设置面板 | `MyPlayerSettingView`、`PlayerUiLogic` | `SettingsPanelTest`、`LiveSettingsKeyTest`、`PlayerUiLogicTest` |
-| 左右键快进、进度条、预览图 | `SeekOverlay`、`RoundTimeBar`、`SeekPreviewView` | `SeekPreviewViewTest`、`SeekPreviewTest` |
+| 左右键快进、进度条、预览图 | `SeekOverlay`、`RoundTimeBar`、`SeekPreviewView` | `SeekPreviewViewTest`、`SeekPreviewTest`、`SubtitleSeekTest` |
 | 弹幕热度曲线 | `HeatBarView` | `HeatBarTest` |
 | 互动视频的选项 | `InteractionVideoHandleView`、`InteractionLogic` | `InteractionViewTest`、`InteractionLogicTest` |
 
