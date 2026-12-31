@@ -3,6 +3,7 @@ package com.xx.blbl.playback
 import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.ExoPlaybackException
 import com.xx.blbl.R
+import java.net.SocketTimeoutException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -50,6 +51,35 @@ class PlaybackSelfRecoveryTest : PageTest() {
         assertNull(errors().last())
         assertFalse(page.recovery.failed)
         crash(offline)
+        assertEquals(text(R.string.playback_reconnecting), errors().last())
+    }
+
+    @Test
+    fun stopsRetryingTheAddressRequestWhenTimeoutsNeverEnd() {
+        open()
+        repeat(12) {
+            fail("getVideoPlayInfoWbi", SocketTimeoutException())
+            idle(3000)
+        }
+        assertEquals(text(R.string.playback_reconnecting), errors().last())
+        val tried = asked("getVideoPlayInfoWbi").size
+        assertEquals(13, tried)
+
+        fail("getVideoPlayInfoWbi", SocketTimeoutException())
+        idle(60_000)
+        assertEquals(tried, asked("getVideoPlayInfoWbi").size)
+        val told = app.getString(
+            R.string.press_play_to_retry,
+            text(R.string.playback_request_failed).replace("，请稍后重试", "")
+        )
+        assertEquals(told, errors().last())
+        assertTrue(page.recovery.failed)
+
+        buttons.onPlay()
+        assertEquals(tried + 1, asked("getVideoPlayInfoWbi").size)
+        assertNull(errors().last())
+        assertFalse(page.recovery.failed)
+        fail("getVideoPlayInfoWbi", SocketTimeoutException())
         assertEquals(text(R.string.playback_reconnecting), errors().last())
     }
 
