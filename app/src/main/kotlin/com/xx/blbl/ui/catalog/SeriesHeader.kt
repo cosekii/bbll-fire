@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.catalog
 
+import android.text.TextUtils
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -34,6 +35,7 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
     Card<EpisodesDetailModel>(parent, R.layout.cell_series_head) {
     private val context = itemView.context
     private val watched: TextView = itemView.findViewById(R.id.text_watch_info)
+    private val description: TextView = itemView.findViewById(R.id.text_description)
     private val play: Button = itemView.findViewById(R.id.button_continue_watch)
     private val follow: Button = itemView.findViewById(R.id.button_follow_series)
     private var detail = EpisodesDetailModel()
@@ -41,6 +43,7 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
     private var progressMs = 0L
     private var followed = false
     private var busy = false
+    private var expanded = false
 
     init {
         play.setOnClickListener {
@@ -49,6 +52,11 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
             }
         }
         follow.setOnClickListener { toggleFollow() }
+        description.setOnClickListener {
+            expanded = !expanded
+            showDescription()
+        }
+        description.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) focused() }
         for (button in listOf(play, follow)) {
             button.onFocusChangeListener = View.OnFocusChangeListener { view, hasFocus ->
                 TvMotion.focus(view, hasFocus)
@@ -68,9 +76,17 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
         }
         itemView.findViewById<TextView>(R.id.text_title).text = item.season_title
         itemView.findViewById<TextView>(R.id.text_subtitle).text = item.facts()
-        itemView.findViewById<TextView>(R.id.text_description).text = item.evaluate
+        description.text = item.evaluate
+        description.isFocusable = !item.evaluate.isNullOrBlank()
+        expanded = false
+        showDescription()
         showProgress()
         checkFollowed()
+    }
+
+    private fun showDescription() {
+        description.maxLines = if (expanded) Int.MAX_VALUE else 2
+        description.ellipsize = if (expanded) null else TextUtils.TruncateAt.END
     }
 
     private fun EpisodesDetailModel.facts() = listOfNotNull(

@@ -287,6 +287,32 @@ class SeriesDetailTest : ScreenTest() {
         assertTrue(video.size <= 1)
     }
 
+    @Test
+    fun longDescriptionCapsAtTwoLinesAndExpandsOnClick() {
+        val long = "剧情简介，很长的一段介绍。".repeat(80)
+        val page = shown(""","evaluate":"$long",$episodes""")
+        val head = page.line(0)
+        val description = head.findViewById<android.widget.TextView>(R.id.text_description)
+        assertTrue(description.isFocusable && description.isClickable)
+        assertEquals(2, description.maxLines)
+        assertEquals(android.text.TextUtils.TruncateAt.END, description.ellipsize)
+        description.performClick()
+        idle()
+        assertTrue("expanded maxLines ${description.maxLines}", description.maxLines > 2)
+        assertEquals(long, description.text.toString())
+        description.performClick()
+        idle()
+        assertEquals(2, description.maxLines)
+        assertEquals(long, description.text.toString())
+        description.performClick()
+        idle()
+        assertTrue(description.maxLines > 2)
+        page.list().adapter?.notifyItemChanged(0)
+        idle()
+        val rebound = page.line(0).findViewById<android.widget.TextView>(R.id.text_description)
+        assertEquals("rebind resets to collapsed", 2, rebound.maxLines)
+    }
+
     private fun View.firstCard() = cards().run { getChildAdapterPosition(getChildAt(0)) }
 
     @Test

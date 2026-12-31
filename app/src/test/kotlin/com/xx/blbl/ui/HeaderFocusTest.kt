@@ -37,11 +37,11 @@ class HeaderFocusTest : ListTest() {
         "cover":"//c/$id","pub_time":5,"share_url":"u$id","long_title":"part $id",
         "show_title":"第${id}话 part $id"}"""
 
-    private fun openSeries(): SeriesDetailFragment {
+    private fun openSeries(evaluate: String = ""): SeriesDetailFragment {
         val page = show(SeriesDetailFragment().apply { arguments = bundleOf("seasonId" to 7) })
         val episodes = (1..12).joinToString { episode(it) }
         val body = """{"result":{"season_id":7,"season_title":"Season","title":"Title",
-            "cover":"//cover","episodes":[$episodes],
+            "cover":"//cover","evaluate":"$evaluate","episodes":[$episodes],
             "section":[{"title":"extras","episodes":[${episode(31)},${episode(32)}]}]}}"""
         answer(SERIES_DETAIL, json<Base2Response<EpisodesDetailModel>>(body))
         idle()
@@ -193,6 +193,23 @@ class HeaderFocusTest : ListTest() {
             buttons[i + 1].requestFocus()
             assertSame(buttons[i], buttons[i + 1].go(KeyEvent.KEYCODE_DPAD_LEFT))
         }
+    }
+
+    @Test
+    fun seriesButtonUpReachesDescriptionAndDownReturnsToButton() {
+        val page = openSeries("这是一段剧情简介，用来检查方向键在简介与按钮之间上下往返。")
+        val header = seriesHeader(page)
+        val description = header.findViewById<android.widget.TextView>(R.id.text_description)
+        val play: View = header.findViewById(R.id.button_continue_watch)
+        val follow: View = header.findViewById(R.id.button_follow_series)
+        assertTrue(description.isFocusable)
+        play.requestFocus()
+        assertSame(description, play.go(KeyEvent.KEYCODE_DPAD_UP))
+        assertTrue(description.go(KeyEvent.KEYCODE_DPAD_DOWN) in listOf(play, follow))
+        description.requestFocus()
+        assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_UP))
+        assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_LEFT))
+        assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_RIGHT))
     }
 
     @Test

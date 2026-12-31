@@ -3,6 +3,7 @@ package com.xx.blbl.ui.catalog
 import android.content.Context
 import android.graphics.Rect
 import android.view.View
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -102,6 +103,14 @@ private class SeriesListLayout(context: Context) :
             item.findViewById<View>(R.id.button_continue_watch),
             item.findViewById<View>(R.id.button_follow_series)
         ).filter { it.isVisible }
+        val description = item.findViewById<TextView>(R.id.text_description)
+        if (focused.id == R.id.text_description) {
+            return when (direction) {
+                View.FOCUS_DOWN -> buttons.minByOrNull { distanceTo(it, focused) } ?: focused
+                View.FOCUS_UP, View.FOCUS_LEFT, View.FOCUS_RIGHT -> focused
+                else -> super.onInterceptFocusSearch(focused, direction)
+            }
+        }
         if (focused !in buttons) return super.onInterceptFocusSearch(focused, direction)
         val index = buttons.indexOf(focused)
         return when (direction) {
@@ -109,7 +118,7 @@ private class SeriesListLayout(context: Context) :
 
             View.FOCUS_RIGHT -> buttons.getOrElse(index + 1) { focused }
 
-            View.FOCUS_UP -> focused
+            View.FOCUS_UP -> description.takeIf(::hasDescription) ?: focused
 
             View.FOCUS_DOWN -> {
                 val lane = findViewByPosition(1)?.findViewById<RecyclerView>(R.id.recyclerView)
@@ -119,6 +128,9 @@ private class SeriesListLayout(context: Context) :
             else -> super.onInterceptFocusSearch(focused, direction)
         }
     }
+
+    private fun hasDescription(description: TextView) =
+        description.isVisible && description.isFocusable && description.text.isNotBlank()
 
     private fun orderFocus(lane: RecyclerView, order: View, direction: Int): View? =
         when (direction) {
