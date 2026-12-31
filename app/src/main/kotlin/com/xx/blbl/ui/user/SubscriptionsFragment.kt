@@ -35,6 +35,9 @@ class SubscriptionsFragment : PagedListFragment<SubscriptionModel>() {
 
     override fun itemKey(item: SubscriptionModel) = item.type to item.id
 
+    // Subscriptions cannot be removed on TV; consuming long press stops it from opening.
+    override fun askOnLongPress(item: SubscriptionModel) = true
+
     override fun wanted(items: List<SubscriptionModel>) = items.filter { it.state == 0 }
 
     override fun loadPage(page: Int) {

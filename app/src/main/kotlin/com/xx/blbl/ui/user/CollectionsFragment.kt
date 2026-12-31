@@ -30,6 +30,9 @@ class CollectionsFragment : PagedListFragment<CollectionModel>() {
         ScreenNavigator.openCollection(context, collection)
     }
 
+    // No collection menu on TV; consuming long press stops it from opening the detail.
+    override fun askOnLongPress(item: CollectionModel) = true
+
     override fun bindScreen(view: View) {
         super.bindScreen(view)
         setScreenTitle(getString(R.string.collections))
