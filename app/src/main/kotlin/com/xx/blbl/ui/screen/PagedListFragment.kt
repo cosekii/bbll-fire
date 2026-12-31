@@ -269,7 +269,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
         )
     }
 
-    private fun dropItem(item: Any) {
+    protected fun dropItem(item: Any) {
         val adapter = listAdapter ?: return
         val position = adapter.items.indexOf(item)
         if (position < 0) return

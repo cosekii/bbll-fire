@@ -149,7 +149,7 @@ class OwnerDialog(
                 busy = false
                 if (response?.code == 0 || (response?.code == ALREADY_FOLLOWED && follow)) {
                     showRelation(if (follow) FOLLOWED else 0)
-                    ScreenEvents.post(USER_FOLLOW_CHANGED)
+                    ScreenEvents.post("$USER_FOLLOW_CHANGED|$user|${if (follow) 1 else 0}")
                 } else {
                     say(RequestMessages.error(context, ApiFailure.fromResponse(response)))
                 }

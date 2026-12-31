@@ -154,7 +154,7 @@ class UserHeader(
                 busy = false
                 if (result?.code == 0 || (follow && result?.code == ALREADY_FOLLOWED)) {
                     showRelation(if (follow) FOLLOWED else 0)
-                    ScreenEvents.post(USER_FOLLOW_CHANGED)
+                    ScreenEvents.post("$USER_FOLLOW_CHANGED|$user|${if (follow) 1 else 0}")
                 } else {
                     say(RequestMessages.error(context, ApiFailure.fromResponse(result)))
                 }

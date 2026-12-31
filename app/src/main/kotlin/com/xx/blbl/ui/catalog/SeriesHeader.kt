@@ -153,19 +153,20 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
         }
         busy = true
         val follows = !followed
+        val season = detail.season_id
         val answer = answer(
             { UiSupport.toast(context, RequestMessages.error(context, it)) }
         ) { result: FollowSeriesResult ->
             if (follows == (result.status != 0)) {
                 showFollowed(follows)
-                ScreenEvents.post(FOLLOW_SERIES_CHANGED)
+                ScreenEvents.post("$FOLLOW_SERIES_CHANGED|$season|${if (follows) 1 else 0}")
             }
             UiSupport.toast(context, result.toast)
         }
         if (follows) {
-            AppController.network().followSeries(detail.season_id, answer)
+            AppController.network().followSeries(season, answer)
         } else {
-            AppController.network().cancelFollowSeries(detail.season_id, answer)
+            AppController.network().cancelFollowSeries(season, answer)
         }
     }
 

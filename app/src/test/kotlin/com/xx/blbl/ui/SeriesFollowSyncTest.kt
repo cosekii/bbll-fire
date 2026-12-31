@@ -74,7 +74,7 @@ class SeriesFollowSyncTest : ListTest() {
     }
 
     @Test
-    fun followInDetailRefreshesTheHiddenListOnlyWhenItTookEffect() = signedIn {
+    fun followInDetailChangesTheListOnlyWhenItTookEffect() = signedIn {
         account.userId = 77
         val list = openList()
         assertEquals(listOf("first"), list.names())
@@ -101,18 +101,17 @@ class SeriesFollowSyncTest : ListTest() {
 
         button.performClick()
         answerFollow("followSeries", 2)
-        assertEquals("hidden list reloaded after follow", 2, asked(SERIES_LIST).size)
-        answerList("second", "first")
-        assertEquals(listOf("second", "first"), list.names())
+        assertEquals("following a listed series does not reload", 1, asked(SERIES_LIST).size)
+        assertEquals(listOf("first"), list.names())
 
         activity.back()
         idle()
         assertFalse(list.isHidden)
-        assertEquals(listOf("second", "first"), list.names())
+        assertEquals(listOf("first"), list.names())
     }
 
     @Test
-    fun unfollowInDetailRefreshesTheHiddenList() = signedIn {
+    fun unfollowInDetailDropsTheRowOnReturn() = signedIn {
         account.userId = 77
         val list = openList()
         val detail = openDetailFrom(list, 1)
@@ -124,12 +123,19 @@ class SeriesFollowSyncTest : ListTest() {
         assertEquals("cancel not applied yet", before, asked(SERIES_LIST).size)
         button.performClick()
         answerFollow("cancelFollowSeries", 0)
-        assertEquals("hidden list reloaded after cancel", before + 1, asked(SERIES_LIST).size)
+        assertEquals("hidden cancel does not reload page one", before, asked(SERIES_LIST).size)
+        assertEquals(listOf("first"), list.names())
         assertTrue(list.isHidden)
+        activity.back()
+        idle()
+        assertFalse(list.isHidden)
+        assertEquals(emptyList<String>(), list.names())
+        assertTrue(list.showsStatus())
+        assertEquals(before, asked(SERIES_LIST).size)
     }
 
     @Test
-    fun seriesFollowEventBypassesHiddenButOtherReloadsDoNot() = signedIn {
+    fun seriesFollowEventsAndOtherReloadsDoNotReloadHiddenList() = signedIn {
         account.userId = 77
         val list = openList()
         show(QuietPage())
@@ -138,8 +144,25 @@ class SeriesFollowSyncTest : ListTest() {
         ScreenEvents.post("clickTab4")
         idle()
         assertEquals("tab event still waits until visible", before, asked(SERIES_LIST).size)
-        ScreenEvents.post("seriesFollowChanged")
+        val ignored = listOf(
+            "seriesFollowChanged",
+            "other|7|0",
+            "seriesFollowChanged|x|0",
+            "seriesFollowChanged|7|x"
+        )
+        for (event in ignored) {
+            ScreenEvents.post(event)
+            idle()
+        }
+        assertEquals("bare or invalid follow events do nothing", before, asked(SERIES_LIST).size)
+        ScreenEvents.post("seriesFollowChanged|7|0")
         idle()
-        assertEquals(before + 1, asked(SERIES_LIST).size)
+        assertEquals("unfollow event does not reload page one", before, asked(SERIES_LIST).size)
+        leave()
+        idle()
+        assertFalse(list.isHidden)
+        assertTrue(list.rows.isEmpty())
+        assertTrue(list.showsStatus())
+        assertEquals(before, asked(SERIES_LIST).size)
     }
 }

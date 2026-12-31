@@ -1,6 +1,7 @@
 package com.xx.blbl.ui
 
 import android.view.View
+import android.widget.TextView
 import androidx.core.os.bundleOf
 import com.xx.blbl.R
 import com.xx.blbl.model.user.CheckRelationModel
@@ -45,7 +46,7 @@ class RelationshipFollowSyncTest : ListTest() {
     }
 
     @Test
-    fun unfollowInUserSpaceRefreshesMyHiddenFollowingList() = signedIn {
+    fun unfollowInUserSpaceDropsTheRowOnReturnWithoutReload() = signedIn {
         account.userId = 77
         val page = openRelations("77", 2)
         answerUsers(FOLLOWING, "5", "6")
@@ -68,20 +69,20 @@ class RelationshipFollowSyncTest : ListTest() {
 
         button.performClick()
         answerModify(0)
-        assertEquals("hidden following list reloaded after unfollow", 2, asked(FOLLOWING).size)
-        answerUsers(FOLLOWING, "6")
-        assertEquals(listOf("6"), page.ids())
+        assertEquals("hidden unfollow does not reload page one", 1, asked(FOLLOWING).size)
+        assertEquals(listOf("5", "6"), page.ids())
 
         activity.back()
         idle()
         assertFalse(page.isHidden)
         assertEquals(listOf("6"), page.ids())
+        assertEquals(1, asked(FOLLOWING).size)
     }
 
     @Test
-    fun ownerDialogAlreadyFollowedAlsoRefreshesMyFollowingList() = signedIn {
+    fun ownerDialogAlreadyFollowedMarksButtonWithoutReloading() = signedIn {
         account.userId = 77
-        openRelations("77", 2)
+        val page = openRelations("77", 2)
         answerUsers(FOLLOWING, "5")
         val owner = json<OwnerModel>("""{"mid":"5","name":"Ann","face":"//f"}""")
         val dialog = OwnerDialog(activity, owner, video(2)) {}.apply {
@@ -91,11 +92,13 @@ class RelationshipFollowSyncTest : ListTest() {
         dialog.requireViewById<View>(R.id.button_follow).performClick()
         answerModify(22014)
         assertEquals(
-            "22014 already followed counts as success and refreshes",
-            2,
+            "22014 already followed counts as success without reloading a listed user",
+            1,
             asked(FOLLOWING).size
         )
-        answerUsers(FOLLOWING, "5")
+        val label = dialog.requireViewById<TextView>(R.id.text_follow).text.toString()
+        assertEquals(text(R.string.followed), label)
+        assertEquals(listOf("5"), page.ids())
         dialog.dismiss()
         idle()
     }
@@ -105,32 +108,54 @@ class RelationshipFollowSyncTest : ListTest() {
         account.userId = 77
         openRelations("77", 1)
         answerUsers(FOLLOWERS, "5")
-        ScreenEvents.post(EVENT)
+        ScreenEvents.post("$EVENT|5|0")
         idle()
         assertEquals("fans page skips", 1, asked(FOLLOWERS).size)
         assertEquals(0, asked(FOLLOWING).size)
 
         openRelations("5", 2)
         answerUsers(FOLLOWING, "8")
-        ScreenEvents.post(EVENT)
+        ScreenEvents.post("$EVENT|5|0")
         idle()
         assertEquals("somebody else's following skips", 1, asked(FOLLOWING).size)
 
         val mine = openRelations("77", 2)
         answerUsers(FOLLOWING, "5")
-        ScreenEvents.post("clickTab4")
-        idle()
-        assertEquals("unrelated event does not reload", 2, asked(FOLLOWING).size)
+        val ignored = listOf(
+            "clickTab4",
+            EVENT,
+            "other|5|0",
+            "$EVENT||0",
+            "$EVENT|5|x",
+            "$EVENT|9|0"
+        )
+        for (event in ignored) {
+            ScreenEvents.post(event)
+            idle()
+        }
+        assertEquals(
+            "unrelated, invalid or unlisted unfollow does not reload",
+            2,
+            asked(FOLLOWING).size
+        )
+        assertEquals(listOf("5"), mine.ids())
 
-        ScreenEvents.post(EVENT)
+        ScreenEvents.post("$EVENT|5|0")
         idle()
-        assertEquals("own following reloads", 3, asked(FOLLOWING).size)
-        answerUsers(FOLLOWING, "5")
+        assertEquals(emptyList<String>(), mine.ids())
+        assertTrue(mine.showsStatus())
+        assertEquals(2, asked(FOLLOWING).size)
 
         show(QuietPage())
         assertTrue(mine.isHidden)
-        ScreenEvents.post(EVENT)
+        ScreenEvents.post("$EVENT|9|1")
         idle()
-        assertEquals("hidden own following list also reloads", 4, asked(FOLLOWING).size)
+        assertEquals("new follow waits until back", 2, asked(FOLLOWING).size)
+        leave()
+        idle()
+        assertEquals("new user reloads once back", 3, asked(FOLLOWING).size)
+        answerUsers(FOLLOWING, "9")
+        assertEquals(listOf("9"), mine.ids())
+        assertFalse(mine.showsStatus())
     }
 }
