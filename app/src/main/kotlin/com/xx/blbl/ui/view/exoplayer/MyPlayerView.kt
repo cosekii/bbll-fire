@@ -160,18 +160,19 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         appController.bind(R.id.exo_settings) { showHideSettingView(true) }
         appController.bind(R.id.button_subtitle) {
             showHideSettingView(true)
-            settingView.showSubtitles()
+            settingView.showSubtitles(closeOnBack = true)
         }
         appController.bind(R.id.button_chapters) {
             showHideSettingView(true)
             settingView.showChapters(
                 timeBar.chapters,
-                timeBar.chapterAt(player?.currentPosition ?: 0)
+                timeBar.chapterAt(player?.currentPosition ?: 0),
+                closeOnBack = true
             )
         }
         appController.bind(R.id.button_live_settings) {
             showHideSettingView(true)
-            settingView.showLiveQuality()
+            settingView.showLiveQuality(closeOnBack = true)
         }
     }
 
@@ -434,9 +435,8 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         settingView.audioQualities = qualities
     }
 
-    fun setQualities(qualities: List<VideoQuality>?) {
-        settingView.videoQualities = qualities
-    }
+    fun setQualities(qualities: List<VideoQuality>?) =
+        settingView.run { videoQualities = qualities }
 
     fun setSubtitles(subtitles: List<SubtitleInfoModel>?) {
         settingView.subtitles = subtitles

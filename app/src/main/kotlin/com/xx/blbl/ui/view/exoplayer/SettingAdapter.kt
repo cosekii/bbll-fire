@@ -22,8 +22,10 @@ internal object RowType {
 internal const val ON = "开"
 
 /** The rows of one page of the player settings. */
-internal class SettingAdapter(private val onClick: (Int) -> Unit) :
-    RecyclerView.Adapter<SettingAdapter.Holder>() {
+internal class SettingAdapter(
+    private val onFocus: (Int) -> Unit = {},
+    private val onClick: (Int) -> Unit
+) : RecyclerView.Adapter<SettingAdapter.Holder>() {
     class Holder(view: View) : RecyclerView.ViewHolder(view)
 
     var rows: List<PlayerSettingModel> = emptyList()
@@ -46,6 +48,10 @@ internal class SettingAdapter(private val onClick: (Int) -> Unit) :
             holder.itemView.findViewById<View>(R.id.click_view).setOnClickListener {
                 val position = holder.bindingAdapterPosition
                 if (position != RecyclerView.NO_POSITION) onClick(position)
+            }
+            holder.itemView.setOnFocusChangeListener { _, hasFocus ->
+                val position = holder.bindingAdapterPosition
+                if (hasFocus && position != RecyclerView.NO_POSITION) onFocus(position)
             }
         }
         return holder

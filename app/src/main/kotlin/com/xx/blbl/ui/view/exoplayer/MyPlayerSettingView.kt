@@ -46,6 +46,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     LinearLayoutCompat(context, attributes) {
     private class Page(val rows: List<PlayerSettingModel>, val choose: (Int) -> Unit) {
         var focus = 1
+        var closeOnBack = false
     }
 
     private val ratios = resources.getStringArray(R.array.screen_ratios).toList()
@@ -72,15 +73,14 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     private val liveQualityRow =
         row(R.string.video_quality, icon = R.drawable.icon_video_play_count)
 
-    private val adapter = SettingAdapter { position ->
+    private val adapter = SettingAdapter({ position -> page.focus = position }) { position ->
         page.focus = position
         page.choose(position)
     }
     private val inflater = LayoutInflater.from(context)
     private val back = inflater.inflate(R.layout.view_back, this, false)
     private val backIcon: ImageView = back.findViewById(R.id.icon_back)
-    private val list =
-        inflater.inflate(R.layout.view_recycler_view, this, false) as RecyclerView
+    private val list = inflater.inflate(R.layout.view_recycler_view, this, false) as RecyclerView
     private val parents = ArrayDeque<Page>()
 
     /** Set while a live room plays: it has its own qualities and no speed, codec or tracks. */
@@ -120,15 +120,9 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     internal var currentSubtitle = 0
         set(value) {
             field = value
-            val subtitles = subtitles
-            mainRows.show(
-                3,
-                if (subtitles.isNullOrEmpty()) {
-                    "不可用"
-                } else {
-                    subtitles.getOrNull(value)?.let { it.lan_doc.orEmpty() } ?: "关闭"
-                }
-            )
+            val subs = subtitles.orEmpty()
+            val label = subs.getOrNull(value)?.let { it.lan_doc.orEmpty() } ?: "关闭"
+            mainRows.show(3, if (subs.isEmpty()) "不可用" else label)
         }
 
     internal var currentVideoCodec: VideoCodecEnum? = null
@@ -171,8 +165,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         gravity = Gravity.END
         back.setOnClickListener { onBack() }
         back.background = roundButton(context)
-        backIcon.imageTintList =
-            AppCompatResources.getColorStateList(context, R.color.tv_on_dark)
+        backIcon.imageTintList = AppCompatResources.getColorStateList(context, R.color.tv_on_dark)
         addView(back)
         list.setBackgroundResource(R.drawable.tv_panel_bg)
         list.itemAnimator = null
@@ -185,12 +178,9 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         list.isVerticalScrollBarEnabled = true
         val width = resources.getDimension(R.dimen.tv_panel_width).toInt()
         val margin = Look.px(40)
-        addView(
-            list,
-            LayoutParams(width, LayoutParams.MATCH_PARENT).apply {
-                setMargins(0, margin, margin, margin)
-            }
-        )
+        val params = LayoutParams(width, LayoutParams.MATCH_PARENT)
+        params.setMargins(0, margin, margin, margin)
+        addView(list, params)
         describeDanmaku()
         render(page)
     }
@@ -209,24 +199,22 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     }
 
     private fun describeDanmaku() {
-        val area = DmScreenArea.entries.find { it.area == dmScreenArea }
-        val values = listOf(
-            onOff(dmEnable),
-            "$dmAlpha",
-            "$dmTextSize",
-            area?.showName.orEmpty(),
-            "$dmSpeed",
-            onOff(dmAllowTop),
-            onOff(dmAllowBottom)
-        )
+        val area = DmScreenArea.entries.find { it.area == dmScreenArea }?.showName.orEmpty()
+        val values = listOf(onOff(dmEnable), "$dmAlpha", "$dmTextSize", area, "$dmSpeed") +
+            listOf(onOff(dmAllowTop), onOff(dmAllowBottom))
         values.forEachIndexed { index, value ->
             if (danmakuRows[index + 1].showValue != value) danmakuRows.show(index + 1, value)
         }
     }
 
     /** The buttons behind the panel would otherwise be next below a short page. */
-    override fun focusSearch(focused: View?, direction: Int): View? =
-        FocusFinder.getInstance().findNextFocus(this, focused, direction)
+    override fun focusSearch(focused: View?, direction: Int): View? {
+        val downOrRight = direction == View.FOCUS_DOWN || direction == View.FOCUS_RIGHT
+        if (focused?.id == R.id.view_button && downOrRight) {
+            return list.findViewHolderForAdapterPosition(page.focus)?.itemView ?: back
+        }
+        return FocusFinder.getInstance().findNextFocus(this, focused, direction)
+    }
 
     /** The clock and long subtitles sit where the panel opens. */
     override fun onVisibilityChanged(changed: View, visibility: Int) {
@@ -269,9 +257,8 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
 
     private fun render(next: Page) {
         page = next
-        backIcon.setImageResource(
-            if (parents.isEmpty()) R.drawable.icon_close else R.drawable.icon_back
-        )
+        val closing = parents.isEmpty() || next.closeOnBack
+        backIcon.setImageResource(if (closing) R.drawable.icon_close else R.drawable.icon_back)
         adapter.rows = next.rows
         if (isShowing) focusSettingRow(list, next.focus)
     }
@@ -287,6 +274,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         values: List<T>?,
         selected: T?,
         label: (T) -> String,
+        closeOnBack: Boolean = false,
         choose: (Int, T) -> Unit
     ) {
         if (values.isNullOrEmpty()) {
@@ -307,20 +295,26 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
             // The next video may have emptied the list since the page opened.
             values.getOrNull(it - 1)?.let { value ->
                 choose(it - 1, value)
-                onBack()
+                goBack(false)
             }
         }
         next.focus = maxOf(1, values.indexOf(selected) + 1)
+        next.closeOnBack = closeOnBack
         open(next)
     }
 
-    internal fun showLiveQuality() =
-        choices(R.string.video_quality, liveQualities, liveQuality, { it.desc.orEmpty() }) {
-                _,
-                it
-            ->
-            live?.onLiveQualityChange(it.qn)
-        }
+    private fun goBack(closePanel: Boolean) =
+        if (closePanel || parents.isEmpty()) showHide(false) else render(parents.removeLast())
+
+    internal fun showLiveQuality(closeOnBack: Boolean = false) = choices(
+        R.string.video_quality,
+        liveQualities,
+        liveQuality,
+        { it.desc.orEmpty() },
+        closeOnBack
+    ) { _, it ->
+        live?.onLiveQualityChange(it.qn)
+    }
 
     fun showVideoQualityMenu() = choices(
         R.string.video_quality,
@@ -337,21 +331,27 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
             onPlayerSettingInnerChange.onPlaybackSpeedChange(speed)
         }
 
-    internal fun showSubtitles() = choices(
+    internal fun showSubtitles(closeOnBack: Boolean = false) = choices(
         R.string.subtitle,
         subtitles,
         subtitles?.getOrNull(currentSubtitle),
-        { it.lan_doc.orEmpty() }
+        { it.lan_doc.orEmpty() },
+        closeOnBack
     ) { index, _ ->
         currentSubtitle = index
         onPlayerSettingChange.onSubtitleChange(index)
     }
 
-    internal fun showChapters(chapters: List<ChapterModel>, current: ChapterModel?) = choices(
+    internal fun showChapters(
+        chapters: List<ChapterModel>,
+        current: ChapterModel?,
+        closeOnBack: Boolean = false
+    ) = choices(
         R.string.chapters,
         chapters,
         current,
-        { "${DisplayFormat.time(it.from)}  ${it.content.orEmpty()}" }
+        { "${DisplayFormat.time(it.from)}  ${it.content.orEmpty()}" },
+        closeOnBack
     ) { _, chapter ->
         // The panel closes instead of going back to its first page.
         parents.clear()
@@ -447,7 +447,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         preferences.edit { save() }
     }
 
-    internal fun onBack() = if (parents.isEmpty()) showHide(false) else render(parents.removeLast())
+    internal fun onBack() = goBack(page.closeOnBack)
 
     internal fun showHide(show: Boolean) {
         // Also drops the end action of a slide that is still running.
