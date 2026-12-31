@@ -113,10 +113,21 @@ class SubtitleButtonOrderTest : PageTest() {
         startVod(oneLang)
         pv().showController()
         idle(500)
-        assertEquals(View.GONE, bar().findViewById<View>(R.id.button_dm_switch).visibility)
+        assertTrue(bar().findViewById<View>(R.id.button_dm_switch).isShown)
         assertTrue(bar().findViewById<View>(R.id.button_subtitle).isShown)
 
-        // Default: previous/next and rewind/fast-forward hidden, danmaku switch hidden.
+        // Default: danmaku switch shown between play and subtitle.
+        bar().findViewById<View>(R.id.button_play).requestFocus()
+        pressRemote(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(R.id.button_dm_switch, focusedId())
+        pressRemote(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(R.id.button_subtitle, focusedId())
+        pressRemote(KeyEvent.KEYCODE_DPAD_LEFT)
+        assertEquals(R.id.button_dm_switch, focusedId())
+
+        // Danmaku switch hidden: subtitle sits right after play.
+        pv().showHideDmSwitchButton(false)
+        assertEquals(View.GONE, bar().findViewById<View>(R.id.button_dm_switch).visibility)
         bar().findViewById<View>(R.id.button_play).requestFocus()
         pressRemote(KeyEvent.KEYCODE_DPAD_RIGHT)
         assertEquals(R.id.button_subtitle, focusedId())
@@ -124,16 +135,8 @@ class SubtitleButtonOrderTest : PageTest() {
         assertEquals(R.id.exo_settings, focusedId())
         pressRemote(KeyEvent.KEYCODE_DPAD_LEFT)
         assertEquals(R.id.button_subtitle, focusedId())
-
-        // Danmaku switch shown: subtitle sits immediately next to it.
-        pv().showHideDmSwitchButton(true)
-        bar().findViewById<View>(R.id.button_play).requestFocus()
-        pressRemote(KeyEvent.KEYCODE_DPAD_RIGHT)
-        assertEquals(R.id.button_dm_switch, focusedId())
-        pressRemote(KeyEvent.KEYCODE_DPAD_RIGHT)
-        assertEquals(R.id.button_subtitle, focusedId())
         pressRemote(KeyEvent.KEYCODE_DPAD_LEFT)
-        assertEquals(R.id.button_dm_switch, focusedId())
+        assertEquals(R.id.button_play, focusedId())
 
         // All playback buttons shown, danmaku hidden: subtitle follows fast-forward directly.
         pv().showHideNextPrevious(true)
@@ -168,7 +171,7 @@ class SubtitleButtonOrderTest : PageTest() {
 
         val onKeys = toggleFromCleanPicture("中文")
         assertEquals(
-            listOf("UP", "RIGHT", "OK", "UP", "OK", "BACK"),
+            listOf("UP", "RIGHT", "RIGHT", "OK", "UP", "OK", "BACK"),
             onKeys
         )
         assertEquals(0, state.subtitle)
@@ -177,7 +180,7 @@ class SubtitleButtonOrderTest : PageTest() {
 
         val offKeys = toggleFromCleanPicture("关")
         assertEquals(
-            listOf("UP", "RIGHT", "OK", "DOWN", "OK", "BACK"),
+            listOf("UP", "RIGHT", "RIGHT", "OK", "DOWN", "OK", "BACK"),
             offKeys
         )
         assertEquals(1, state.subtitle)
@@ -192,7 +195,7 @@ class SubtitleButtonOrderTest : PageTest() {
 
         val onPair = toggleFromCleanPicture("中文 + English")
         assertEquals(
-            listOf("UP", "RIGHT", "OK", "UP", "OK", "BACK"),
+            listOf("UP", "RIGHT", "RIGHT", "OK", "UP", "OK", "BACK"),
             onPair
         )
         assertEquals(2, state.subtitle)
@@ -200,7 +203,7 @@ class SubtitleButtonOrderTest : PageTest() {
 
         val offPair = toggleFromCleanPicture("关")
         assertEquals(
-            listOf("UP", "RIGHT", "OK", "DOWN", "OK", "BACK"),
+            listOf("UP", "RIGHT", "RIGHT", "OK", "DOWN", "OK", "BACK"),
             offPair
         )
         assertEquals(3, state.subtitle)
@@ -208,11 +211,11 @@ class SubtitleButtonOrderTest : PageTest() {
     }
 
     @Test
-    fun singleTrackInTwoLanguageVideoTurnsOnAndOffInEightKeys() {
+    fun singleTrackInTwoLanguageVideoTurnsOnAndOffInNineKeys() {
         startVod(twoLang)
         val onZh = toggleFromCleanPicture("中文")
         assertEquals(
-            listOf("UP", "RIGHT", "OK", "UP", "UP", "UP", "OK", "BACK"),
+            listOf("UP", "RIGHT", "RIGHT", "OK", "UP", "UP", "UP", "OK", "BACK"),
             onZh
         )
         assertEquals(0, state.subtitle)
@@ -220,7 +223,7 @@ class SubtitleButtonOrderTest : PageTest() {
 
         val offZh = toggleFromCleanPicture("关")
         assertEquals(
-            listOf("UP", "RIGHT", "OK", "DOWN", "DOWN", "DOWN", "OK", "BACK"),
+            listOf("UP", "RIGHT", "RIGHT", "OK", "DOWN", "DOWN", "DOWN", "OK", "BACK"),
             offZh
         )
         assertEquals(3, state.subtitle)

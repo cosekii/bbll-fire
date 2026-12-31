@@ -197,6 +197,8 @@ class SettingsTest : ListTest() {
         assertTrue(account.simpleRemoteKeys)
         saves("默认投币数", "1", "giveCoinNumber", 1)
         saves("显示上下集切换按钮", "开", "showNextPrevious", true)
+        assertEquals("开", info("显示弹幕开关按钮"))
+        saves("显示弹幕开关按钮", "关", "showDmSwitch", false)
         saves("显示弹幕开关按钮", "开", "showDmSwitch", true)
         saves("快进快退间隔", "30", "ffSeekSecond", 30)
         assertEquals("30s", info("快进快退间隔"))

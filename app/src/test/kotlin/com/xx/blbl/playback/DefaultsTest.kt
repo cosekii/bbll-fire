@@ -146,10 +146,10 @@ class DefaultsTest : PlaybackTest() {
             state.showSeekButtons,
             state.showNextPrevious,
             state.showProgressBar,
-            state.showDanmakuSwitch,
             state.colorfulDanmaku
         )
         assertTrue(switches.none { it })
+        assertTrue(state.showDanmakuSwitch)
     }
 
     @Test

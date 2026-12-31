@@ -171,7 +171,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
     var showProgressBar = false
 
-    var showDanmakuSwitch = false
+    var showDanmakuSwitch = true
 
     var danmakuWeight = 12
     var blockedDanmaku = emptyList<String>()
@@ -216,7 +216,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         showNextPrevious = preferences.getBoolean("showNextPrevious", false)
         speed = preferences.getFloat("defaultPlaySpeed", 1f)
         showProgressBar = preferences.getBoolean("showBottomProgressBar", false)
-        showDanmakuSwitch = preferences.getBoolean("showDmSwitch", false)
+        showDanmakuSwitch = preferences.getBoolean("showDmSwitch", true)
         danmakuWeight = preferences.getInt("dmFilterWeight", 12)
         blockedDanmaku = Blocked.danmakuWords
         colorfulDanmaku = preferences.getBoolean("allowVipColorfulDm", false)

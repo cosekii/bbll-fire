@@ -125,8 +125,13 @@ private fun SettingsFragment.theme(title: String) =
     }
 
 internal fun SettingsFragment.playerSettings(): List<Setting> {
-    fun switch(title: Int, key: String, tip: Int = 0, saved: (Boolean) -> Unit = {}) =
-        choice(title, key, false, ON_OFF, tip) { on, _ -> saved(on) }
+    fun switch(
+        title: Int,
+        key: String,
+        tip: Int = 0,
+        default: Boolean = false,
+        saved: (Boolean) -> Unit = {}
+    ) = choice(title, key, default, ON_OFF, tip) { on, _ -> saved(on) }
 
     fun extra(title: String, key: String) =
         choice(title, key, ExtraSettings.onByDefault(key), ON_OFF)
@@ -204,7 +209,7 @@ internal fun SettingsFragment.playerSettings(): List<Setting> {
             R.string.give_coin_number_tip
         ),
         switch(R.string.show_next_previous, "showNextPrevious"),
-        switch(R.string.show_dm_switch, "showDmSwitch"),
+        switch(R.string.show_dm_switch, "showDmSwitch", default = true),
         choice(
             getString(R.string.ff_duration),
             "ffSeekSecond",
