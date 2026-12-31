@@ -133,15 +133,23 @@ class UserHeader(
         )
     }
 
+    private var busy = false
+
     private fun change(follow: Boolean) {
         if (!AppController.state().signedIn) {
             say(context.getString(R.string.need_sign_in))
             return
         }
+        if (busy) return
+        busy = true
         AppController.network().userRelationModify(
             user,
             if (follow) 1 else 2,
-            answer({ say(RequestMessages.error(context, it)) }) { result: BaseBaseResponse? ->
+            answer({ error ->
+                busy = false
+                say(RequestMessages.error(context, error))
+            }) { result: BaseBaseResponse? ->
+                busy = false
                 if (result?.code == 0 || (follow && result?.code == ALREADY_FOLLOWED)) {
                     showRelation(if (follow) FOLLOWED else 0)
                 } else {

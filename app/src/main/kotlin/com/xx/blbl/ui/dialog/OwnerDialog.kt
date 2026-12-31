@@ -132,17 +132,27 @@ class OwnerDialog(
         }
     }
 
-    private fun change(follow: Boolean) = network.userRelationModify(
-        user,
-        if (follow) 1 else 2,
-        answer({ say(RequestMessages.error(context, it)) }) { response: BaseBaseResponse? ->
-            if (response?.code == 0 || (follow && response?.code == ALREADY_FOLLOWED)) {
-                showRelation(if (follow) FOLLOWED else 0)
-            } else {
-                say(RequestMessages.error(context, ApiFailure.fromResponse(response)))
+    private var busy = false
+
+    private fun change(follow: Boolean) {
+        if (busy) return
+        busy = true
+        network.userRelationModify(
+            user,
+            if (follow) 1 else 2,
+            answer({ error ->
+                busy = false
+                say(RequestMessages.error(context, error))
+            }) { response: BaseBaseResponse? ->
+                busy = false
+                if (response?.code == 0 || (response?.code == ALREADY_FOLLOWED && follow)) {
+                    showRelation(if (follow) FOLLOWED else 0)
+                } else {
+                    say(RequestMessages.error(context, ApiFailure.fromResponse(response)))
+                }
             }
-        }
-    )
+        )
+    }
 
     private fun say(message: String) = UiSupport.toast(context, message)
 }

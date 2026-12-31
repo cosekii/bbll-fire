@@ -122,6 +122,32 @@ class OwnerDialogTest : ListTest() {
     }
 
     @Test
+    fun dialogFollowIsSentOnceWhileItIsOnItsWay() {
+        account.signedIn = true
+        val dialog = open()
+        relation(0)
+        val button = dialog.requireViewById<View>(R.id.button_follow)
+        button.performClick()
+        button.performClick()
+        assertEquals("one follow on its way", 1, asked(FOLLOW).size)
+        assertEquals(1, asked(FOLLOW).last()[1])
+        assertEquals(text(R.string.follow), dialog.follow())
+        changed(22014)
+        assertEquals(text(R.string.followed), dialog.follow())
+        button.performClick()
+        button.performClick()
+        assertEquals("one unfollow on its way", 2, asked(FOLLOW).size)
+        assertEquals(2, asked(FOLLOW).last()[1])
+        changed(-101)
+        assertEquals(text(R.string.expired), lastToast())
+        assertEquals(text(R.string.followed), dialog.follow())
+        button.performClick()
+        assertEquals("can retry after refusal", 3, asked(FOLLOW).size)
+        changed(0)
+        assertEquals(text(R.string.follow), dialog.follow())
+    }
+
+    @Test
     fun followsAndUnfollows() {
         val dialog = open()
         val button = dialog.requireViewById<View>(R.id.button_follow)
