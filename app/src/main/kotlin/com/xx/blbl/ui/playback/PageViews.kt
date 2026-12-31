@@ -28,7 +28,5 @@ internal class PageViews(root: View) {
 
     fun showClock(show: Boolean) {
         clock.isVisible = show || ExtraSettings.enabled(ExtraSettings.CLOCK)
-        // Subtitles sit where the controls open.
-        subtitle.translationY = if (show) -Look.px(300).toFloat() else 0f
     }
 }

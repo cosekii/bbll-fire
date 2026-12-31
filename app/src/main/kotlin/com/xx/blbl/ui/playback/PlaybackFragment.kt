@@ -190,7 +190,7 @@ class PlaybackFragment :
 
     private fun onControls(visible: Boolean) {
         val views = views ?: return
-        val space = if (visible) R.dimen.px300 else R.dimen.px60
+        val space = if (visible) R.dimen.px364 else R.dimen.px60
         views.subtitle.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             bottomMargin = Math.round(resources.getDimension(space))
         }

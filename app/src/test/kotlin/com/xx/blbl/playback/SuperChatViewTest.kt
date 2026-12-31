@@ -361,9 +361,8 @@ class SuperChatViewTest : PageTest() {
         val subtitle = root.findViewById<TextView>(R.id.text_subtitle)
         subtitle.text = "字幕：今夜的月色真美"
         subtitle.isVisible = true
-        subtitle.translationY = if (controlsVisible) -px(R.dimen.px300).toFloat() else 0f
         (subtitle.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin =
-            px(if (controlsVisible) R.dimen.px300 else R.dimen.px60)
+            px(if (controlsVisible) R.dimen.px364 else R.dimen.px60)
         if (topLeft) {
             val box = root.findViewById<LinearLayout>(R.id.super_chat)
             (box.layoutParams as LayoutParams).apply {
