@@ -133,17 +133,23 @@ class UserHeader(
         )
     }
 
-    private fun change(follow: Boolean) = AppController.network().userRelationModify(
-        user,
-        if (follow) 1 else 2,
-        answer({ say(RequestMessages.error(context, it)) }) { result: BaseBaseResponse? ->
-            if (result?.code == 0 || (follow && result?.code == ALREADY_FOLLOWED)) {
-                showRelation(if (follow) FOLLOWED else 0)
-            } else {
-                say(RequestMessages.error(context, ApiFailure.fromResponse(result)))
-            }
+    private fun change(follow: Boolean) {
+        if (!AppController.state().signedIn) {
+            say(context.getString(R.string.need_sign_in))
+            return
         }
-    )
+        AppController.network().userRelationModify(
+            user,
+            if (follow) 1 else 2,
+            answer({ say(RequestMessages.error(context, it)) }) { result: BaseBaseResponse? ->
+                if (result?.code == 0 || (follow && result?.code == ALREADY_FOLLOWED)) {
+                    showRelation(if (follow) FOLLOWED else 0)
+                } else {
+                    say(RequestMessages.error(context, ApiFailure.fromResponse(result)))
+                }
+            }
+        )
+    }
 
     private fun say(message: String) = UiSupport.toast(context, message)
 }

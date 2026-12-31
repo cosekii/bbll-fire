@@ -48,11 +48,11 @@ private const val FOUND = "searchUserVideos"
 class PeopleTest : ListTest() {
     private val opened: Fragment get() = activity.supportFragmentManager.fragments.last()
 
-    private fun space() = show(
+    private fun space(signedIn: Boolean = false) = show(
         UserSpaceFragment().apply {
             arguments = bundleOf("mid" to "5", "name" to "Ann", "avatar" to "//a")
         }
-    )
+    ).also { account.signedIn = signedIn }
 
     private fun videos(ids: Iterable<Int>) {
         val answer = """{"data":{"archives":${ids.map(::plain)}}}"""
@@ -131,7 +131,7 @@ class PeopleTest : ListTest() {
 
     @Test
     fun followsWithoutKnowingTheRelation() {
-        val page = space()
+        val page = space(signedIn = true)
         videos(1..1)
         fail(RELATION, IOException())
         page.button.performClick()
@@ -147,7 +147,7 @@ class PeopleTest : ListTest() {
 
     @Test
     fun followsAUser() {
-        val page = space()
+        val page = space(signedIn = true)
         videos(1..1)
         relation(0)
         assertEquals(text(R.string.follow), "${page.button.text}")
