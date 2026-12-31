@@ -5,6 +5,7 @@ import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.network.ApiFailure
 import java.io.IOException
+import java.net.SocketTimeoutException
 
 /** What to tell the viewer about a failed request. */
 object RequestMessages {
@@ -28,6 +29,8 @@ object RequestMessages {
             code == Int.MIN_VALUE -> context.getString(R.string.net_error)
 
             code != null -> "${text(context, failure.message)}（$code）"
+
+            failure is SocketTimeoutException -> context.getString(R.string.request_timeout)
 
             failure is IOException -> context.getString(R.string.no_connection)
 

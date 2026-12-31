@@ -8,6 +8,7 @@ import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.playback.AppTest
 import java.io.IOException
+import java.net.SocketTimeoutException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -75,6 +76,8 @@ class ModelTest : AppTest() {
         assertEquals("${text(R.string.net_error)}（-404）", error(refusal(-404, " ")))
         assertEquals(text(R.string.net_error), error(ApiFailure.fromResponse(null)))
         assertEquals(text(R.string.no_connection), error(IOException()))
+        assertEquals(text(R.string.request_timeout), error(SocketTimeoutException("timeout")))
+        assertEquals(text(R.string.request_timeout), error(SocketTimeoutException()))
         assertEquals(text(R.string.need_sign_in), error(Exception("No cookies")))
         assertEquals(text(R.string.need_sign_in), error(Exception("Missing bilibili csrf")))
         assertEquals(text(R.string.net_error), error(Exception("other")))
