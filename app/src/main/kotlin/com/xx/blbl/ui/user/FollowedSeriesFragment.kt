@@ -51,60 +51,14 @@ class FollowedSeriesFragment : PagedListFragment<SeriesModel>() {
         }
     }
 
-    /** The latest follow state per season id while this page cannot show it yet. */
-    private val pendingFollows = mutableMapOf<Long, Boolean>()
+    override fun followChangeEvent() = FOLLOW_SERIES_CHANGED
+
+    override fun followRowId(item: SeriesModel): Any = item.season_id
+
+    override fun followEventId(part: String): Any? = part.toLongOrNull()
 
     override fun onMessageEvent(event: String) {
-        val parts = event.split('|')
-        if (parts.size == 3 && parts[0] == FOLLOW_SERIES_CHANGED) {
-            val id = parts[1].toLongOrNull() ?: return
-            val followed = when (parts[2]) {
-                "1" -> true
-                "0" -> false
-                else -> return
-            }
-            pendingFollows[id] = followed
-            if (!isHidden && isResumed) applyFollows(returning = false)
-        } else if (event in RELOADS && !isHidden) {
-            refresh()
-        }
-    }
-
-    override fun screenHiddenChanged(hidden: Boolean) {
-        if (!hidden && applyFollows(returning = true)) return
-        super.screenHiddenChanged(hidden)
-    }
-
-    override fun screenResumed() {
-        super.screenResumed()
-        if (!isHidden) applyFollows(returning = false)
-    }
-
-    /** Drops the unfollowed rows on return, or reloads once when a new series is not listed yet. */
-    private fun applyFollows(returning: Boolean): Boolean {
-        if (pendingFollows.isEmpty()) return false
-        val changes = HashMap(pendingFollows)
-        pendingFollows.clear()
-        val adapter = listAdapter ?: return false
-        val listed = adapter.items.filterIsInstance<SeriesModel>()
-        if (changes.any { (id, followed) -> followed && listed.none { it.season_id == id } }) {
-            refresh()
-            return false
-        }
-        val gone = listed.filter { changes[it.season_id] == false }
-        if (gone.isEmpty()) return false
-        val list = recyclerView
-        val root = generateSequence<Fragment>(this) { it.parentFragment }.last().view
-        val anchor =
-            if (returning) root?.getTag(R.id.container) as? View else list?.focusedChild
-        val oldPos =
-            anchor?.let { list?.findContainingViewHolder(it)?.bindingAdapterPosition } ?: -1
-        gone.forEach(::dropItem)
-        if (oldPos >= 0) {
-            if (returning) root?.setTag(R.id.container, null)
-            adapter.lastFocusedItem = null
-            list?.let { RecyclerFocus.request(it, minOf(oldPos, adapter.items.lastIndex)) }
-        }
-        return true
+        super.onMessageEvent(event)
+        if (event in RELOADS && !isHidden) refresh()
     }
 }

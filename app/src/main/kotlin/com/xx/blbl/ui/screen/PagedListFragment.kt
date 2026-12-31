@@ -3,6 +3,7 @@ package com.xx.blbl.ui.screen
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -76,6 +77,18 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
 
     /** Path and form fields that remove [item] from the user's own list, or null if they can't. */
     protected open fun removalRequest(item: MODEL): Array<String>? = null
+
+    /** Follow event this list drops unfollowed rows for, or null if it is not a follow list. */
+    protected open fun followChangeEvent(): String? = null
+
+    /** False when this page shows someone else's list or only fans. */
+    protected open fun followChangeApplies() = true
+
+    /** Id of a row for [followChangeEvent]. */
+    protected open fun followRowId(item: MODEL): Any? = null
+
+    /** Id read from the second part of the event, or null to ignore the event. */
+    protected open fun followEventId(part: String): Any? = part.takeIf { it.isNotEmpty() }
 
     /** The [items] that may show. */
     protected open fun wanted(items: List<MODEL>) = items
@@ -188,10 +201,58 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     override fun screenResumed() {
         super.screenResumed()
         if (refreshPending) refresh()
+        if (!isHidden) applyFollows(returning = false)
     }
 
     override fun screenHiddenChanged(hidden: Boolean) {
+        if (!hidden && applyFollows(returning = true)) return
         if (!hidden) listAdapter?.restoreFocus()
+    }
+
+    /** The latest follow state per row id while this page cannot show it yet. */
+    private val pendingFollows = mutableMapOf<Any, Boolean>()
+
+    override fun onMessageEvent(event: String) {
+        val name = followChangeEvent() ?: return
+        val parts = event.split('|')
+        if (parts.size != 3 || parts[0] != name || !followChangeApplies()) return
+        val id = followEventId(parts[1]) ?: return
+        val followed = when (parts[2]) {
+            "1" -> true
+            "0" -> false
+            else -> return
+        }
+        pendingFollows[id] = followed
+        if (!isHidden && isResumed) applyFollows(returning = false)
+    }
+
+    /** Drops the unfollowed rows on return, or reloads once when a new row is not listed yet. */
+    @Suppress("UNCHECKED_CAST")
+    private fun applyFollows(returning: Boolean): Boolean {
+        if (pendingFollows.isEmpty()) return false
+        val changes = HashMap(pendingFollows)
+        pendingFollows.clear()
+        val adapter = listAdapter ?: return false
+        val listed = adapter.items.mapNotNull { it as? MODEL }
+        if (changes.any { (id, followed) -> followed && listed.none { followRowId(it) == id } }) {
+            refresh()
+            return false
+        }
+        val gone = listed.filter { changes[followRowId(it)] == false }
+        if (gone.isEmpty()) return false
+        val list = recyclerView
+        val root = generateSequence<Fragment>(this) { it.parentFragment }.last().view
+        val anchor =
+            if (returning) root?.getTag(R.id.container) as? View else list?.focusedChild
+        val oldPos =
+            anchor?.let { list?.findContainingViewHolder(it)?.bindingAdapterPosition } ?: -1
+        gone.forEach(::dropItem)
+        if (oldPos >= 0) {
+            if (returning) root?.setTag(R.id.container, null)
+            adapter.lastFocusedItem = null
+            list?.let { RecyclerFocus.request(it, minOf(oldPos, adapter.items.lastIndex)) }
+        }
+        return true
     }
 
     override fun bindScreen(view: View) {

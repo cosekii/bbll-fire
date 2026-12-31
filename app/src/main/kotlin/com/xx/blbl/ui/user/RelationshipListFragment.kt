@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
-import androidx.fragment.app.Fragment
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.model.user.UserInfoModel
@@ -93,63 +92,11 @@ class RelationshipListFragment : PagedListFragment<UserInfoModel>() {
             .show()
     }
 
-    /** The latest follow state per user id while this page cannot show it yet. */
-    private val pendingFollows = mutableMapOf<String, Boolean>()
+    override fun followChangeEvent() = USER_FOLLOW_CHANGED
 
-    override fun onMessageEvent(event: String) {
-        val parts = event.split('|')
-        if (
-            parts.size != 3 || parts[0] != USER_FOLLOW_CHANGED || followers ||
-            user != "${applicationState().userId}" || parts[1].isEmpty()
-        ) {
-            return
-        }
-        val followed = when (parts[2]) {
-            "1" -> true
-            "0" -> false
-            else -> return
-        }
-        pendingFollows[parts[1]] = followed
-        if (!isHidden && isResumed) applyFollows(returning = false)
-    }
+    override fun followChangeApplies() = !followers && user == "${applicationState().userId}"
 
-    override fun screenHiddenChanged(hidden: Boolean) {
-        if (!hidden && applyFollows(returning = true)) return
-        super.screenHiddenChanged(hidden)
-    }
-
-    override fun screenResumed() {
-        super.screenResumed()
-        if (!isHidden) applyFollows(returning = false)
-    }
-
-    /** Drops the unfollowed rows on return, or reloads once when a new user is not listed yet. */
-    private fun applyFollows(returning: Boolean): Boolean {
-        if (pendingFollows.isEmpty()) return false
-        val changes = HashMap(pendingFollows)
-        pendingFollows.clear()
-        val adapter = listAdapter ?: return false
-        val listed = adapter.items.filterIsInstance<UserInfoModel>()
-        if (changes.any { (id, followed) -> followed && listed.none { it.mid == id } }) {
-            refresh()
-            return false
-        }
-        val gone = listed.filter { changes[it.mid.orEmpty()] == false }
-        if (gone.isEmpty()) return false
-        val list = recyclerView
-        val root = generateSequence<Fragment>(this) { it.parentFragment }.last().view
-        val anchor =
-            if (returning) root?.getTag(R.id.container) as? View else list?.focusedChild
-        val oldPos =
-            anchor?.let { list?.findContainingViewHolder(it)?.bindingAdapterPosition } ?: -1
-        gone.forEach(::dropItem)
-        if (oldPos >= 0) {
-            if (returning) root?.setTag(R.id.container, null)
-            adapter.lastFocusedItem = null
-            list?.let { RecyclerFocus.request(it, minOf(oldPos, adapter.items.lastIndex)) }
-        }
-        return true
-    }
+    override fun followRowId(item: UserInfoModel) = item.mid
 
     override fun loadPage(page: Int) {
         if (page == 1) setLoading(true)
