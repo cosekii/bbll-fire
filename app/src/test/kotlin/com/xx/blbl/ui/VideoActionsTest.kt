@@ -284,6 +284,33 @@ class VideoActionsTest : ListTest() {
     }
 
     @Test
+    fun asksFoldersOnlyOnceWhileLookingThemUp() {
+        val panel = open()
+        panel.press(R.id.button_collection)
+        panel.press(R.id.button_collection)
+        assertEquals("one folder query on its way", 1, asked("getFavoriteFolders").size)
+        fail("getFavoriteFolders", IOException())
+        assertEquals(text(R.string.no_connection), lastToast())
+        panel.press(R.id.button_collection)
+        assertEquals("can retry after a failure", 2, asked("getFavoriteFolders").size)
+        answer("getFavoriteFolders", state(-352))
+        assertEquals(text(R.string.request_limited_message).format(-352), lastToast())
+        panel.press(R.id.button_collection)
+        assertEquals("business refusal also unlocks", 3, asked("getFavoriteFolders").size)
+        val list = """{"data":{"list":[{"id":77,"title":"a","fav_state":0},
+            {"id":78,"title":"b","fav_state":0}]}}"""
+        answer("getFavoriteFolders", json<BaseResponse<FavoriteFoldersWrapper>>(list))
+        assertTrue("one chooser opens", dialog() != null)
+        dialog()?.dismiss()
+        idle()
+        panel.press(R.id.button_collection)
+        assertEquals("unlocked after the answer too", 4, asked("getFavoriteFolders").size)
+        folders(0)
+        answer("collection", state(0))
+        assertEquals(words(false, false, true), panel.words())
+    }
+
+    @Test
     fun asksWhichFoldersToLeave() {
         val dialog = open()
         dialog.press(R.id.button_collection)

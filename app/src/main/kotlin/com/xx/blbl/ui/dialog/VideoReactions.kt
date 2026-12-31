@@ -38,6 +38,7 @@ class VideoReactions(
     /** Coins are on their way. A second press would give more, and they do not come back. */
     private var paying = false
     private var liking = false
+    private var foldersLoading = false
 
     private val network = AppController.network()
 
@@ -123,12 +124,17 @@ class VideoReactions(
 
     /** All folders to add to, or those to remove from. */
     private fun withFolders(act: (List<FavoriteFolderModel>, Boolean) -> Unit) {
-        if (!signedIn()) return
+        if (foldersLoading || !signedIn()) return
+        foldersLoading = true
         val add = !kept
         network.getFavoriteFolders(
             AppController.state().userId,
             video.aid,
-            answer(::sayFailure) { response: BaseResponse<FavoriteFoldersWrapper>? ->
+            answer({ error ->
+                foldersLoading = false
+                sayFailure(error)
+            }) { response: BaseResponse<FavoriteFoldersWrapper>? ->
+                foldersLoading = false
                 val refusal = ApiFailure.fromResponse(response)
                 val all = response?.data?.list.orEmpty()
                 if (refusal != null || all.isEmpty()) return@answer sayFailure(refusal)
