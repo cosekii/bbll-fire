@@ -1,8 +1,12 @@
 package com.xx.blbl.playback
 
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlaybackException
 import com.xx.blbl.R
+import com.xx.blbl.model.player.PlayInfoModel
+import com.xx.blbl.model.player.VideoCodecEnum
+import com.xx.blbl.network.response.BaseResponse
 import java.net.SocketTimeoutException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -81,6 +85,44 @@ class PlaybackSelfRecoveryTest : PageTest() {
         assertFalse(page.recovery.failed)
         fail("getVideoPlayInfoWbi", SocketTimeoutException())
         assertEquals(text(R.string.playback_reconnecting), errors().last())
+    }
+
+    @Test
+    fun playRetriesWhenDecoderStallRunsOutOfCodecs() {
+        Decoders.add("video/hevc")
+        Decoders.add("video/avc")
+        val both = listOf(track(80, "hev1.1", "https://v/hevc"), track(80, "avc1", "https://v/avc"))
+        start(playInfo(video = both))
+        fake.state = Player.STATE_BUFFERING
+        fake.buffered = 10_000
+        idle(11_000)
+        assertEquals(VideoCodecEnum.AVC, state.playingVideoCodec)
+        idle(11_000)
+        assertEquals(text(R.string.decoder_stuck), errors().last())
+        assertTrue(page.recovery.failed)
+
+        fake.position = 42_000
+        val requests = asked("getVideoPlayInfoWbi").size
+        val sources = calls(player, "setMediaSource").size
+        buttons.onPlay()
+        assertEquals(requests + 1, asked("getVideoPlayInfoWbi").size)
+        assertNull(errors().last())
+        assertFalse(page.recovery.failed)
+
+        answer(
+            "getVideoPlayInfoWbi",
+            json<BaseResponse<PlayInfoModel>>(
+                """{"code":0,"data":{"quality":80,"timelength":600000,
+                    "dash":{"video":[${both.joinToString()}],"audio":[${track(
+                    30280,
+                    "mp4a.40.2",
+                    "https://a/192"
+                )}]}}}"""
+            )
+        )
+        idle(100)
+        assertEquals(sources + 1, calls(player, "setMediaSource").size)
+        assertTrue(calls(player, "seekTo").any { it.single() == 42_000L })
     }
 
     @Test

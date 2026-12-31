@@ -44,6 +44,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private var liveTries = 0
     private var reconnectTries = 0
     private var startTries = 0
+    private var decoderStuck = false
     private var addressRenewedAt = -RENEW_ADDRESS_EVERY_MS
     private var decoderLostAt = -DECODER_AGAIN_EVERY_MS
     private var caughtUpAt = -CATCH_UP_EVERY_MS
@@ -65,6 +66,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         failed = false
         reconnectTries = 0
         startTries = 0
+        decoderStuck = false
         stallShown = false
         stall.reset()
         if (newVideo) decoderLostAt = -DECODER_AGAIN_EVERY_MS
@@ -74,6 +76,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         liveTries = 0
         reconnectTries = 0
         startTries = 0
+        decoderStuck = false
         handler.removeCallbacks(liveStuck)
         page.showError(null)
     }
@@ -86,6 +89,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     fun onError(error: PlaybackException) {
         val now = SystemClock.elapsedRealtime()
         failed = false
+        decoderStuck = false
         when {
             error.errorCode == ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
                 error.errorCode == ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> {
@@ -219,8 +223,9 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
 
     fun retry() {
         val player = page.player
-        if (!failed || (page.loaded() && player?.playerError == null)) return
+        if (!failed || (page.loaded() && player?.playerError == null && !decoderStuck)) return
         failed = false
+        decoderStuck = false
         reconnectTries = 0
         startTries = 0
         handler.removeCallbacks(restart)
@@ -253,7 +258,11 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
             player.totalBufferedDuration >= 10_000
         if (!waiting || !stall.stuck(player.currentPosition)) return
         stall.reset()
-        if (!changeCodec()) page.showError(page.getString(R.string.decoder_stuck))
+        if (!changeCodec()) {
+            decoderStuck = true
+            failed = true
+            page.showError(page.getString(R.string.decoder_stuck))
+        }
     }
 
     private fun again(action: Runnable, delay: Long) {
