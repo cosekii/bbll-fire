@@ -44,6 +44,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private var stallShown = false
     private var liveTries = 0
     private var decoderStuck = false
+    private var switchFrom: Pair<VideoQuality, VideoQuality>? = null
     private var addressRenewedAt = -RENEW_ADDRESS_EVERY_MS
     private var decoderLostAt = -DECODER_AGAIN_EVERY_MS
     private var caughtUpAt = -CATCH_UP_EVERY_MS
@@ -63,6 +64,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         handler.removeCallbacks(restart)
         handler.removeCallbacks(reconnect)
         failed = false
+        switchFrom = null
         decoderStuck = false
         stallShown = false
         stall.reset()
@@ -188,7 +190,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     }
 
     fun retryStart(failure: Throwable?): Boolean {
-        restorePlayingQuality()
         val offline = failure is SocketException ||
             failure is UnknownHostException ||
             failure is InterruptedIOException
@@ -199,16 +200,17 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         return true
     }
 
-    /** A quality switch that failed leaves the old quality playing; do not ask for it again. */
-    private fun restorePlayingQuality() {
-        if (live || !page.loaded()) return
-        val playing = VideoQuality.entries.find { it.code == state.playInfo?.quality } ?: return
-        state.videoQuality = playing
-        state.requestedQuality = playing
+    /** Keeps the preference before a switch until the new quality plays or fails for good. */
+    fun noteQualitySwitch() {
+        if (switchFrom == null) switchFrom = state.requestedQuality to state.videoQuality
     }
 
     fun showRequestError(message: String) {
-        restorePlayingQuality()
+        switchFrom?.let { (requested, playing) ->
+            state.requestedQuality = requested
+            state.videoQuality = playing
+        }
+        switchFrom = null
         page.views?.progress?.isVisible = false
         failed = true
         val shown = if (page.loaded()) {

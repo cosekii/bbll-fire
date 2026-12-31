@@ -191,6 +191,7 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
 
     fun chooseQuality(index: Int) {
         val quality = state.qualities.getOrNull(index) ?: return
+        page.recovery.noteQualitySwitch()
         state.videoQuality = quality
         state.requestedQuality = quality
         page.player?.let { state.startPosition = it.currentPosition }

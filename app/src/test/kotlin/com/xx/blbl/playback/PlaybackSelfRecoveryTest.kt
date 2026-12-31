@@ -7,6 +7,7 @@ import androidx.media3.exoplayer.ExoPlaybackException
 import com.xx.blbl.R
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.player.VideoCodecEnum
+import com.xx.blbl.model.video.VideoPvModel
 import com.xx.blbl.model.video.quality.VideoQuality
 import com.xx.blbl.network.response.BaseResponse
 import java.io.IOException
@@ -134,54 +135,129 @@ class PlaybackSelfRecoveryTest : PageTest() {
     private fun askedQuality() = asked("getVideoPlayInfoWbi").last()[3]
 
     @Test
-    fun failedQualitySwitchKeepsPlayingQualityForLaterReloads() {
-        start(playInfo(quality = 80, more = ""","accept_quality":[80,64]"""))
-        fake.position = 7000
+    fun qualitySwitchDuringNetworkLossPlaysTheNewQuality() {
+        val tracks = listOf(
+            track(80, "avc1.640032", "https://v/1080"),
+            track(64, "avc1.64001f", "https://v/720")
+        )
+        start(playInfo(video = tracks, quality = 80, more = ""","accept_quality":[80,64]"""))
+        state.requestedQuality = VideoQuality.Q1080P
+        state.videoQuality = VideoQuality.Q1080P
         panel.onVideoQualityChange(1)
         assertEquals(64, askedQuality())
-        assertEquals(VideoQuality.Q720P, state.requestedQuality)
-
-        fail("getVideoPlayInfoWbi", IOException())
-        assertEquals(text(R.string.playback_request_failed), errors().last())
-        assertEquals(VideoQuality.Q1080P, state.requestedQuality)
-        assertEquals(VideoQuality.Q1080P, state.videoQuality)
-
-        state.loadCurrentMedia()
-        assertEquals(80, askedQuality())
-    }
-
-    @Test
-    fun timedOutQualitySwitchRetriesThePlayingQuality() {
-        start(playInfo(quality = 80, more = ""","accept_quality":[80,64]"""))
-        panel.onVideoQualityChange(1)
-        assertEquals(64, askedQuality())
-        val before = asked("getVideoPlayInfoWbi").size
 
         fail("getVideoPlayInfoWbi", SocketTimeoutException())
         assertEquals(text(R.string.playback_reconnecting), errors().last())
+        assertFalse(page.recovery.failed)
+        assertEquals(VideoQuality.Q720P, state.requestedQuality)
+        assertEquals(VideoQuality.Q720P, state.videoQuality)
+
         idle(3000)
-        assertTrue(asked("getVideoPlayInfoWbi").size > before)
-        assertEquals(80, askedQuality())
+        assertEquals(64, askedQuality())
+        answer(
+            "getVideoPlayInfoWbi",
+            json<BaseResponse<PlayInfoModel>>(
+                """{"code":0,"data":{"quality":64,"timelength":600000,
+                    "accept_quality":[80,64],
+                    "dash":{"video":[${track(64, "avc1.64001f", "https://v/720")}],
+                    "audio":[${track(30280, "mp4a.40.2", "https://a/192")}]}}}"""
+            )
+        )
+        idle(100)
+        fake.ready()
+        assertEquals(64, state.playInfo?.quality)
+        assertEquals(VideoQuality.Q720P, state.requestedQuality)
+        assertEquals(VideoQuality.Q720P, state.videoQuality)
+        assertEquals(64, askedQuality())
+        assertNull(errors().last())
+        assertFalse(page.recovery.failed)
+
+        // Once the new quality plays, a later failure does not restore an older switch.
+        state.loadCurrentMedia()
+        fail("getVideoPlayInfoWbi", IOException())
+        idle(100)
+        assertEquals(VideoQuality.Q720P, state.requestedQuality)
+        assertEquals(VideoQuality.Q720P, state.videoQuality)
     }
 
     @Test
-    fun qualityRestoreSkipsLiveUnknownAndUnstarted() {
+    fun refusedQualitySwitchRestoresPreviousPreference() {
+        start(playInfo(quality = 80, more = ""","accept_quality":[80,64]"""))
+        state.requestedQuality = VideoQuality.Q4K
+        state.videoQuality = VideoQuality.Q1080P
+        val before = askedQualityCount()
+
+        // Two picks before any answer still restore the preference before switching.
+        panel.onVideoQualityChange(1)
+        panel.onVideoQualityChange(0)
+        assertEquals(80, askedQuality())
+        assertEquals(VideoQuality.Q1080P, state.requestedQuality)
+
+        answer(
+            "getVideoPlayInfoWbi",
+            json<BaseResponse<PlayInfoModel>>("""{"code":-10403,"message":"not here"}""")
+        )
+        idle(100)
+        assertEquals("not here", errors().last())
+        assertTrue(page.recovery.failed)
+        assertEquals(VideoQuality.Q4K, state.requestedQuality)
+        assertEquals(VideoQuality.Q1080P, state.videoQuality)
+        idle(30_000)
+        assertEquals(before + 2, askedQualityCount())
+
+        // A non-offline exception is not retried either, and also restores.
+        panel.onVideoQualityChange(1)
+        assertEquals(64, askedQuality())
+        fail("getVideoPlayInfoWbi", IOException())
+        idle(100)
+        assertTrue(page.recovery.failed)
+        assertEquals(VideoQuality.Q4K, state.requestedQuality)
+        assertEquals(VideoQuality.Q1080P, state.videoQuality)
+        idle(30_000)
+        assertEquals(before + 3, askedQualityCount())
+    }
+
+    @Test
+    fun addressFailureKeepsTheFourKPreferenceForTheNextEpisode() {
+        start(playInfo(quality = 80, more = ""","accept_quality":[80]"""))
+        state.requestedQuality = VideoQuality.Q4K
+        state.videoQuality = VideoQuality.Q1080P
+        assertEquals(VideoQuality.Q4K, state.requestedQuality)
+
+        // This episode only offers 1080P, and one address request fails.
+        state.loadCurrentMedia()
+        fail("getVideoPlayInfoWbi", IOException())
+        idle(100)
+        assertEquals(text(R.string.playback_request_failed), errors().last())
+        assertTrue(page.recovery.failed)
+        assertEquals(VideoQuality.Q4K, state.requestedQuality)
+        assertEquals(VideoQuality.Q1080P, state.videoQuality)
+
+        state.playEpisode(json<VideoPvModel>("""{"cid":12}"""))
+        assertEquals(120, askedQuality())
+        assertEquals(VideoQuality.Q4K, state.requestedQuality)
+    }
+
+    @Test
+    fun requestErrorWithoutQualitySwitchLeavesQualityAlone() {
         open()
+        state.requestedQuality = VideoQuality.Q4K
         page.showPlaybackRequestError("还没开始")
         assertEquals(app.getString(R.string.press_play_to_retry, "还没开始"), errors().last())
+        assertEquals(VideoQuality.Q4K, state.requestedQuality)
 
         startLive()
         page.showPlaybackRequestError("请求太频繁")
         assertEquals("请求太频繁", errors().last())
 
         open()
-        state.onPlayInfo(playInfo(quality = 999))
+        state.requestedQuality = VideoQuality.Q4K
+        state.videoQuality = VideoQuality.Q4K
+        state.onPlayInfo(playInfo(quality = 80))
         fake.ready()
-        val videoBefore = state.videoQuality
-        val requestedBefore = state.requestedQuality
         page.showPlaybackRequestError("请求太频繁")
-        assertEquals(videoBefore, state.videoQuality)
-        assertEquals(requestedBefore, state.requestedQuality)
+        assertEquals(VideoQuality.Q4K, state.videoQuality)
+        assertEquals(VideoQuality.Q4K, state.requestedQuality)
     }
 
     @Test
