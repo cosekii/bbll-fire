@@ -233,7 +233,9 @@ class MyPlayerControlView(context: Context, attributes: AttributeSet) :
     }
 
     internal fun setShown(shown: Boolean, vararg ids: Int) {
+        val hidFocused = !shown && isShown && ids.any { findViewById<View>(it).hasFocus() }
         for (id in ids) findViewById<View>(id).visibility = if (shown) VISIBLE else GONE
+        if (hidFocused) navigator.enter()
     }
 
     /** A live stream has no length, no place to seek to and one speed. */

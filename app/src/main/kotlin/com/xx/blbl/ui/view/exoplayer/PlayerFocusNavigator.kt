@@ -8,8 +8,8 @@ import com.xx.blbl.R
 private val ACTIONS = intArrayOf(
     R.id.button_play, R.id.button_previous, R.id.button_next,
     R.id.button_rewind, R.id.button_fast_forward, R.id.button_dm_switch,
-    R.id.exo_settings, R.id.button_choose_episode, R.id.button_more, R.id.button_comments,
-    R.id.button_up_info, R.id.button_subtitle, R.id.button_chapters,
+    R.id.button_subtitle, R.id.exo_settings, R.id.button_choose_episode, R.id.button_more,
+    R.id.button_comments, R.id.button_up_info, R.id.button_chapters,
     R.id.button_related,
     R.id.button_repeat, R.id.button_live_settings, R.id.button_restart
 )
