@@ -172,6 +172,10 @@
     <id name="rtl" />
     <id name="scroll" />
     <id name="setting_view" />
+    <id name="super_chat" />
+    <id name="super_chat_message" />
+    <id name="super_chat_name" />
+    <id name="super_chat_price" />
     <id name="showCustom" />
     <id name="showHome" />
     <id name="showTitle" />

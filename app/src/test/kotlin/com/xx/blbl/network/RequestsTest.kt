@@ -171,6 +171,8 @@ class RequestsTest(private val name: String) {
 
         "getSubtitle" -> getSubtitle("https://example.com/subtitle", got())
 
+        "getSuperChatList" -> getSuperChatList(5440, got())
+
         "getUserDetailInfo" -> getUserDetailInfo(got())
 
         "getUserDynamic" -> getUserDynamic("42", 1, 20, got())

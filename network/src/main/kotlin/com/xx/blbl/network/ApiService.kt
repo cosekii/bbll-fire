@@ -59,6 +59,7 @@ import com.xx.blbl.network.response.SearchSuggestWrapper
 import com.xx.blbl.network.response.SeasonFavModel
 import com.xx.blbl.network.response.SubscriptionsResponse
 import com.xx.blbl.network.response.SubtitleResponse
+import com.xx.blbl.network.response.SuperChatWrapper
 import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.network.response.WeekModel
 import okhttp3.RequestBody
@@ -263,6 +264,10 @@ internal interface ApiService {
     fun getLiveChatRoomUrl(
         @QueryMap query: Map<String, String>
     ): Call<BaseResponse<ChatRoomWrapper>>
+
+    @GET("$LIVE/av/v1/SuperChat/getMessageList")
+    @Headers("Referer: https://live.bilibili.com/", "Origin: https://live.bilibili.com")
+    fun getSuperChatList(@Query("room_id") room: Long): Call<BaseResponse<SuperChatWrapper>>
 
     @GET("$LIVE/xlive/web-interface/v1/index/getList?platform=web")
     fun getLiveList(): Call<BaseResponse<LiveListWrapper>>

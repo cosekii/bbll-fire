@@ -8,6 +8,7 @@ import com.xx.blbl.network.PlaybackLog
 import com.xx.blbl.network.chat.WebSocketEcho
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.ChatRoomWrapper
+import com.xx.blbl.network.response.SuperChatModel
 import com.xx.blbl.network.shownMode
 import com.xx.blbl.platform.Blocked
 import com.xx.blbl.ui.playback.PlaybackFragment
@@ -36,6 +37,8 @@ class LiveChatCallback(private val state: PlaybackCoordinator, video: VideoModel
         state.liveChat =
             WebSocketEcho().apply {
                 onDmListener = WebSocketEcho.DmListener { line -> show(page, line) }
+                onSuperChat = { item -> superChat(page, item) }
+                onSuperChatDelete = { ids -> superChatDelete(page, ids) }
                 onLost = Runnable { page.liveChatLost(generation, room) }
                 run(address, token, room, state.settings.userId)
             }
@@ -63,6 +66,16 @@ class LiveChatCallback(private val state: PlaybackCoordinator, video: VideoModel
             )
         )
     }
+
+    private fun superChat(page: PlaybackFragment, item: SuperChatModel) =
+        page.playbackHandler.post {
+            if (page.acceptsLiveChat(generation, room)) page.chat.superChat(item)
+        }
+
+    private fun superChatDelete(page: PlaybackFragment, ids: List<Long>) =
+        page.playbackHandler.post {
+            if (page.acceptsLiveChat(generation, room)) page.chat.superChatDelete(ids)
+        }
 
     private companion object {
         const val SHOW_AFTER_MS = 500

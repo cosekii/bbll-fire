@@ -38,6 +38,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 详情、字幕、在线人数、互动视频 | `VideoDetails` | `DetailsTest` |
 | 播放页发出的请求，换视频时取消 | `PlaybackRequests` | `LoadingTest` |
 | 直播地址、直播弹幕 | `LiveChatLink`、`LiveChatCallback`、`WebSocketEcho`，地址在 `LiveStreams.kt` | `LiveTest`、`LiveChatTest`、`PageAwayTest` |
+| 直播醒目留言卡片、历史留言和排队 | `SuperChatQueue`、`SuperChatOverlay`、`LiveChatLink` | `SuperChatTest`、`SuperChatPageTest`、`SuperChatViewTest` |
 | 弹幕分段加载、解析和转换 | `DanmakuSegmentCallback`、`DanmakuSegment`、`DanmakuBridge`、`PendingDanmaku` | `DanmakuSegmentTest`、`DanmakuBridgeTest` |
 | 播放页的生命周期、返回键、播放器事件 | `PlaybackFragment`、`PageViews` | `PageOpenTest`、`PageAwayTest` |
 | 创建播放器，开始播放，切换画质、音轨和编码 | `PlayerLoader`、`MediaSources` | `PageStreamTest` |

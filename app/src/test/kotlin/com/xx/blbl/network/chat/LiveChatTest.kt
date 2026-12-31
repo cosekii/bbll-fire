@@ -62,6 +62,13 @@ class LiveChatTest {
         chat.onDmListener = WebSocketEcho.DmListener {
             events.put(Triple(it.content, it.mode, it.color))
         }
+        chat.onSuperChat =
+            {
+                events.put(
+                    "sc:${it.id}:${it.price}:${it.user_info?.uname.orEmpty()}:${it.message.orEmpty()}"
+                )
+            }
+        chat.onSuperChatDelete = { events.put("del:${it.joinToString(",")}") }
         chat.onLost = Runnable { events.put("lost") }
     }
 
@@ -138,11 +145,43 @@ class LiveChatTest {
         val room = connect()
         val paid = """{"id":1,"price":30,"message":"加油","user_info":{"uname":"Ann"}}"""
         room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE","data":$paid}"""))
-        assertEquals(Triple("¥30 Ann：加油", 1, 0xFFD84D), events.next())
+        assertEquals("sc:1:30:Ann:加油", events.poll(2, TimeUnit.SECONDS))
         room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE_DELETE","data":{"ids":[1]}}"""))
-        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE","data":{}}"""))
+        assertEquals("del:1", events.poll(2, TimeUnit.SECONDS))
         room.send(line("after"))
-        assertEquals("after", (events.next() as Triple<*, *, *>).first)
+        assertEquals("after", (events.poll(2, TimeUnit.SECONDS) as Triple<*, *, *>).first)
+        assertNull("no golden line for a superchat", events.poll(300, TimeUnit.MILLISECONDS))
+    }
+
+    @Test
+    fun superChatEdgesKeepTheConnection() {
+        val room = connect()
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE","data":{"id":"77","price":50}}"""))
+        assertEquals("sc:77:50::", events.poll(2, TimeUnit.SECONDS))
+        val ids = """[12,"34",null,"bad"]"""
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE_DELETE","data":{"ids":$ids}}"""))
+        assertEquals("del:12,34", events.poll(2, TimeUnit.SECONDS))
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE_DELETE","data":{}}"""))
+        assertEquals("del:", events.poll(2, TimeUnit.SECONDS))
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE_OTHER","data":{"id":9}}"""))
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE"}"""))
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE","data":{"id":"bad"}}"""))
+        room.send(line("still here"))
+        assertEquals("still here", (events.poll(2, TimeUnit.SECONDS) as Triple<*, *, *>).first)
+        assertNull(
+            "nothing from malformed or unknown paid commands",
+            events.poll(300, TimeUnit.MILLISECONDS)
+        )
+    }
+
+    @Test
+    fun sendsNoSuperChatAfterRelease() {
+        val room = connect()
+        chat.release()
+        val paid = """{"id":5,"price":10,"message":"hi"}"""
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE","data":$paid}"""))
+        room.send(message("""{"cmd":"SUPER_CHAT_MESSAGE_DELETE","data":{"ids":[5]}}"""))
+        assertNull(events.poll(400, TimeUnit.MILLISECONDS))
     }
 
     @Test

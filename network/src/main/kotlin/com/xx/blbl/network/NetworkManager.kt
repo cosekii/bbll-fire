@@ -57,6 +57,7 @@ import com.xx.blbl.network.response.SearchSuggestWrapper
 import com.xx.blbl.network.response.SeasonFavModel
 import com.xx.blbl.network.response.SubscriptionsResponse
 import com.xx.blbl.network.response.SubtitleResponse
+import com.xx.blbl.network.response.SuperChatWrapper
 import com.xx.blbl.network.response.UserDynamicResponse
 import com.xx.blbl.network.response.WeekModel
 import retrofit2.Call
@@ -229,6 +230,9 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
 
     fun getLiveChatRoomUrl(room: Long, callback: Answer<ChatRoomWrapper>) =
         api.getLiveChatRoomUrl(signed("id" to room)).answer(callback)
+
+    fun getSuperChatList(room: Long, callback: Answer<SuperChatWrapper>) =
+        api.getSuperChatList(room).answer(callback)
 
     fun getLiveList(callback: Answer<LiveListWrapper>) = api.getLiveList().answer(callback)
 

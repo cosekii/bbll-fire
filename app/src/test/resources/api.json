@@ -101,6 +101,8 @@
   "response": {"result": [{"day_of_week": 6, "episodes": [{"episode_id": 8972075, "season_id": 396182, "cover": "https://example.com/cover", "delay_reason": "本周停更", "pub_index": "pub_index 示例", "pub_time": "10:00", "title": "title 示例"}], "is_today": 1}]}},
 "getSubtitle": {"request": "GET https://example.com/subtitle?",
   "response": {"body": [{"from": 0.5, "to": 2.25, "content": "content 示例"}]}},
+"getSuperChatList": {"request": "GET https://api.live.bilibili.com/av/v1/SuperChat/getMessageList?room_id=5440 (Origin, https://live.bilibili.com) (Referer, https://live.bilibili.com/)",
+  "response": {"code": 0, "data": {"list": [{"id": 1800000001, "price": 30, "message": "message 示例", "start_time": 1700000000, "end_time": 1700000060, "time": 60, "user_info": {"uname": "uname 示例"}}]}, "message": "message 示例"}},
 "getWeek": {"request": "GET https://api.bilibili.com/x/web-interface/popular/series/one?number=405&*&web_location=333.934&wts*",
   "response": {"code": 0, "data": {"list": [{"aid": 898762590, "cid": 783037295, "duration": 688, "owner": {"mid": 1000, "name": "name 示例", "face": "https://example.com/face"}, "pubdate": 1658707200, "stat": {"coin": 1, "danmaku": 2, "favorite": 3, "like": 4, "view": 5}, "title": "title 示例", "bvid": "BV1MN4y177PB", "pic": "http://example.com/pic", "desc": "desc 示例"}]}, "message": "OK"}},
 "getWeeks": {"request": "GET https://api.bilibili.com/x/web-interface/popular/series/list?",

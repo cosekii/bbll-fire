@@ -19,3 +19,22 @@ class ChatRoomWrapper : Serializable {
     var host_list: List<ChatHostUrlModel>? = null
     var token: String? = ""
 }
+
+class SuperChatWrapper : Serializable {
+    var list: List<SuperChatModel?>? = null
+}
+
+/** Times are Unix seconds. [time] is how many seconds the message stays on screen. */
+class SuperChatModel : Serializable {
+    var id: Long = 0
+    var price: Long = 0
+    var message: String? = null
+    var start_time: Long = 0
+    var end_time: Long = 0
+    var time: Long = 0
+    var user_info: SuperChatUser? = null
+}
+
+class SuperChatUser : Serializable {
+    var uname: String? = null
+}

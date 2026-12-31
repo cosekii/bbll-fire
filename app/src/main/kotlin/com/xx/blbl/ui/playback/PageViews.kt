@@ -2,6 +2,7 @@ package com.xx.blbl.ui.playback
 
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.view.isVisible
@@ -22,6 +23,7 @@ internal class PageViews(root: View) {
     val debugText: TextView = root.findViewById(R.id.text_debug)
     val subtitle: TextView = root.findViewById(R.id.text_subtitle)
     val progress: ProgressBar = root.findViewById(R.id.bottom_progress_bar)
+    val superChat: LinearLayout = root.findViewById(R.id.super_chat)
     private val clock: View = root.findViewById(R.id.text_clock)
 
     fun showClock(show: Boolean) {

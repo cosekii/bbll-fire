@@ -274,4 +274,5 @@
     <string name="no_posts">最近没有图文动态</string>
     <string name="picture_count">%d 图</string>
     <string name="see_pictures">看图片（%d）</string>
+    <string name="super_chat_price">¥%1$d</string>
 </resources>

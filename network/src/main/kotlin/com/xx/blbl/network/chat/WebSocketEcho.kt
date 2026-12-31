@@ -5,6 +5,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.xx.blbl.model.dm.DmModel
 import com.xx.blbl.model.live.ChatAuthModel
+import com.xx.blbl.network.response.SuperChatModel
 import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -29,7 +30,7 @@ private const val MESSAGE = 5
 private const val ENTER = 7
 private const val ENTERED = 8
 private const val PAID = "SUPER_CHAT_MESSAGE"
-private const val GOLD = 0xFFD84D
+private const val DELETE = "SUPER_CHAT_MESSAGE_DELETE"
 
 /** One connection to the chat of a live room. The listeners are called on its own threads. */
 class WebSocketEcho : WebSocketListener() {
@@ -39,6 +40,12 @@ class WebSocketEcho : WebSocketListener() {
 
     @Volatile
     var onDmListener: DmListener? = null
+
+    @Volatile
+    var onSuperChat: ((SuperChatModel) -> Unit)? = null
+
+    @Volatile
+    var onSuperChatDelete: ((List<Long>) -> Unit)? = null
 
     /** Called when the connection ends without [release]. */
     @Volatile
@@ -136,15 +143,23 @@ class WebSocketEcho : WebSocketListener() {
         if ("DANMU_MSG" !in json && PAID !in json) return
         val message = Gson().fromJson(json, JsonObject::class.java)
         val name = message["cmd"].asString
-        val line = when {
+        when {
             // Some rooms add numbers to the name: DANMU_MSG:4:0:2:2:2:0
-            name.startsWith("DANMU_MSG") -> written(message.getAsJsonArray("info"))
+            name.startsWith("DANMU_MSG") ->
+                if (!released) onDmListener?.onDm(written(message.getAsJsonArray("info")))
 
-            name == PAID -> paid(message.getAsJsonObject("data"))
+            name == PAID -> {
+                val data = message.getAsJsonObject("data") ?: return
+                val item = Gson().fromJson(data, SuperChatModel::class.java)
+                if (!released) onSuperChat?.invoke(item)
+            }
 
-            else -> return
+            name == DELETE -> {
+                val ids = message.getAsJsonObject("data")?.getAsJsonArray("ids")
+                    ?.mapNotNull { runCatching { it.asLong }.getOrNull() }.orEmpty()
+                if (!released) onSuperChatDelete?.invoke(ids)
+            }
         }
-        if (!released) onDmListener?.onDm(line)
     }
 
     private fun written(info: JsonArray) = DmModel().apply {
@@ -152,13 +167,6 @@ class WebSocketEcho : WebSocketListener() {
         mode = style[1].asInt
         color = style[3].asInt
         content = info[1].asString
-    }
-
-    private fun paid(data: JsonObject) = DmModel().apply {
-        val writer = data.getAsJsonObject("user_info")["uname"].asString
-        mode = 1
-        color = GOLD
-        content = "¥${data["price"].asString} $writer：${data["message"].asString}"
     }
 
     /** What is broken must not end the connection. */
