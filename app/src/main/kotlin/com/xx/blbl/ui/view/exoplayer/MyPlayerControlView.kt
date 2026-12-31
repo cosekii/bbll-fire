@@ -128,13 +128,16 @@ class MyPlayerControlView(context: Context, attributes: AttributeSet) :
         player?.let(::updateRepeatButton)
     }
 
-    private fun updateRepeatButton(player: Player) = repeatButton.setImageResource(
-        if (player.repeatMode == Player.REPEAT_MODE_ONE) {
-            R.drawable.icon_loop_one_play
-        } else {
-            R.drawable.icon_order_all_play
-        }
-    )
+    private fun updateRepeatButton(player: Player) {
+        val once = player.repeatMode == Player.REPEAT_MODE_ONE
+        repeatButton.setImageResource(
+            if (once) R.drawable.icon_loop_one_play else R.drawable.icon_order_all_play
+        )
+        labelButton(
+            repeatButton,
+            context.getString(if (once) R.string.repeat_cancel else R.string.repeat_one)
+        )
+    }
 
     private fun updateSummary() {
         val speed = "%.2f".format(Locale.ROOT, player?.playbackParameters?.speed ?: 1f)
@@ -143,9 +146,24 @@ class MyPlayerControlView(context: Context, attributes: AttributeSet) :
             if (live) qualityLabel else parts.filter { it.isNotEmpty() }.joinToString(" · ")
     }
 
-    internal fun showDanmakuOn(on: Boolean) = danmakuButton.setImageResource(
-        if (on) R.drawable.icon_dm_enable else R.drawable.icon_dm_disable
-    )
+    internal fun showDanmakuOn(on: Boolean) {
+        danmakuButton.setImageResource(
+            if (on) R.drawable.icon_dm_enable else R.drawable.icon_dm_disable
+        )
+        labelButton(
+            danmakuButton,
+            context.getString(if (on) R.string.dm_close else R.string.dm_open)
+        )
+    }
+
+    private fun labelButton(button: View, label: String) {
+        if (button.contentDescription.toString() == label) return
+        button.contentDescription = label
+        if (button.hasFocus()) {
+            caption.text = label
+            centreCaptionUnder(button)
+        }
+    }
 
     internal fun dispatchPlayPause() {
         val player = player

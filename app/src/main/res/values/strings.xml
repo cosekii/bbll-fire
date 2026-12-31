@@ -52,8 +52,10 @@
     <string name="dm_allow_bottom">允许底部悬停弹幕</string>
     <string name="dm_allow_top">允许顶部悬停弹幕</string>
     <string name="dm_alpha">弹幕透明度</string>
+    <string name="dm_close">关闭弹幕</string>
     <string name="dm_filter_weight">弹幕智能屏蔽等级</string>
     <string name="dm_filter_weight_tip">设得越高，弹幕质量越高，数量也越少</string>
+    <string name="dm_open">打开弹幕</string>
     <string name="dm_screen_area">弹幕占屏比</string>
     <string name="dm_setting">弹幕设置</string>
     <string name="dm_speed">弹幕速度</string>
@@ -159,7 +161,6 @@
     <string name="playSpeed">播放速度</string>
     <string name="play_finish_exit_player">都播完后退出播放器</string>
     <string name="play_mark" translatable="false">▶</string>
-    <string name="play_order">播放顺序</string>
     <string name="play_pause">播放/暂停</string>
     <string name="play_setting">播放设置</string>
     <string name="positive_sequence">正序</string>
@@ -172,6 +173,8 @@
     <string name="recommend">推荐</string>
     <string name="reject">拒绝</string>
     <string name="related_video">相关视频</string>
+    <string name="repeat_cancel">取消循环</string>
+    <string name="repeat_one">单集循环</string>
     <string name="retry">重试</string>
     <string name="rewind">快退</string>
     <string name="saturday">周六</string>

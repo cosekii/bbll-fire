@@ -3,6 +3,7 @@ package com.xx.blbl.ui.view.exoplayer
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.widget.TextView
 import androidx.media3.common.Player
 import com.kuaishou.akdanmaku.DanmakuConfig
 import com.kuaishou.akdanmaku.data.DanmakuItem
@@ -72,6 +73,104 @@ class PlayerControlsTest : PlayerViewTest() {
         fake.repeatMode = Player.REPEAT_MODE_ONE
         changed()
         assertEquals(R.drawable.icon_loop_one_play, picture(R.id.button_repeat))
+    }
+
+    @Test
+    fun repeatButtonSaysWhatPressingDoesAndCentresCaption() {
+        play()
+        view.showController()
+        idle(500)
+        val button = find<View>(R.id.button_repeat)
+        val caption = find<TextView>(R.id.tv_player_action_text)
+        assertEquals("单集循环", button.contentDescription.toString())
+        assertTrue(button.requestFocus())
+        idle(300)
+        assertEquals("单集循环", caption.text.toString())
+        assertCaptionCentredUnder(R.id.button_repeat)
+
+        caption.translationX = 0f
+        button.performClick()
+        assertEquals("取消循环", button.contentDescription.toString())
+        assertEquals("取消循环", caption.text.toString())
+        idle(100)
+        assertCaptionCentredUnder(R.id.button_repeat)
+        assertTrue(caption.translationX > 0f)
+
+        button.performClick()
+        assertEquals("单集循环", button.contentDescription.toString())
+        assertEquals("单集循环", caption.text.toString())
+        idle(100)
+        assertCaptionCentredUnder(R.id.button_repeat)
+
+        fake.repeatMode = Player.REPEAT_MODE_ONE
+        changed()
+        assertEquals("取消循环", button.contentDescription.toString())
+        assertEquals("取消循环", caption.text.toString())
+        idle(100)
+        assertCaptionCentredUnder(R.id.button_repeat)
+    }
+
+    @Test
+    fun danmakuButtonSaysWhatPressingDoesAndCentresCaption() {
+        preferences.edit().putInt("dmSwitch", 1).commit()
+        view = createView()
+        play()
+        view.showHideDmSwitchButton(true)
+        view.showController()
+        idle(500)
+        val button = find<View>(R.id.button_dm_switch)
+        val caption = find<TextView>(R.id.tv_player_action_text)
+        assertEquals("关闭弹幕", button.contentDescription.toString())
+        assertTrue(button.requestFocus())
+        idle(300)
+        assertEquals("关闭弹幕", caption.text.toString())
+        assertCaptionCentredUnder(R.id.button_dm_switch)
+
+        caption.translationX = 0f
+        button.performClick()
+        assertEquals(0, preferences.getInt("dmSwitch", -1))
+        assertEquals("打开弹幕", button.contentDescription.toString())
+        assertEquals("打开弹幕", caption.text.toString())
+        idle(100)
+        assertCaptionCentredUnder(R.id.button_dm_switch)
+        assertTrue(caption.translationX > 0f)
+
+        button.performClick()
+        assertEquals("关闭弹幕", button.contentDescription.toString())
+        assertEquals("关闭弹幕", caption.text.toString())
+        idle(100)
+        assertCaptionCentredUnder(R.id.button_dm_switch)
+
+        settings.dmEnableClick()
+        assertEquals("打开弹幕", button.contentDescription.toString())
+    }
+
+    @Test
+    fun danmakuButtonStartsWithSavedSwitchLabel() {
+        preferences.edit().putInt("dmSwitch", 0).commit()
+        view = createView()
+        assertEquals("打开弹幕", find<View>(R.id.button_dm_switch).contentDescription.toString())
+    }
+
+    private fun leftInControls(v: View): Int {
+        var x = 0
+        var current: View? = v
+        while (current != null && current !== controls) {
+            x += current.left
+            current = current.parent as? View
+        }
+        return x
+    }
+
+    private fun assertCaptionCentredUnder(id: Int) {
+        val button = find<View>(id)
+        val caption = find<View>(R.id.tv_player_action_text)
+        assertTrue(caption.width > 0)
+        assertEquals(
+            leftInControls(button) + button.width / 2f,
+            leftInControls(caption) + caption.translationX + caption.width / 2f,
+            2f
+        )
     }
 
     @Test
