@@ -430,8 +430,12 @@ class SettingsPanelTest : PlayerViewTest() {
         assertEquals(text(R.string.dm_setting), rows()[0])
         view.showHideSettingView(false)
         idle(400)
+        // Round 2 item 3: open the live settings main page instead of only qualities, because
+        // without a MENU key screen ratio and danmaku settings were unreachable from here.
         find<View>(R.id.button_live_settings).performClick()
-        assertEquals(text(R.string.video_quality), rows()[0])
+        idle(400)
+        assertEquals(text(R.string.setting), rows()[0])
+        assertEquals(5, rows().size)
         settings.setLiveQualities(null, 0)
         view.showHideLiveSettingButton(false)
         view.showHideSettingView(false)

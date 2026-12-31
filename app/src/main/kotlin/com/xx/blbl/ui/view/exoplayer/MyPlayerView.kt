@@ -170,10 +170,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
                 closeOnBack = true
             )
         }
-        appController.bind(R.id.button_live_settings) {
-            showHideSettingView(true)
-            settingView.showLiveQuality(closeOnBack = true)
-        }
+        appController.bind(R.id.button_live_settings) { showHideSettingView(true) }
     }
 
     private fun connectSettings() {
