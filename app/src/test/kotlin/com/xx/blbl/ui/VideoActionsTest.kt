@@ -158,6 +158,31 @@ class VideoActionsTest : ListTest() {
     }
 
     @Test
+    fun aLikeOnItsWayIsNotSentTwice() {
+        val dialog = open()
+        dialog.press(R.id.button_like)
+        dialog.press(R.id.button_like)
+        assertEquals("one like on its way", 1, asked("like").size)
+        assertEquals(words(false, false, false), dialog.words())
+        fail("like", IOException())
+        assertEquals(text(R.string.no_connection), lastToast())
+        dialog.press(R.id.button_like)
+        assertEquals("can try after a failure", 2, asked("like").size)
+        answer("like", state(0))
+        assertEquals(words(true, false, false), dialog.words())
+        dialog.press(R.id.button_like)
+        dialog.press(R.id.button_like)
+        assertEquals("one unlike on its way", 3, asked("like").size)
+        answer("like", state(0))
+        assertEquals(words(false, false, false), dialog.words())
+        dialog.press(R.id.button_like)
+        assertEquals(4, asked("like").size)
+        answer("like", state(-101))
+        assertEquals(text(R.string.expired), lastToast())
+        assertEquals(words(false, false, false), dialog.words())
+    }
+
+    @Test
     fun aSecondLikeStaysALike() {
         val dialog = open()
         fail("hasLike", IOException())

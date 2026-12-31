@@ -37,6 +37,7 @@ class VideoReactions(
 
     /** Coins are on their way. A second press would give more, and they do not come back. */
     private var paying = false
+    private var liking = false
 
     private val network = AppController.network()
 
@@ -67,10 +68,22 @@ class VideoReactions(
     }
 
     fun like() {
-        if (!signedIn()) return
+        if (liking || !signedIn()) return
+        liking = true
         val wanted = !liked
-        val answer = done<Int>(ALREADY_LIKED) { liked = wanted }
-        network.like(video.aid, video.bvid, if (wanted) 1 else 2, answer)
+        val callback = done<Int>(ALREADY_LIKED) { liked = wanted }
+        network.like(
+            video.aid,
+            video.bvid,
+            if (wanted) 1 else 2,
+            answer({
+                liking = false
+                callback.onFailure(it)
+            }) {
+                liking = false
+                callback.onResponse(it)
+            }
+        )
     }
 
     fun giveCoin() {
