@@ -214,7 +214,8 @@ internal fun SettingsFragment.playerSettings(): List<Setting> {
         ),
         extra("播放时显示时钟", ExtraSettings.CLOCK),
         extra("高能进度条", ExtraSettings.HEAT),
-        extra("番剧自动跳过片头片尾", ExtraSettings.SKIP)
+        extra("番剧自动跳过片头片尾", ExtraSettings.SKIP),
+        extra("音量均衡", ExtraSettings.LOUDNESS)
     )
 }
 

@@ -20,6 +20,7 @@ class PlayInfoModel : Serializable {
     var durationMs: Long = 0
     var dash: DashInfoModel? = null
     var durl: ArrayList<VideoSegmentModel>? = null
+    var volume: VolumeInfo? = null
     var quality: Int = 0
 
     @SerializedName("v_voucher")

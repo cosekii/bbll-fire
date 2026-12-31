@@ -136,7 +136,7 @@ class SettingsTest : ListTest() {
                 "接收手机投屏", "以全屏模式运行", "减少动画", "都播完后退出播放器",
                 "显示快进快退按钮", "默认启用字幕", "显示视频调试信息", "显示视频详情页",
                 "显示底部常驻进度条", "简化操作按键", "显示上下集切换按钮", "显示弹幕开关按钮",
-                "播放时显示时钟", "高能进度条", "番剧自动跳过片头片尾", "弹幕开关",
+                "播放时显示时钟", "高能进度条", "番剧自动跳过片头片尾", "音量均衡", "弹幕开关",
                 "允许顶部悬停弹幕", "允许底部悬停弹幕", "允许会员彩色弹幕"
             ),
             switches
@@ -171,7 +171,7 @@ class SettingsTest : ListTest() {
     fun savesThePlayerSettings() {
         account.premiumMember = false
         open(player)
-        assertEquals(20, lines.size)
+        assertEquals(21, lines.size)
         saves("默认画质", "720P", "defaultResolution", 64)
         assertEquals(null, lastToast())
         saves("默认画质", "1080P", "defaultResolution", 80)
@@ -203,12 +203,14 @@ class SettingsTest : ListTest() {
         saves("播放时显示时钟", "开", "clockWhilePlaying", true)
         saves("高能进度条", "关", "showHeatBar", false)
         saves("番剧自动跳过片头片尾", "关", "skipOpeningEnding", false)
+        assertEquals("关", info("音量均衡"))
+        saves("音量均衡", "开", "loudnessBalance", true)
         choose(device)
         choose(player)
         assertEquals(
             listOf(
                 "Dolby Vision", "64Kbps", "1.25", "播列表中的下一个", "开", "开", "AV1", "关",
-                "60", "开", "开", "开", "开", "1", "开", "开", "30s", "开", "关", "关"
+                "60", "开", "开", "开", "开", "1", "开", "开", "30s", "开", "关", "关", "开"
             ),
             lines.map { it.second }
         )

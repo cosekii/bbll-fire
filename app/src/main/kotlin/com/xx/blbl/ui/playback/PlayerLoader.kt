@@ -8,12 +8,14 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import com.xx.blbl.R
 import com.xx.blbl.model.player.PlayInfoModel
+import com.xx.blbl.model.player.loudnessGain
 import com.xx.blbl.model.video.quality.AudioQuality
 import com.xx.blbl.model.video.quality.VideoQuality
 import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.playback.PlaybackCoordinator
 import com.xx.blbl.playback.PlaybackDiagnostics
 import com.xx.blbl.playback.RemoteSession
+import com.xx.blbl.ui.settings.ExtraSettings
 import com.xx.blbl.ui.view.exoplayer.DebugTextViewHelper
 import com.xx.blbl.ui.view.exoplayer.MyPlayerView
 
@@ -126,6 +128,7 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         // Paused while the new streams were asked for. A story pauses by itself for its choices.
         val paused = page.loaded() && !player.playWhenReady && !state.interactive
         player.setMediaSource(sources.source())
+        player.volume = volumeGain()
         alignStart = position > 0
         player.prepare()
         if (position > 0) player.seekTo(position)
@@ -137,6 +140,16 @@ internal class PlayerLoader(private val page: PlaybackFragment) {
         view.requestFocus()
         if (!everPlayed && position > 1) page.toast(page.getString(R.string.tv_resumed_position))
         everPlayed = true
+    }
+
+    // Passthrough tracks such as Dolby Atmos go to the TV undecoded, which ignores player volume.
+    private fun volumeGain(): Float {
+        if (state.kind == MediaKind.LIVE ||
+            !ExtraSettings.enabled(ExtraSettings.LOUDNESS)
+        ) {
+            return 1f
+        }
+        return loudnessGain(state.playInfo?.volume)
     }
 
     private fun createPlayer(view: MyPlayerView, sources: MediaSources): ExoPlayer {

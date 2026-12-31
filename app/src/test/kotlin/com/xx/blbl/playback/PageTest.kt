@@ -50,6 +50,7 @@ class FakePlayer {
     var playWhenReady = false
     var error: ExoPlaybackException? = null
     var repeatMode = Player.REPEAT_MODE_OFF
+    var volume = 1f
     private var speed = 1f
     private val listeners = mutableListOf<Player.Listener>()
 
@@ -75,6 +76,8 @@ class FakePlayer {
             "getPlaybackParameters" -> return@mock PlaybackParameters(speed)
             "getRepeatMode" -> return@mock repeatMode
             "setRepeatMode" -> repeatMode = call.getArgument(0)
+            "setVolume" -> volume = call.getArgument(0)
+            "getVolume" -> return@mock volume
             "getContentPosition" -> return@mock position
             "getContentDuration" -> return@mock duration
             "getContentBufferedPosition", "getBufferedPosition" -> return@mock position + buffered
