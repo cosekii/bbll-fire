@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.PowerManager
 import android.view.View
 import com.xx.blbl.R
+import com.xx.blbl.model.WbiImage
 import com.xx.blbl.model.user.UserDetailInfoModel
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.ui.auth.QrLoginFragment
@@ -80,6 +81,26 @@ class MainServicesTest : ScreenTest() {
         assertEquals(0L, preferences.getLong("user_mid", 1))
         assertEquals("only for an account", 1, asked("getMainPage").size)
         ScreenEvents.unregister(listener)
+    }
+
+    @Test
+    fun keepsWbiKeysWhenNobodyIsSignedIn() {
+        val guest = json<BaseResponse<UserDetailInfoModel>>(
+            """{"code":-101,"message":"账号未登录","data":{"isLogin":false,"wbi_img":""" +
+                """{"img_url":"https://i0.hdslb.com/bfs/wbi/abc.png",""" +
+                """"sub_url":"https://i0.hdslb.com/bfs/wbi/def.png"}}}"""
+        )
+        answer(USER, guest)
+        assertEquals(1, asked("setWbiInfo").size)
+        assertEquals(
+            "https://i0.hdslb.com/bfs/wbi/abc.png",
+            (asked("setWbiInfo").single().single() as WbiImage).img_url
+        )
+        assertFalse(account.signedIn)
+        assertEquals(0, asked("getMainPage").size)
+
+        answer(USER, noData())
+        assertEquals(1, asked("setWbiInfo").size)
     }
 
     @Test

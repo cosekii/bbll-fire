@@ -64,6 +64,7 @@ internal class AccountRefresh(private val activity: MainActivity) {
             if (gone) {
                 finish(false)
             } else if (response?.code == -101) {
+                user?.wbi_img?.let(network::setWbiInfo)
                 expire()
             } else if (user == null) {
                 finish(false)

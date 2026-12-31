@@ -29,6 +29,10 @@ class LiveChatCallback(private val state: PlaybackCoordinator, video: VideoModel
     override fun onResponse(value: BaseResponse<ChatRoomWrapper>?) {
         val page = state.openPage?.takeIf { it.acceptsLiveChat(generation, room) } ?: return
         PlaybackLog.print("live chat code=${value?.code ?: "none"}")
+        if (value != null && value.code != 0) {
+            page.liveChatLost(generation, room)
+            return
+        }
         val chat = value?.data ?: return
         val host = chat.host_list?.firstOrNull() ?: return
         val token = chat.token?.ifEmpty { null } ?: return

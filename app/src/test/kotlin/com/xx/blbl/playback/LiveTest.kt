@@ -259,6 +259,16 @@ class LiveTest : PlaybackTest() {
         assertEquals(4, calls(playerView, "addOneDm").size)
     }
 
+    @Test
+    fun retriesTheChatWhenTheServerRefusesIt() = withChat { sockets ->
+        LiveChatCallback(state, playing).onResponse(
+            data<com.xx.blbl.network.response.ChatRoomWrapper>("null", code = -352)
+        )
+        assertTrue(sockets.isEmpty())
+        assertNull(state.liveChat)
+        verify(page).liveChatLost(3, 6)
+    }
+
     /** The engine shows only one of the lines that share an id. */
     @Test
     fun tellsLinesOfTheSameMomentApart() = withChat { sockets ->
