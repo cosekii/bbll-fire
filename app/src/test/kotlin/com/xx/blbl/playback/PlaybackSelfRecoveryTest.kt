@@ -6,7 +6,9 @@ import androidx.media3.exoplayer.ExoPlaybackException
 import com.xx.blbl.R
 import com.xx.blbl.model.player.PlayInfoModel
 import com.xx.blbl.model.player.VideoCodecEnum
+import com.xx.blbl.model.video.quality.VideoQuality
 import com.xx.blbl.network.response.BaseResponse
+import java.io.IOException
 import java.net.SocketTimeoutException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -123,6 +125,59 @@ class PlaybackSelfRecoveryTest : PageTest() {
         idle(100)
         assertEquals(sources + 1, calls(player, "setMediaSource").size)
         assertTrue(calls(player, "seekTo").any { it.single() == 42_000L })
+    }
+
+    private fun askedQuality() = asked("getVideoPlayInfoWbi").last()[3]
+
+    @Test
+    fun failedQualitySwitchKeepsPlayingQualityForLaterReloads() {
+        start(playInfo(quality = 80, more = ""","accept_quality":[80,64]"""))
+        fake.position = 7000
+        panel.onVideoQualityChange(1)
+        assertEquals(64, askedQuality())
+        assertEquals(VideoQuality.Q720P, state.requestedQuality)
+
+        fail("getVideoPlayInfoWbi", IOException())
+        assertEquals(text(R.string.playback_request_failed), errors().last())
+        assertEquals(VideoQuality.Q1080P, state.requestedQuality)
+        assertEquals(VideoQuality.Q1080P, state.videoQuality)
+
+        state.loadCurrentMedia()
+        assertEquals(80, askedQuality())
+    }
+
+    @Test
+    fun timedOutQualitySwitchRetriesThePlayingQuality() {
+        start(playInfo(quality = 80, more = ""","accept_quality":[80,64]"""))
+        panel.onVideoQualityChange(1)
+        assertEquals(64, askedQuality())
+        val before = asked("getVideoPlayInfoWbi").size
+
+        fail("getVideoPlayInfoWbi", SocketTimeoutException())
+        assertEquals(text(R.string.playback_reconnecting), errors().last())
+        idle(3000)
+        assertTrue(asked("getVideoPlayInfoWbi").size > before)
+        assertEquals(80, askedQuality())
+    }
+
+    @Test
+    fun qualityRestoreSkipsLiveUnknownAndUnstarted() {
+        open()
+        page.showPlaybackRequestError("还没开始")
+        assertEquals(app.getString(R.string.press_play_to_retry, "还没开始"), errors().last())
+
+        startLive()
+        page.showPlaybackRequestError("请求太频繁")
+        assertEquals("请求太频繁", errors().last())
+
+        open()
+        state.onPlayInfo(playInfo(quality = 999))
+        fake.ready()
+        val videoBefore = state.videoQuality
+        val requestedBefore = state.requestedQuality
+        page.showPlaybackRequestError("请求太频繁")
+        assertEquals(videoBefore, state.videoQuality)
+        assertEquals(requestedBefore, state.requestedQuality)
     }
 
     @Test

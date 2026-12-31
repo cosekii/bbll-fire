@@ -21,6 +21,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import com.xx.blbl.R
+import com.xx.blbl.model.video.quality.VideoQuality
 import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.playback.loadLiveStreams
 import com.xx.blbl.ui.view.exoplayer.PlayerUiLogic
@@ -199,6 +200,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     }
 
     fun retryStart(failure: Throwable?): Boolean {
+        restorePlayingQuality()
         val offline = failure is SocketException ||
             failure is UnknownHostException ||
             failure is InterruptedIOException
@@ -210,7 +212,16 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         return true
     }
 
+    /** A quality switch that failed leaves the old quality playing; do not ask for it again. */
+    private fun restorePlayingQuality() {
+        if (live || !page.loaded()) return
+        val playing = VideoQuality.entries.find { it.code == state.playInfo?.quality } ?: return
+        state.videoQuality = playing
+        state.requestedQuality = playing
+    }
+
     fun showRequestError(message: String) {
+        restorePlayingQuality()
         page.views?.progress?.isVisible = false
         failed = true
         val shown = if (page.loaded()) {
