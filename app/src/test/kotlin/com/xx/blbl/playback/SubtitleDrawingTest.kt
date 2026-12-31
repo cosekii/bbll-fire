@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.view.accessibility.CaptioningManager
 import android.view.accessibility.CaptioningManager.CaptionStyle
 import android.widget.TextView
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.graphics.ColorUtils
 import androidx.media3.common.text.Cue
 import androidx.media3.ui.SubtitleView
@@ -376,7 +377,7 @@ class SubtitleDrawingTest : PageTest() {
     @Test
     fun subtitleStyleHelperHonorsSystemWhenEnabledAndDefaultWhenOff() {
         open()
-        val tv = TextView(activity)
+        val tv = AppCompatTextView(activity)
         tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, 45f)
         val cm = app.getSystemService(CaptioningManager::class.java)
         val shadow = Shadow.extract<ShadowCaptioningManager>(cm)

@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.view.accessibility.CaptioningManager
 import android.view.accessibility.CaptioningManager.CaptionStyle
 import android.widget.TextView
+import androidx.appcompat.widget.AppCompatTextView
 import com.xx.blbl.R
 import com.xx.blbl.platform.Look
 import com.xx.blbl.ui.playback.SubtitleStyle
@@ -93,7 +94,7 @@ class SubtitleTypefaceTest : PageTest() {
         open()
         val sub = find<TextView>(R.id.text_subtitle)
         val themeFont = sub.typeface
-        assertEquals(themeFont, TextView(activity).typeface)
+        assertEquals(themeFont, AppCompatTextView(activity).typeface)
 
         val view = TextView(activity).apply { typeface = Typeface.MONOSPACE }
         shadow.setEnabled(false)
