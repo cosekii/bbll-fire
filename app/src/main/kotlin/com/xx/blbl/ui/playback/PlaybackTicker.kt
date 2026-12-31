@@ -158,6 +158,12 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
         view.startAnimation(AnimationUtils.loadAnimation(view.context, animation))
     }
 
+    /** Cancels this part's auto-next and hides its preview; the next part starts fresh. */
+    fun cancelNext() {
+        showNext(false)
+        state.cancelAutoNext()
+    }
+
     private companion object {
         const val DANMAKU_SEGMENT_MS = 360_000
 

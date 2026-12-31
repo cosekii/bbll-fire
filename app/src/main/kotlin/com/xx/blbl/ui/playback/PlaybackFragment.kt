@@ -304,6 +304,7 @@ class PlaybackFragment :
             exiting -> false
             view?.dismissSettingsOnBack() == true -> true
             views?.related?.isVisible == true -> true.also { related.show(false) }
+            views?.next?.isVisible == true -> true.also { ticker.cancelNext() }
             view?.hideControllerOnBack() == true -> true
             else -> false
         }

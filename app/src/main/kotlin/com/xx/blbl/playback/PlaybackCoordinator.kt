@@ -160,6 +160,9 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
     var nextPreviewed = false
 
+    var autoNextCancelled = false
+        private set
+
     var danmakuComplete = false
 
     // Settings, see loadPreferences().
@@ -245,6 +248,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         page?.playVideo(info)
         page?.showRelatedButton(kind == MediaKind.VIDEO)
         nextPreviewed = false
+        autoNextCancelled = false
         details.load()
     }
 
@@ -410,11 +414,21 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         loadCurrentMedia()
     }
 
+    /** Stops this part's auto-next after the viewer pressed BACK on the preview. */
+    fun cancelAutoNext() {
+        autoNextCancelled = true
+        nextPreviewed = true
+    }
+
     /** Plays what follows, unless the settings say to stop; [manual] when the viewer asked. */
     fun playNext(manual: Boolean) {
         if (page?.let { CastPlayback.playQueued(it.mainActivity) } == true) return
         val mode = settings.continuationMode
-        if (!manual && mode == ContinuationPlayEnum.Disable.order) return finish()
+        if (!manual &&
+            (autoNextCancelled || mode == ContinuationPlayEnum.Disable.order)
+        ) {
+            return finish()
+        }
         if (interactive) return
         adjacentEpisode(1)?.let { return playEpisode(it) }
         if (kind == MediaKind.VIDEO && autoplay) {
