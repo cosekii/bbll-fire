@@ -20,9 +20,10 @@ import com.xx.blbl.playback.SuperChatQueue
 /** Shows up to two SuperChat cards in a corner of the player. Never takes remote focus. */
 internal class SuperChatOverlay(
     private val container: LinearLayout,
+    private val seen: MutableSet<Long> = mutableSetOf(),
     private val dmEnabled: () -> Boolean
 ) {
-    private val queue = SuperChatQueue()
+    private val queue = SuperChatQueue(seen = seen)
     private val handler = Handler(Looper.getMainLooper())
     private val boundIds = mutableListOf<Long>()
     private val ticker = object : Runnable {
@@ -30,13 +31,12 @@ internal class SuperChatOverlay(
     }
 
     fun add(item: SuperChatModel?) {
-        queue.add(item, nowMs(), System.currentTimeMillis())
+        queue.add(item, nowMs())
         render()
     }
 
     fun addHistory(items: List<SuperChatModel?>?) {
-        queue.addAll(items, nowMs(), System.currentTimeMillis())
-        render()
+        items.orEmpty().filterNotNull().sortedByDescending { it.start_time }.take(2).forEach(::add)
     }
 
     fun remove(ids: List<Long>) {
@@ -60,14 +60,13 @@ internal class SuperChatOverlay(
         if (queue.showing.isNotEmpty() || queue.waiting.isNotEmpty()) {
             handler.postDelayed(ticker, TICK_MS)
         }
-        if (!dmEnabled()) {
-            container.isVisible = false
-            return
-        }
-        // Keep child slots in place and only rebind slots whose message changed.
         while (container.childCount > cards.size) {
             container.removeViewAt(container.childCount - 1)
             boundIds.removeAt(boundIds.lastIndex)
+        }
+        if (!dmEnabled()) {
+            container.isVisible = false
+            return
         }
         while (container.childCount < cards.size) {
             container.addView(cardView(), slotParams(container.childCount))

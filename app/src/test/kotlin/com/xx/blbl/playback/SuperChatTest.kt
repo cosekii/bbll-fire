@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Pure rules of the SuperChat cards: at most two, queue, expiry, withdrawal and dedup. */
+/** Pure rules of SuperChat cards: two on screen, 10s each, 10 waiting, withdrawal and seen ids. */
 class SuperChatTest {
     private fun sc(
         id: Long,
@@ -26,112 +26,116 @@ class SuperChatTest {
         this.time = time
     }
 
+    private fun ids(cards: List<SuperChatQueue.Card>) = cards.map { it.item.id }
+
     @Test
     fun showsTwoAndQueuesTheRest() {
         val queue = SuperChatQueue()
         (1L..4L).forEach { queue.add(sc(it), 10_000) }
-        assertEquals(listOf(1L, 2L), queue.showing.map { it.item.id })
-        assertEquals(listOf(3L, 4L), queue.waiting.map { it.item.id })
+        assertEquals(listOf(1L, 2L), ids(queue.showing))
+        assertEquals(listOf(3L, 4L), ids(queue.waiting))
     }
 
     @Test
-    fun expiresByServerTimesAndPromotesSkipsExpiredQueueItems() {
+    fun eachCardShowsTenSecondsFromPromotionNotArrival() {
         val queue = SuperChatQueue()
-        // 1: end_time in Unix seconds; 2: start_time + time; 3: now + time.
-        queue.add(sc(1, end = 20), 10_000)
-        queue.add(sc(2, start = 12, time = 5), 10_000)
-        queue.add(sc(3, time = 30), 10_000)
-        queue.add(sc(4, end = 15), 10_000)
-        queue.add(sc(5, end = 50), 10_000)
-        assertEquals(listOf(40_000L), queue.waiting.filter { it.item.id == 3L }.map { it.endAtMs })
-        assertEquals(listOf(1L, 2L), queue.tick(14_999).map { it.item.id })
-        assertEquals("full cards do not pull from queue yet", 3, queue.waiting.size)
-        assertEquals(listOf(1L, 2L), queue.tick(15_000).map { it.item.id })
-        // At 17s card 2 ends; expired card 4 (15s) must not flash on screen before card 3.
-        assertEquals(listOf(1L, 3L), queue.tick(17_000).map { it.item.id })
-        assertEquals(listOf(5L), queue.waiting.map { it.item.id })
-        assertEquals(listOf(3L, 5L), queue.tick(20_000).map { it.item.id })
-        assertEquals(listOf(5L), queue.tick(40_000).map { it.item.id })
-        assertTrue(queue.tick(50_000).isEmpty())
+        queue.add(sc(1, end = 999_999), 1_000)
+        queue.add(sc(2, time = 1), 1_000)
+        queue.add(sc(3), 5_000)
+        assertEquals(listOf(1L, 2L), ids(queue.showing))
+        assertEquals(listOf(3L), ids(queue.waiting))
+
+        assertEquals(listOf(1L, 2L), ids(queue.tick(10_999)))
+        assertEquals("queued time does not count", listOf(3L), ids(queue.tick(11_000)))
+        assertEquals("10s counted from promotion", listOf(3L), ids(queue.tick(20_999)))
+        assertTrue(queue.tick(21_000).isEmpty())
         assertTrue(queue.waiting.isEmpty())
     }
 
     @Test
-    fun endTimeUsesExactSecondsForStartPlusTime() {
+    fun serverTimesNeverDropOrExpireCards() {
         val queue = SuperChatQueue()
-        queue.add(sc(1, start = 100, time = 10), 1_000)
-        assertEquals(listOf(110_000L), queue.tick(1_000).map { it.endAtMs })
+        queue.add(sc(1, start = 100, end = 110, time = 1), 1_000_000)
+        queue.add(sc(2, start = 0, time = 0), 1_000_000)
+        queue.add(sc(3, start = 100, end = 101, time = -5), 1_000_000)
+        assertEquals(listOf(1L, 2L), ids(queue.showing))
+        assertEquals(listOf(3L), ids(queue.waiting))
+        assertEquals(listOf(1L, 2L), ids(queue.tick(1_009_999)))
+        assertEquals(listOf(3L), ids(queue.tick(1_010_000)))
+        assertEquals(listOf(3L), ids(queue.tick(1_019_999)))
+        assertTrue(queue.tick(1_020_000).isEmpty())
     }
 
     @Test
-    fun dropsNullZeroIdsSeenIdsAndExpiredHistory() {
-        val nowMs = 1_700_000_000_000L
-        val nowSec = nowMs / 1000
+    fun dropsNullAndNonPositiveIdsAndDeduplicates() {
         val queue = SuperChatQueue()
-        val history = listOf(
-            null,
-            sc(0),
-            sc(-5),
-            sc(10, end = nowSec - 10),
-            sc(11, end = nowSec + 30),
-            sc(11, end = nowSec + 50),
-            sc(12, end = nowSec)
-        )
-        queue.addAll(history, nowMs)
-        queue.addAll(null, nowMs)
-        assertEquals(listOf(11L), queue.showing.map { it.item.id })
-        assertEquals((nowSec + 30) * 1000, queue.showing.single().endAtMs)
+        val items = listOf(null, sc(0), sc(-5), sc(10, end = 1), sc(10, end = 2))
+        items.forEach { queue.add(it, 50_000) }
+        queue.add(null, 50_000)
+        assertEquals(listOf(10L), ids(queue.showing))
+        assertTrue(queue.waiting.isEmpty())
     }
 
     @Test
-    fun fallbackDurationThatIsZeroOrLessIsDropped() {
+    fun seenIdsSurviveClearAndExpiryForReconnect() {
         val queue = SuperChatQueue()
-        queue.add(sc(9, start = 100, time = 0), 10_000)
-        queue.add(sc(13, start = 0, time = 0), 10_000)
-        queue.add(sc(14, start = 0, time = -5), 10_000)
-        assertTrue(queue.showing.isEmpty())
-    }
-
-    @Test
-    fun duplicateLiveAndHistoryNeverShowsTwiceEvenAfterExpiry() {
-        val queue = SuperChatQueue()
-        queue.add(sc(42, time = 10), 1_000)
-        queue.add(sc(42, time = 10), 1_000)
+        queue.add(sc(42), 1_000)
         assertEquals(1, queue.showing.size)
         assertTrue(queue.tick(11_000).isEmpty())
-        queue.add(sc(42, time = 10), 12_000)
+        queue.add(sc(42), 12_000)
         assertTrue("same id after expiry is still the same message", queue.showing.isEmpty())
         queue.clear()
-        queue.add(sc(42, time = 10), 12_000)
-        assertEquals(1, queue.showing.size)
+        queue.add(sc(42), 12_500)
+        assertTrue("clearing cards on reconnect keeps seen ids", queue.showing.isEmpty())
     }
 
     @Test
-    fun withdrawalRemovesShowingOrWaitingAndKeepsItWithdrawn() {
-        val queue = SuperChatQueue(maxWaiting = 2)
+    fun withdrawalBlocksIdsWithdrawnBeforeTheyArrive() {
+        val queue = SuperChatQueue()
         (1L..5L).forEach { queue.add(sc(it), 1_000) }
-        assertEquals(listOf(1L, 2L), queue.showing.map { it.item.id })
-        assertEquals(listOf(3L, 4L), queue.waiting.map { it.item.id })
+        assertEquals(listOf(1L, 2L), ids(queue.showing))
+        assertEquals(listOf(3L, 4L, 5L), ids(queue.waiting))
 
         queue.remove(emptyList(), 2_000)
         assertEquals(2, queue.showing.size)
         queue.remove(listOf(2L, 4L, 999L), 2_000)
-        assertEquals(listOf(1L, 3L), queue.showing.map { it.item.id })
-        assertTrue(queue.waiting.isEmpty())
+        assertEquals(listOf(1L, 3L), ids(queue.showing))
+        assertEquals(listOf(5L), ids(queue.waiting))
 
-        // Withdrawing from waiting leaves the other waiting card alone.
         queue.add(sc(6), 3_000)
-        queue.add(sc(7), 3_000)
-        queue.remove(listOf(6L), 3_000)
-        assertEquals(listOf(7L), queue.waiting.map { it.item.id })
+        queue.remove(listOf(5L), 3_000)
+        assertEquals(listOf(6L), ids(queue.waiting))
 
-        queue.add(sc(2, time = 5), 3_000)
-        assertEquals(
-            "a withdrawn message stays withdrawn",
-            listOf(1L, 3L),
-            queue.showing.map { it.item.id }
-        )
+        // Delete arrives before the message itself; late history or live must not show it.
+        queue.remove(listOf(8L), 3_500)
+        queue.add(sc(8), 3_600)
+        assertEquals(listOf(1L, 3L), ids(queue.showing))
+        assertEquals(listOf(6L), ids(queue.waiting))
+
+        queue.add(sc(2, time = 5), 3_700)
+        assertEquals(listOf(1L, 3L), ids(queue.showing))
         queue.clear()
         assertTrue(queue.showing.isEmpty() && queue.waiting.isEmpty())
+    }
+
+    @Test
+    fun waitingQueueDefaultsToTenAndDropsOldestWhenFull() {
+        val queue = SuperChatQueue()
+        (1L..14L).forEach { queue.add(sc(it), 1_000) }
+        assertEquals(listOf(1L, 2L), ids(queue.showing))
+        assertEquals((5L..14L).toList(), ids(queue.waiting))
+        assertEquals(listOf(5L, 6L), ids(queue.tick(11_000)))
+
+        val two = SuperChatQueue(maxWaiting = 2)
+        (1L..5L).forEach { two.add(sc(it), 1_000) }
+        assertEquals(listOf(4L, 5L), ids(two.waiting))
+    }
+
+    @Test
+    fun zeroWaitingLimitKeepsOnlyTheTwoOnScreen() {
+        val queue = SuperChatQueue(maxWaiting = 0)
+        (1L..4L).forEach { queue.add(sc(it), 1_000) }
+        assertEquals(listOf(1L, 2L), ids(queue.showing))
+        assertTrue(queue.waiting.isEmpty())
     }
 }

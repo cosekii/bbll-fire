@@ -3,10 +3,11 @@ package com.xx.blbl.playback
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
-import android.os.SystemClock
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -18,6 +19,10 @@ import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
+import com.kuaishou.akdanmaku.DanmakuConfig
+import com.kuaishou.akdanmaku.data.DanmakuItem
+import com.kuaishou.akdanmaku.data.DanmakuItemData
+import com.kuaishou.akdanmaku.ui.DanmakuDisplayer
 import com.xx.blbl.R
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.SuperChatModel
@@ -25,6 +30,8 @@ import com.xx.blbl.network.response.SuperChatUser
 import com.xx.blbl.network.response.SuperChatWrapper
 import com.xx.blbl.ui.playback.SuperChatOverlay
 import com.xx.blbl.ui.view.exoplayer.MyPlayerView
+import com.xx.blbl.ui.view.exoplayer.PlayerUiLogic
+import com.xx.blbl.ui.view.exoplayer.PremiumDanmakuRenderer
 import java.io.File
 import java.io.FileOutputStream
 import org.junit.Assert.assertEquals
@@ -157,26 +164,30 @@ class SuperChatViewTest : PageTest() {
     }
 
     @Test
-    fun movesBelowDebugOverlayOnlyWhenDebugIsShown() {
+    fun staysAtBottomLeftWithoutAvoidingDebugOverlay() {
         enterLive()
-        val nowSec = System.currentTimeMillis() / 1000
-        page.chat.close()
-        page.views?.debug?.isVisible = true
-        page.chat.request()
-        assertTrue(px(R.dimen.px56) < cardMargins(box()).topMargin)
-        answer("getSuperChatList", history(listOf(sc(950, end = nowSec + 60))))
+        val long1 = "两条留言都要排到两行才能测出最高卡片的真实占位高度是多少"
+        val long2 = "第二条留言也写满两行检查控制栏显示时的最小间距是否足够"
+        answer("getSuperChatList", history(listOf(sc(950, text = long1), sc(951, text = long2))))
         idle()
         val root = page.requireView()
-        layoutAt1080(root)
         val debug = root.findViewById<View>(R.id.view_debug)
-        assertTrue(debug.isVisible)
-        assertTrue("cards sit below debug box", rect(box()).top >= rect(debug).bottom)
-        assertFalse(Rect.intersects(rect(box()), rect(debug)))
+        debug.isVisible = true
+        layoutAt1080(root)
+        val withDebug = rect(box())
+        val lp = box().layoutParams as LayoutParams
+        assertEquals(px(R.dimen.px80), lp.leftMargin)
+        assertEquals(80, withDebug.left)
+        assertEquals(Gravity.BOTTOM, lp.gravity and Gravity.BOTTOM)
+
+        debug.isVisible = false
+        layoutAt1080(root)
+        assertEquals("cards never move for the debug overlay", withDebug, rect(box()))
 
         page.chat.close()
-        page.views?.debug?.isVisible = false
         page.chat.request()
-        assertEquals(px(R.dimen.px56), cardMargins(box()).topMargin)
+        layoutAt1080(root)
+        assertEquals("recreating overlay keeps XML position", withDebug, rect(box()))
     }
 
     @Test
@@ -185,16 +196,10 @@ class SuperChatViewTest : PageTest() {
         val root = page.requireView()
         val playerInTree = root.findViewById<MyPlayerView>(R.id.playerView)
         playerInTree.requestFocus()
-        val nowSec = System.currentTimeMillis() / 1000
-        answer(
-            "getSuperChatList",
-            history(
-                listOf(
-                    sc(901, name = "观众甲", end = nowSec + 60),
-                    sc(902, name = "观众乙", end = nowSec + 60)
-                )
-            )
-        )
+        val text1 = "第一条留言写得长一些用来占满两行验证最高卡片也不挡弹幕"
+        val text2 = "第二条留言同样占满两行用来检查两张卡片与标题的距离"
+        val items = listOf(sc(901, text = text1), sc(902, text = text2))
+        answer("getSuperChatList", history(items))
         idle()
         assertEquals(2, box().childCount)
         assertNoFocusableInside(box())
@@ -202,30 +207,21 @@ class SuperChatViewTest : PageTest() {
 
         layoutAt1080(root)
         assertFalse(inside(box(), root.findFocus()))
-        for (key in listOf(
-            KeyEvent.KEYCODE_DPAD_DOWN,
-            KeyEvent.KEYCODE_DPAD_UP,
-            KeyEvent.KEYCODE_DPAD_LEFT,
-            KeyEvent.KEYCODE_DPAD_RIGHT
-        )) {
+        val keys = listOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN)
+        val moreKeys = listOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT)
+        for (key in keys + moreKeys) {
             root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
             assertFalse("focus never enters cards", inside(box(), root.findFocus()))
         }
 
-        val lp = cardMargins(box())
-        assertTrue("left margin ${lp.marginStart} in 80..96", lp.marginStart in 80..96)
-        assertTrue("top margin ${lp.topMargin} in 48..60", lp.topMargin in 48..60)
+        val lp = box().layoutParams as LayoutParams
+        assertEquals(px(R.dimen.px80), lp.leftMargin)
+        assertEquals(Gravity.BOTTOM, lp.gravity and Gravity.BOTTOM)
         val card0 = box().getChildAt(0)
         val card1 = box().getChildAt(1)
         assertEquals(px(R.dimen.px16), cardMargins(card1).topMargin)
-        for (side in listOf(
-            card0.paddingTop,
-            card0.paddingBottom,
-            card0.paddingStart,
-            card0.paddingEnd
-        )) {
-            assertEquals("padding is a multiple of 8", 0, side % 8)
-        }
+        val pads = card0.run { listOf(paddingTop, paddingBottom, paddingStart, paddingEnd) }
+        pads.forEach { assertEquals("padding is a multiple of 8", 0, it % 8) }
         val bg = card0.background as GradientDrawable
         assertEquals(px(R.dimen.px24).toFloat(), bg.cornerRadius, 0.01f)
 
@@ -234,38 +230,41 @@ class SuperChatViewTest : PageTest() {
             assertEquals(px(R.dimen.px30).toFloat(), text.textSize, 0.01f)
             assertTrue("U1 body size >= 29px", text.textSize >= 29f)
             for (picture in listOf(Color.WHITE, Color.BLACK)) {
-                val contrast =
-                    ColorUtils.calculateContrast(
-                        text.currentTextColor,
-                        backgroundOver(card0, picture)
-                    )
+                val bgColor = backgroundOver(card0, picture)
+                val contrast = ColorUtils.calculateContrast(text.currentTextColor, bgColor)
                 assertTrue("U9 contrast $contrast >= 4.5", contrast >= 4.5)
             }
         }
 
         val subtitle = root.findViewById<TextView>(R.id.text_subtitle)
-        subtitle.text = "虚构歌词字幕"
+        subtitle.text = "字幕：今夜的月色真美"
         subtitle.isVisible = true
-        playerInTree.appController.visibility = View.VISIBLE
-        val bottomBar = playerInTree.appController.findViewById<View>(R.id.exo_bottom_bar)
-        bottomBar.isVisible = true
+        val viewTitle = root.findViewById<View>(R.id.view_title)
+        for (controlsVisible in listOf(false, true)) {
+            playerInTree.appController.visibility = if (controlsVisible) View.VISIBLE else View.GONE
+            viewTitle.isVisible = true
+            (viewTitle.parent as View).isVisible = true
+            onControls.onVisibilityChanged(if (controlsVisible) View.VISIBLE else View.GONE)
+            layoutAt1080(root)
 
-        onControls.onVisibilityChanged(View.GONE)
-        layoutAt1080(root)
-        assertFalse(
-            "not over hidden-controls subtitles",
-            Rect.intersects(rect(box()), rect(subtitle))
-        )
-        assertTrue("bottom danmaku strip (y>800) stays clear", rect(box()).bottom < 800)
-
-        onControls.onVisibilityChanged(View.VISIBLE)
-        bottomBar.visibility = View.VISIBLE
-        layoutAt1080(root)
-        assertTrue("above bottom control bar", rect(box()).bottom <= rect(bottomBar).top)
-        assertFalse(
-            "not over subtitles above control bar",
-            Rect.intersects(rect(box()), rect(subtitle))
-        )
+            assertEquals(80, rect(box()).left)
+            assertTrue("clear of top 1/8 and 1/4 danmaku: ${rect(box())}", rect(box()).top > 270)
+            assertTrue("bottom danmaku strip (y>800) stays clear", rect(box()).bottom < 800)
+            assertFalse("subtitles $controlsVisible", Rect.intersects(rect(box()), rect(subtitle)))
+            if (controlsVisible) {
+                for (card in listOf(card0, card1)) {
+                    assertTrue("above title", rect(card).bottom <= rect(viewTitle).top)
+                }
+                val barIds = listOf(R.id.view_title, R.id.text_title, R.id.text_sub_title)
+                val moreIds = listOf(R.id.exo_progress, R.id.exo_time, R.id.view_bottom_controller)
+                for (id in barIds + moreIds + R.id.heat_bar) {
+                    assertFalse(
+                        "bar $id",
+                        Rect.intersects(rect(box()), rect(root.findViewById(id)))
+                    )
+                }
+            }
+        }
     }
 
     @Test
@@ -273,110 +272,187 @@ class SuperChatViewTest : PageTest() {
         val dir = File(System.getProperty("superchat.sample.dir") ?: "build/superchat-samples")
         assertTrue(dir.mkdirs() || dir.isDirectory)
         val picture = Color.rgb(46, 64, 82)
+        val eighth = PlayerUiLogic.danmakuArea(-1)
+        val quarter = PlayerUiLogic.danmakuArea(1)
+        val defaultPart = PlayerUiLogic.danmakuArea(3)
 
-        val before = sampleScreen(picture)
-        val goldLines = listOf("¥30 小林：今晚的歌太好听了", "¥50 阿澈：生日快乐！", "¥30 路人甲：主播加油")
-        for ((index, text) in goldLines.withIndex()) {
-            val line = TextView(activity)
-            line.text = text
-            line.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.px35))
-            line.setTextColor(Color.rgb(255, 216, 77))
-            line.setShadowLayer(4f, 2f, 2f, Color.BLACK)
-            line.typeface = nameFont()
-            line.isFocusable = false
-            before.addView(
-                line,
-                LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    leftMargin = 120 + index * 150
-                    topMargin = 110 + index * 92
-                }
+        val beforeRoot = sampleScreen(false, topLeft = true)
+        addSampleCards(beforeRoot)
+        val (beforeBmp, beforeItems) = drawScene(beforeRoot, eighth, picture)
+        val beforeRect = rectInRoot(beforeRoot, beforeRoot.findViewById(R.id.super_chat))
+        assertTrue(
+            "before cards overlap real 1/8 danmaku rows",
+            beforeItems.any { it.top < 135 && Rect.intersects(it, beforeRect) }
+        )
+        val panels = mutableListOf(
+            "改前：左上角卡片（顶56）压1/8弹幕｜黄线=1/8(135)、橙线=1/4(270)" to beforeBmp
+        )
+
+        data class Case(val label: String, val area: Float, val controls: Boolean)
+        val cases = listOf(
+            Case("改后：左下卡片｜1/8屏弹幕满排，控制栏隐藏（完全无重叠）", eighth, false),
+            Case("改后：左下卡片｜1/8屏弹幕满排，控制栏显示（完全无重叠）", eighth, true),
+            Case("改后：左下卡片｜1/4屏弹幕满排，控制栏显示（完全无重叠）", quarter, true),
+            Case("改后：左下卡片｜默认半屏弹幕，控制栏隐藏（不挡1/8与1/4）", defaultPart, false),
+            Case("改后：左下卡片｜默认半屏弹幕，控制栏显示（不挡1/8与1/4）", defaultPart, true)
+        )
+        for ((index, c) in cases.withIndex()) {
+            val root = sampleScreen(c.controls, topLeft = false)
+            addSampleCards(root)
+            val (bmp, items) = drawScene(root, c.area, picture)
+            val cardRect = rectInRoot(root, root.findViewById(R.id.super_chat))
+            assertEquals(80, cardRect.left)
+            assertTrue("clear of 1/4 and 1/8 zones: $cardRect", cardRect.top > 270)
+            assertTrue(
+                "no overlap with any danmaku in top 1/4 or 1/8 zone",
+                items.filter { it.top < 270 }.none { Rect.intersects(it, cardRect) }
             )
+            if (c.area <= quarter) {
+                assertTrue(
+                    "no overlap with any drawn row",
+                    items.none { Rect.intersects(it, cardRect) }
+                )
+            }
+            if (c.controls) {
+                val titleTop = rectInRoot(root, root.findViewById(R.id.view_title)).top
+                assertTrue("above control title", cardRect.bottom <= titleTop)
+            }
+            panels += c.label to bmp
+            if (index == 0) writePng(dir, "after.png", bmp)
+            if (index == 4) writePng(dir, "after-default-controls-on.png", bmp)
         }
-        val beforeBmp = drawAt1080(before)
+        writePng(dir, "before.png", beforeBmp)
+        val combined = combine(panels)
+        writePng(dir, "compare.png", combined)
+        assertEquals(1920, combined.width)
+        assertEquals(6 * (1080 + 80), combined.height)
+        assertNotEquals(beforeBmp.getPixel(120, 120), panels[1].second.getPixel(120, 120))
+        assertTrue(File(dir, "compare.png").length() > 100_000L)
+    }
 
-        val after = sampleScreen(picture)
-        val container = after.findViewById<LinearLayout>(R.id.super_chat)
-        val overlay = SuperChatOverlay(container) { true }
-        val nowSec = System.currentTimeMillis() / 1000
-        overlay.addHistory(
+    private fun writePng(dir: File, name: String, bmp: Bitmap) {
+        FileOutputStream(File(dir, name)).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun addSampleCards(root: View) {
+        SuperChatOverlay(root.findViewById(R.id.super_chat)) { true }.addHistory(
             listOf(
-                sc(9001, price = 30, name = "小林（虚构）", text = "今晚的歌太好听了，辛苦了！", end = nowSec + 60),
-                sc(9002, price = 50, name = "阿澈（虚构）", text = "生日快乐！祝你天天开心，万事顺遂", end = nowSec + 60),
-                sc(9003, price = 100, name = "排队的第三条", text = "这条在队列里，暂不显示", end = nowSec + 60)
+                sc(9001, price = 30, name = "小林（虚构）", text = "今晚的歌太好听了，辛苦了！"),
+                sc(9002, price = 50, name = "阿澈（虚构）", text = "生日快乐！祝你天天开心，万事顺遂")
             )
         )
-        assertTrue(container.isVisible)
-        assertEquals(2, container.childCount)
-        val afterBmp = drawAt1080(after)
-        assertNotEquals(beforeBmp.getPixel(150, 140), afterBmp.getPixel(150, 140))
-
-        FileOutputStream(File(dir, "before.png")).use {
-            beforeBmp.compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-        FileOutputStream(File(dir, "after.png")).use {
-            afterBmp.compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-        val combined = combine(beforeBmp, afterBmp)
-        FileOutputStream(File(dir, "compare.png")).use {
-            combined.compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-        assertEquals(1920, combined.width)
-        assertTrue(File(dir, "compare.png").length() > 50_000L)
-        overlay.clear()
     }
 
     private fun nameFont() = ResourcesCompat.getFont(activity, R.font.tv_text)
 
-    private fun sampleScreen(picture: Int): FrameLayout {
-        val root = LayoutInflater.from(activity).inflate(
-            R.layout.fragment_video_player,
-            null,
-            false
-        ) as FrameLayout
-        root.setBackgroundColor(picture)
+    private fun sampleScreen(controlsVisible: Boolean, topLeft: Boolean): FrameLayout {
+        val inflater = LayoutInflater.from(activity)
+        val root = inflater.inflate(R.layout.fragment_video_player, null, false) as FrameLayout
         val playerView = root.findViewById<MyPlayerView>(R.id.playerView)
-        // Hide the empty video surface so the solid picture colour shows; keep player chrome.
         playerView.getChildAt(0).isVisible = false
-        playerView.appController.visibility = View.VISIBLE
-        playerView.appController.findViewById<View>(R.id.exo_bottom_bar).isVisible = true
+        playerView.appController.visibility = if (controlsVisible) View.VISIBLE else View.GONE
         root.findViewById<View>(R.id.view_debug).isVisible = false
         root.findViewById<View>(R.id.text_clock).isVisible = true
+        val viewTitle = root.findViewById<View>(R.id.view_title)
+        viewTitle.isVisible = true
+        (viewTitle.parent as View).isVisible = true
         root.findViewById<TextView>(R.id.text_title).text = "虚构直播间 · 周末歌回"
         root.findViewById<TextView>(R.id.text_sub_title).text = "虚构主播  ·  直播中"
         val subtitle = root.findViewById<TextView>(R.id.text_subtitle)
         subtitle.text = "字幕：今夜的月色真美"
         subtitle.isVisible = true
-        subtitle.translationY = -px(R.dimen.px300).toFloat()
-        (subtitle.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = px(R.dimen.px300)
-        for ((index, text) in listOf("普通弹幕：主播晚上好", "普通弹幕：这首歌叫什么").withIndex()) {
-            val danmaku = TextView(activity)
-            danmaku.text = text
-            danmaku.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.px30))
-            danmaku.setTextColor(Color.WHITE)
-            danmaku.setShadowLayer(3f, 1f, 1f, Color.BLACK)
-            danmaku.typeface = nameFont()
-            root.addView(
-                danmaku,
-                LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    leftMargin = 360 + index * 380
-                    topMargin = 560 + index * 76
-                }
-            )
+        subtitle.translationY = if (controlsVisible) -px(R.dimen.px300).toFloat() else 0f
+        (subtitle.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin =
+            px(if (controlsVisible) R.dimen.px300 else R.dimen.px60)
+        if (topLeft) {
+            val box = root.findViewById<LinearLayout>(R.id.super_chat)
+            (box.layoutParams as LayoutParams).apply {
+                gravity = Gravity.TOP or Gravity.START
+                topMargin = px(R.dimen.px56)
+                bottomMargin = 0
+            }
         }
         return root
     }
 
-    private fun drawAt1080(root: View): Bitmap {
+    private fun rectInRoot(root: View, view: View): Rect {
+        val r = Rect(0, 0, view.width, view.height)
+        (root as ViewGroup).offsetDescendantRectToMyCoords(view, r)
+        return r
+    }
+
+    /** AkDanmaku rows from y=0 on a 1080p TV (density 1.5, default dmTextSize 40), full width. */
+    private fun drawDanmakuRows(canvas: Canvas, screenPart: Float): List<Rect> {
+        val displayer = object : DanmakuDisplayer {
+            override var height = 1080
+            override var width = 1920
+            override val margin = 4
+            override val allMarginTop = 0f
+            override val density = 1.5f
+            override val scaleDensity = 1.5f
+            override val densityDpi = 240
+        }
+        val config = DanmakuConfig().apply {
+            textSizeScale = PlayerUiLogic.danmakuTextScale(40)
+            this.screenPart = screenPart
+        }
+        val renderer = PremiumDanmakuRenderer()
+        val texts = listOf(
+            "主播晚上好呀", "这首歌叫什么", "好听好听", "前排打卡", "来了来了",
+            "今晚唱什么歌", "虚构弹幕测试", "666666", "哈哈哈哈", "直播间氛围真好"
+        )
+        val rects = mutableListOf<Rect>()
+        val probeData = DanmakuItemData(1L, 0L, texts[0], 1, 25, Color.WHITE, 0, 0, 0, null, 0)
+        val probe = DanmakuItem(probeData, null)
+        val rowHeight = renderer.measure(probe, displayer, config).height
+        for (row in 0 until (screenPart * 1080 / rowHeight).toInt() + 1) {
+            val y = row * rowHeight
+            if (y + rowHeight > screenPart * 1080) break
+            var x = (row * 137) % 260
+            var col = 0
+            while (x < 1920) {
+                val text = texts[(row * 3 + col) % texts.size]
+                val id = (row * 100 + col).toLong() + 1L
+                val data = DanmakuItemData(id, 0L, text, 1, 25, Color.WHITE, 0, 0, 0, null, 0)
+                val item = DanmakuItem(data, null)
+                val size = renderer.measure(item, displayer, config)
+                canvas.save()
+                canvas.translate(x.toFloat(), y.toFloat())
+                renderer.draw(item, canvas, displayer, config)
+                canvas.restore()
+                rects.add(Rect(x, y, minOf(x + size.width, 1920), y + size.height))
+                x += size.width + 48
+                col++
+            }
+        }
+        return rects
+    }
+
+    private fun drawScene(root: View, screenPart: Float, picture: Int): Pair<Bitmap, List<Rect>> {
         layoutAt1080(root)
+        root.background = null
         val bmp = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
-        root.draw(Canvas(bmp))
-        return bmp
+        bmp.eraseColor(picture)
+        val canvas = Canvas(bmp)
+        val rects = drawDanmakuRows(canvas, screenPart)
+        drawGuides(bmp, screenPart)
+        root.draw(canvas)
+        return bmp to rects
+    }
+
+    private fun drawGuides(bmp: Bitmap, screenPart: Float) {
+        val canvas = Canvas(bmp)
+        val line = Paint().apply { strokeWidth = 1.5f }
+
+        fun rule(y: Float, color: Int) {
+            line.color = color
+            canvas.drawLine(0f, y, 1920f, y, line)
+        }
+        rule(135f, Color.argb(170, 255, 214, 64))
+        rule(270f, Color.argb(170, 255, 140, 0))
+        if (screenPart == PlayerUiLogic.danmakuArea(3)) {
+            rule(540f, Color.argb(150, 80, 220, 120))
+        }
     }
 
     private fun labelBand(text: String): Bitmap {
@@ -386,8 +462,9 @@ class SuperChatViewTest : PageTest() {
         label.typeface = nameFont()
         label.setTextColor(Color.WHITE)
         label.setBackgroundColor(Color.rgb(24, 26, 32))
-        label.gravity = android.view.Gravity.CENTER_VERTICAL
-        label.setPadding(80, 0, 0, 0)
+        label.gravity = Gravity.CENTER_VERTICAL
+        label.setPadding(60, 0, 0, 0)
+        label.maxLines = 1
         label.measure(
             View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(80, View.MeasureSpec.EXACTLY)
@@ -398,15 +475,14 @@ class SuperChatViewTest : PageTest() {
         return bmp
     }
 
-    private fun combine(before: Bitmap, after: Bitmap): Bitmap {
-        val topLabel = labelBand("改前：金色滚动弹幕（进房无历史，消息一闪而过）")
-        val bottomLabel = labelBand("改后：左上角卡片（名字、金额、内容；最多两张，其余排队；进房拉历史）")
-        val out = Bitmap.createBitmap(1920, 80 + 1080 + 80 + 1080, Bitmap.Config.ARGB_8888)
+    private fun combine(panels: List<Pair<String, Bitmap>>): Bitmap {
+        val out = Bitmap.createBitmap(1920, panels.size * (1080 + 80), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        canvas.drawBitmap(topLabel, 0f, 0f, null)
-        canvas.drawBitmap(before, 0f, 80f, null)
-        canvas.drawBitmap(bottomLabel, 0f, 1160f, null)
-        canvas.drawBitmap(after, 0f, 1240f, null)
+        panels.forEachIndexed { index, (label, bmp) ->
+            val top = (index * (1080 + 80)).toFloat()
+            canvas.drawBitmap(labelBand(label), 0f, top, null)
+            canvas.drawBitmap(bmp, 0f, top + 80, null)
+        }
         return out
     }
 }

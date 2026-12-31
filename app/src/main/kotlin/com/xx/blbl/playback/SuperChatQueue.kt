@@ -2,38 +2,34 @@ package com.xx.blbl.playback
 
 import com.xx.blbl.network.response.SuperChatModel
 
-/** The SuperChats on screen and the ones waiting for a place. Times in [nowMs] are Unix millis. */
-class SuperChatQueue(private val maxWaiting: Int = 50) {
-    data class Card(val item: SuperChatModel, val endAtMs: Long)
+/** The SuperChats on screen and waiting. [nowMs] is monotonic (SystemClock.elapsedRealtime). */
+class SuperChatQueue(
+    private val maxWaiting: Int = 10,
+    private val seen: MutableSet<Long> = mutableSetOf()
+) {
+    data class Card(val item: SuperChatModel, val shownAtMs: Long)
 
     private val active = mutableListOf<Card>()
     private val pending = mutableListOf<Card>()
-    private val seen = mutableSetOf<Long>()
     val showing: List<Card> get() = active
     val waiting: List<Card> get() = pending
 
-    fun add(item: SuperChatModel?, nowMs: Long, nowEpochMs: Long = nowMs) {
+    fun add(item: SuperChatModel?, nowMs: Long) {
         if (item == null || item.id <= 0L || item.id in seen) return
-        val endAtMs = endAt(item, nowMs, nowEpochMs)
-        if (endAtMs <= nowMs) return
         seen.add(item.id)
-        val card = Card(item, endAtMs)
-        if (active.size <
-            MAX_SHOWING
-        ) {
+        val card = Card(item, nowMs)
+        if (active.size < MAX_SHOWING) {
             active.add(card)
-        } else if (pending.size < maxWaiting) {
+        } else if (maxWaiting > 0) {
+            if (pending.size >= maxWaiting) pending.removeAt(0)
             pending.add(card)
         }
         promote(nowMs)
     }
 
-    fun addAll(items: List<SuperChatModel?>?, nowMs: Long, nowEpochMs: Long = nowMs) {
-        items.orEmpty().forEach { add(it, nowMs, nowEpochMs) }
-    }
-
     fun remove(ids: Collection<Long>, nowMs: Long) {
         if (ids.isEmpty()) return
+        seen.addAll(ids)
         active.removeAll { it.item.id in ids }
         pending.removeAll { it.item.id in ids }
         promote(nowMs)
@@ -44,32 +40,21 @@ class SuperChatQueue(private val maxWaiting: Int = 50) {
         return active.toList()
     }
 
+    /** Clears cards only; [seen] survives so same-room reconnects do not replay seen ids. */
     fun clear() {
         active.clear()
         pending.clear()
-        seen.clear()
     }
 
     private fun promote(nowMs: Long) {
-        active.removeAll { it.endAtMs <= nowMs }
-        pending.removeAll { it.endAtMs <= nowMs }
+        active.removeAll { nowMs - it.shownAtMs >= DURATION_MS }
         while (active.size < MAX_SHOWING && pending.isNotEmpty()) {
-            active.add(pending.removeAt(0))
+            active.add(pending.removeAt(0).copy(shownAtMs = nowMs))
         }
-    }
-
-    /** Converts server Unix-second times onto the [nowMs] time base using wall clock [nowEpochMs]. */
-    private fun endAt(item: SuperChatModel, nowMs: Long, nowEpochMs: Long) = when {
-        item.end_time > 0 -> nowMs - nowEpochMs + item.end_time * 1000
-
-        item.start_time > 0 && item.time > 0 ->
-            nowMs - nowEpochMs +
-                (item.start_time + item.time) * 1000
-
-        else -> nowMs + item.time * 1000
     }
 
     private companion object {
         const val MAX_SHOWING = 2
+        const val DURATION_MS = 10_000L
     }
 }

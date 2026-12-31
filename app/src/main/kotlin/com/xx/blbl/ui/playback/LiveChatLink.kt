@@ -1,8 +1,5 @@
 package com.xx.blbl.ui.playback
 
-import android.view.ViewGroup
-import androidx.core.view.isVisible
-import com.xx.blbl.R
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.SuperChatModel
@@ -14,6 +11,8 @@ import com.xx.blbl.playback.MediaKind
 internal class LiveChatLink(private val page: PlaybackFragment) {
     private val state get() = page.coordinator
     private var overlay: SuperChatOverlay? = null
+    private val seen = mutableSetOf<Long>()
+    private var seenRoom = 0L
 
     var generation = 0L
         private set
@@ -34,6 +33,10 @@ internal class LiveChatLink(private val page: PlaybackFragment) {
     fun request() {
         val room = state.video
         if (!canRun() || room == null) return
+        if (seenRoom != room.aid) {
+            seen.clear()
+            seenRoom = room.aid
+        }
         close()
         state.network().getLiveChatRoomUrl(room.aid, LiveChatCallback(state, room))
         state.network().getSuperChatList(room.aid, History(generation, room.aid))
@@ -45,6 +48,7 @@ internal class LiveChatLink(private val page: PlaybackFragment) {
     }
 
     fun superChatDelete(ids: List<Long>) {
+        seen.addAll(ids)
         overlay?.remove(ids)
     }
 
@@ -59,12 +63,7 @@ internal class LiveChatLink(private val page: PlaybackFragment) {
     private fun cards(): SuperChatOverlay? {
         val container = page.views?.superChat ?: return null
         overlay?.let { return it }
-        val lp = container.layoutParams as ViewGroup.MarginLayoutParams
-        lp.topMargin = page.resources.getDimensionPixelSize(
-            if (page.views?.debug?.isVisible == true) R.dimen.px224 else R.dimen.px56
-        )
-        container.layoutParams = lp
-        return SuperChatOverlay(container) { page.playerView?.settings()?.dmEnable != false }
+        return SuperChatOverlay(container, seen) { page.playerView?.settings()?.dmEnable != false }
             .also { overlay = it }
     }
 
