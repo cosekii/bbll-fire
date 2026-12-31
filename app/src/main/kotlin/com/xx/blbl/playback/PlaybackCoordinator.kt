@@ -248,7 +248,6 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         page?.playVideo(info)
         page?.showRelatedButton(kind == MediaKind.VIDEO)
         nextPreviewed = false
-        autoNextCancelled = false
         details.load()
     }
 
@@ -361,6 +360,7 @@ class PlaybackCoordinator(page: PlaybackFragment) {
         qualities.clear()
         startPosition = 0
         resumeAnyPart = false
+        autoNextCancelled = false
     }
 
     private val episodes get() = EpisodeList(

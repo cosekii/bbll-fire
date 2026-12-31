@@ -103,6 +103,24 @@ class NextPreviewCancelTest : PageTest() {
     }
 
     @Test
+    fun streamReloadAfterCancelDoesNotRearmAutoNextForThisPart() {
+        startMultiPart()
+        assertTrue(page.handleBack())
+
+        // Changing quality or refreshing the stream of the same part answers onPlayInfo again.
+        state.onPlayInfo(playInfo())
+        fake.position = 600_000
+        fake.end()
+        idle(1000)
+        state.playNext(false)
+        assertEquals(
+            "stream reload of the same part must keep auto-next cancelled",
+            11L,
+            state.video?.cid
+        )
+    }
+
+    @Test
     fun backWithoutPreviewKeepsExistingBehavior() {
         start()
         `when`(view.hideControllerOnBack()).thenReturn(true)
