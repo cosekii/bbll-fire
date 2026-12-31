@@ -1,6 +1,7 @@
 package com.xx.blbl.ui.playback
 
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.accessibility.CaptioningManager
 import android.view.accessibility.CaptioningManager.CaptionStyle
@@ -8,13 +9,18 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import com.xx.blbl.R
+import java.util.WeakHashMap
 
 /** Default caption box on text_subtitle; the system caption style wins while it is enabled. */
 internal object SubtitleStyle {
+    private val defaultTypefaces = WeakHashMap<TextView, Typeface?>()
+
     fun apply(view: TextView) {
+        if (!defaultTypefaces.containsKey(view)) defaultTypefaces[view] = view.typeface
         val context = view.context
         val manager = context.getSystemService<CaptioningManager>()
         val style = manager?.takeIf { it.isEnabled }?.userStyle
+        view.typeface = style?.typeface ?: defaultTypefaces[view]
         if (style == null) {
             view.setTextColor(ContextCompat.getColor(context, R.color.white))
             view.setBackgroundResource(R.drawable.subtitle_bg)
@@ -28,7 +34,6 @@ internal object SubtitleStyle {
             setColor(background)
             cornerRadius = view.resources.getDimension(R.dimen.px15)
         }
-        style.typeface?.let(view::setTypeface)
         val unit = view.textSize / 24f
         val shadow = when (style.edgeType) {
             CaptionStyle.EDGE_TYPE_OUTLINE -> Triple(unit * 4, 0f, 0f)
