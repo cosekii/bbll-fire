@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexboxLayout
 import com.xx.blbl.R
 import com.xx.blbl.ui.search.ClassicSearchFragment
+import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -111,6 +112,22 @@ class ClassicSearchTest : SearchPageTest() {
         assertFalse(page.sees(R.id.view_search_result))
         val now = activity.window.decorView.findFocus()
         assertTrue("focus returns to the hot word, was $now", row.isFocused)
+    }
+
+    @Test
+    fun backFromAFailedSearchShowsTheSearchHomeInsteadOfLeaving() {
+        val page = classic()
+        hotWords()
+        val edit: EditText = page.view(R.id.edit_search)
+        edit.setText("cats")
+        edit.onEditorAction(EditorInfo.IME_ACTION_SEARCH)
+        fail(ALL, IOException())
+        idle()
+        assertTrue(page.showsStatus())
+        assertTrue(page.handleBack())
+        assertFalse(page.showsStatus())
+        assertTrue(page.sees(R.id.view_hot_search))
+        assertTrue(page.isAdded)
     }
 
     @Test
