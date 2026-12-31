@@ -69,6 +69,26 @@ class LiveSettingsKeyTest : PlayerViewTest() {
         assertEquals(R.id.button_live_settings, focusedId())
     }
 
+    @Test
+    fun liveSettingsButtonShowsAndReadsSettingsLikeTheVideoButton() {
+        play()
+        view.showSettingButton(false)
+        view.showHideLiveSettingButton(true)
+        view.showController()
+        idle(400)
+
+        val opener = find<View>(R.id.button_live_settings)
+        assertTrue(opener.isShown)
+        assertEquals(text(R.string.setting), opener.contentDescription)
+        assertEquals(
+            find<View>(R.id.exo_settings).contentDescription,
+            opener.contentDescription
+        )
+        assertTrue(opener.requestFocus())
+        idle(100)
+        assertEquals(text(R.string.setting), textOf(R.id.tv_player_action_text))
+    }
+
     private fun moveToRow(target: Int) {
         repeat(10) {
             if (focusedRow() == target) return
