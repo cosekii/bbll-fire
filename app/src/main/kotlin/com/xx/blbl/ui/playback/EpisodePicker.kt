@@ -19,11 +19,14 @@ import com.xx.blbl.platform.focusSettingRow
 import com.xx.blbl.playback.PlaybackCoordinator
 
 /** Lists the parts, the collection or the series that the video belongs to. */
-internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<String, List<*>>) :
-    AppCompatDialog(page.requireContext(), R.style.DialogTheme) {
+internal class EpisodePicker(
+    private val page: PlaybackFragment,
+    private val groups: Map<String, List<*>>
+) : AppCompatDialog(page.requireContext(), R.style.DialogTheme) {
     private val state: PlaybackCoordinator = page.coordinator
     private val list: RecyclerView
     private val column: LinearLayout
+    private val topTitle: TextView
 
     init {
         Look.apply(context)
@@ -33,8 +36,8 @@ internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<Str
         setContentView(R.layout.dialog_choose_episode)
         list = checkNotNull(findViewById(R.id.recyclerView))
         column = checkNotNull(findViewById(R.id.episode_groups))
-        findViewById<TextView>(R.id.top_title)?.text =
-            state.collection?.let { it.title } ?: state.video?.title
+        topTitle = checkNotNull(findViewById(R.id.top_title))
+        refreshTitle()
         val frame = list.parent as View
         frame.clipToOutline = true
         // A few parts fit one below the other, with the whole width for their titles.
@@ -43,6 +46,18 @@ internal class EpisodePicker(page: PlaybackFragment, private val groups: Map<Str
         // The height must not change with the group under the focus.
         if (groups.size > 1) frame.minimumHeight = Look.px(615)
         (column.parent as View).isVisible = groups.size > 1
+    }
+
+    internal fun refreshTitle() {
+        val title = state.collection?.title?.takeIf { it.isNotBlank() }
+            ?: state.video?.title?.takeIf { it.isNotBlank() }
+        topTitle.text = title.orEmpty()
+        topTitle.isVisible = title != null
+    }
+
+    override fun onStop() {
+        if (page.episodePicker === this) page.episodePicker = null
+        super.onStop()
     }
 
     /** Fills the list; the dialog has to be on the screen to take the focus. */

@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.series.UgcEpisodeModel
+import com.xx.blbl.model.series.UgcSeriesModel
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.playback.MediaKind
@@ -74,6 +75,48 @@ class EpisodePickerTest : PageTest() {
                 focus.top >= 0 && focus.bottom <= list.height
             )
         }
+    }
+
+    private fun openUntitledParts() {
+        start()
+        state.video?.title = ""
+        state.collection = null
+        playingPosition = 0
+        state.video?.cid = 101L
+        state.parts = json("""[{"cid":101,"part":"one"},{"cid":102,"part":"two"}]""")
+        buttons.onButtonClick(0)
+        layoutDialog(dialog)
+    }
+
+    @Test
+    fun untitledPickerHidesTopTitleAndLeavesNoBlankStrip() {
+        openUntitledParts()
+        val title = dialog.findViewById<TextView>(R.id.top_title)
+        val list = dialog.findViewById<RecyclerView>(R.id.recyclerView)
+        assertEquals(View.GONE, title.visibility)
+        assertTrue("list top ${list.top} leaves no 99px blank bar", list.top <= Look.px(48))
+        dialog.dismiss()
+    }
+
+    @Test
+    fun lateTitleRefreshesOpenPickerUntilItIsDismissed() {
+        openUntitledParts()
+        val title = dialog.findViewById<TextView>(R.id.top_title)
+        assertEquals(View.GONE, title.visibility)
+        state.video?.title = "Late video title"
+        page.updateEpisodeHeader()
+        idle()
+        assertEquals(View.VISIBLE, title.visibility)
+        assertEquals("Late video title", title.text.toString())
+        state.collection = json<UgcSeriesModel>("""{"title":"  "}""")
+        page.updateEpisodeHeader()
+        assertEquals(
+            "blank collection title falls back to video",
+            "Late video title",
+            title.text.toString()
+        )
+        dialog.dismiss()
+        idle()
     }
 
     private fun openParts(count: Int, playing: Int) {

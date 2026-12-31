@@ -84,6 +84,7 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
         val groups = state.episodeGroups(page.getString(R.string.choose_video_part))
         if (groups.isEmpty()) return
         val picker = EpisodePicker(page, groups)
+        page.episodePicker = picker
         page.pauseFor(picker)
         picker.fill()
     }

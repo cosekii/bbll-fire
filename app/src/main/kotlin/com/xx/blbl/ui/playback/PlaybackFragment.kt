@@ -78,6 +78,7 @@ class PlaybackFragment :
     private val verification = VerificationPrompt(this)
     internal val buttons = PlayerButtons(this)
     internal var remoteSession: RemoteSession? = null
+    internal var episodePicker: EpisodePicker? = null
 
     private var destroyed = false
     private var started = false
@@ -322,7 +323,10 @@ class PlaybackFragment :
 
     fun showDetails() = header.showDetails()
 
-    fun updateEpisodeHeader() = header.update()
+    fun updateEpisodeHeader() {
+        header.update()
+        episodePicker?.refreshTitle()
+    }
 
     fun showSubtitles(subtitles: List<SubtitleInfoModel>?) {
         if (!isOpen) return
