@@ -1,6 +1,8 @@
 package com.xx.blbl.ui.search
 
+import android.content.Context
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
@@ -136,6 +138,23 @@ internal class ResultPages(
     }
 }
 
+private class ResultGrid(context: Context, spanCount: Int) :
+    WrapContentGirdLayoutManager(context, spanCount) {
+    override fun onInterceptFocusSearch(focused: View, direction: Int): View? {
+        if (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) {
+            val item = findContainingItemView(focused)
+            if (item != null) {
+                val position = getPosition(item)
+                val span = spanSizeLookup.getSpanSize(position)
+                val start = spanSizeLookup.getSpanIndex(position, spanCount)
+                if (direction == View.FOCUS_LEFT && start == 0) return focused
+                if (direction == View.FOCUS_RIGHT && start + span >= spanCount) return focused
+            }
+        }
+        return super.onInterceptFocusSearch(focused, direction)
+    }
+}
+
 /** The results of one kind, or why there are none. */
 internal class ResultPage(
     parent: ViewGroup,
@@ -178,7 +197,7 @@ internal class ResultPage(
         }
         cards = type.cards()
         cards.setHasLoadMoreRow(false)
-        val layout = WrapContentGirdLayoutManager(context, type.columns)
+        val layout = ResultGrid(context, type.columns)
         layout.widenLoadMoreRow(cards)
         layout.downAtEnd = Runnable(::loadMore)
         list.layoutManager = layout
