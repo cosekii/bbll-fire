@@ -1,26 +1,26 @@
 package com.xx.blbl.ui.playback
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.util.TypedValue
 import android.view.accessibility.CaptioningManager
 import android.view.accessibility.CaptioningManager.CaptionStyle
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.content.res.ResourcesCompat
 import com.xx.blbl.R
-import java.util.WeakHashMap
 
 /** Default caption box on text_subtitle; the system caption style wins while it is enabled. */
 internal object SubtitleStyle {
-    private val defaultTypefaces = WeakHashMap<TextView, Typeface?>()
-
     fun apply(view: TextView) {
-        if (!defaultTypefaces.containsKey(view)) defaultTypefaces[view] = view.typeface
         val context = view.context
         val manager = context.getSystemService<CaptioningManager>()
         val style = manager?.takeIf { it.isEnabled }?.userStyle
-        view.typeface = style?.typeface ?: defaultTypefaces[view]
+        view.typeface = style?.typeface ?: themeTypeface(context)
         if (style == null) {
             view.setTextColor(ContextCompat.getColor(context, R.color.white))
             view.setBackgroundResource(R.drawable.subtitle_bg)
@@ -43,5 +43,23 @@ internal object SubtitleStyle {
             else -> Triple(0f, 0f, 0f)
         }
         view.setShadowLayer(shadow.first, shadow.second, shadow.third, style.edgeColor)
+    }
+
+    private fun themeTypeface(context: Context): Typeface? {
+        val attrs = context.obtainStyledAttributes(intArrayOf(android.R.attr.fontFamily))
+        val value = attrs.peekValue(0)
+        val loaded = when {
+            value == null -> null
+
+            Build.VERSION.SDK_INT >= 26 -> attrs.getFont(0)
+
+            value.type == TypedValue.TYPE_REFERENCE && value.resourceId != 0 ->
+                ResourcesCompat.getFont(context, value.resourceId)
+
+            else -> null
+        }
+        val family = attrs.getString(0)
+        attrs.recycle()
+        return loaded ?: family?.let { Typeface.create(it, Typeface.NORMAL) } ?: Typeface.DEFAULT
     }
 }

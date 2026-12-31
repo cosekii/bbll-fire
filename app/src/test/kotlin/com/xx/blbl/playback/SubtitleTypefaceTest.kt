@@ -2,21 +2,20 @@ package com.xx.blbl.playback
 
 import android.graphics.Color
 import android.graphics.Typeface
-import android.util.TypedValue
 import android.view.accessibility.CaptioningManager
 import android.view.accessibility.CaptioningManager.CaptionStyle
 import android.widget.TextView
 import com.xx.blbl.R
+import com.xx.blbl.platform.Look
 import com.xx.blbl.ui.playback.SubtitleStyle
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowCaptioningManager
 
-/** SubtitleStyle restores the view's default typeface when system captions stop setting one. */
+/** SubtitleStyle restores the theme's font on text_subtitle when system captions stop setting one. */
 class SubtitleTypefaceTest : PageTest() {
     private lateinit var shadow: ShadowCaptioningManager
 
@@ -40,6 +39,7 @@ class SubtitleTypefaceTest : PageTest() {
     fun resetCaptioning() {
         shadow.setEnabled(false)
         shadow.setUserStyle(Color.WHITE, Color.BLACK, 0, Color.BLACK, Color.TRANSPARENT, null)
+        Look.prefs(activity).edit().remove(Look.FONT).commit()
     }
 
     private fun systemStyle(family: String?) {
@@ -89,40 +89,55 @@ class SubtitleTypefaceTest : PageTest() {
     }
 
     @Test
-    fun helperRestoresEachViewsOwnTypefaceIncludingNullAndSerif() {
-        val serifView = TextView(activity).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, 45f)
-            typeface = Typeface.SERIF
-        }
-        val serifDefault = serifView.typeface
+    fun helperUsesThemeFontAsDefaultInsteadOfAViewsCurrentTypeface() {
+        open()
+        val sub = find<TextView>(R.id.text_subtitle)
+        val themeFont = sub.typeface
+        assertEquals(themeFont, TextView(activity).typeface)
 
-        val nullView = TextView(activity).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, 45f)
-            typeface = null
-        }
-        assertNull(nullView.typeface)
-
-        systemStyle("monospace")
-        SubtitleStyle.apply(serifView)
-        SubtitleStyle.apply(nullView)
-        assertEquals(Typeface.create("monospace", 0), serifView.typeface)
-        assertEquals(Typeface.create("monospace", 0), nullView.typeface)
-
-        // Case 2: system style still enabled but has no typeface.
-        systemStyle(null)
-        SubtitleStyle.apply(serifView)
-        SubtitleStyle.apply(nullView)
-        assertEquals(serifDefault, serifView.typeface)
-        assertNull(nullView.typeface)
-
-        // Re-apply monospace, then disable captions: restores each view's own default.
-        systemStyle("monospace")
-        SubtitleStyle.apply(serifView)
-        SubtitleStyle.apply(nullView)
+        val view = TextView(activity).apply { typeface = Typeface.MONOSPACE }
         shadow.setEnabled(false)
-        SubtitleStyle.apply(serifView)
-        SubtitleStyle.apply(nullView)
-        assertEquals(serifDefault, serifView.typeface)
-        assertNull(nullView.typeface)
+        SubtitleStyle.apply(view)
+        assertEquals(
+            "a view's preset monospace must not become the default",
+            themeFont,
+            view.typeface
+        )
+
+        systemStyle("serif")
+        SubtitleStyle.apply(view)
+        assertEquals(Typeface.create("serif", 0), view.typeface)
+
+        systemStyle(null)
+        SubtitleStyle.apply(view)
+        assertEquals(themeFont, view.typeface)
+
+        systemStyle("monospace")
+        SubtitleStyle.apply(view)
+        shadow.setEnabled(false)
+        SubtitleStyle.apply(view)
+        assertEquals(themeFont, view.typeface)
+    }
+
+    @Test
+    fun pageRestoresSansSerifWhenLookFontSettingPicksSystemDefault() {
+        Look.prefs(activity).edit().putInt(Look.FONT, 1).commit()
+        Look.apply(activity)
+        open()
+        val sub = find<TextView>(R.id.text_subtitle)
+        val systemFont = Typeface.create("sans-serif", Typeface.NORMAL)
+        assertEquals(
+            "look_font=1 makes text_subtitle use system default font",
+            systemFont,
+            sub.typeface
+        )
+
+        systemStyle("monospace")
+        page.onResume()
+        assertEquals(Typeface.create("monospace", 0), sub.typeface)
+
+        shadow.setEnabled(false)
+        page.onResume()
+        assertEquals(systemFont, sub.typeface)
     }
 }
