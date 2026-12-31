@@ -299,8 +299,8 @@ class SleepTimerPageTest : PageTest() {
         fake.repeatMode = Player.REPEAT_MODE_ONE
         page.sleep.tick()
         assertEquals(
-            "repeat-one must not loop the episode",
-            Player.REPEAT_MODE_OFF,
+            "user turning repeat-one back on mid-way wins over the timer",
+            Player.REPEAT_MODE_ONE,
             fake.repeatMode
         )
 

@@ -22,6 +22,7 @@ internal class SleepTimer(
 
     private var deadline = 0L
     private var warned = false
+    private var repeatRestore: Int? = null
     private var lastStatus = ""
     private val handler = Handler(Looper.getMainLooper())
     private val dialogs = mutableSetOf<Dialog>()
@@ -50,7 +51,14 @@ internal class SleepTimer(
     }
 
     fun select(option: Int) {
-        if (minutes == EPISODE && option != EPISODE) page.coordinator.nextPreviewed = false
+        if (minutes == EPISODE && option != EPISODE) {
+            page.coordinator.nextPreviewed = false
+            restoreRepeat()
+        }
+        if (option == EPISODE && minutes != EPISODE) {
+            repeatRestore = page.player?.repeatMode
+            page.player?.repeatMode = Player.REPEAT_MODE_OFF
+        }
         minutes = option
         deadline = if (option > 0) clock() + option * MINUTE_MS else 0L
         warned = false
@@ -60,11 +68,7 @@ internal class SleepTimer(
     }
 
     fun cancel() {
-        minutes = 0
-        deadline = 0L
-        warned = false
-        handler.removeCallbacks(ticker)
-        publish()
+        select(0)
     }
 
     fun tick() {
@@ -152,7 +156,19 @@ internal class SleepTimer(
     private fun blockEpisodeEnd() {
         page.coordinator.nextPreviewed = true
         page.views?.next?.isVisible = false
-        page.player?.repeatMode = Player.REPEAT_MODE_OFF
+        val mode = page.player?.repeatMode
+        if (repeatRestore != null && mode != null && mode != Player.REPEAT_MODE_OFF) {
+            repeatRestore = null
+        }
+    }
+
+    private fun restoreRepeat() {
+        val restore = repeatRestore
+        repeatRestore = null
+        val player = page.player
+        if (restore != null && player != null && player.repeatMode == Player.REPEAT_MODE_OFF) {
+            player.repeatMode = restore
+        }
     }
 
     private fun publish() {
