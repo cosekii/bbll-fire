@@ -1,6 +1,7 @@
 package com.xx.blbl.ui
 
 import android.content.Context
+import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -210,6 +211,88 @@ class ClassicSearchBackImeTest : SearchPageTest() {
         idle(200)
         assertFalse("second back leaves classic search", page.isAdded && page.view?.isShown == true)
         assertFalse("keyboard must stay closed after leaving classic search", softKeyboardShown())
+    }
+
+    @Test
+    fun dpadFocusOnInputDoesNotPopKeyboardAndLeavingClosesOpenKeyboard() {
+        val page = classic()
+        hotWords()
+        val edit = page.field()
+        val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+
+        assertTrue(edit.requestFocus())
+        idle()
+        assertTrue(edit.isFocused)
+        assertFalse("focusing edit_search with remote must not pop keyboard", softKeyboardShown())
+
+        imm.showSoftInput(edit, 0)
+        assertTrue("precondition: keyboard open", softKeyboardShown())
+        val hot: RecyclerView = page.view(R.id.recyclerViewHotSearch)
+        assertTrue(hot.row(0).requestFocus())
+        idle()
+        assertFalse(edit.isFocused)
+        assertFalse("leaving edit_search must close open keyboard", softKeyboardShown())
+    }
+
+    @Test
+    fun hidingSearchPageClosesKeyboardAndReturningDoesNotReopenIt() {
+        val page = classic()
+        hotWords()
+        val edit = page.field()
+        val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+
+        assertTrue(edit.requestFocus())
+        imm.showSoftInput(edit, 0)
+        assertTrue("precondition: keyboard open", softKeyboardShown())
+
+        show(QuietPage())
+        assertTrue(page.isHidden)
+        assertFalse("upper page closes keyboard", softKeyboardShown())
+
+        leave()
+        idle()
+        assertFalse("back returns to classic search", page.isHidden)
+        assertFalse("keyboard stays closed after back from upper page", softKeyboardShown())
+
+        assertTrue(edit.requestFocus())
+        imm.showSoftInput(edit, 0)
+        assertTrue(softKeyboardShown())
+        page.onHiddenChanged(true)
+        assertFalse("onHiddenChanged(true) closes keyboard", softKeyboardShown())
+        page.onHiddenChanged(false)
+    }
+
+    @Test
+    fun clickingInputOpensKeyboardForTyping() {
+        val page = classic()
+        hotWords()
+        val edit = page.field()
+
+        assertTrue(edit.requestFocus())
+        idle()
+        assertFalse(softKeyboardShown())
+
+        assertTrue(edit.performClick())
+        idle()
+        assertTrue("pressing OK on edit_search must open the soft keyboard", softKeyboardShown())
+    }
+
+    @Test
+    fun dpadOkOnFocusedInputOpensKeyboard() {
+        val page = classic()
+        hotWords()
+        val edit = page.field()
+
+        assertTrue(edit.requestFocus())
+        idle()
+        assertFalse(softKeyboardShown())
+
+        val down = KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertTrue(edit.dispatchKeyEvent(down))
+        val up = KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertTrue(edit.dispatchKeyEvent(up))
+        idle()
+        assertTrue("pressing OK on edit_search opens keyboard for typing", softKeyboardShown())
     }
 
     @Test

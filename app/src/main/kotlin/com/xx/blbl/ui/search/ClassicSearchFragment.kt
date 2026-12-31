@@ -40,12 +40,13 @@ class ClassicSearchFragment : SearchScreen() {
                 suggest(it.toString())
             }
         }
-        field.setOnFocusChangeListener { field, focused ->
-            part<View>(R.id.image_search).isActivated = focused
-            if (focused && isResumed && !isRemoving && !isDetached) {
-                field.context.getSystemService<InputMethodManager>()
-                    ?.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT)
-            }
+        field.setOnFocusChangeListener { _, focused ->
+            screenView?.findViewById<View>(R.id.image_search)?.isActivated = focused
+            if (!focused) hideKeyboard()
+        }
+        field.setOnClickListener { view ->
+            view.context.getSystemService<InputMethodManager>()
+                ?.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
         }
         super.bindScreen(view)
     }
@@ -105,6 +106,11 @@ class ClassicSearchFragment : SearchScreen() {
         if ((hotWords.adapter?.itemCount ?: 0) == 0) return false
         RecyclerFocus.request(hotWords, 0)
         return true
+    }
+
+    override fun screenHiddenChanged(hidden: Boolean) {
+        super.screenHiddenChanged(hidden)
+        if (hidden) hideKeyboard()
     }
 
     override fun onDestroyView() {

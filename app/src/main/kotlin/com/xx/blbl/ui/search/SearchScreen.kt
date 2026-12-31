@@ -254,8 +254,10 @@ abstract class SearchScreen :
     }
 
     protected fun hideKeyboard() {
-        requireContext().getSystemService<InputMethodManager>()
-            ?.hideSoftInputFromWindow(field.windowToken, 0)
+        val root = screenView ?: return
+        val context = context ?: return
+        context.getSystemService<InputMethodManager>()
+            ?.hideSoftInputFromWindow(root.windowToken, 0)
     }
 
     /** Hides the results and gives the focus back to what started the search, never the top bar. */
