@@ -207,6 +207,8 @@ class RequestsTest(private val name: String) {
 
         "hasLike" -> hasLike(170001, "BV17x411w7KC", got())
 
+        "getSeasonFav" -> getSeasonFav(170001, "BV17x411w7KC", got())
+
         "like" -> like(170001, "BV17x411w7KC", 2, got())
 
         "playHeartbeat" -> playHeartbeat(video, 42, 35, 1, 1766600000, 0, got())
@@ -218,6 +220,12 @@ class RequestsTest(private val name: String) {
         }
 
         "postForm" -> postForm(arrayOf("x/v2/reply/action", "oid", "1&2", "action", "1"), got())
+
+        "seasonFav" ->
+            postForm(arrayOf("x/v3/fav/season/fav", "platform", "web", "season_id", "7"), got())
+
+        "seasonUnfav" ->
+            postForm(arrayOf("x/v3/fav/season/unfav", "platform", "web", "season_id", "7"), got())
 
         "removeFromCollection" -> collection(170001, false, "52", got())
 

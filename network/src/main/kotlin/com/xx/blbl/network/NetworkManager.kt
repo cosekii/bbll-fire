@@ -54,6 +54,7 @@ import com.xx.blbl.network.response.PlayerInfoDataWrapper
 import com.xx.blbl.network.response.RecommendListDataModel
 import com.xx.blbl.network.response.SearchResponseWrapper
 import com.xx.blbl.network.response.SearchSuggestWrapper
+import com.xx.blbl.network.response.SeasonFavModel
 import com.xx.blbl.network.response.SubscriptionsResponse
 import com.xx.blbl.network.response.SubtitleResponse
 import com.xx.blbl.network.response.UserDynamicResponse
@@ -440,6 +441,10 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
 
     fun hasLike(aid: Long?, bvid: String?, callback: Answer<Int>) =
         api.hasLike(aid, bvid).answer(callback)
+
+    /** Subscription state of the season a video belongs to (`season_fav`). Needs sign-in. */
+    fun getSeasonFav(aid: Long?, bvid: String?, callback: Answer<SeasonFavModel>) =
+        api.getSeasonFav(aid, bvid).answer(callback)
 
     fun searchAll(keyword: String, callback: Answer<SearchAllResponseData>) =
         api.searchAll(keyword).answer(callback)

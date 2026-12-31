@@ -120,6 +120,9 @@
     <string name="last_watch_" formatted="false">上次观看到第%s集 %s</string>
     <string name="later_watch">稍后观看</string>
     <string name="subscriptions">订阅合集</string>
+    <string name="season_subscribed">已订阅</string>
+    <string name="unsubscribe_season">取消订阅合集</string>
+    <string name="season_subscribe_done">订阅成功</string>
     <string name="level_">LV%d</string>
     <string name="lifestyle">生活</string>
     <string name="like">点赞</string>

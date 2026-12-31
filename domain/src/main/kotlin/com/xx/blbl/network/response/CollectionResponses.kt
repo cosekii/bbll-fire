@@ -62,3 +62,8 @@ class SubscriptionsResponse : Serializable {
     var list: List<SubscriptionModel>? = null
     var has_more: Boolean = false
 }
+
+/** Subscription state of the season a video belongs to; null when Bilibili left it out. */
+class SeasonFavModel {
+    var season_fav: Boolean? = null
+}

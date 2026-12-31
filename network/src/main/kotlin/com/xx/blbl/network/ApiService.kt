@@ -56,6 +56,7 @@ import com.xx.blbl.network.response.PlayerInfoDataWrapper
 import com.xx.blbl.network.response.RecommendListDataModel
 import com.xx.blbl.network.response.SearchResponseWrapper
 import com.xx.blbl.network.response.SearchSuggestWrapper
+import com.xx.blbl.network.response.SeasonFavModel
 import com.xx.blbl.network.response.SubscriptionsResponse
 import com.xx.blbl.network.response.SubtitleResponse
 import com.xx.blbl.network.response.UserDynamicResponse
@@ -419,6 +420,12 @@ internal interface ApiService {
 
     @GET("x/web-interface/archive/has/like")
     fun hasLike(@Query("aid") aid: Long?, @Query("bvid") bvid: String?): Call<BaseResponse<Int>>
+
+    @GET("x/web-interface/archive/relation")
+    fun getSeasonFav(
+        @Query("aid") aid: Long?,
+        @Query("bvid") bvid: String?
+    ): Call<BaseResponse<SeasonFavModel>>
 
     @POST("x/web-interface/archive/like")
     fun like(@Body form: RequestBody): Call<BaseResponse<Int>>
