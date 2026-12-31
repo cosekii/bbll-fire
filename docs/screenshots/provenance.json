@@ -4,9 +4,9 @@
   "images": [
     {
       "file": "demo.gif",
-      "source_version": "0.3.32",
+      "source_version": "0.3.33",
       "emulator": "Google TV 14",
-      "sha256": "b684599b4649325d2538dfdf5010c628ef27ffe5b37152bc78123b03a1aba643",
+      "sha256": "24ef8ae488c7d8cfb7dbb942838d35fc230af9c1c5a90f0a6fe80b6c8fba3c25",
       "width": 800,
       "height": 450,
       "redactions": [],
@@ -54,9 +54,9 @@
     },
     {
       "file": "series-detail.png",
-      "source_version": "0.3.32",
+      "source_version": "0.3.33",
       "emulator": "Android 9",
-      "sha256": "6c54b98b6f40a7ab2a230f90c4682876e0073f5b9b7bc60f3ff2af4051c8e4d9",
+      "sha256": "8da1004217ab5399ea6f73da0ccfa0538a85e609f8787c53a5ef5da7118f7b9c",
       "width": 1920,
       "height": 1080,
       "redactions": [],
