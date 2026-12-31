@@ -163,6 +163,7 @@ class PlaybackFragment :
         view.setSeekSecond(state.seekSeconds)
         views.debug.isVisible = state.showDebug
         views.subtitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, state.subtitleSize)
+        SubtitleStyle.apply(views.subtitle)
         views.progress.isVisible = state.showProgressBar
         sleep.setUp(view)
         state.loadVideoDetails()
@@ -367,6 +368,7 @@ class PlaybackFragment :
 
     override fun onResume() {
         super.onResume()
+        views?.subtitle?.let(SubtitleStyle::apply)
         if (pausedByHome) player?.play()
         pausedByHome = false
         verification.present()
