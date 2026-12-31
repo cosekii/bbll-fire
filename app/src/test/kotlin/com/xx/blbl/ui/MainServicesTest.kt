@@ -33,6 +33,9 @@ class MainServicesTest : ScreenTest() {
     private fun nobody(): BaseResponse<UserDetailInfoModel> =
         json("""{"code":-101,"data":{"isLogin":false}}""")
 
+    private fun noData(): BaseResponse<UserDetailInfoModel> =
+        json("""{"code":-101,"message":"账号未登录","data":null}""")
+
     private fun avatar(): View = activity.tabBar.findViewById(R.id.image_avatar)
 
     private fun login() = activity.supportFragmentManager.findFragmentByTag("signIn")
@@ -77,6 +80,53 @@ class MainServicesTest : ScreenTest() {
         assertEquals(0L, preferences.getLong("user_mid", 1))
         assertEquals("only for an account", 1, asked("getMainPage").size)
         ScreenEvents.unregister(listener)
+    }
+
+    @Test
+    fun forgetsAnAccountWhenTheServerSaysNotLoggedIn() {
+        answer(USER, noData())
+        assertNull("a guest is not told their session expired", lastToast())
+        assertFalse(account.signedIn)
+
+        ScreenEvents.post("signIn")
+        idle()
+        answer(USER, user())
+        assertTrue(account.signedIn)
+        preferences.edit()
+            .putInt("giveCoinNumber", 1)
+            .putInt("imageQualityLevel", 116)
+            .putInt("theme", 2)
+            .commit()
+        account.cache.write("recentSearch", arrayListOf("火幕"))
+        account.cache.write("watchLaterCacheList", arrayListOf("cached"))
+        val events = ArrayList<String>()
+        val listener = ScreenEvents.Listener { events += it }
+        ScreenEvents.register(listener)
+        try {
+            ScreenEvents.post("signIn")
+            idle()
+            answer(USER, noData())
+            idle()
+            assertEquals(listOf("signIn", "signOut", "clickTab0"), events)
+            assertFalse(account.signedIn)
+            assertEquals(0L, account.userId)
+            assertEquals(0L, preferences.getLong("user_mid", -1))
+            assertEquals(text(R.string.expired), lastToast())
+            assertEquals(1, preferences.getInt("giveCoinNumber", 2))
+            assertEquals(116, preferences.getInt("imageQualityLevel", 0))
+            assertEquals(2, preferences.getInt("theme", 0))
+            assertEquals(listOf("火幕"), account.cache.read("recentSearch"))
+            assertNull("account lists are dropped", account.cache.read("watchLaterCacheList"))
+            val current = resumed()
+            current.tabBar.findViewById<View>(R.id.image_avatar).performClick()
+            answer(USER, noData())
+            idle()
+            assertTrue(
+                current.supportFragmentManager.findFragmentByTag("signIn") is QrLoginFragment
+            )
+        } finally {
+            ScreenEvents.unregister(listener)
+        }
     }
 
     @Test

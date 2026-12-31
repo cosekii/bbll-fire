@@ -78,6 +78,8 @@ class ModelTest : AppTest() {
         assertEquals(text(R.string.need_sign_in), error(Exception("No cookies")))
         assertEquals(text(R.string.need_sign_in), error(Exception("Missing bilibili csrf")))
         assertEquals(text(R.string.net_error), error(Exception("other")))
+        assertEquals(text(R.string.expired), error(refusal(-101, "账号未登录")))
+        assertEquals(text(R.string.expired), error(refusal(-101)))
         assertEquals(text(R.string.net_error), error(null))
         assertEquals(text(R.string.net_error), RequestMessages.text(app, null))
         assertEquals("said", RequestMessages.text(app, "said"))

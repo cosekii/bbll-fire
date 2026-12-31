@@ -23,6 +23,8 @@ object RequestMessages {
                 )
             }
 
+            code == -101 -> context.getString(R.string.expired)
+
             code == Int.MIN_VALUE -> context.getString(R.string.net_error)
 
             code != null -> "${text(context, failure.message)}（$code）"

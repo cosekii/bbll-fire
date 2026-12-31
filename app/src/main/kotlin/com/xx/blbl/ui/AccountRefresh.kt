@@ -61,7 +61,15 @@ internal class AccountRefresh(private val activity: MainActivity) {
         }) { response ->
             if (asked != state.userId) return@answer askAgain()
             val user = response?.data
-            if (gone || user == null) finish(false) else show(user)
+            if (gone) {
+                finish(false)
+            } else if (response?.code == -101) {
+                expire()
+            } else if (user == null) {
+                finish(false)
+            } else {
+                show(user)
+            }
         }
         network.getUserDetailInfo(answer)
     }
@@ -81,16 +89,23 @@ internal class AccountRefresh(private val activity: MainActivity) {
 
     private fun show(user: UserDetailInfoModel) {
         user.wbi_img?.let(network::setWbiInfo)
-        if (user.isLogin) {
-            keep(user)
-        } else {
-            if (state.userId != 0L) UiSupport.toast(activity, activity.getString(R.string.expired))
-            state.clearAccount()
+        if (!user.isLogin) {
+            expire()
+            return
         }
+        keep(user)
         showInBar()
-        ScreenEvents.post(if (user.isLogin) "updateUserInfo" else "signOut")
+        ScreenEvents.post("updateUserInfo")
         finish(true)
-        if (user.isLogin) network.getMainPage()
+        network.getMainPage()
+    }
+
+    private fun expire() {
+        if (state.userId != 0L) UiSupport.toast(activity, activity.getString(R.string.expired))
+        state.clearAccount()
+        showInBar()
+        ScreenEvents.post("signOut")
+        finish(true)
     }
 
     private fun keep(user: UserDetailInfoModel) {
