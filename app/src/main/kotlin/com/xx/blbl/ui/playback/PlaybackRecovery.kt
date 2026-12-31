@@ -43,7 +43,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private val stall = StallWatch()
     private var stallShown = false
     private var liveTries = 0
-    private var startTries = 0
     private var decoderStuck = false
     private var addressRenewedAt = -RENEW_ADDRESS_EVERY_MS
     private var decoderLostAt = -DECODER_AGAIN_EVERY_MS
@@ -64,7 +63,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         handler.removeCallbacks(restart)
         handler.removeCallbacks(reconnect)
         failed = false
-        startTries = 0
         decoderStuck = false
         stallShown = false
         stall.reset()
@@ -73,7 +71,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
 
     fun onReady() {
         liveTries = 0
-        startTries = 0
         decoderStuck = false
         handler.removeCallbacks(liveStuck)
         page.showError(null)
@@ -195,8 +192,7 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         val offline = failure is SocketException ||
             failure is UnknownHostException ||
             failure is InterruptedIOException
-        if (!offline || startTries >= START_TRIES) return false
-        startTries++
+        if (!offline) return false
         page.views?.progress?.isVisible = false
         page.showError(page.getString(R.string.playback_reconnecting))
         again(restart, RECONNECT_AFTER_MS)
@@ -228,7 +224,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         if (!failed || (page.loaded() && player?.playerError == null && !decoderStuck)) return
         failed = false
         decoderStuck = false
-        startTries = 0
         handler.removeCallbacks(restart)
         handler.removeCallbacks(reconnect)
         page.showError(null)
@@ -273,7 +268,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
 
     private companion object {
         const val RECONNECT_AFTER_MS = 3000L
-        const val START_TRIES = 12
         const val REJOIN_AFTER_MS = 10_000L
         const val RENEW_ADDRESS_EVERY_MS = 60_000L
         const val DECODER_AGAIN_AFTER_MS = 1000L

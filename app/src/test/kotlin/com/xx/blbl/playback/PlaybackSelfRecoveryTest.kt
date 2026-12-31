@@ -10,7 +10,9 @@ import com.xx.blbl.model.player.VideoCodecEnum
 import com.xx.blbl.model.video.quality.VideoQuality
 import com.xx.blbl.network.response.BaseResponse
 import java.io.IOException
+import java.net.SocketException
 import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -54,33 +56,42 @@ class PlaybackSelfRecoveryTest : PageTest() {
     }
 
     @Test
-    fun stopsRetryingTheAddressRequestWhenTimeoutsNeverEnd() {
+    fun retriesTheAddressRequestForThreeMinutesUntilItPlays() {
         open()
-        repeat(12) {
-            fail("getVideoPlayInfoWbi", SocketTimeoutException())
+        val offline = listOf(
+            SocketTimeoutException(),
+            SocketException("offline"),
+            UnknownHostException("offline")
+        )
+        repeat(60) { round ->
+            assertEquals("before failure ${round + 1}", round + 1, askedQualityCount())
+            fail("getVideoPlayInfoWbi", offline[round % offline.size])
             idle(3000)
         }
         assertEquals(text(R.string.playback_reconnecting), errors().last())
-        val tried = asked("getVideoPlayInfoWbi").size
-        assertEquals(13, tried)
+        assertFalse(page.recovery.failed)
+        assertEquals(61, askedQualityCount())
 
-        fail("getVideoPlayInfoWbi", SocketTimeoutException())
-        idle(60_000)
-        assertEquals(tried, asked("getVideoPlayInfoWbi").size)
-        val told = app.getString(
-            R.string.press_play_to_retry,
-            text(R.string.playback_request_failed).replace("，请稍后重试", "")
+        // The network comes back and the pending retry's next answer starts playback.
+        answer(
+            "getVideoPlayInfoWbi",
+            json<BaseResponse<PlayInfoModel>>(
+                """{"code":0,"data":{"quality":80,"timelength":600000,
+                    "dash":{"video":[${track(80, "avc1.640032", "https://v/avc")}],
+                    "audio":[${track(30280, "mp4a.40.2", "https://a/192")}]}}}"""
+            )
         )
-        assertEquals(told, errors().last())
-        assertTrue(page.recovery.failed)
-
-        buttons.onPlay()
-        assertEquals(tried + 1, asked("getVideoPlayInfoWbi").size)
+        idle(100)
+        fake.ready()
+        assertTrue(page.loaded())
+        assertEquals(1, calls(player, "setMediaSource").size)
         assertNull(errors().last())
         assertFalse(page.recovery.failed)
-        fail("getVideoPlayInfoWbi", SocketTimeoutException())
-        assertEquals(text(R.string.playback_reconnecting), errors().last())
+        idle(60_000)
+        assertEquals(61, askedQualityCount())
     }
+
+    private fun askedQualityCount() = asked("getVideoPlayInfoWbi").size
 
     @Test
     fun playRetriesWhenDecoderStallRunsOutOfCodecs() {
