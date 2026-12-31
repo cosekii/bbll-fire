@@ -236,6 +236,33 @@ class CommentsTest : ListTest() {
         assertTrue(panel.words(1)[2].endsWith("　赞 12"))
     }
 
+    @Test
+    fun likingLocksOnlyThatCommentUntilItAnswers() {
+        val panel = open()
+        page(listOf(comment(1), comment(2)))
+        panel.list.row(0).performLongClick()
+        panel.list.row(0).performLongClick()
+        assertEquals("same comment is sent once", 1, asked("postForm").size)
+        panel.list.row(1).performLongClick()
+        assertEquals("another comment is not blocked", 2, asked("postForm").size)
+        panel.list.row(0).performLongClick()
+        assertEquals("row 0 is still on its way", 2, asked("postForm").size)
+        answer("postForm", BaseBaseResponse())
+        idle()
+        assertTrue(panel.words(1)[2].endsWith("　已赞 13"))
+        panel.list.row(1).performLongClick()
+        assertEquals("can unlike after the answer", 3, asked("postForm").size)
+        fail("postForm", IOException())
+        idle()
+        assertTrue(lastToast().orEmpty().startsWith("点赞失败："))
+        assertTrue("failed unlike keeps like", panel.words(1)[2].endsWith("　已赞 13"))
+        panel.list.row(1).performLongClick()
+        assertEquals("can retry after failure", 4, asked("postForm").size)
+        panel.list.row(0).performLongClick()
+        assertEquals("row 0 never unlocked", 4, asked("postForm").size)
+        assertTrue(panel.words(0)[2].endsWith("　赞 12"))
+    }
+
     private fun CommentsPanel.write(text: String): String {
         write.performClick()
         idle()

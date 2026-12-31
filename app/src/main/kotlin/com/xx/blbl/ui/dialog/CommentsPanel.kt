@@ -65,6 +65,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
     /** What could not be sent, to try again. */
     private var draft = ""
     private var sending = false
+    private val liking = mutableSetOf<Long>()
 
     /** Only the answer to the latest request counts. */
     private var request = 0
@@ -244,17 +245,22 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
 
     private fun like(position: Int): Boolean {
         val comment = shown[position]
+        val rpid = comment.rpid
+        if (!liking.add(rpid)) return true
         val wanted = if (comment.action == 1) 0 else 1
 
-        fun done(error: Throwable?) = list.post {
-            if (error != null) {
-                val message = "点赞失败：" + RequestMessages.error(context, error)
-                return@post UiSupport.toast(context, message)
+        fun done(error: Throwable?) {
+            liking.remove(rpid)
+            list.post {
+                if (error != null) {
+                    val message = "点赞失败：" + RequestMessages.error(context, error)
+                    return@post UiSupport.toast(context, message)
+                }
+                comment.like += wanted - comment.action
+                comment.action = wanted
+                val at = shown.indexOf(comment)
+                if (at >= 0) rows.notifyItemChanged(at, "like")
             }
-            comment.like += wanted - comment.action
-            comment.action = wanted
-            val at = shown.indexOf(comment)
-            if (at >= 0) rows.notifyItemChanged(at, "like")
         }
         AppController.network().postForm(
             arrayOf(
