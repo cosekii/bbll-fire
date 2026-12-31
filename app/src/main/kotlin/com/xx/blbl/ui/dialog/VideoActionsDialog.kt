@@ -58,6 +58,7 @@ class VideoActionsDialog(
 
     /** What could not be sent, to try again. */
     private var draft = ""
+    private var sending = false
 
     init {
         onClick(part(R.id.button_like), reactions::like)
@@ -111,10 +112,13 @@ class VideoActionsDialog(
         .show()
 
     private fun send(text: String) {
+        if (sending) return
+        sending = true
         draft = text
         val look = style
 
         fun done(error: Throwable?) {
+            sending = false
             if (error != null) {
                 return UiSupport.toast(context, "弹幕没有发出去：" + RequestMessages.error(context, error))
             }

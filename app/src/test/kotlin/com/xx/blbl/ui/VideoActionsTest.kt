@@ -415,6 +415,26 @@ class VideoActionsTest : ListTest() {
     }
 
     @Test
+    fun aDanmakuOnItsWayIsNotSentAgain() {
+        val dialog = open(video().apply { cid = 11 })
+        write(dialog, "hello")
+        assertEquals(1, asked("postForm").size)
+        dialog.press(R.id.button_send_danmaku)
+        assertEquals("draft is offered", "hello", promptField?.text.toString())
+        checkNotNull(promptField).setText("again while sending")
+        confirm()
+        assertEquals("still one on its way", 1, asked("postForm").size)
+        assertTrue(dialog.isShowing && sent.isEmpty())
+        answer("postForm", json<BaseBaseResponse>("""{"code":36703,"message":"too fast"}"""))
+        assertEquals("弹幕没有发出去：too fast（36703）", lastToast())
+        assertEquals("failed draft is the one sent", "hello", write(dialog, "again"))
+        assertEquals(2, asked("postForm").size)
+        answer("postForm", json<BaseBaseResponse>("""{"code":0}"""))
+        assertEquals(listOf("again"), sent)
+        assertFalse(dialog.isShowing)
+    }
+
+    @Test
     fun sendsNothingSignedOut() {
         account.signedIn = false
         open().press(R.id.button_send_danmaku)
