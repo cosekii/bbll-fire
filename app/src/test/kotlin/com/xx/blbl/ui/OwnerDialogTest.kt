@@ -14,6 +14,7 @@ import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 private const val VIDEOS = "getUserDynamic"
@@ -24,6 +25,11 @@ class OwnerDialogTest : ListTest() {
     private val owner = json<OwnerModel>("""{"mid":"3","name":"Ann","face":"//f"}""")
 
     private val chosen = mutableListOf<Long>()
+
+    @Before
+    fun signIn() {
+        account.signedIn = true
+    }
 
     private fun open(playing: VideoModel = video(2)) =
         OwnerDialog(activity, owner, playing) { chosen += it.aid }.apply {
@@ -119,6 +125,23 @@ class OwnerDialogTest : ListTest() {
             button.performClick()
             assertEquals(2, asked(FOLLOW).last()[1])
         }
+    }
+
+    @Test
+    fun asksToSignInBeforeFollowing() {
+        account.signedIn = false
+        val dialog = open()
+        val button = dialog.requireViewById<View>(R.id.button_follow)
+        relation(0)
+        button.performClick()
+        button.performClick()
+        assertEquals(text(R.string.need_sign_in), lastToast())
+        assertEquals("no follow or unfollow is sent", 0, asked(FOLLOW).size)
+        assertEquals(text(R.string.follow), dialog.follow())
+        account.signedIn = true
+        button.performClick()
+        assertEquals("not locked by the refused click", 1, asked(FOLLOW).size)
+        assertEquals(listOf<Any?>("3", 1), asked(FOLLOW).last().dropLast(1))
     }
 
     @Test

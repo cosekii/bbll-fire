@@ -137,6 +137,10 @@ class OwnerDialog(
     private var busy = false
 
     private fun change(follow: Boolean) {
+        if (!AppController.state().signedIn) {
+            say(context.getString(R.string.need_sign_in))
+            return
+        }
         if (busy) return
         busy = true
         network.userRelationModify(

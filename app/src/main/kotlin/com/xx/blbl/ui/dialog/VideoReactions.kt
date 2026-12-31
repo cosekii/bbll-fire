@@ -167,7 +167,7 @@ class VideoReactions(
     }
 
     fun doAll() {
-        if (paying || (liked && coined && kept)) return
+        if (paying || !signedIn() || (liked && coined && kept)) return
         network.tripleAction(
             video.aid,
             video.bvid,

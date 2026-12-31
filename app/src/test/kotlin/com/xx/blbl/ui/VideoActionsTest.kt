@@ -123,6 +123,9 @@ class VideoActionsTest : ListTest() {
         dialog.press(R.id.button_like)
         assertEquals(text(R.string.need_sign_in), lastToast())
         assertEquals(0, asked("like").size)
+        dialog.press(R.id.button_triple)
+        assertEquals(text(R.string.need_sign_in), lastToast())
+        assertEquals(0, asked("tripleAction").size)
     }
 
     @Test
@@ -146,7 +149,12 @@ class VideoActionsTest : ListTest() {
         assertEquals(text(R.string.need_sign_in), lastToast())
         reactions.giveCoin()
         assertEquals(text(R.string.need_sign_in), lastToast())
-        assertEquals(0, asked("like").size + asked("giveCoin").size)
+        reactions.doAll()
+        assertEquals(text(R.string.need_sign_in), lastToast())
+        assertEquals(
+            0,
+            asked("like").size + asked("giveCoin").size + asked("tripleAction").size
+        )
         account.signedIn = true
         reactions.like()
         assertEquals(1, asked("like").size)
@@ -155,6 +163,8 @@ class VideoActionsTest : ListTest() {
         assertEquals(1, asked("giveCoin").size)
         answer("giveCoin", state(-104))
         assertEquals("refused（-104）", lastToast())
+        reactions.doAll()
+        assertEquals("not locked by the refused click", 1, asked("tripleAction").size)
     }
 
     @Test
