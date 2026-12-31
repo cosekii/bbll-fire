@@ -313,6 +313,32 @@ class SeriesDetailTest : ScreenTest() {
         assertEquals("rebind resets to collapsed", 2, rebound.maxLines)
     }
 
+    @Test
+    fun descriptionFocusHasPaddingAndKeepsAlignmentAndPosition() {
+        val long = "剧情简介，很长的一段介绍。".repeat(80)
+        val head = shown(""","evaluate":"$long",$episodes""").line(0)
+        val title = head.findViewById<android.widget.TextView>(R.id.text_title)
+        val desc = head.findViewById<android.widget.TextView>(R.id.text_description)
+        val play = head.findViewById<View>(PLAY)
+        val padX = head.resources.getDimensionPixelSize(R.dimen.px24)
+        val padY = head.resources.getDimensionPixelSize(R.dimen.px16)
+        assertEquals(padX, desc.paddingStart)
+        assertEquals(padX, desc.paddingEnd)
+        assertEquals(padY, desc.paddingTop)
+        assertEquals(padY, desc.paddingBottom)
+        assertEquals(title.left, desc.left + desc.paddingStart)
+        assertEquals(title.width, desc.width - desc.paddingStart - desc.paddingEnd)
+
+        fun rect(v: View) = android.graphics.Rect(v.left, v.top, v.right, v.bottom)
+        play.requestFocus()
+        idle()
+        val onPlay = listOf(title, desc, play).map(::rect)
+        assertTrue(desc.requestFocus())
+        idle()
+        val onDesc = listOf(title, desc, play).map(::rect)
+        assertEquals(onPlay, onDesc)
+    }
+
     private fun View.firstCard() = cards().run { getChildAdapterPosition(getChildAt(0)) }
 
     @Test
