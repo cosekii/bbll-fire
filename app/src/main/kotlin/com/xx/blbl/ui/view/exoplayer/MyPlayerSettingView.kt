@@ -2,8 +2,6 @@ package com.xx.blbl.ui.view.exoplayer
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.StateListDrawable
 import android.util.AttributeSet
 import android.view.FocusFinder
 import android.view.Gravity
@@ -13,7 +11,6 @@ import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.LinearLayoutCompat
-import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -327,12 +324,15 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         focusSettingRow(list, 4)
     }
 
-    fun showVideoQualityMenu() =
-        choices(R.string.video_quality, videoQualities, currentVideoQuality, VideoQuality::showName)
-        { index, quality ->
-            currentVideoQuality = quality
-            onPlayerSettingChange.onVideoQualityChange(index)
-        }
+    fun showVideoQualityMenu() = choices(
+        R.string.video_quality,
+        videoQualities,
+        currentVideoQuality,
+        VideoQuality::showName
+    ) { index, quality ->
+        currentVideoQuality = quality
+        onPlayerSettingChange.onVideoQualityChange(index)
+    }
 
     internal fun showPlaybackSpeed() =
         choices(R.string.playSpeed, SPEEDS, currentSpeed, { "${it}x" }) { _, speed ->
@@ -367,9 +367,12 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     }
 
     /** The page shows another codec once it plays. */
-    private fun showVideoCodec() =
-        choices(R.string.video_codec, videoCodecs, currentVideoCodec, VideoCodecEnum::showName)
-        { index, _ -> onPlayerSettingChange.onVideoCodecChange(index) }
+    private fun showVideoCodec() = choices(
+        R.string.video_codec,
+        videoCodecs,
+        currentVideoCodec,
+        VideoCodecEnum::showName
+    ) { index, _ -> onPlayerSettingChange.onVideoCodecChange(index) }
 
     private fun showAudioQuality() = choices(
         R.string.audioTrack,
@@ -486,15 +489,6 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
             isVisible = false
             parents.clear()
             onClose()
-        }
-    }
-
-    companion object {
-        /** A close button on the picture: panel material, since clear glass vanishes on white. */
-        fun roundButton(context: Context): Drawable = StateListDrawable().apply {
-            val d = { id: Int -> ContextCompat.getDrawable(context, id) }
-            addState(intArrayOf(android.R.attr.state_focused), d(R.drawable.tv_player_button))
-            addState(intArrayOf(), d(R.drawable.tv_panel_bg))
         }
     }
 }

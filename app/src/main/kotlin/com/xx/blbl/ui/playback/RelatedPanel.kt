@@ -13,7 +13,7 @@ import com.xx.blbl.R
 import com.xx.blbl.platform.RecyclerFocus
 import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.card.laneVideoCard
-import com.xx.blbl.ui.view.exoplayer.MyPlayerSettingView
+import com.xx.blbl.ui.view.exoplayer.roundButton
 
 /** The row of related videos that slides in over the player. */
 internal class RelatedPanel(private val page: PlaybackFragment) {
@@ -33,7 +33,7 @@ internal class RelatedPanel(private val page: PlaybackFragment) {
         views.relatedList.layoutManager =
             GridLayoutManager(context, 1, RecyclerView.HORIZONTAL, false)
         views.relatedList.adapter = adapter
-        views.closeRelated.background = MyPlayerSettingView.roundButton(context)
+        views.closeRelated.background = roundButton(context)
         views.closeRelated.setOnClickListener { show(false) }
     }
 

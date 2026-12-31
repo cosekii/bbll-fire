@@ -40,7 +40,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 直播地址、直播弹幕 | `LiveChatLink`、`LiveChatCallback`、`WebSocketEcho`，地址在 `LiveStreams.kt` | `LiveTest`、`LiveChatTest`、`PageAwayTest` |
 | 直播醒目留言卡片、历史留言和排队 | `SuperChatQueue`、`SuperChatOverlay`、`LiveChatLink` | `SuperChatTest`、`SuperChatPageTest`、`SuperChatViewTest` |
 | 弹幕分段加载、解析和转换 | `DanmakuSegmentCallback`、`DanmakuSegment`、`DanmakuBridge`、`PendingDanmaku` | `DanmakuSegmentTest`、`DanmakuBridgeTest` |
-| 播放页的生命周期、返回键、播放器事件 | `PlaybackFragment`、`PageViews` | `PageOpenTest`、`PageAwayTest` |
+| 播放页的生命周期、返回键、播放器事件 | `PlaybackFragment`、`PlaybackListener`、`PageViews` | `PageOpenTest`、`PageAwayTest` |
 | 创建播放器，开始播放，切换画质、音轨和编码 | `PlayerLoader`、`MediaSources` | `PageStreamTest` |
 | 音量均衡（开关默认关，按 playurl 的 `volume` 只调低音量，直播和直通音轨除外） | `PlayerLoader`、`VolumeInfo`（`loudnessGain`）、`ExtraSettings` | `LoudnessGainTest`、`LoudnessBalanceTest`、`SettingsTest` |
 | 播放地址过期（403）不重试，直接换新地址 | `MediaRetries`、`PlaybackRecovery` | `MediaRetriesTest`、`PageRecoveryTest` |

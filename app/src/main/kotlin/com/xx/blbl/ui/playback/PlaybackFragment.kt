@@ -12,11 +12,7 @@ import androidx.annotation.OptIn
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
-import androidx.media3.common.Tracks
-import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.kuaishou.akdanmaku.data.DanmakuItemData
@@ -75,7 +71,7 @@ class PlaybackFragment :
     internal val sleep = SleepTimer(this)
     internal val chat = LiveChatLink(this)
     private val related = RelatedPanel(this)
-    private val danmaku = PendingDanmaku(this)
+    internal val danmaku = PendingDanmaku(this)
     private val verification = VerificationPrompt(this)
     internal val buttons = PlayerButtons(this)
     internal var remoteSession: RemoteSession? = null
@@ -96,56 +92,7 @@ class PlaybackFragment :
 
     private val live get() = coordinator.kind == MediaKind.LIVE
 
-    internal val playerListener = object : Player.Listener {
-        override fun onIsPlayingChanged(playing: Boolean) {
-            val view = playerView ?: return
-            view.keepScreenOn = playing
-            if (playing && isPlaybackActive) {
-                danmaku.flush()
-                view.startDm()
-                view.seekDmTo(player?.currentPosition ?: 0)
-            } else {
-                view.pauseDm()
-            }
-            views?.showClock(!playing)
-            progress.heartbeat(if (playing) 3 else 2)
-        }
-
-        override fun onPlaybackStateChanged(state: Int) {
-            if (state == Player.STATE_READY) {
-                ended = false
-                recovery.onReady()
-            } else if (state == Player.STATE_ENDED && !ended) {
-                ended = true
-                if (recovery.rejoinLive()) return
-                player?.let(progress::keep)
-                if (sleep.onEnded()) return
-                if (views?.related?.isVisible != true) coordinator.playNext(false)
-                if (coordinator.interactive) interaction?.askAtEnd()
-            }
-        }
-
-        override fun onTracksChanged(tracks: Tracks) {
-            if (tracks.isEmpty) return
-            recovery.onTracks()
-            loader.onTracks()
-        }
-
-        override fun onPlayerError(error: PlaybackException) = recovery.onError(error)
-
-        override fun onPlaybackParametersChanged(parameters: PlaybackParameters) {
-            // Live only speeds up to catch up; the next video does not.
-            if (live && parameters.speed != 1f) return
-            if (!coordinator.speedChangesAudio(parameters.speed)) return
-            // A reused audio output keeps timing Dolby by the previous speed.
-            suspendPlayer()
-            restoreVisibleSource()
-        }
-
-        override fun onVideoSizeChanged(size: VideoSize) {
-            interaction?.setVideoViewport(size.width, size.height)
-        }
-    }
+    internal val playerListener = PlaybackListener(this)
 
     override fun onCreate(saved: Bundle?) {
         super.onCreate(saved)
@@ -446,7 +393,7 @@ class PlaybackFragment :
         danmaku.flush()
     }
 
-    private fun suspendPlayer() {
+    internal fun suspendPlayer() {
         ticker.stop()
         saveProgress()
         player?.let {
@@ -457,7 +404,7 @@ class PlaybackFragment :
         loader.release()
     }
 
-    private fun restoreVisibleSource() {
+    internal fun restoreVisibleSource() {
         if (!isPlaybackActive || verification.required) return
         val paused = !resumeWhenShown && !loader.pending
         resumeWhenShown = false
