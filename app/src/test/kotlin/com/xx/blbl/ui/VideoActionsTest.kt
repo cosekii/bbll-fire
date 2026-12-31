@@ -14,6 +14,7 @@ import com.xx.blbl.network.response.BaseBaseResponse
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.FavoriteFoldersWrapper
 import com.xx.blbl.ui.dialog.VideoActionsDialog
+import com.xx.blbl.ui.dialog.VideoReactions
 import com.xx.blbl.ui.dialog.promptField
 import java.io.IOException
 import org.junit.Assert.assertEquals
@@ -135,6 +136,25 @@ class VideoActionsTest : ListTest() {
         assertEquals(2, asked("like").last()[2])
         answer("like", state(0))
         assertEquals(words(false, false, false), dialog.words())
+    }
+
+    @Test
+    fun detailActionsAskToSignInBeforeSending() {
+        account.signedIn = false
+        val reactions = VideoReactions(activity, video()) {}
+        reactions.like()
+        assertEquals(text(R.string.need_sign_in), lastToast())
+        reactions.giveCoin()
+        assertEquals(text(R.string.need_sign_in), lastToast())
+        assertEquals(0, asked("like").size + asked("giveCoin").size)
+        account.signedIn = true
+        reactions.like()
+        assertEquals(1, asked("like").size)
+        fail("like", IOException())
+        reactions.giveCoin()
+        assertEquals(1, asked("giveCoin").size)
+        answer("giveCoin", state(-104))
+        assertEquals("refused（-104）", lastToast())
     }
 
     @Test

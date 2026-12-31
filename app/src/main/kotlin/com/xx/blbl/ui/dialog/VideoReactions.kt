@@ -67,6 +67,7 @@ class VideoReactions(
     }
 
     fun like() {
+        if (!signedIn()) return
         val wanted = !liked
         val answer = done<Int>(ALREADY_LIKED) { liked = wanted }
         network.like(video.aid, video.bvid, if (wanted) 1 else 2, answer)
@@ -88,7 +89,7 @@ class VideoReactions(
     }
 
     private fun giveCoins(amount: Int) {
-        if (paying) return
+        if (paying || !signedIn()) return
         val answer = paid<GiveCoinResultModel> {
             coined = true
             liked = true
@@ -109,9 +110,7 @@ class VideoReactions(
 
     /** All folders to add to, or those to remove from. */
     private fun withFolders(act: (List<FavoriteFolderModel>, Boolean) -> Unit) {
-        if (!AppController.state().signedIn) {
-            return UiSupport.toast(context, context.getString(R.string.need_sign_in))
-        }
+        if (!signedIn()) return
         val add = !kept
         network.getFavoriteFolders(
             AppController.state().userId,
@@ -187,6 +186,12 @@ class VideoReactions(
             paying = false
             done.onResponse(it)
         }
+    }
+
+    private fun signedIn(): Boolean {
+        if (AppController.state().signedIn) return true
+        UiSupport.toast(context, context.getString(R.string.need_sign_in))
+        return false
     }
 
     private fun sayFailure(error: Throwable?) =
