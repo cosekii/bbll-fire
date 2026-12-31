@@ -118,6 +118,8 @@ class CollectionFragment : PagedListFragment<VideoModel>() {
 
     /** Subscription of this season; null when unknown. */
     private var seasonFav: Boolean? = null
+    private var favVideo: VideoModel? = null
+    private var favSignedIn = false
     private var askingFav = false
     private var favBusy = false
 
@@ -129,6 +131,8 @@ class CollectionFragment : PagedListFragment<VideoModel>() {
         super.bindScreen(view)
         setScreenTitle(collection.name)
         seasonFav = null
+        favVideo = null
+        favSignedIn = applicationState().signedIn
         showFavButton()
         favButton()?.setOnClickListener { toggleSeason() }
     }
@@ -139,6 +143,8 @@ class CollectionFragment : PagedListFragment<VideoModel>() {
         val button = favButton() ?: return
         val state = seasonFav
         when {
+            collection.season_id <= 0L -> button.isVisible = false
+
             !applicationState().signedIn -> {
                 button.isVisible = true
                 button.setText(R.string.subscriptions)
@@ -158,9 +164,13 @@ class CollectionFragment : PagedListFragment<VideoModel>() {
     }
 
     private fun askSeasonFav(archives: List<VideoModel?>?) {
+        favVideo = archives.orEmpty().firstOrNull { it != null && it.aid != 0L }
+        favVideo?.let(::askSeasonFav)
+    }
+
+    private fun askSeasonFav(video: VideoModel) {
         val seasonId = collection.season_id
         if (seasonId <= 0L || !applicationState().signedIn || askingFav || favBusy) return
-        val video = archives.orEmpty().firstOrNull { it != null && it.aid != 0L } ?: return
         askingFav = true
         val asking = screenView
         AppController.network().getSeasonFav(
@@ -173,6 +183,27 @@ class CollectionFragment : PagedListFragment<VideoModel>() {
                 }
             )
         )
+    }
+
+    // signIn arrives before AccountRefresh confirms the account and posts updateUserInfo.
+    override fun onMessageEvent(event: String) {
+        super.onMessageEvent(event)
+        if (event == "signIn" || event == "updateUserInfo" || event == "signOut") syncSignIn()
+    }
+
+    override fun screenHiddenChanged(hidden: Boolean) {
+        super.screenHiddenChanged(hidden)
+        if (!hidden) syncSignIn()
+    }
+
+    private fun syncSignIn() {
+        if (isHidden) return
+        val signedIn = applicationState().signedIn
+        if (signedIn == favSignedIn) return
+        favSignedIn = signedIn
+        seasonFav = null
+        showFavButton()
+        if (signedIn) favVideo?.let(::askSeasonFav)
     }
 
     private fun favStateAnswered(asking: View?, fav: Boolean?) {
