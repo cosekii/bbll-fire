@@ -53,10 +53,14 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
         }
         follow.setOnClickListener { toggleFollow() }
         description.setOnClickListener {
+            if (!description.isFocusable) return@setOnClickListener
             expanded = !expanded
             showDescription()
         }
         description.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) focused() }
+        description.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            syncDescriptionFocus()
+        }
         for (button in listOf(play, follow)) {
             button.onFocusChangeListener = View.OnFocusChangeListener { view, hasFocus ->
                 TvMotion.focus(view, hasFocus)
@@ -77,7 +81,7 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
         itemView.findViewById<TextView>(R.id.text_title).text = item.season_title
         itemView.findViewById<TextView>(R.id.text_subtitle).text = item.facts()
         description.text = item.evaluate
-        description.isFocusable = !item.evaluate.isNullOrBlank()
+        description.isFocusable = false
         expanded = false
         showDescription()
         showProgress()
@@ -87,6 +91,17 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
     private fun showDescription() {
         description.maxLines = if (expanded) Int.MAX_VALUE else 2
         description.ellipsize = if (expanded) null else TextUtils.TruncateAt.END
+    }
+
+    private fun syncDescriptionFocus() {
+        val layout = description.layout ?: return
+        if (layout.width <= 0) return
+        val canFocus = !description.text.isNullOrBlank() && ellipsizedInTwoLines(layout)
+        if (!canFocus && expanded) {
+            expanded = false
+            showDescription()
+        }
+        if (description.isFocusable != canFocus) description.isFocusable = canFocus
     }
 
     private fun EpisodesDetailModel.facts() = listOfNotNull(
@@ -178,4 +193,9 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
             }
         )
     }
+}
+
+internal fun ellipsizedInTwoLines(layout: android.text.Layout): Boolean {
+    val lines = minOf(layout.lineCount, 2)
+    return layout.lineCount > 2 || (0 until lines).any { layout.getEllipsisCount(it) > 0 }
 }

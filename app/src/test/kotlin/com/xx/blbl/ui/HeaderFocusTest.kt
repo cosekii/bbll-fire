@@ -20,6 +20,7 @@ import com.xx.blbl.ui.catalog.SeriesDetailFragment
 import com.xx.blbl.ui.user.UserSpaceFragment
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -199,7 +200,7 @@ class HeaderFocusTest : ListTest() {
 
     @Test
     fun seriesButtonUpReachesDescriptionAndDownReturnsToButton() {
-        val page = openSeries("这是一段剧情简介，用来检查方向键在简介与按钮之间上下往返。")
+        val page = openSeries(longEvaluate())
         val header = seriesHeader(page)
         val description = header.findViewById<android.widget.TextView>(R.id.text_description)
         val play: View = header.findViewById(R.id.button_continue_watch)
@@ -212,6 +213,40 @@ class HeaderFocusTest : ListTest() {
         assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_UP))
         assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_LEFT))
         assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_RIGHT))
+    }
+
+    private fun longEvaluate() = (1..8).joinToString("\\n") { "第${it}行剧情简介，检查上下往返" }
+
+    @Test
+    fun shortDescriptionIsNotFocusableAndUpStaysOnButton() {
+        val page = openSeries("单行本第7、10卷限定版同捆OAD")
+        val desc = seriesHeader(page).findViewById<android.widget.TextView>(R.id.text_description)
+        val play: View = seriesHeader(page).findViewById(R.id.button_continue_watch)
+        assertFalse(desc.isFocusable)
+        play.requestFocus()
+        assertSame(play, play.go(KeyEvent.KEYCODE_DPAD_UP))
+        desc.performClick()
+        idle()
+        assertEquals(2, desc.maxLines)
+    }
+
+    @Test
+    fun switchingSeriesFromLongToShortCollapsesAndClearsFocus() {
+        val page = openSeries(longEvaluate())
+        val desc = seriesHeader(page).findViewById<android.widget.TextView>(R.id.text_description)
+        desc.performClick()
+        idle()
+        assertTrue(desc.isFocusable && desc.maxLines > 2)
+        page.reloadContent()
+        val body = """{"result":{"season_id":8,"evaluate":"短简介","episodes":[]}}"""
+        answer(SERIES_DETAIL, json<Base2Response<EpisodesDetailModel>>(body))
+        idle()
+        val short = seriesHeader(page).findViewById<android.widget.TextView>(R.id.text_description)
+        assertEquals(2, short.maxLines)
+        assertFalse(short.isFocusable)
+        val play: View = seriesHeader(page).findViewById(R.id.button_continue_watch)
+        play.requestFocus()
+        assertSame(play, play.go(KeyEvent.KEYCODE_DPAD_UP))
     }
 
     @Test

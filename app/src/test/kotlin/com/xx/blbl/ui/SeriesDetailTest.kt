@@ -289,8 +289,9 @@ class SeriesDetailTest : ScreenTest() {
 
     @Test
     fun longDescriptionCapsAtTwoLinesAndExpandsOnClick() {
-        val long = "剧情简介，很长的一段介绍。".repeat(80)
-        val page = shown(""","evaluate":"$long",$episodes""")
+        val long = (1..12).joinToString("\n") { "第${it}行剧情简介，很长的一段介绍。" }
+        val jsonLong = long.replace("\n", "\\n")
+        val page = shown(""","evaluate":"$jsonLong",$episodes""")
         val head = page.line(0)
         val description = head.findViewById<android.widget.TextView>(R.id.text_description)
         assertTrue(description.isFocusable && description.isClickable)
@@ -315,8 +316,9 @@ class SeriesDetailTest : ScreenTest() {
 
     @Test
     fun descriptionFocusHasPaddingAndKeepsAlignmentAndPosition() {
-        val long = "剧情简介，很长的一段介绍。".repeat(80)
-        val head = shown(""","evaluate":"$long",$episodes""").line(0)
+        val long = (1..12).joinToString("\n") { "第${it}行剧情简介，很长的一段介绍。" }
+        val jsonLong = long.replace("\n", "\\n")
+        val head = shown(""","evaluate":"$jsonLong",$episodes""").line(0)
         val title = head.findViewById<android.widget.TextView>(R.id.text_title)
         val desc = head.findViewById<android.widget.TextView>(R.id.text_description)
         val play = head.findViewById<View>(PLAY)
@@ -337,6 +339,18 @@ class SeriesDetailTest : ScreenTest() {
         idle()
         val onDesc = listOf(title, desc, play).map(::rect)
         assertEquals(onPlay, onDesc)
+    }
+
+    @Test
+    fun ellipsizedCheckTracksTwoLineEllipsisChanges() {
+        val layout = org.mockito.Mockito.mock(android.text.Layout::class.java)
+        org.mockito.Mockito.`when`(layout.lineCount).thenReturn(2)
+        org.mockito.Mockito.`when`(layout.getEllipsisCount(1)).thenReturn(0)
+        assertFalse(com.xx.blbl.ui.catalog.ellipsizedInTwoLines(layout))
+        org.mockito.Mockito.`when`(layout.getEllipsisCount(1)).thenReturn(3)
+        assertTrue(com.xx.blbl.ui.catalog.ellipsizedInTwoLines(layout))
+        org.mockito.Mockito.`when`(layout.getEllipsisCount(1)).thenReturn(0)
+        assertFalse(com.xx.blbl.ui.catalog.ellipsizedInTwoLines(layout))
     }
 
     private fun View.firstCard() = cards().run { getChildAdapterPosition(getChildAt(0)) }
