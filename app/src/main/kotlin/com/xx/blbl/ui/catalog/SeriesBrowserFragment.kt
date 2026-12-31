@@ -241,7 +241,7 @@ class SeriesBrowserFragment :
                 return true
             }
             if (series.items.isEmpty()) return false
-            series.restoreFocus()
+            if (series.lastFocusedItem?.requestFocus() != true) RecyclerFocus.request(list, 0)
             return true
         }
     }

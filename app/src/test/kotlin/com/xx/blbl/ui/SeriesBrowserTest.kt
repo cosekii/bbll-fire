@@ -284,6 +284,26 @@ class SeriesBrowserTest : ListTest() {
     }
 
     @Test
+    fun backLeavesTheFiltersAfterAFilterReloadsTheCards() {
+        val page = open()
+        answer(1..24)
+        val row = page.filters().row(3)
+        row.requestFocus()
+        row.performClick()
+        idle()
+        choose(2)
+        answer(51..53)
+        assertTrue(page.filters().hasFocus())
+        leave()
+        idle()
+        assertTrue("first back leaves filters, not the page", page.isAdded)
+        assertTrue("focus moves to the posters", page.list().findFocus() != null)
+        leave()
+        idle()
+        assertFalse(page.isAdded)
+    }
+
+    @Test
     fun backLeavesAnEmptyIndexFromItsFilters() {
         val page = open()
         answer(emptyList())
