@@ -64,6 +64,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
 
     /** What could not be sent, to try again. */
     private var draft = ""
+    private var sending = false
 
     /** Only the answer to the latest request counts. */
     private var request = 0
@@ -287,19 +288,24 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
     }
 
     private fun send(text: String, to: Comment?) {
+        if (sending) return
+        sending = true
         draft = text
 
-        fun done(error: Throwable?) = list.post {
-            if (error != null) {
-                val message = "评论没有发出去：" + RequestMessages.error(context, error)
-                return@post UiSupport.toast(context, message)
+        fun done(error: Throwable?) {
+            sending = false
+            list.post {
+                if (error != null) {
+                    val message = "评论没有发出去：" + RequestMessages.error(context, error)
+                    return@post UiSupport.toast(context, message)
+                }
+                draft = ""
+                UiSupport.toast(context, "评论已发送")
+                if (root != to || !isShowing) return@post
+                // The latest comments start with the new one.
+                if (to == null) order = BY_TIME
+                restart()
             }
-            draft = ""
-            UiSupport.toast(context, "评论已发送")
-            if (root != to || !isShowing) return@post
-            // The latest comments start with the new one.
-            if (to == null) order = BY_TIME
-            restart()
         }
         val place = if (to == null) emptyList() else listOf("root", to.rpid, "parent", to.rpid)
         val request = listOf("x/v2/reply/add", "type", type, "oid", id, "message", text, "plat", 1)

@@ -269,6 +269,37 @@ class CommentsTest : ListTest() {
     }
 
     @Test
+    fun aCommentOnItsWayIsNotSentTwice() = signedIn {
+        val panel = open()
+        page(listOf(comment(1)))
+        panel.write("first")
+        assertEquals(1, asked("postForm").size)
+        panel.write.performClick()
+        idle()
+        val field = checkNotNull(promptField)
+        assertEquals("first", field.text.toString())
+        field.setText("second while sending")
+        (dialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals("only one reply/add on its way", 1, asked("postForm").size)
+        answer("postForm", BaseBaseResponse())
+        idle()
+        assertEquals("评论已发送", lastToast())
+        assertEquals("draft cleared after success", "", panel.write(""))
+        assertEquals(1, asked("postForm").size)
+        panel.write("kept on failure")
+        assertEquals(2, asked("postForm").size)
+        fail("postForm", IOException())
+        idle()
+        assertTrue(lastToast().orEmpty().startsWith("评论没有发出去："))
+        assertEquals("draft kept after failure", "kept on failure", panel.write("try again"))
+        assertEquals(3, asked("postForm").size)
+        answer("postForm", BaseBaseResponse())
+        idle()
+        assertEquals("评论已发送", lastToast())
+    }
+
+    @Test
     fun keepsTheOrderWhenRepliesOpenWhileSending() = signedIn {
         val panel = open()
         page(listOf(comment(7)))
