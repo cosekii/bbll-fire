@@ -149,10 +149,16 @@ class SuperChatPageTest : PageTest() {
             assertEquals("¥50", cardText(0, R.id.super_chat_price))
             assertEquals("实时乙", cardText(1, R.id.super_chat_name))
 
+            scSender(socket)(sc(912, name = "实时丙"))
+            idle()
             delSender(socket)(listOf(911L))
             idle()
-            assertEquals(1, box().childCount)
-            delSender(socket)(listOf(910L))
+            assertEquals(
+                "withdraw slot 1 promotes queued third",
+                listOf("实时甲", "实时丙"),
+                shownNames()
+            )
+            delSender(socket)(listOf(910L, 912L))
             idle()
             assertFalse(box().isVisible)
             assertEquals(0, box().childCount)
