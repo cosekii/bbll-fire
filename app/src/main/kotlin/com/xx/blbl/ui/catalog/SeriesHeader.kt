@@ -27,8 +27,10 @@ import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.VideoModelMapper
 import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.navigation.ScreenNavigator
+import com.xx.blbl.ui.screen.ScreenEvents
 
 private const val PLAIN_THEME = 3
+const val FOLLOW_SERIES_CHANGED = "seriesFollowChanged"
 
 /** What a series is, and the buttons that play and follow it. */
 class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
@@ -154,7 +156,10 @@ class SeriesHeader(parent: ViewGroup, focused: () -> Unit) :
         val answer = answer(
             { UiSupport.toast(context, RequestMessages.error(context, it)) }
         ) { result: FollowSeriesResult ->
-            if (follows == (result.status != 0)) showFollowed(follows)
+            if (follows == (result.status != 0)) {
+                showFollowed(follows)
+                ScreenEvents.post(FOLLOW_SERIES_CHANGED)
+            }
             UiSupport.toast(context, result.toast)
         }
         if (follows) {

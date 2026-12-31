@@ -6,6 +6,7 @@ import com.xx.blbl.model.series.SeriesModel
 import com.xx.blbl.network.response.MyFollowingResponseWrapper
 import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.card.SeasonCard
+import com.xx.blbl.ui.catalog.FOLLOW_SERIES_CHANGED
 import com.xx.blbl.ui.navigation.ScreenNavigator
 import com.xx.blbl.ui.screen.PagedListFragment
 
@@ -48,6 +49,6 @@ class FollowedSeriesFragment : PagedListFragment<SeriesModel>() {
     }
 
     override fun onMessageEvent(event: String) {
-        if (event in RELOADS && !isHidden) refresh()
+        if (event == FOLLOW_SERIES_CHANGED || (event in RELOADS && !isHidden)) refresh()
     }
 }
