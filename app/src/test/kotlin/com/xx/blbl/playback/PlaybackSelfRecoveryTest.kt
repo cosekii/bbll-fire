@@ -1,5 +1,6 @@
 package com.xx.blbl.playback
 
+import android.os.Bundle
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlaybackException
@@ -178,6 +179,57 @@ class PlaybackSelfRecoveryTest : PageTest() {
         page.showPlaybackRequestError("请求太频繁")
         assertEquals(videoBefore, state.videoQuality)
         assertEquals(requestedBefore, state.requestedQuality)
+    }
+
+    @Test
+    fun playsFromStartWhenTheResumePositionIsPastTheEnd() {
+        open(
+            Bundle().apply {
+                putSerializable("model", video(more = ""","progress":700000"""))
+            }
+        )
+        assertEquals(700_000L, state.startPosition)
+        state.onPlayInfo(playInfo())
+        fake.ready()
+        assertEquals(0L, state.startPosition)
+        assertTrue(calls(player, "seekTo").isEmpty())
+
+        open(
+            Bundle().apply {
+                putSerializable("model", video())
+                putLong("progress", 600_000)
+            }
+        )
+        state.onPlayInfo(playInfo())
+        fake.ready()
+        assertTrue(calls(player, "seekTo").isEmpty())
+
+        open()
+        state.startPosition = 900_000
+        state.resume = true
+        state.onPlayInfo(playInfo())
+        fake.ready()
+        assertFalse(state.resume)
+        assertEquals(0L, state.startPosition)
+        assertTrue(calls(player, "seekTo").isEmpty())
+    }
+
+    @Test
+    fun keepsTheStartPositionWhenItFitsOrTheLengthIsUnknown() {
+        start(playInfo(), position = 7000)
+        assertTrue(calls(player, "seekTo").any { it.single() == 7000L })
+
+        open()
+        state.startPosition = 5000
+        state.onPlayInfo(
+            json(
+                """{"quality":80,"timelength":0,"dash":{
+                    "video":[${track(80, "avc1.640032", "https://v/avc")}],
+                    "audio":[${track(30280, "mp4a.40.2", "https://a/192")}]}}"""
+            )
+        )
+        fake.ready()
+        assertTrue(calls(player, "seekTo").any { it.single() == 5000L })
     }
 
     @Test

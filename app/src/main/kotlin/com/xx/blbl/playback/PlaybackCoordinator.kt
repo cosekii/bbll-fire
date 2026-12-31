@@ -236,6 +236,8 @@ class PlaybackCoordinator(page: PlaybackFragment) {
 
     fun onPlayInfo(info: PlayInfoModel) {
         resumeLastPosition(info)
+        // A position past the end would only end at once and skip to the next video.
+        if (info.durationMs > 0 && startPosition >= info.durationMs) startPosition = 0
         val offered = OfferedStreams(info)
         PlaybackLog.print(
             "returned quality=${info.quality} tracks=" +
