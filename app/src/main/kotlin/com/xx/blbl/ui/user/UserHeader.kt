@@ -27,7 +27,9 @@ import com.xx.blbl.platform.answer
 import com.xx.blbl.ui.dialog.ALREADY_FOLLOWED
 import com.xx.blbl.ui.dialog.askForText
 import com.xx.blbl.ui.navigation.ScreenNavigator
+import com.xx.blbl.ui.screen.ScreenEvents
 
+const val USER_FOLLOW_CHANGED = "userFollowChanged"
 private const val FOLLOWED = 2
 private const val FRIENDS = 6
 
@@ -152,6 +154,7 @@ class UserHeader(
                 busy = false
                 if (result?.code == 0 || (follow && result?.code == ALREADY_FOLLOWED)) {
                     showRelation(if (follow) FOLLOWED else 0)
+                    ScreenEvents.post(USER_FOLLOW_CHANGED)
                 } else {
                     say(RequestMessages.error(context, ApiFailure.fromResponse(result)))
                 }

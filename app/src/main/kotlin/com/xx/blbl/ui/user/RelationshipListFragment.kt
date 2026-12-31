@@ -91,6 +91,12 @@ class RelationshipListFragment : PagedListFragment<UserInfoModel>() {
             .show()
     }
 
+    override fun onMessageEvent(event: String) {
+        if (event == USER_FOLLOW_CHANGED && !followers && user == "${applicationState().userId}") {
+            refresh()
+        }
+    }
+
     override fun loadPage(page: Int) {
         if (page == 1) setLoading(true)
         val group = group

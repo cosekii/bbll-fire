@@ -26,6 +26,8 @@ import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.platform.answer
 import com.xx.blbl.ui.card.CardAdapter
 import com.xx.blbl.ui.card.VideoCard
+import com.xx.blbl.ui.screen.ScreenEvents
+import com.xx.blbl.ui.user.USER_FOLLOW_CHANGED
 import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
 
 private const val FOLLOWED = 2
@@ -147,6 +149,7 @@ class OwnerDialog(
                 busy = false
                 if (response?.code == 0 || (response?.code == ALREADY_FOLLOWED && follow)) {
                     showRelation(if (follow) FOLLOWED else 0)
+                    ScreenEvents.post(USER_FOLLOW_CHANGED)
                 } else {
                     say(RequestMessages.error(context, ApiFailure.fromResponse(response)))
                 }
