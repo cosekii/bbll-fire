@@ -149,7 +149,7 @@ class MyPlayerControlView(context: Context, attributes: AttributeSet) :
 
     internal fun dispatchPlayPause() {
         val player = player
-        if (player == null || player.mediaItemCount == 0) {
+        if (player == null || player.mediaItemCount == 0 || player.playerError != null) {
             videoSettings?.onPlay()
         } else {
             Util.handlePlayPauseButtonAction(player)

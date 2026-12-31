@@ -204,11 +204,20 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     }
 
     fun retry() {
-        if (!failed || page.loaded()) return
+        val player = page.player
+        if (!failed || (page.loaded() && player?.playerError == null)) return
         failed = false
         handler.removeCallbacks(restart)
+        handler.removeCallbacks(reconnect)
         page.showError(null)
-        state.reload()
+        if (!page.loaded()) {
+            state.reload()
+        } else if (live) {
+            state.loadLiveStreams()
+        } else {
+            state.startPosition = player?.currentPosition ?: 0
+            state.loadCurrentMedia()
+        }
     }
 
     /** A TV whose audio output hangs keeps saying "playing" while the picture stands still. */

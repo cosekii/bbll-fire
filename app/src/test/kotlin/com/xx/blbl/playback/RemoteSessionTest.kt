@@ -170,6 +170,15 @@ class RemoteSessionTest {
     }
 
     @Test
+    fun playAfterAnErrorAsksForRetry() {
+        `when`(player.playerError).thenReturn(PlaybackException("err", null, 1000))
+        remote.onPlay()
+        assertEquals(listOf("retry"), asked)
+        verify(player, never()).play()
+        verify(player, never()).prepare()
+    }
+
+    @Test
     fun remembersThatTheSystemJustPaused() {
         assertFalse(remote.justPaused())
         `when`(player.playWhenReady).thenReturn(false)

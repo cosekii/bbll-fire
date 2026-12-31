@@ -99,7 +99,11 @@ class RemoteSession(
 
     @OptIn(UnstableApi::class)
     override fun onPlay() {
-        if (player.mediaItemCount == 0) retry.run() else Util.handlePlayButtonAction(player)
+        if (player.mediaItemCount == 0 || player.playerError != null) {
+            retry.run()
+        } else {
+            Util.handlePlayButtonAction(player)
+        }
     }
 
     override fun onPause() {

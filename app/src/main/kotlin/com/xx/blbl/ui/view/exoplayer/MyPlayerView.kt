@@ -284,7 +284,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         }
         if (useController && key in DPAD) return toControls(event)
         val play = key == KeyEvent.KEYCODE_MEDIA_PLAY || key == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
-        if (play && down && (player == null || player.mediaItemCount == 0)) {
+        if (play && down && ((player?.mediaItemCount ?: 0) == 0 || player?.playerError != null)) {
             appController.dispatchPlayPause()
             return true
         }
