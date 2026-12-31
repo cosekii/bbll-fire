@@ -1,6 +1,7 @@
 package com.xx.blbl.ui.playback
 
 import android.graphics.Color
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import com.kuaishou.akdanmaku.data.DanmakuItemData
 import com.xx.blbl.R
@@ -36,7 +37,7 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
                 page.pauseFor(VideoActionsDialog(page.requireContext(), it, position, ::showSent))
             }
 
-            COMMENTS -> video?.let { CommentsPanel(page.requireContext(), it.aid).show() }
+            COMMENTS -> video?.let { comments(it.aid) }
 
             INFORMATION -> video?.let { VideoInfoDialog(page.requireContext(), it).show() }
         }
@@ -67,6 +68,23 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
             chooseEpisode()
         } else if (state.kind == MediaKind.VIDEO) {
             showOwner()
+        }
+    }
+
+    private fun comments(aid: Long) {
+        val view = page.playerView
+        val origin = view?.rootView?.findFocus()
+        val bar = view?.appController
+        val fromBar = origin != null && bar != null &&
+            generateSequence(origin) { it.parent as? View }.contains(bar)
+        CommentsPanel(page.requireContext(), aid).apply {
+            setOnDismissListener {
+                if (view == null) return@setOnDismissListener
+                if (fromBar) view.showController()
+                if (origin?.isShown == true && origin.requestFocus()) return@setOnDismissListener
+                if (fromBar) view.appController.restoreActionFocus() else view.requestFocus()
+            }
+            show()
         }
     }
 
