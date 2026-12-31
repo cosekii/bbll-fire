@@ -5,6 +5,7 @@ import com.xx.blbl.R
 import com.xx.blbl.platform.PublicHttp
 import com.xx.blbl.platform.UiSupport
 import java.io.IOException
+import java.security.cert.CertificateException
 import kotlin.concurrent.thread
 import org.json.JSONException
 import org.json.JSONObject
@@ -12,6 +13,8 @@ import org.json.JSONObject
 private const val PAGE = "github.com/cosekii/bbll-fire/releases"
 private const val LATEST = "https://api.github.com/repos/cosekii/bbll-fire/releases/latest"
 private const val UNREACHABLE = "没有连上 GitHub，请到这里查看新版本：\n$PAGE"
+private const val CERT = "这台设备的系统不认 GitHub 现在的安全证书，不能在这里直接更新。\n" +
+    "请用手机或电脑打开 $PAGE 下载安装包，覆盖安装即可，设置和登录会保留。"
 private const val CONFIRM = "下载完成，请在系统弹窗里确认安装。装好后火幕会关闭，请重新打开。\n" +
     "如果关掉了弹窗，再检查一次更新即可。"
 private const val BY_HAND = "也可以自己下载：$PAGE"
@@ -31,8 +34,9 @@ internal object UpdateCheck {
                 } else {
                     "已是最新版本"
                 }
-            } catch (_: IOException) {
-                UNREACHABLE
+            } catch (failure: IOException) {
+                Log.w("BBLL", "Update check failed", failure)
+                if (isCert(failure)) CERT else UNREACHABLE
             } catch (_: JSONException) {
                 UNREACHABLE
             } catch (_: NumberFormatException) {
@@ -75,7 +79,12 @@ internal object UpdateCheck {
                 tell(CONFIRM)
             } catch (failure: IOException) {
                 Log.w("BBLL", "Update failed", failure)
-                tell("下载没有完成，请检查网络和存储空间后重试\n$BY_HAND")
+                val reason = if (isCert(failure)) {
+                    CERT
+                } else {
+                    "下载没有完成，请检查网络和存储空间后重试\n$BY_HAND"
+                }
+                tell(reason)
             } catch (failure: SecurityException) {
                 Log.w("BBLL", "Update refused", failure)
                 tell("$REFUSED\n$BY_HAND")
@@ -105,6 +114,15 @@ internal object UpdateCheck {
     }
 
     private fun numbers(version: String) = version.split('.').map { it.toInt() }
+
+    private fun isCert(failure: Throwable): Boolean {
+        var cause: Throwable? = failure
+        while (cause != null) {
+            if (cause is CertificateException) return true
+            cause = cause.cause
+        }
+        return false
+    }
 
     private fun List<Int>.at(part: Int) = getOrElse(part) { 0 }
 }

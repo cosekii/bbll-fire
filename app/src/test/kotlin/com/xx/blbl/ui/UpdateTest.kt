@@ -9,8 +9,11 @@ import com.xx.blbl.FakeWeb
 import com.xx.blbl.R
 import com.xx.blbl.ui.settings.SettingsFragment
 import java.security.MessageDigest
+import java.security.cert.CertificateException
 import java.util.concurrent.CountDownLatch
+import javax.net.ssl.SSLHandshakeException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -129,6 +132,40 @@ class UpdateTest : ListTest() {
         answer(PackageInstaller.STATUS_FAILURE_ABORTED)
         assertEquals("没有安装新版本", lastToast())
         assertNull(dialog())
+    }
+
+    private fun certFailure(): Nothing {
+        val cause = CertificateException("Trust anchor for certification path not found.")
+        throw SSLHandshakeException(cause.message).apply { initCause(cause) }
+    }
+
+    @Test
+    fun explainsCertificateFailureInsteadOfBlamingNetwork() {
+        open()
+        val latest = "https://api.github.com/repos/cosekii/bbll-fire/releases/latest"
+        FakeWeb.serve(latest to FakeWeb.Page(hold = { certFailure() }))
+        list.row(6).performClick()
+        says("不认 GitHub 现在的安全证书")
+        val said = words().joinToString("\n")
+        assertFalse(said, "没有连上 GitHub" in said)
+        assertTrue(said, "github.com/cosekii/bbll-fire/releases" in said)
+        assertTrue(said, "覆盖安装" in said)
+        assertTrue(said, "设置和登录会保留" in said)
+        val close = checkNotNull(dialog()?.window).decorView
+            .findViewById<View>(R.id.button_close)
+        assertTrue(close.isFocusable && close.isClickable)
+        close.performClick()
+        idle()
+        assertNull(dialog())
+    }
+
+    @Test
+    fun explainsCertificateFailureWhileDownloading() {
+        open()
+        update(apk) { certFailure() }
+        says("不认 GitHub 现在的安全证书")
+        assertTrue(words().none { "存储空间" in it })
+        assertEquals(0, installer.mySessions.size)
     }
 
     @Test
