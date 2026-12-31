@@ -72,6 +72,10 @@ internal class SleepTimer(
             cancel()
             return
         }
+        if (!page.isPlaybackActive) {
+            if (minutes > 0 && deadline - clock() <= 0) cancel() else schedule()
+            return
+        }
         when {
             minutes == EPISODE -> {
                 blockEpisodeEnd()
@@ -101,6 +105,10 @@ internal class SleepTimer(
 
     fun onEnded(): Boolean {
         if (minutes != EPISODE) return false
+        if (!page.isPlaybackActive) {
+            cancel()
+            return false
+        }
         stopAndLeave()
         return true
     }
