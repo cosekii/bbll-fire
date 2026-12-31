@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
+import com.xx.blbl.platform.TvMotion
 
 /** A titled row of cards on a page of details. */
 abstract class Lane<T>(parent: ViewGroup) : Card<T>(parent, R.layout.cell_series_lane) {
@@ -37,6 +38,10 @@ abstract class Lane<T>(parent: ViewGroup) : Card<T>(parent, R.layout.cell_series
         val order: View = itemView.findViewById(R.id.button_order)
         val label: TextView = itemView.findViewById(R.id.text_order)
         order.isVisible = true
+        order.onFocusChangeListener = View.OnFocusChangeListener { view, hasFocus ->
+            TvMotion.focus(view, hasFocus)
+        }
+        if (order.isFocused) TvMotion.focus(order, true)
         order.setOnClickListener {
             newestFirst = !newestFirst
             label.setText(
