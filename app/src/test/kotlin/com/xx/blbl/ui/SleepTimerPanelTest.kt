@@ -83,24 +83,21 @@ class SleepTimerPanelTest : AppTest() {
         assertEquals("定时关闭", rowTitle(dialog))
         assertTextSizesAtLeast29(dialog.part(android.R.id.content))
 
+        // listen/unlisten removed: an already-open more panel refreshes when its choice dialog
+        // closes (covered on the real page in SleepTimerChoiceTest), not on every select.
         sleep.select(30)
         idle()
-        assertEquals("剩 30 分钟", value.text.toString())
+        assertEquals("剩 15 分钟", value.text.toString())
         assertFalse(
             "sleep row works without sign-in toast",
             lastToast() == text(R.string.need_sign_in)
         )
 
-        sleep.select(0)
-        idle()
-        assertFalse(value.isVisible)
-
         dialog.dismiss()
         idle()
         sleep.select(60)
         idle()
-        assertEquals("", value.text.toString())
-        assertFalse(value.isVisible)
+        assertEquals("no refresh after the more panel closes", "剩 15 分钟", value.text.toString())
     }
 
     @Test
@@ -172,7 +169,7 @@ class SleepTimerPanelTest : AppTest() {
     }
 
     @Test
-    fun untrackedDialogStillOpensWithoutErrors() {
+    fun sleepDialogWithoutTrackingOpensAndCloses() {
         val dialog = SleepTimerDialog(app, newSleep(), live = true)
         dialog.show()
         idle()

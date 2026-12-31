@@ -81,6 +81,7 @@ class PlaybackFragment :
     private var started = false
 
     private var resumeWhenShown = false
+    private val pausedDialogs = mutableSetOf<Dialog>()
     private var pausedByHome = false
     internal var ended = false
 
@@ -233,12 +234,21 @@ class PlaybackFragment :
     internal fun pauseFor(dialog: Dialog) {
         val resume = player?.playWhenReady == true
         player?.pause()
+        pausedDialogs += dialog
         dialog.setOnDismissListener {
+            pausedDialogs -= dialog
             val player = player
             if (player == null || !resume) return@setOnDismissListener
             if (isHidden) resumeWhenShown = true else player.play()
         }
         dialog.show()
+    }
+
+    /** Closes dialogs opened with [pauseFor] on sleep timer expiry, after the page has left. */
+    internal fun dismissPausedDialogs() {
+        val open = pausedDialogs.toList()
+        pausedDialogs.clear()
+        open.forEach { if (it.isShowing) it.dismiss() }
     }
 
     /** Presses back until the page is gone. */

@@ -31,7 +31,6 @@ internal class SleepTimerDialog(
     }
 
     override fun onStop() {
-        sleep.untrack(this)
         super.onStop()
         if (!closed) {
             closed = true

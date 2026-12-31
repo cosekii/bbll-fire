@@ -64,8 +64,6 @@ class VideoActionsDialog internal constructor(
     private var draft = ""
     private var sending = false
 
-    private val sleepListener: () -> Unit = { refreshSleep() }
-
     init {
         onClick(part(R.id.button_like), reactions::like)
         onClick(coin, reactions::giveCoin)
@@ -74,23 +72,13 @@ class VideoActionsDialog internal constructor(
         onClick(part(R.id.button_send_danmaku), ::write)
         for (button in listOf(coin, keep)) button.setOnLongClickListener(::askForMore)
         sleepRow.setOnClickListener {
-            sleep?.showChoices(live = false) { sleepRow.post { focusSleepRow() } }
+            sleep?.showChoices(live = false) {
+                refreshSleep()
+                sleepRow.post { focusSleepRow() }
+            }
         }
-        sleep?.track(this)
         refreshSleep()
         reactions.check()
-    }
-
-    override fun onStart() {
-        super.onStart()
-        sleep?.listen(sleepListener)
-        refreshSleep()
-    }
-
-    override fun onStop() {
-        sleep?.unlisten(sleepListener)
-        sleep?.untrack(this)
-        super.onStop()
     }
 
     private fun refreshSleep() {
