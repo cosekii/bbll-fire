@@ -82,6 +82,7 @@ class SearchFragment :
         when {
             showsStatus() -> {
                 showContent()
+                showResults(false)
                 loadRecent()
             }
 
