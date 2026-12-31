@@ -28,37 +28,29 @@ class PlaybackSelfRecoveryTest : PageTest() {
     }
 
     @Test
-    fun stopsReconnectingWhenTheNetworkStaysDownUntilPlayIsPressed() {
+    fun reconnectsForThreeMinutesAndPlaysWhenNetworkReturns() {
         start()
-        val offline = PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+        fake.position = 42_000
+        val failedLoad = PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+        val timedOut = PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
         val preparedAtStart = calls(player, "prepare").size
-        repeat(10) {
-            crash(offline)
+        val requestedAtStart = asked("getVideoPlayInfoWbi").size
+        repeat(60) {
+            crash(if (it % 2 == 0) failedLoad else timedOut)
             idle(3000)
         }
         assertEquals(text(R.string.playback_reconnecting), errors().last())
-        val afterTries = calls(player, "prepare").size
-        assertEquals(preparedAtStart + 10, afterTries)
+        assertFalse(page.recovery.failed)
+        assertEquals(preparedAtStart + 60, calls(player, "prepare").size)
 
-        // The tenth reconnect failed too.
-        crash(offline)
-        idle(3000)
-        assertEquals(afterTries, calls(player, "prepare").size)
-        val failed = app.getString(
-            R.string.playback_failed,
-            text(R.string.playback_not_loading),
-            offline
-        )
-        assertEquals(failed, errors().last())
-        assertTrue(page.recovery.failed)
-
-        val requests = asked("getVideoPlayInfoWbi").size
-        buttons.onPlay()
-        assertEquals(requests + 1, asked("getVideoPlayInfoWbi").size)
+        // The network comes back for the next in-place prepare, without pressing play.
+        fake.error = null
+        fake.ready()
         assertNull(errors().last())
         assertFalse(page.recovery.failed)
-        crash(offline)
-        assertEquals(text(R.string.playback_reconnecting), errors().last())
+        assertTrue(player.playWhenReady)
+        assertEquals(requestedAtStart, asked("getVideoPlayInfoWbi").size)
+        assertEquals(42_000L, player.currentPosition)
     }
 
     @Test

@@ -43,7 +43,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
     private val stall = StallWatch()
     private var stallShown = false
     private var liveTries = 0
-    private var reconnectTries = 0
     private var startTries = 0
     private var decoderStuck = false
     private var addressRenewedAt = -RENEW_ADDRESS_EVERY_MS
@@ -65,7 +64,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         handler.removeCallbacks(restart)
         handler.removeCallbacks(reconnect)
         failed = false
-        reconnectTries = 0
         startTries = 0
         decoderStuck = false
         stallShown = false
@@ -75,7 +73,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
 
     fun onReady() {
         liveTries = 0
-        reconnectTries = 0
         startTries = 0
         decoderStuck = false
         handler.removeCallbacks(liveStuck)
@@ -94,14 +91,8 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         when {
             error.errorCode == ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
                 error.errorCode == ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> {
-                if (reconnectTries >= RECONNECT_TRIES) {
-                    failed = true
-                    page.showError(message(error))
-                } else {
-                    reconnectTries++
-                    page.showError(page.getString(R.string.playback_reconnecting))
-                    again(reconnect, RECONNECT_AFTER_MS)
-                }
+                page.showError(page.getString(R.string.playback_reconnecting))
+                again(reconnect, RECONNECT_AFTER_MS)
             }
 
             live -> if (error.errorCode in TOO_MUCH) lowerLiveQuality() else rejoinLive()
@@ -237,7 +228,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         if (!failed || (page.loaded() && player?.playerError == null && !decoderStuck)) return
         failed = false
         decoderStuck = false
-        reconnectTries = 0
         startTries = 0
         handler.removeCallbacks(restart)
         handler.removeCallbacks(reconnect)
@@ -283,7 +273,6 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
 
     private companion object {
         const val RECONNECT_AFTER_MS = 3000L
-        const val RECONNECT_TRIES = 10
         const val START_TRIES = 12
         const val REJOIN_AFTER_MS = 10_000L
         const val RENEW_ADDRESS_EVERY_MS = 60_000L
