@@ -12,6 +12,9 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.Collections
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -34,6 +37,7 @@ class ParallelRangeDataSourceTest {
     private class Request(val host: String, val from: Long, val length: Long)
 
     private val requests = CopyOnWriteArrayList<Request>()
+    private val bodyGate = CountDownLatch(1)
 
     private inner class Mirror :
         BaseDataSource(true),
@@ -71,8 +75,13 @@ class ParallelRangeDataSourceTest {
 
         override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
             if (like("slow")) Thread.sleep(3000)
+            if (like("held")) bodyGate.await(2, TimeUnit.SECONDS)
+            if (like("trickle") && sent >= 20_000) {
+                bodyGate.await(2, TimeUnit.SECONDS)
+            }
             if (left == 0) return C.RESULT_END_OF_INPUT
-            val count = minOf(length, left, 100_000)
+            val cap = if (like("trickle")) 20_000 else 100_000
+            val count = minOf(length, left, cap)
             FILE.copyInto(
                 buffer,
                 offset,
@@ -204,5 +213,59 @@ class ParallelRangeDataSourceTest {
         assertThrows(IOException::class.java) { source.open(spec(0, null)) }
         assertTrue(Thread.interrupted())
         source.close()
+    }
+
+    @Test
+    fun opensBeforeTheFirstPieceFinishes() {
+        val source = source("held1")
+        val opened = CountDownLatch(1)
+        try {
+            val worker = thread {
+                source.open(spec(0, null))
+                opened.countDown()
+            }
+            assertTrue(opened.await(1, TimeUnit.SECONDS))
+            worker.join(1000)
+        } finally {
+            bodyGate.countDown()
+            source.close()
+        }
+    }
+
+    @Test
+    fun readReturnsBufferedPrefixBeforeTheWholePiece() {
+        val source = source("trickle1")
+        val firstRead = CountDownLatch(1)
+        val head = ByteArray(16_384)
+        var count = -1
+        var total = -1L
+        var rest: ByteArray? = null
+        val worker = thread {
+            total = source.open(spec(0, null))
+            count = source.read(head, 0, head.size)
+            firstRead.countDown()
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(70_000)
+            while (true) {
+                val n = source.read(buffer, 0, buffer.size)
+                if (n == C.RESULT_END_OF_INPUT) break
+                out.write(buffer, 0, n)
+            }
+            rest = out.toByteArray()
+        }
+        try {
+            assertTrue(firstRead.await(1, TimeUnit.SECONDS))
+            assertEquals(16_384, count)
+            assertArrayEquals(FILE.copyOfRange(0, head.size), head)
+            bodyGate.countDown()
+            worker.join(5000)
+            assertTrue(!worker.isAlive)
+            val tail = rest ?: throw AssertionError("reader did not finish")
+            assertEquals(total, head.size + tail.size.toLong())
+            assertArrayEquals(FILE, head + tail)
+        } finally {
+            bodyGate.countDown()
+            source.close()
+        }
     }
 }

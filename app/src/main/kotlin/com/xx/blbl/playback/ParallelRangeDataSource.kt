@@ -67,11 +67,10 @@ class ParallelRangeDataSource private constructor(
         nextStart = spec.position
         // The first piece reveals the file size, so later pieces never start past the end.
         val first = enqueue()
-        await(first)
+        await(first) { first.headReady }
         end = minOf(end, total)
         nextStart = first.start + first.length
         if (first.length == 0) pieces.clear()
-        fillWindow()
         opened = true
         transferStarted(spec)
         return end - spec.position
@@ -80,8 +79,13 @@ class ParallelRangeDataSource private constructor(
     override fun read(target: ByteArray, offset: Int, length: Int): Int {
         if (length == 0) return 0
         val head = pieces.firstOrNull() ?: return C.RESULT_END_OF_INPUT
-        await(head)
-        val count = minOf(length, head.length - headOffset)
+        val count = head.lock.withLock {
+            await(head) {
+                head.done || head.filled >= head.length || head.filled - headOffset >= length
+            }
+            minOf(length, head.length - headOffset, head.filled - headOffset)
+        }
+        if (count <= 0) return C.RESULT_END_OF_INPUT
         head.bytes.copyInto(target, offset, headOffset, headOffset + count)
         headOffset += count
         delivered += count
@@ -100,7 +104,12 @@ class ParallelRangeDataSource private constructor(
 
     override fun close() {
         // Marking a piece done stops its downloads.
-        pieces.forEach { it.done = true }
+        pieces.forEach { piece ->
+            piece.lock.withLock {
+                piece.done = true
+                piece.changed.signalAll()
+            }
+        }
         pieces.clear()
         headOffset = 0
         if (!opened) return
@@ -137,11 +146,12 @@ class ParallelRangeDataSource private constructor(
         POOL.execute { fetch(piece, url) }
     }
 
-    /** Waits for a piece, asking a second mirror when the first is slower than usual. */
-    private fun await(piece: Piece) {
+    /** Waits until [ready], asking a second mirror when the piece is slower than usual. */
+    private fun await(piece: Piece, ready: () -> Boolean) {
         val startedAt = System.currentTimeMillis()
         piece.lock.withLock {
-            while (!piece.done) {
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+            while (!ready()) {
                 piece.error?.let { throw it }
                 val hedgeIn = piece.hedgeAt - System.currentTimeMillis()
                 try {
@@ -191,7 +201,10 @@ class ParallelRangeDataSource private constructor(
                 val count = source.read(piece.bytes, at, length - at)
                 if (count == C.RESULT_END_OF_INPUT) throw IOException("Truncated range")
                 received += count
-                piece.lock.withLock { piece.filled = maxOf(piece.filled, at + count) }
+                piece.lock.withLock {
+                    piece.filled = maxOf(piece.filled, at + count)
+                    piece.changed.signalAll()
+                }
             }
             if (offset + received == length) {
                 node.learn(received, System.currentTimeMillis() - startedAt)
@@ -245,6 +258,8 @@ class ParallelRangeDataSource private constructor(
         }
         return piece.lock.withLock {
             piece.length = minOf(piece.bytes.size.toLong(), size - piece.start).toInt()
+            piece.headReady = true
+            piece.changed.signalAll()
             piece.length
         }
     }
@@ -260,6 +275,7 @@ class ParallelRangeDataSource private constructor(
         @Volatile var done = false
 
         // Guarded by the lock.
+        var headReady = false
         val tried = mutableListOf<String>()
         var filled = 0
         var running = 0
