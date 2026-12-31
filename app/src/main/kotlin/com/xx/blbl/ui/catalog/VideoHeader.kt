@@ -168,7 +168,7 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
         for (tag in all) {
             if (tag.tag_type == "topic" || tag.tag_type == "bgm") continue
             val margins = FlexboxLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)
-            margins.setMargins(0, 0, Look.px(20), Look.px(15))
+            margins.setMargins(0, 0, Look.px(16), Look.px(16))
             tags.addView(tagButton(tag), margins)
         }
     }
@@ -176,8 +176,8 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
     private fun tagButton(tag: TagModel) = TextView(context).apply {
         text = tag.tag_name
         setTextColor(AppCompatResources.getColorStateList(context, R.color.tv_text))
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, Look.px(26).toFloat())
-        setPadding(Look.px(20), Look.px(10), Look.px(20), Look.px(10))
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Look.px(30).toFloat())
+        setPadding(Look.px(16), Look.px(8), Look.px(16), Look.px(8))
         setBackgroundResource(R.drawable.button_common)
         isFocusable = true
         setOnClickListener { ScreenNavigator.openTag(context, tag) }

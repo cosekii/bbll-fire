@@ -326,6 +326,9 @@ class VideoDetailTest : ListTest() {
             return List(box.childCount) { box.getChildAt(it) as TextView }
         }
         assertEquals(listOf("cats", "dogs"), tags().map { "${it.text}" })
+        assertEquals(Look.px(30).toFloat(), tags()[0].textSize)
+        assertEquals(0, (tags()[0].layoutParams as ViewGroup.MarginLayoutParams).rightMargin % 8)
+        assertEquals(0, tags()[0].paddingEnd % 8)
         for ((position, name) in listOf("cats", "dogs").withIndex()) {
             tags()[position].performClick()
             idle()

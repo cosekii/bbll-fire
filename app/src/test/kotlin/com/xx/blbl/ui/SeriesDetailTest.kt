@@ -316,6 +316,14 @@ class SeriesDetailTest : ScreenTest() {
     private fun View.firstCard() = cards().run { getChildAdapterPosition(getChildAt(0)) }
 
     @Test
+    fun watchInfoUsesBodyFontSize() {
+        val head = shown(""",$episodes${progress(1, 60)}""").line(0)
+        val watched = head.findViewById<android.widget.TextView>(R.id.text_watch_info)
+        assertTrue(watched.isShown)
+        assertEquals(head.resources.getDimension(R.dimen.px30), watched.textSize)
+    }
+
+    @Test
     fun laneOrderButtonStaysInsideSafeRightMargin() {
         val lane = shown(",$episodes").line(1)
         val order = lane.findViewById<View>(R.id.button_order)

@@ -10,10 +10,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.model.series.EpisodesDetailModel
 import com.xx.blbl.model.user.CheckRelationModel
+import com.xx.blbl.model.user.UserSpaceInfo
 import com.xx.blbl.network.response.Base2Response
 import com.xx.blbl.network.response.BaseResponse
 import com.xx.blbl.network.response.CollectionsResponse
 import com.xx.blbl.network.response.UserDynamicResponse
+import com.xx.blbl.platform.Look
 import com.xx.blbl.ui.catalog.SeriesDetailFragment
 import com.xx.blbl.ui.user.UserSpaceFragment
 import kotlin.math.abs
@@ -210,6 +212,25 @@ class HeaderFocusTest : ListTest() {
         assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_UP))
         assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_LEFT))
         assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_RIGHT))
+    }
+
+    @Test
+    fun userSpaceSignUsesBodySizeAndButtonGapsAre16() {
+        val page = openUser(collectionsTotal = 21, videosCount = 3)
+        answer(
+            "getUserSpace",
+            json<BaseResponse<UserSpaceInfo>>("""{"data":{"name":"Ann","sign":"A signature"}}""")
+        )
+        idle()
+        val head = itemAt(page, 0)
+        val sign = head.findViewById<android.widget.TextView>(R.id.text_subtitle)
+        assertTrue(sign.isShown)
+        assertEquals(head.resources.getDimension(R.dimen.px30), sign.textSize)
+        val bar = head.findViewById<ViewGroup>(R.id.view_buttons)
+        for (i in 0 until bar.childCount) {
+            val lp = bar.getChildAt(i).layoutParams as ViewGroup.MarginLayoutParams
+            if (i > 0) assertEquals("gap before child $i", Look.px(16), lp.marginStart)
+        }
     }
 
     @Test
