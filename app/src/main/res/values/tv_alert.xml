@@ -29,7 +29,7 @@
     <style name="TvAlertButton" parent="@style/Widget.AppCompat.Button.Borderless">
         <item name="android:background">@drawable/tv_setting_row</item>
         <item name="android:textColor">@color/tv_on_dark</item>
-        <item name="android:textSize">@dimen/px26</item>
+        <item name="android:textSize">@dimen/px30</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:minHeight">@dimen/px72</item>
         <item name="android:minWidth">@dimen/px140</item>
