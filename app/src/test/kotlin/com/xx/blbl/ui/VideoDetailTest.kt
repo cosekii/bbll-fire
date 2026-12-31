@@ -255,6 +255,25 @@ class VideoDetailTest : ListTest() {
         """{"cid":${id + 10},"bvid":"BV$id","arc":{"id":$id,"bvid":"BV$id","title":"part $id"}}"""
 
     @Test
+    fun collectionLaneOrderButtonStaysInsideSafeRightMargin() {
+        val season = ""","ugc_season":{"title":"All","sections":[{"episodes":
+            [${episode(1)},${episode(2)},${episode(3)}]}]}"""
+        val lane = shown(season).line(1)
+        val order = lane.findViewById<View>(R.id.button_order)
+        val label = lane.findViewById<View>(R.id.text_order)
+        val title = lane.findViewById<View>(R.id.top_title)
+        val loc = IntArray(2)
+        order.getLocationOnScreen(loc)
+        val orderLeft = loc[0]
+        val gap = activity.window.decorView.width - (loc[0] + order.width)
+        title.getLocationOnScreen(loc)
+        assertTrue("VD lane order gap $gap not in 80..96", gap in 80..96)
+        assertTrue("order overlaps title", orderLeft >= loc[0] + title.width)
+        assertEquals(0, order.paddingEnd % 8)
+        assertEquals(0, (label.layoutParams as ViewGroup.MarginLayoutParams).marginStart % 8)
+    }
+
+    @Test
     fun showsTheCollection() {
         val season = ""","ugc_season":{"title":"All","sections":[{"episodes":
             [${episode(1)},${episode(2)},${episode(3)},{"cid":5}]}]}"""

@@ -1,6 +1,7 @@
 package com.xx.blbl.ui
 
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import androidx.core.os.bundleOf
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -287,6 +288,27 @@ class SeriesDetailTest : ScreenTest() {
     }
 
     private fun View.firstCard() = cards().run { getChildAdapterPosition(getChildAt(0)) }
+
+    @Test
+    fun laneOrderButtonStaysInsideSafeRightMargin() {
+        val lane = shown(",$episodes").line(1)
+        val order = lane.findViewById<View>(R.id.button_order)
+        val label = lane.findViewById<View>(R.id.text_order)
+        val title = lane.findViewById<View>(R.id.top_title)
+        val loc = IntArray(2)
+        order.getLocationOnScreen(loc)
+        val orderLeft = loc[0]
+        val gap = activity.window.decorView.width - (loc[0] + order.width)
+        title.getLocationOnScreen(loc)
+        val screenW = activity.window.decorView.width
+        assertTrue(
+            "SD order gap $gap left $orderLeft w ${order.width} screen $screenW",
+            gap in 80..96
+        )
+        assertTrue("order overlaps title", orderLeft >= loc[0] + title.width)
+        assertEquals(0, order.paddingEnd % 8)
+        assertEquals(0, (label.layoutParams as ViewGroup.MarginLayoutParams).marginStart % 8)
+    }
 
     @Test
     fun keepsItsPlaceInALongList() {
