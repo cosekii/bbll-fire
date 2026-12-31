@@ -303,7 +303,7 @@ class PlaybackFragment :
         val stays = when {
             exiting -> false
             view?.dismissSettingsOnBack() == true -> true
-            views?.related?.isVisible == true -> true.also { showRelated(false) }
+            views?.related?.isVisible == true -> true.also { related.show(false) }
             view?.hideControllerOnBack() == true -> true
             else -> false
         }
@@ -347,7 +347,7 @@ class PlaybackFragment :
         if (isOpen) playerView?.showHideRelatedButton(show)
     }
 
-    fun showRelated(show: Boolean) = related.show(show)
+    fun showRelated(show: Boolean) = related.show(show, restoreFocus = show)
 
     // Failures.
 

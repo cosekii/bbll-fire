@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.playback
 
+import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AnimationUtils
 import android.widget.ImageView
@@ -16,6 +17,8 @@ import com.xx.blbl.ui.view.exoplayer.MyPlayerSettingView
 
 /** The row of related videos that slides in over the player. */
 internal class RelatedPanel(private val page: PlaybackFragment) {
+    private var origin: View? = null
+
     fun setUp(views: PageViews) {
         val context = page.requireContext()
         val adapter = CardAdapter(::darkCard) { _, video, _ ->
@@ -23,7 +26,7 @@ internal class RelatedPanel(private val page: PlaybackFragment) {
             state.leaveVideo()
             state.video = video
             state.loadVideoDetails()
-            show(false)
+            show(false, restoreFocus = false)
         }
         adapter.setHasLoadMoreRow(false)
         page.relatedAdapter = adapter
@@ -34,10 +37,11 @@ internal class RelatedPanel(private val page: PlaybackFragment) {
         views.closeRelated.setOnClickListener { show(false) }
     }
 
-    fun show(show: Boolean) {
+    fun show(show: Boolean, restoreFocus: Boolean = true) {
         val views = page.views
         if (!page.isOpen || views == null) return
         if (show && page.coordinator.related.isNullOrEmpty()) return
+        if (show && !views.related.isVisible) origin = page.playerView?.rootView?.findFocus()
         views.related.isVisible = show
         val animation = if (show) R.anim.slide_up else R.anim.slide_down
         views.related.startAnimation(
@@ -50,7 +54,10 @@ internal class RelatedPanel(private val page: PlaybackFragment) {
             RecyclerFocus.request(views.relatedList, 0)
         } else {
             view.showController()
-            view.appController.requestPlayPauseFocus()
+            val from = origin
+            val back = restoreFocus && from?.isShown == true && from.requestFocus()
+            if (!back) view.appController.requestPlayPauseFocus()
+            origin = null
         }
     }
 }
