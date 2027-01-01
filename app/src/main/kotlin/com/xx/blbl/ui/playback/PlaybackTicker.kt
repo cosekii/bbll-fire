@@ -133,7 +133,7 @@ internal class PlaybackTicker(private val page: PlaybackFragment) : Runnable {
     private fun previewNext() {
         val mode = state.settings.continuationMode
         val stops = state.interactive || mode == ContinuationPlayEnum.Disable.order
-        if (state.nextPreviewed || stops) return
+        if (state.nextPreviewed || state.autoNextCancelled || stops) return
         state.nextPreviewed = true
         val list = when (mode) {
             ContinuationPlayEnum.CurrentList.order -> state.playlist

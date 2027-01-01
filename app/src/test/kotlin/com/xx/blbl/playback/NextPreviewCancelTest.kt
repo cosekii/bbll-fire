@@ -2,16 +2,20 @@ package com.xx.blbl.playback
 
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.media3.common.Player
 import com.xx.blbl.R
 import com.xx.blbl.model.ContinuationPlayEnum
+import com.xx.blbl.ui.playback.SleepTimer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.Mockito.mock
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
+import org.robolectric.shadows.ShadowDialog
 
 /** The next-part preview banner (view_next): margin and BACK cancelling this auto-next only. */
 class NextPreviewCancelTest : PageTest() {
@@ -127,5 +131,170 @@ class NextPreviewCancelTest : PageTest() {
         assertTrue(page.handleBack())
         `when`(view.hideControllerOnBack()).thenReturn(false)
         assertFalse(page.handleBack())
+    }
+
+    private var previewShows = 0
+    private var previewWasVisible = false
+
+    private fun notePreview() {
+        val visible = next().visibility == View.VISIBLE
+        if (visible && !previewWasVisible) previewShows++
+        previewWasVisible = visible
+    }
+
+    private fun advance(ms: Long) {
+        repeat((ms / 500).toInt()) {
+            idle(500)
+            notePreview()
+        }
+    }
+
+    /** Moves the playing position forward in half-second ticks, as the ticker sees it. */
+    private fun playTo(target: Long) {
+        while (fake.position < target) {
+            fake.position = minOf(target, fake.position + 500L)
+            advance(500)
+        }
+    }
+
+    private fun startThreeParts() {
+        start()
+        `when`(view.hideControllerOnBack()).thenReturn(false)
+        state.autoplay = true
+        state.settings.continuationMode = ContinuationPlayEnum.PlayEpisode.order
+        state.parts = json(
+            """[{"cid":11,"part":"first"},{"cid":12,"part":"second"},{"cid":13,"part":"third"}]"""
+        )
+    }
+
+    private fun chooseSleep(index: Int) {
+        page.sleep.showChoices(false)
+        idle()
+        val dialog = ShadowDialog.getLatestDialog()
+        dialog.findViewById<ViewGroup>(R.id.sleep_choices).getChildAt(index).performClick()
+        idle()
+        notePreview()
+    }
+
+    private fun prefetchesOf(cid: Long) = asked("getVideoPlayInfoWbi").count { it[2] == cid }
+
+    private fun nextTitle() = find<TextView>(R.id.text_next).text.toString()
+
+    @Test
+    fun backDismissedPreviewDoesNotReappearAfterAfterEpisodeCancelled() {
+        startThreeParts()
+        playTo(588_500)
+        assertEquals("first preview at T-12s", 1, previewShows)
+        assertEquals(View.VISIBLE, next().visibility)
+        assertEquals("second", nextTitle())
+        assertEquals(1, prefetchesOf(12L))
+
+        assertTrue(page.handleBack())
+        notePreview()
+        assertEquals(View.GONE, next().visibility)
+        playTo(590_000)
+        assertEquals("BACK alone keeps this part's preview hidden", 1, previewShows)
+
+        chooseSleep(5)
+        assertEquals(SleepTimer.EPISODE, page.sleep.minutes)
+        playTo(591_000)
+        assertEquals(View.GONE, next().visibility)
+
+        chooseSleep(0)
+        assertEquals(0, page.sleep.minutes)
+        assertTrue(fake.playWhenReady)
+        playTo(599_000)
+        assertEquals("cancel timer must not revive a BACK-dismissed preview", 1, previewShows)
+        assertEquals(View.GONE, next().visibility)
+        assertEquals("no second prefetch either", 1, prefetchesOf(12L))
+
+        fake.position = 600_000
+        fake.end()
+        advance(1_000)
+        assertEquals("BACK-cancelled auto-next must still not advance", 11L, state.video?.cid)
+        assertFalse(page.exiting)
+        assertEquals(1, previewShows)
+    }
+
+    @Test
+    fun afterEpisodeCancelledWithoutBackRestoresOnePreviewAndNormalAutoPlay() {
+        startThreeParts()
+        playTo(60_000)
+        chooseSleep(5)
+        assertEquals(SleepTimer.EPISODE, page.sleep.minutes)
+        playTo(589_000)
+        assertEquals("timer holds the preview while it is on", 0, previewShows)
+
+        chooseSleep(0)
+        playTo(590_000)
+        assertEquals("normal preview restored once", 1, previewShows)
+        assertEquals(View.VISIBLE, next().visibility)
+        playTo(599_000)
+        assertEquals("preview still only once", 1, previewShows)
+
+        fake.position = 600_000
+        fake.end()
+        advance(1_000)
+        assertEquals("cancelling timer restores auto-next", 12L, state.video?.cid)
+        assertFalse(page.exiting)
+
+        state.onPlayInfo(playInfo())
+        fake.ready()
+        fake.position = 0L
+        val showsBeforePart2 = previewShows
+        playTo(589_000)
+        assertEquals(1, previewShows - showsBeforePart2)
+        assertEquals("third", nextTitle())
+        fake.position = 600_000
+        fake.end()
+        advance(1_000)
+        assertEquals(13L, state.video?.cid)
+    }
+
+    @Test
+    fun manualNextAfterBackAndTimerCancelPreviewsAndAutoPlaysNewPart() {
+        startThreeParts()
+        playTo(588_500)
+        assertTrue(page.handleBack())
+        notePreview()
+        chooseSleep(5)
+        chooseSleep(0)
+        val showsBeforeSwitch = previewShows
+
+        buttons.onNext()
+        assertEquals("manual next still works", 12L, state.video?.cid)
+        state.onPlayInfo(playInfo())
+        fake.ready()
+        fake.position = 0L
+        playTo(589_000)
+        assertEquals(1, previewShows - showsBeforeSwitch)
+        assertEquals("third", nextTitle())
+
+        fake.position = 600_000
+        fake.end()
+        advance(1_000)
+        assertEquals("new part auto-next is not blocked by part 1's BACK", 13L, state.video?.cid)
+    }
+
+    @Test
+    fun interactiveStoryKeepsItsOwnEndChoicesAcrossTimerChanges() {
+        start()
+        state.interactive = true
+        val story = mock(com.xx.blbl.ui.view.interaction.InteractionVideoHandleView::class.java)
+        page.interaction = story
+        playTo(589_000)
+        chooseSleep(5)
+        playTo(592_000)
+        chooseSleep(0)
+        playTo(599_000)
+        assertEquals(0, previewShows)
+        assertEquals(View.GONE, next().visibility)
+
+        fake.position = 600_000
+        fake.end()
+        advance(1_000)
+        verify(story).askAtEnd()
+        assertEquals(11L, state.video?.cid)
+        assertFalse(page.exiting)
     }
 }
