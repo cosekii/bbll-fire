@@ -65,6 +65,22 @@ class DialogSettingButtonSizeTest : ScreenTest() {
         dialog.dismiss()
     }
 
+    @Test
+    fun sayMessageBodyUsesPx30BodySize() {
+        val dialog = TvSettingsDialog(activity, "检查更新")
+        dialog.say("当前版本：0.3.34")
+        idle()
+        val message = checkNotNull(dialog.findViewById<TextView>(R.id.textView))
+        val expected = dialog.context.resources.getDimension(R.dimen.px30)
+        assertEquals(
+            "say body text must be px30 (U1 body >=29px)",
+            expected,
+            message.textSize,
+            0.01f
+        )
+        dialog.dismiss()
+    }
+
     private fun inkBox(view: TextView, label: String, stateSet: IntArray): IntArray? {
         val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
