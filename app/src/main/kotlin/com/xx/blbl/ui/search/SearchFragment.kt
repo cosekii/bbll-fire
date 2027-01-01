@@ -1,6 +1,7 @@
 package com.xx.blbl.ui.search
 
 import android.view.View
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -23,9 +24,12 @@ class SearchFragment :
 
     override fun bindScreen(view: View) {
         part<KeyboardView>(R.id.view_keyboard).setKeySelectListener(this)
-        part<View>(R.id.button_phone_input).setOnClickListener {
+        val phone = part<View>(R.id.button_phone_input)
+        phone.setOnClickListener {
             PhonePageDialog.show(requireHostActivity())
         }
+        val caption = part<TextView>(R.id.phone_input_caption)
+        phone.setOnFocusChangeListener { _, focused -> caption.isVisible = focused }
         for (list in listOf(terms, hotWords)) {
             list.layoutManager = LinearLayoutManager(list.context)
             list.adapter = TermsAdapter(R.layout.cell_search_recently, ::choose)
