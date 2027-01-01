@@ -50,7 +50,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 定时关闭（15/30/60/90 分钟或播完这一集，直播在设置主页） | `SleepTimer`、`SleepTimerDialog`、`MyPlayerSettingView` | `SleepTimerPageTest`、`SleepTimerPanelTest`、`SleepSettingsPanelTest` |
 | 保存和上报进度 | `WatchProgress` | `PageTickTest`、`PageOpenTest` |
 | 标题和副标题 | `PlayerHeader` | `PageOpenTest` |
-| 播放页的按钮、选集、相关推荐、人机验证 | `PlayerButtons`、`EpisodePicker`、`RelatedPanel`、`VerificationPrompt` | `PageDialogTest`、`EpisodePickerTest`、`PageAwayTest` |
+| 播放页的按钮、选集、相关推荐、人机验证 | `PlayerButtons`、`EpisodePicker`、`RelatedPanel`、`VerificationPrompt` | `PageDialogTest`、`EpisodePickerTest`、`PageAwayTest`、`QuickReactionKeysTest` |
 | 分段并行下载 | `ParallelRangeDataSource` | `ParallelRangeDataSourceTest`、`ParallelRangeDataSourceLifecycleTest` |
 | 封面一起下载，打开应用时先连好图片服务器 | `ImageCachePolicy` | `ImageCachePolicyTest` |
 | 打开详情页或等视频地址时先连好片源服务器 | `MediaHosts` | `LoadingTest`、`PageStreamTest`、`SeriesDetailTest`、`VideoDetailTest` |
@@ -61,7 +61,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 
 | 功能 | 类 | 测试 |
 |---|---|---|
-| 播放视图，连接控件、设置和弹幕 | `MyPlayerView`、`PlayerDanmaku` | `PlayerKeysTest`、`PlayerViewTest` |
+| 播放视图，连接控件、设置和弹幕 | `MyPlayerView`、`HoldOk`、`PlayerDanmaku` | `PlayerKeysTest`、`PlayerViewTest`、`QuickReactionKeysTest` |
 | 控制栏和按键 | `MyPlayerControlView`、`PlayerFocusNavigator` | `PlayerControlsTest`、`PlayerKeysTest`、`SubtitleButtonOrderTest`、`DanmakuButtonDefaultTest`、`PlayerSettingsIconTest`、`PlayerControlIconSizeTest`、`DmSwitchIconTest` |
 | 播放中的设置面板 | `MyPlayerSettingView`、`PlayerUiLogic` | `SettingsPanelTest`、`LiveSettingsKeyTest`、`PlayerUiLogicTest` |
 | 左右键快进、进度条、预览图 | `SeekOverlay`、`RoundTimeBar`、`SeekPreviewView` | `SeekPreviewViewTest`、`SeekPreviewTest`、`SubtitleSeekTest` |
@@ -101,7 +101,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment`，测试在 `LoginTest` |
 | 设置 | `SettingsFragment`，各组设置在 `SettingGroups`，检查更新在 `UpdateCheck`，播放器自己读取的开关在 `ExtraSettings`，测试在 `SettingsTest` |
-| 评论、发弹幕、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`VideoReactions`，测试在 `CommentsTest`、`VideoActionsTest` |
+| 评论、发弹幕、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`QuickReactionDialog`、`VideoReactions`，测试在 `CommentsTest`、`VideoActionsTest`、`QuickReactionKeysTest` |
 
 页面的共同部分：
 

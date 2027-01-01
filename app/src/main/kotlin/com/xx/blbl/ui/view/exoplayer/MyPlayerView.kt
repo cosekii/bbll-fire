@@ -17,9 +17,12 @@ import androidx.annotation.OptIn
 import androidx.core.view.isVisible
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.Player.PositionInfo
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerControlView
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.R.string.exo_controls_hide
+import androidx.media3.ui.R.string.exo_controls_show
 import com.kuaishou.akdanmaku.DanmakuConfig
 import com.kuaishou.akdanmaku.data.DanmakuItemData
 import com.kuaishou.akdanmaku.ui.DanmakuView
@@ -41,8 +44,7 @@ private val DPAD = setOf(
 
 /** The video with everything over it: danmaku, controls, skipping and settings. */
 @OptIn(UnstableApi::class)
-class MyPlayerView(context: Context, attributes: AttributeSet) :
-    FrameLayout(context, attributes) {
+class MyPlayerView(context: Context, attributes: AttributeSet) : FrameLayout(context, attributes) {
     fun interface ControllerVisibilityListener {
         fun onVisibilityChanged(visibility: Int)
     }
@@ -70,6 +72,9 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
     private var waiting = false
     private var hiding = false
     private var settingsOrigin: View? = null
+    internal var onQuickActions: (() -> Unit)? = null
+    internal var canQuickActions: () -> Boolean = { true }
+    private val holdOk = HoldOk(this, ::canHoldOk, ::toControls) { onQuickActions?.invoke() }
 
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(playing: Boolean) {
@@ -77,11 +82,8 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
             updateController()
         }
 
-        override fun onPositionDiscontinuity(
-            from: Player.PositionInfo,
-            to: Player.PositionInfo,
-            reason: Int
-        ) = seekDmTo(to.positionMs)
+        override fun onPositionDiscontinuity(from: PositionInfo, to: PositionInfo, reason: Int) =
+            seekDmTo(to.positionMs)
 
         override fun onPlaybackParametersChanged(parameters: PlaybackParameters) {
             danmaku.setSpeed(parameters.speed)
@@ -246,6 +248,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
     }
 
     fun destroy() {
+        holdOk.cancel()
         appController.videoSettings = null
         player = null
         danmaku.release()
@@ -261,6 +264,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         }
         val player = player
         if (player?.isPlayingAd == true) return super.dispatchKeyEvent(event)
+        if (key != KeyEvent.KEYCODE_DPAD_CENTER && key != KeyEvent.KEYCODE_ENTER) holdOk.cancel()
         if (settingView.isShowing) return toSettings(event)
         if (settingView.isShown && key == KeyEvent.KEYCODE_BACK) return true
         val media =
@@ -283,7 +287,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
                 return true
             }
         }
-        if (useController && key in DPAD) return toControls(event)
+        if (useController && key in DPAD) return holdOk.intercept(event) || toControls(event)
         val play = key == KeyEvent.KEYCODE_MEDIA_PLAY || key == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
         if (play && down && ((player?.mediaItemCount ?: 0) == 0 || player?.playerError != null)) {
             appController.dispatchPlayPause()
@@ -302,6 +306,9 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         return true
     }
 
+    private fun canHoldOk() =
+        !appController.isVisible && !settingView.isShowing && canQuickActions()
+
     private fun toControls(event: KeyEvent): Boolean {
         val key = event.keyCode
         val down = event.action == KeyEvent.ACTION_DOWN
@@ -310,9 +317,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         showController()
         val center = key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER
         val first = hidden || (center && down && appController.lacksFocus())
-        if (first || (!navigates(event) && down)) {
-            appController.onFirstKey(key)
-        }
+        if (first || (!navigates(event) && down)) appController.onFirstKey(key)
         return true
     }
 
@@ -343,8 +348,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
         val player = player
         val stays = player == null || !player.playWhenReady ||
             player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED
-        appController.showTimeoutMs =
-            if (stays) 0 else PlayerControlView.DEFAULT_SHOW_TIMEOUT_MS
+        appController.showTimeoutMs = if (stays) 0 else PlayerControlView.DEFAULT_SHOW_TIMEOUT_MS
         appController.show()
     }
 
@@ -370,11 +374,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
     private fun updateController() = if (appController.isVisible) showController() else Unit
 
     private fun describe() {
-        val text = if (isControllerFullyVisible) {
-            androidx.media3.ui.R.string.exo_controls_hide
-        } else {
-            androidx.media3.ui.R.string.exo_controls_show
-        }
+        val text = if (isControllerFullyVisible) exo_controls_hide else exo_controls_show
         contentDescription = if (useController) resources.getString(text) else null
     }
 

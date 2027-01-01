@@ -2,7 +2,9 @@ package com.xx.blbl.ui.playback
 
 import android.graphics.Color
 import android.view.View
+import androidx.annotation.OptIn
 import androidx.appcompat.app.AlertDialog
+import androidx.media3.common.util.UnstableApi
 import com.kuaishou.akdanmaku.data.DanmakuItemData
 import com.xx.blbl.R
 import com.xx.blbl.model.user.OwnerModel
@@ -11,6 +13,7 @@ import com.xx.blbl.playback.MediaKind
 import com.xx.blbl.ui.dialog.CommentsPanel
 import com.xx.blbl.ui.dialog.DanmakuStyle
 import com.xx.blbl.ui.dialog.OwnerDialog
+import com.xx.blbl.ui.dialog.QuickReactionDialog
 import com.xx.blbl.ui.dialog.VideoActionsDialog
 import com.xx.blbl.ui.dialog.VideoInfoDialog
 import com.xx.blbl.ui.dialog.ownerChoice
@@ -39,7 +42,7 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
                 )
             }
 
-            COMMENTS -> video?.let { comments(it.aid) }
+            COMMENTS -> openComments()
 
             INFORMATION -> video?.let { page.own(VideoInfoDialog(page.requireContext(), it)) }
         }
@@ -72,6 +75,27 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
             showOwner()
         }
     }
+
+    private var quickOpen = false
+
+    internal fun canQuickReact() =
+        state.video != null && state.kind != MediaKind.LIVE && page.isOpen
+
+    @OptIn(UnstableApi::class)
+    internal fun quickReactions() {
+        val video = state.video ?: return
+        val view = page.playerView ?: return
+        if (quickOpen || !canQuickReact() || view.appController.isVisible) return
+        quickOpen = true
+        val dialog = QuickReactionDialog(page.requireContext(), video, ::openComments)
+        page.own(dialog) {
+            quickOpen = false
+            if (!view.appController.isVisible && page.isOpen) view.requestFocus()
+        }
+        dialog.findViewById<View>(R.id.button_like)?.requestFocus()
+    }
+
+    private fun openComments() = state.video?.let { comments(it.aid) }
 
     private fun comments(aid: Long) {
         val view = page.playerView

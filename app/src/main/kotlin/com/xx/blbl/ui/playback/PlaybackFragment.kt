@@ -31,6 +31,7 @@ import com.xx.blbl.playback.PlaybackCoordinator
 import com.xx.blbl.playback.RemoteSession
 import com.xx.blbl.ui.MainActivity
 import com.xx.blbl.ui.card.CardAdapter
+import com.xx.blbl.ui.dialog.QuickReactionDialog
 import com.xx.blbl.ui.dialog.VideoActionsDialog
 import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.view.exoplayer.MyPlayerView
@@ -152,6 +153,8 @@ class PlaybackFragment :
         applySettings(view)
         view.setOnPlayerSettingChange(buttons.settings)
         view.setOnVideoSettingChangeListener(buttons)
+        view.onQuickActions = buttons::quickReactions
+        view.canQuickActions = buttons::canQuickReact
         view.setControllerVisibilityListener(
             MyPlayerView.ControllerVisibilityListener { onControls(it == View.VISIBLE) }
         )
@@ -220,8 +223,9 @@ class PlaybackFragment :
     fun loaded() = (player?.mediaItemCount ?: 0) > 0
 
     fun stopVideo() {
-        // The more panel holds the old video's buttons and reactions.
+        // Action panels hold the old video's buttons and reactions.
         dialogs.filterIsInstance<VideoActionsDialog>().forEach { it.dismiss() }
+        dialogs.filterIsInstance<QuickReactionDialog>().forEach { it.dismiss() }
         saveProgress()
         recovery.reset()
         player?.run {
