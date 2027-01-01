@@ -209,16 +209,18 @@ class ParallelRangeDataSource private constructor(
         var received = 0
         var failure: IOException? = null
         try {
-            source.open(
-                DataSpec.Builder().setUri(url).setPosition(piece.start + offset)
-                    .setLength((piece.bytes.size - offset).toLong()).build()
-            )
-            val length = acceptSize(
-                piece,
-                source.responseHeaders,
-                piece.start + offset,
-                source.responseCode
-            )
+            val (response, code) = try {
+                source.open(
+                    DataSpec.Builder().setUri(url).setPosition(piece.start + offset)
+                        .setLength((piece.bytes.size - offset).toLong()).build()
+                )
+                Pair(source.responseHeaders, source.responseCode)
+            } catch (error: HttpDataSource.InvalidResponseCodeException) {
+                // DefaultHttpDataSource throws on 416 except at position == size.
+                if (error.responseCode != 416) throw error
+                Pair(error.headerFields, error.responseCode)
+            }
+            val length = acceptSize(piece, response, piece.start + offset, code)
             val buffer = ByteArray(READ_BUFFER_BYTES)
             while (offset + received < length) {
                 if (piece.lock.withLock { conn.cancelled || piece.done }) break
