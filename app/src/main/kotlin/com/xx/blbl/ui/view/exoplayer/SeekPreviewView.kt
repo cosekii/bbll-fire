@@ -71,6 +71,12 @@ internal class SeekPreviewView(context: Context) :
 
     var onVisibilityChange: () -> Unit = {}
 
+    var scrubbing = false
+        private set
+
+    /** True from the start of a scrub until the preview layer closes, even before a frame decodes. */
+    val active get() = scrubbing || isVisible
+
     init {
         isVisible = false
     }
@@ -126,7 +132,11 @@ internal class SeekPreviewView(context: Context) :
         )
     }
 
-    override fun onScrubStart(bar: TimeBar, at: Long) = onScrubMove(bar, at)
+    override fun onScrubStart(bar: TimeBar, at: Long) {
+        scrubbing = true
+        onVisibilityChange()
+        onScrubMove(bar, at)
+    }
 
     override fun onScrubMove(bar: TimeBar, at: Long) {
         this.bar = bar as RoundTimeBar
@@ -142,6 +152,7 @@ internal class SeekPreviewView(context: Context) :
     override fun onScrubStop(bar: TimeBar, at: Long, canceled: Boolean) = end()
 
     fun end() {
+        scrubbing = false
         wanted = -1
         frame = null
         picture.shader = null

@@ -132,7 +132,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) :
             describe()
         }
 
-    internal val isSeekLayerShowing get() = seekOverlay.isVisible || seekPreview.isVisible
+    internal val isSeekLayerShowing get() = seekOverlay.isVisible || seekPreview.active
 
     init {
         descendantFocusability = FOCUS_AFTER_DESCENDANTS
