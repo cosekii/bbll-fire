@@ -20,7 +20,9 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 private const val PIECE_BYTES = 512 * 1024
+private const val READ_BUFFER_BYTES = 64 * 1024
 private const val MAX_FAILURES = 4
+private val CONTENT_RANGE = Regex("bytes (\\d+)-(\\d+)/(\\d+)", RegexOption.IGNORE_CASE)
 private const val HEDGE_MIN_MS = 250.0
 private const val HEDGE_MAX_MS = 900.0
 private const val NODE_BAN_MS = 5 * 60 * 1000
@@ -70,7 +72,7 @@ class ParallelRangeDataSource private constructor(
         // The first piece reveals the file size, so later pieces never start past the end.
         val first = enqueue()
         await(first) { first.headReady }
-        end = minOf(end, total)
+        end = minOf(end, total).coerceAtLeast(spec.position)
         nextStart = first.start + first.length
         if (first.length == 0) pieces.clear()
         opened = true
@@ -85,13 +87,14 @@ class ParallelRangeDataSource private constructor(
             await(head) {
                 head.done || head.filled >= head.length || head.filled - headOffset >= length
             }
-            minOf(length, head.length - headOffset, head.filled - headOffset)
+            minOf(length, head.length - headOffset, head.filled - headOffset).also {
+                if (it > 0) head.bytes.copyInto(target, offset, headOffset, headOffset + it)
+            }
         }
         if (count <= 0) return C.RESULT_END_OF_INPUT
-        head.bytes.copyInto(target, offset, headOffset, headOffset + count)
         headOffset += count
         delivered += count
-        if (headOffset == head.length) {
+        if (headOffset == head.length && pieces.firstOrNull() === head) {
             pieces.removeFirst()
             headOffset = 0
             fillWindow()
@@ -210,23 +213,45 @@ class ParallelRangeDataSource private constructor(
                 DataSpec.Builder().setUri(url).setPosition(piece.start + offset)
                     .setLength((piece.bytes.size - offset).toLong()).build()
             )
-            val length = acceptSize(piece, source.responseHeaders)
+            val length = acceptSize(
+                piece,
+                source.responseHeaders,
+                piece.start + offset,
+                source.responseCode
+            )
+            val buffer = ByteArray(READ_BUFFER_BYTES)
             while (offset + received < length) {
                 if (piece.lock.withLock { conn.cancelled || piece.done }) break
                 val at = offset + received
-                val count = source.read(piece.bytes, at, length - at)
+                val count = source.read(buffer, 0, minOf(buffer.size, length - at))
                 if (count == C.RESULT_END_OF_INPUT) throw IOException("Truncated range")
                 received += count
                 val losers = ArrayList<HttpDataSource>()
                 piece.lock.withLock {
-                    if (!conn.cancelled && at + count > piece.filled) {
-                        piece.filled = at + count
-                        piece.lastProgressAt = System.currentTimeMillis()
-                        // First to move the frontier keeps the link; stop the other downloads.
-                        piece.connections.forEach { other ->
-                            if (other !== conn && !other.cancelled) {
-                                other.cancelled = true
-                                other.source?.let { losers.add(it) }
+                    if (!conn.cancelled && !piece.done) {
+                        // Never overwrite bytes another mirror already published.
+                        val skip = (piece.filled - at).coerceIn(0, count)
+                        var i = 0
+                        while (i < skip) {
+                            if (piece.bytes[at + i] != buffer[i]) {
+                                throw IOException(
+                                    "Mirrors disagree on bytes at ${piece.start + at + i}"
+                                )
+                            }
+                            i++
+                        }
+                        if (skip < count) {
+                            buffer.copyInto(piece.bytes, at + skip, skip, count)
+                        }
+                        if (at + count > piece.filled) {
+                            piece.filled = at + count
+                            piece.lastProgressAt = System.currentTimeMillis()
+                            // First to move the frontier keeps the link; stop other downloads.
+                            piece.connections.forEach { other ->
+                                if (other !== conn && !other.cancelled) {
+                                    other.cancelled = true
+                                    other.source?.let { losers.add(it) }
+                                }
                             }
                         }
                     }
@@ -286,13 +311,31 @@ class ParallelRangeDataSource private constructor(
         var cancelled = false
     }
 
-    /** Every mirror must describe the same file before its bytes are mixed into a piece. */
+    /** Every mirror must answer the asked offset of the same file before its bytes are used. */
     @Synchronized
-    private fun acceptSize(piece: Piece, response: Map<String, List<String>>): Int {
+    private fun acceptSize(
+        piece: Piece,
+        response: Map<String, List<String>>,
+        from: Long,
+        code: Int
+    ): Int {
         // The key of the status line is null.
-        val range = response.entries.find { "Content-Range".equals(it.key, ignoreCase = true) }
-        val size = HttpUtil.getDocumentSize(range?.value?.first())
+        val entry = response.entries.find { "Content-Range".equals(it.key, ignoreCase = true) }
+        val range = entry?.value?.firstOrNull()
+        val size = HttpUtil.getDocumentSize(range)
         if (size == C.LENGTH_UNSET.toLong()) throw IOException("Server ignored the range request")
+        val length = if (code == 416 && from >= size && size > 0) {
+            // At the exact end of the file HttpURLConnection answers 416 with only the size.
+            0
+        } else {
+            val match = range?.let { CONTENT_RANGE.matchEntire(it.trim()) }
+            val start = match?.groupValues?.get(1)?.toLongOrNull()
+            val end = match?.groupValues?.get(2)?.toLongOrNull()
+            if (code != 206 || start != from || end == null || end < from) {
+                throw IOException("Unexpected Content-Range $range for $from")
+            }
+            minOf(piece.bytes.size.toLong(), size - piece.start).toInt().coerceAtLeast(0)
+        }
         if (total == C.LENGTH_UNSET.toLong()) {
             total = size
             headers = response
@@ -300,7 +343,7 @@ class ParallelRangeDataSource private constructor(
             throw IOException("Mirrors disagree on file size")
         }
         return piece.lock.withLock {
-            piece.length = minOf(piece.bytes.size.toLong(), size - piece.start).toInt()
+            piece.length = length
             piece.headReady = true
             piece.changed.signalAll()
             piece.length
