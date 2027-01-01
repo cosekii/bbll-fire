@@ -78,6 +78,15 @@ class MyPlayerControlView(context: Context, attributes: AttributeSet) :
             R.id.button_comments to 6
         )
         for ((button, action) in actions) bind(button) { videoSettings?.onButtonClick(action) }
+        rearmTimeoutAfterShow()
+    }
+
+    @Suppress("DEPRECATION") // Its replacement is in PlayerView, whose own controls are off.
+    private fun rearmTimeoutAfterShow() {
+        // Media3 drops timeout changes made during the show animation; apply them once fully shown.
+        addVisibilityListener {
+            if (isFullyVisible) setShowTimeoutMs(showTimeoutMs)
+        }
     }
 
     internal fun bind(id: Int, onClick: () -> Unit) {

@@ -133,6 +133,42 @@ class NextPreviewCancelTest : PageTest() {
         assertFalse(page.handleBack())
     }
 
+    @Test
+    fun activityBackWhilePreviewShowsCancelsAutoNextBeforeBarHides() {
+        startMultiPart()
+        `when`(view.hideControllerOnBack()).thenReturn(true)
+
+        activity.goBack()
+        assertEquals(View.GONE, next().visibility)
+        assertTrue(state.autoNextCancelled)
+        assertFalse(page.exiting)
+        verify(view, never()).hideControllerOnBack()
+
+        fake.position = 600_000
+        fake.end()
+        idle(1000)
+        assertEquals(11L, state.video?.cid)
+    }
+
+    /** 138's p2back timing: BACK landed after the 5s card auto-hid, while the bar stayed up. */
+    @Test
+    fun backAfterPreviewBannerAutoHidesHitsBarAndKeepsAutoNext() {
+        startMultiPart()
+        idle(5000)
+        assertEquals(View.GONE, next().visibility)
+        assertFalse(state.autoNextCancelled)
+        `when`(view.hideControllerOnBack()).thenReturn(true)
+
+        activity.goBack()
+        verify(view).hideControllerOnBack()
+        assertFalse(state.autoNextCancelled)
+
+        fake.position = 600_000
+        fake.end()
+        idle(1000)
+        assertEquals(12L, state.video?.cid)
+    }
+
     private var previewShows = 0
     private var previewWasVisible = false
 
