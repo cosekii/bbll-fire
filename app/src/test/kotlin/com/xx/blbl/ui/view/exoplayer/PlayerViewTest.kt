@@ -57,7 +57,11 @@ abstract class PlayerViewTest : AppTest() {
 
     @After
     fun closeView() {
-        engines.use { controller.destroy() }
+        try {
+            view.destroy()
+        } finally {
+            engines.use { controller.destroy() }
+        }
     }
 
     protected fun createView(): MyPlayerView {

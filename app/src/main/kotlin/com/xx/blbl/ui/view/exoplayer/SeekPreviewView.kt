@@ -26,6 +26,7 @@ import com.xx.blbl.platform.ImageLoader
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.PublicHttp
 import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import org.json.JSONObject
@@ -62,8 +63,12 @@ internal class SeekPreviewView(context: Context) :
     private lateinit var controllerBar: RoundTimeBar
     private lateinit var bar: RoundTimeBar
     private lateinit var covered: List<View>
-    private var cid = 0L
-    private var sheets: Sheets? = null
+
+    @Volatile private var cid = 0L
+
+    @Volatile private var sheets: Sheets? = null
+
+    @Volatile private var released = false
     private var frame: Bitmap? = null
     private var position = 0L
 
@@ -94,15 +99,15 @@ internal class SeekPreviewView(context: Context) :
     }
 
     fun load(aid: Long, cid: Long) {
-        if (cid == this.cid) return
+        if (cid == this.cid || released) return
         this.cid = cid
         sheets = null
         end()
-        work {
+        work({ cid == this.cid }) {
             val found = ask(aid, cid)
             if (found.columns > 0 && found.rows > 0) {
                 post {
-                    if (cid == this.cid) {
+                    if (cid == this.cid && !released) {
                         sheets = found
                         if (controllerBar.isShown) prepare()
                     }
@@ -111,11 +116,25 @@ internal class SeekPreviewView(context: Context) :
         }
     }
 
-    private fun work(job: () -> Unit) = worker.execute {
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        released = true
+        worker.shutdownNow()
+    }
+
+    private fun work(stillWanted: () -> Boolean = { true }, job: () -> Unit) {
+        if (released) return
         try {
-            job()
-        } catch (error: Exception) {
-            PlaybackLog.print("seek preview unavailable: $error")
+            worker.execute {
+                val current = { !released && stillWanted() }
+                try {
+                    if (current()) job()
+                } catch (error: Exception) {
+                    if (current()) PlaybackLog.print("seek preview unavailable: $error")
+                }
+            }
+        } catch (_: RejectedExecutionException) {
+            // Released while the job was being queued.
         }
     }
 
@@ -174,6 +193,7 @@ internal class SeekPreviewView(context: Context) :
         if (url != decoderUrl) {
             val file = Glide.with(context.applicationContext).downloadOnly()
                 .load(ImageLoader.sheetRequest(url)).submit().get(15, TimeUnit.SECONDS)
+            if (released || from !== sheets) return null
             val opened = BitmapRegionDecoder.newInstance(file.path, false)
             decoder?.recycle()
             decoder = opened

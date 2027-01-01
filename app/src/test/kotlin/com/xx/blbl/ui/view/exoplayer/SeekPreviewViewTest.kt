@@ -12,8 +12,12 @@ import com.bumptech.glide.load.model.GlideUrl
 import com.bumptech.glide.load.model.stream.HttpGlideUrlLoader
 import com.xx.blbl.FakeWeb
 import com.xx.blbl.R
+import com.xx.blbl.network.PlaybackLog
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -122,5 +126,73 @@ class SeekPreviewViewTest : PlayerViewTest() {
             idle(1500)
         }
         assertFalse(sheet in asked)
+    }
+
+    private fun keepLogs(logs: MutableList<String>, onLog: () -> Unit = {}): () -> Unit {
+        val before = PlaybackLog.keep
+        PlaybackLog.keep = {
+            logs.add(it)
+            onLog()
+        }
+        return { PlaybackLog.keep = before }
+    }
+
+    @Test
+    fun staysQuietWhenDestroyedBeforeTheAnswerArrives() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        FakeWeb.serve(
+            ASK + 7 to FakeWeb.Page("""{"data":null}""".toByteArray(), hold = {
+                entered.countDown()
+                release.await(5, TimeUnit.SECONDS)
+            })
+        )
+        val logs = CopyOnWriteArrayList<String>()
+        val logged = CountDownLatch(1)
+        val stopKeeping = keepLogs(logs) { logged.countDown() }
+        try {
+            play(20_000)
+            view.loadSeekPreview(1, 7)
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            view.destroy()
+            release.countDown()
+            logged.await(300, TimeUnit.MILLISECONDS)
+            assertEquals(emptyList<String>(), logs)
+        } finally {
+            stopKeeping()
+            release.countDown()
+        }
+    }
+
+    @Test
+    fun skipsSheetsOfEpisodesAlreadyLeftBehind() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        FakeWeb.serve(
+            ASK + 7 to FakeWeb.Page("""{"data":null}""".toByteArray(), hold = {
+                entered.countDown()
+                release.await(5, TimeUnit.SECONDS)
+            }),
+            ASK + 8 to answer(4),
+            ASK + 9 to answer(4),
+            sheet to FakeWeb.Page(pictures())
+        )
+        val logs = CopyOnWriteArrayList<String>()
+        val stopKeeping = keepLogs(logs)
+        try {
+            play(20_000)
+            view.loadSeekPreview(1, 7)
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            view.loadSeekPreview(1, 8)
+            view.loadSeekPreview(1, 9)
+            release.countDown()
+            waitFor { ASK + 9 in asked }
+            settle()
+            assertEquals(listOf(ASK + 7, ASK + 9), asked.filter { it.startsWith(ASK) })
+            assertEquals(emptyList<String>(), logs)
+        } finally {
+            stopKeeping()
+            release.countDown()
+        }
     }
 }
