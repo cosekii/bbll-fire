@@ -23,4 +23,5 @@
         <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/px26" android:layout_height="@dimen/px26" app:srcCompat="@drawable/icon_arrow_right" app:tint="@color/tv_text" android:duplicateParentState="true" />
     </androidx.appcompat.widget.LinearLayoutCompat>
     <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/px30" android:textColor="@color/tv_text_sub" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/px24" android:text="@string/hold_for_more" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/px30" android:textColor="@color/tv_text_sub" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/px16" android:text="@string/quick_reaction_hint" />
 </androidx.appcompat.widget.LinearLayoutCompat>

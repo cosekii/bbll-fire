@@ -218,6 +218,7 @@
     <string name="send_danmaku">发弹幕</string>
     <string name="hold_for_more">长按投币选数量，长按收藏选收藏夹</string>
     <string name="quick_ok_hint">长按 OK 呼出点赞、投币、收藏和评论，按返回关闭</string>
+    <string name="quick_reaction_hint">画面无按钮时长按 OK 快捷评价</string>
     <string name="write_comment">写评论</string>
     <string name="write_reply">写回复</string>
     <string name="time_separator" translatable="false">/</string>
