@@ -62,6 +62,8 @@ class ParallelRangeDataSource private constructor(
         transferInitializing(spec)
         total = C.LENGTH_UNSET.toLong()
         openedAt = System.currentTimeMillis()
+        hedges = 0
+        failures = 0
         val length = spec.length
         end = if (length == total) Long.MAX_VALUE else spec.position + length
         nextStart = spec.position
@@ -103,12 +105,17 @@ class ParallelRangeDataSource private constructor(
     override fun getResponseHeaders() = headers
 
     override fun close() {
-        // Marking a piece done stops its downloads.
+        // Marking a piece done and closing its sources stops its downloads at once.
         pieces.forEach { piece ->
-            piece.lock.withLock {
+            val sources = piece.lock.withLock {
                 piece.done = true
                 piece.changed.signalAll()
+                piece.connections.mapNotNull { conn ->
+                    conn.cancelled = true
+                    conn.source
+                }
             }
+            sources.forEach(::closeQuietly)
         }
         pieces.clear()
         headOffset = 0
@@ -141,29 +148,33 @@ class ParallelRangeDataSource private constructor(
     private fun launch(piece: Piece) {
         // Lowest expected time wins; a mirror already tried for this piece is the last choice.
         val url = urls.minBy { node(it).cost() + if (it in piece.tried) 1e9 else 0.0 }
-        piece.running++
+        val conn = Connection()
+        piece.connections.add(conn)
         piece.tried += url
-        POOL.execute { fetch(piece, url) }
+        POOL.execute { fetch(piece, url, conn) }
     }
 
-    /** Waits until [ready], asking a second mirror when the piece is slower than usual. */
+    /** Waits until [ready], asking a second mirror only when progress has stopped. */
     private fun await(piece: Piece, ready: () -> Boolean) {
         val startedAt = System.currentTimeMillis()
-        val hedgeAt = startedAt + Node.hedgeDelay()
         piece.lock.withLock {
             if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
             while (!ready()) {
                 piece.error?.let { throw it }
-                val hedgeIn = hedgeAt - System.currentTimeMillis()
                 try {
                     if (piece.hedged || urls.size < 2) {
                         piece.changed.await()
-                    } else if (hedgeIn > 0) {
-                        piece.changed.await(hedgeIn, TimeUnit.MILLISECONDS)
                     } else {
-                        piece.hedged = true
-                        hedges++
-                        launch(piece)
+                        // Two mirrors sharing one slow link halve the unique bytes delivered.
+                        val hedgeAt = maxOf(startedAt, piece.lastProgressAt) + Node.hedgeDelay()
+                        val hedgeIn = hedgeAt - System.currentTimeMillis()
+                        if (hedgeIn > 0) {
+                            piece.changed.await(hedgeIn, TimeUnit.MILLISECONDS)
+                        } else {
+                            piece.hedged = true
+                            hedges++
+                            launch(piece)
+                        }
                     }
                 } catch (_: InterruptedException) {
                     Thread.currentThread().interrupt()
@@ -174,20 +185,23 @@ class ParallelRangeDataSource private constructor(
         stalledMs += System.currentTimeMillis() - startedAt
     }
 
-    private fun fetch(piece: Piece, url: String) {
+    private fun fetch(piece: Piece, url: String, conn: Connection) {
+        val source = http.createDataSource()
         val offset = piece.lock.withLock {
-            if (piece.done || piece.filled == piece.length) {
-                // The other mirror finished while this request waited for its thread.
-                piece.done = true
-                piece.running--
+            conn.source = source
+            if (piece.done || piece.filled == piece.length || conn.cancelled) {
+                // The piece finished or this request was replaced while it waited for its thread.
+                if (piece.filled == piece.length) piece.done = true
+                piece.connections.remove(conn)
                 piece.changed.signalAll()
+                closeQuietly(source)
                 return
             }
             piece.filled
         }
+        val host = hostOf(url)
         val node = node(url)
         node.add(1)
-        val source = http.createDataSource()
         val startedAt = System.currentTimeMillis()
         var received = 0
         var failure: IOException? = null
@@ -197,15 +211,28 @@ class ParallelRangeDataSource private constructor(
                     .setLength((piece.bytes.size - offset).toLong()).build()
             )
             val length = acceptSize(piece, source.responseHeaders)
-            while (offset + received < length && !piece.done) {
+            while (offset + received < length) {
+                if (piece.lock.withLock { conn.cancelled || piece.done }) break
                 val at = offset + received
                 val count = source.read(piece.bytes, at, length - at)
                 if (count == C.RESULT_END_OF_INPUT) throw IOException("Truncated range")
                 received += count
+                val losers = ArrayList<HttpDataSource>()
                 piece.lock.withLock {
-                    piece.filled = maxOf(piece.filled, at + count)
+                    if (!conn.cancelled && at + count > piece.filled) {
+                        piece.filled = at + count
+                        piece.lastProgressAt = System.currentTimeMillis()
+                        // First to move the frontier keeps the link; stop the other downloads.
+                        piece.connections.forEach { other ->
+                            if (other !== conn && !other.cancelled) {
+                                other.cancelled = true
+                                other.source?.let { losers.add(it) }
+                            }
+                        }
+                    }
                     piece.changed.signalAll()
                 }
+                losers.forEach(::closeQuietly)
             }
             if (offset + received == length) {
                 node.learn(received, System.currentTimeMillis() - startedAt)
@@ -215,33 +242,48 @@ class ParallelRangeDataSource private constructor(
         } catch (error: RuntimeException) {
             failure = IOException(error)
         } finally {
-            try {
-                source.close()
-            } catch (_: IOException) {
-                // The piece result is already decided.
+            synchronized(bytesByHost) { bytesByHost[host] = (bytesByHost[host] ?: 0) + received }
+            val losers = ArrayList<HttpDataSource>()
+            piece.lock.withLock {
+                piece.connections.remove(conn)
+                if (piece.filled == piece.length) {
+                    piece.done = true
+                    piece.connections.forEach { other ->
+                        other.cancelled = true
+                        other.source?.let { losers.add(it) }
+                    }
+                } else if (failure != null && !conn.cancelled && !piece.done) {
+                    failures++
+                    PlaybackLog.print(
+                        "range error host=$host start=${piece.start} " +
+                            "received=$received cause=$failure"
+                    )
+                    if (received == 0) node.ban()
+                    if (++piece.failures >= MAX_FAILURES) {
+                        piece.error = failure
+                    } else if (piece.connections.none { !it.cancelled }) {
+                        launch(piece)
+                    }
+                }
+                piece.changed.signalAll()
             }
+            closeQuietly(source)
+            losers.forEach(::closeQuietly)
             node.add(-1)
         }
-        val host = hostOf(url)
-        synchronized(bytesByHost) { bytesByHost[host] = (bytesByHost[host] ?: 0) + received }
-        piece.lock.withLock {
-            piece.running--
-            if (piece.filled == piece.length) {
-                piece.done = true
-            } else if (failure != null && !piece.done) {
-                failures++
-                PlaybackLog.print(
-                    "range error host=$host start=${piece.start} received=$received cause=$failure"
-                )
-                if (received == 0) node.ban()
-                if (++piece.failures >= MAX_FAILURES) {
-                    piece.error = failure
-                } else if (piece.running == 0) {
-                    launch(piece)
-                }
-            }
-            piece.changed.signalAll()
+    }
+
+    private fun closeQuietly(source: HttpDataSource) {
+        try {
+            source.close()
+        } catch (_: Exception) {
+            // HttpURLConnection.close races a blocking read and throws unchecked exceptions too.
         }
+    }
+
+    private class Connection {
+        var source: HttpDataSource? = null
+        var cancelled = false
     }
 
     /** Every mirror must describe the same file before its bytes are mixed into a piece. */
@@ -275,10 +317,11 @@ class ParallelRangeDataSource private constructor(
         @Volatile var done = false
 
         // Guarded by the lock.
+        val connections = mutableSetOf<Connection>()
+        var lastProgressAt = System.currentTimeMillis()
         var headReady = false
         val tried = mutableListOf<String>()
         var filled = 0
-        var running = 0
         var failures = 0
         var hedged = false
         var error: IOException? = null

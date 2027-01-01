@@ -51,7 +51,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 保存和上报进度 | `WatchProgress` | `PageTickTest`、`PageOpenTest` |
 | 标题和副标题 | `PlayerHeader` | `PageOpenTest` |
 | 播放页的按钮、选集、相关推荐、人机验证 | `PlayerButtons`、`EpisodePicker`、`RelatedPanel`、`VerificationPrompt` | `PageDialogTest`、`EpisodePickerTest`、`PageAwayTest` |
-| 分段并行下载 | `ParallelRangeDataSource` | `ParallelRangeDataSourceTest` |
+| 分段并行下载 | `ParallelRangeDataSource` | `ParallelRangeDataSourceTest`、`ParallelRangeDataSourceLifecycleTest` |
 | 封面一起下载，打开应用时先连好图片服务器 | `ImageCachePolicy` | `ImageCachePolicyTest` |
 | 打开详情页或等视频地址时先连好片源服务器 | `MediaHosts` | `LoadingTest`、`PageStreamTest`、`SeriesDetailTest`、`VideoDetailTest` |
 | 修正 DASH 时间轴 | `DashVideoExtractor` | `DashVideoExtractorTest` |
