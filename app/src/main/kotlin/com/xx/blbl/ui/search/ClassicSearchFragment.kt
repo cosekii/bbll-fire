@@ -28,6 +28,7 @@ class ClassicSearchFragment : SearchScreen() {
 
     override fun bindScreen(view: View) {
         hotWords.layoutManager = GridLayoutManager(view.context, 2)
+        hotWords.isFocusable = false
         suggestions.layoutManager = LinearLayoutManager(view.context)
         for (list in listOf(hotWords, suggestions)) {
             list.adapter = TermsAdapter(R.layout.cell_hot_word, ::choose)

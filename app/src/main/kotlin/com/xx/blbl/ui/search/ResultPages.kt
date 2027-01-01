@@ -291,7 +291,7 @@ internal class ResultPage(
         // While it tries again, the focus would fall to the first button of the window.
         status.isFocusable = retry || status.isFocused
         status.isEnabled = status.isFocusable
-        list.isFocusable = !retry
+        list.isFocusable = false
         status.isVisible = true
         if (retry) {
             status.post {

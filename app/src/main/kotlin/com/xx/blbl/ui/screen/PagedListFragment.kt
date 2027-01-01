@@ -282,6 +282,19 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
             layout.downAtEnd = Runnable { retryFailedPage() }
         }
         recyclerView = view.findViewById<RecyclerView>(R.id.recyclerView).also { list ->
+            // The bare list has no focus highlight; it can take focus once it has cards.
+            list.isFocusable = false
+            adapter.registerAdapterDataObserver(
+                object : RecyclerView.AdapterDataObserver() {
+                    override fun onChanged() = sync()
+
+                    override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = sync()
+
+                    private fun sync() {
+                        list.isFocusable = adapter.items.isNotEmpty()
+                    }
+                }
+            )
             list.adapter = adapter
             list.layoutManager = layout
             // Fading a row in draws it into a layer of its own, up to 100 ms of GPU time.
