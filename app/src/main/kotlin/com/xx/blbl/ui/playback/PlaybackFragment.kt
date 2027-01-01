@@ -236,7 +236,7 @@ class PlaybackFragment :
         playerView?.initDmPlayer()
     }
 
-    /** Pauses until [dialog] closes, unless its listener is taken away before. */
+    /** Pauses until [dialog] closes, unless [forget] is called before. */
     internal fun pauseFor(dialog: Dialog) {
         val resume = player?.playWhenReady == true
         player?.pause()
@@ -255,6 +255,12 @@ class PlaybackFragment :
             onDismiss()
         }
         dialog.show()
+    }
+
+    /** Stops tracking [dialog] and drops its dismiss callback; the caller still closes it. */
+    internal fun forget(dialog: Dialog) {
+        dialogs -= dialog
+        dialog.setOnDismissListener(null)
     }
 
     private fun dismissDialogs() {

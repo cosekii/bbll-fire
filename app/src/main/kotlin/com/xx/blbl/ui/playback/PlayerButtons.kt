@@ -115,7 +115,7 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
         val playing = page.player?.playWhenReady == true
         lateinit var choice: AlertDialog
         choice = page.requireContext().ownerChoice(staff) {
-            choice.setOnDismissListener(null)
+            page.forget(choice)
             // The next dialog pauses it again, and goes on with it when it closes.
             if (playing) page.player?.play()
             showOwner(it, video)
@@ -127,7 +127,7 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
         lateinit var dialog: OwnerDialog
         dialog = OwnerDialog(page.requireContext(), owner, video) {
             state.leaveVideo()
-            dialog.setOnDismissListener(null)
+            page.forget(dialog)
             state.video = it
             state.loadVideoDetails()
             dialog.dismiss()

@@ -114,7 +114,7 @@ internal class EpisodePicker(
         val current = state.currentEpisodeIndex(entries)
         list.adapter = EpisodeListAdapter(entries, current) { chosen ->
             // Closing the dialog would go on with the old episode until the new one arrives.
-            setOnDismissListener(null)
+            page.forget(this)
             state.playEpisode(chosen)
             dismiss()
         }
