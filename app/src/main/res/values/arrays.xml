@@ -25,9 +25,9 @@
         <item>放大</item>
     </string-array>
     <string-array name="themes">
-        <item>自动</item>
-        <item>黑色</item>
-        <item>白色</item>
+        <item>自动（按时间）</item>
+        <item>深色（跟随封面）</item>
+        <item>浅色</item>
         <item>经典主题</item>
         <item>粉色</item>
         <item>蓝色</item>

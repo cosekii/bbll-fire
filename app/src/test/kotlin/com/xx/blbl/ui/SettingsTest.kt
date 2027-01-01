@@ -115,7 +115,7 @@ class SettingsTest : ListTest() {
             lines.map { it.first }
         )
         assertEquals("不限制", info("缓存限制"))
-        assertEquals(listOf("热门", "中尺寸", "黑色", "开"), lines.subList(0, 4).map { it.second })
+        assertEquals(listOf("热门", "中尺寸", "深色（跟随封面）", "开"), lines.subList(0, 4).map { it.second })
         assertEquals("扫码打开", info("手机投放与输入"))
         assertTrue("(" in info("检查更新"))
         assertTrue(list.row(0).findViewById<View>(R.id.icon_more).isVisible)
@@ -322,7 +322,7 @@ class SettingsTest : ListTest() {
         val pages = activity.supportFragmentManager
         list.row(2).performClick()
         idle()
-        options().run { row(labels().indexOf("黑色")).performClick() }
+        options().run { row(labels().indexOf("深色（跟随封面）")).performClick() }
         idle()
         assertEquals(1, preferences.getInt("theme", 0))
         assertFalse(page.isAdded)
@@ -330,7 +330,7 @@ class SettingsTest : ListTest() {
         open(appearance)
         list.row(0).performClick()
         idle()
-        options().run { row(labels().indexOf("白色")).performClick() }
+        options().run { row(labels().indexOf("浅色")).performClick() }
         assertEquals(2, preferences.getInt("theme", 0))
     }
 
@@ -344,7 +344,7 @@ class SettingsTest : ListTest() {
             lines.map { it.first }
         )
         assertEquals(
-            listOf("黑色", "高", "中等", "放大和阴影", "蓝色", "大", "关"),
+            listOf("深色（跟随封面）", "高", "中等", "放大和阴影", "蓝色", "大", "关"),
             lines.map { it.second }
         )
         pick("强调色", "蓝色")
