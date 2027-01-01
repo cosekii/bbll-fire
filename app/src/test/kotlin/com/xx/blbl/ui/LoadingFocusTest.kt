@@ -20,6 +20,7 @@ import com.xx.blbl.network.response.CollectionsResponse
 import com.xx.blbl.network.response.SearchResponseWrapper
 import com.xx.blbl.ui.catalog.VideoDetailFragment
 import com.xx.blbl.ui.navigation.ScreenNavigator
+import com.xx.blbl.ui.screen.OfferedVideosFragment
 import com.xx.blbl.ui.search.ClassicSearchFragment
 import com.xx.blbl.ui.search.SearchFragment
 import com.xx.blbl.ui.user.CollectionFragment
@@ -356,5 +357,38 @@ class LoadingFocusTest : SearchPageTest() {
         idle()
         layoutWindow()
         assertTrue(onScreen(activity.window.decorView.findFocus()))
+    }
+
+    class OfferedPage : OfferedVideosFragment() {
+        override fun loadPage(page: Int) = Unit
+    }
+
+    @Test
+    fun videosListEmptiedByDiffKeepsBareListUnfocusable() {
+        val page = show(OfferedPage())
+        val list = checkNotNull(page.recyclerView)
+        assertFalse(list.isFocusable)
+        val adapter = checkNotNull(page.listAdapter)
+        val one = VideoModel().apply {
+            aid = 1L
+            bvid = "BV1"
+            title = "one"
+        }
+        val two = VideoModel().apply {
+            aid = 2L
+            bvid = "BV2"
+            title = "two"
+        }
+        adapter.replaceItems(listOf(one, two))
+        idle()
+        layoutWindow()
+        assertEquals(2, adapter.items.size)
+        assertTrue(list.isFocusable)
+
+        adapter.replaceItems(emptyList())
+        idle()
+        idle(50)
+        assertEquals(0, adapter.items.size)
+        assertFalse("bare list stays focusable after DiffUtil removal", list.isFocusable)
     }
 }

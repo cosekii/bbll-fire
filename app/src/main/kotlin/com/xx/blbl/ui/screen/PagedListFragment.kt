@@ -290,6 +290,8 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
 
                     override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = sync()
 
+                    override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = sync()
+
                     private fun sync() {
                         list.isFocusable = adapter.items.isNotEmpty()
                     }
