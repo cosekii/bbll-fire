@@ -306,8 +306,8 @@ class MyPlayerView(context: Context, attributes: AttributeSet) : FrameLayout(con
         return true
     }
 
-    private fun canHoldOk() =
-        !appController.isVisible && !settingView.isShowing && canQuickActions()
+    private fun canHoldOk() = !appController.isVisible && !isSeekLayerShowing &&
+        !settingView.isShowing && canQuickActions()
 
     private fun toControls(event: KeyEvent): Boolean {
         val key = event.keyCode

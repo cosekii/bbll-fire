@@ -79,7 +79,8 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
     private var quickOpen = false
 
     internal fun canQuickReact() =
-        state.video != null && state.kind != MediaKind.LIVE && page.isOpen
+        state.video != null && state.kind != MediaKind.LIVE && page.isOpen &&
+            page.views?.next?.visibility != View.VISIBLE
 
     @OptIn(UnstableApi::class)
     internal fun quickReactions() {
