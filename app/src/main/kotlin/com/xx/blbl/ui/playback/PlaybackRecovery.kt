@@ -253,7 +253,8 @@ internal class PlaybackRecovery(private val page: PlaybackFragment) {
         val waiting = player.playWhenReady &&
             player.playbackState == Player.STATE_BUFFERING &&
             !live &&
-            player.totalBufferedDuration >= 10_000
+            // Below this the player is still waiting for the network after a stall.
+            player.totalBufferedDuration >= MediaSources.VIDEO_RESUME_MS
         if (!waiting || !stall.stuck(player.currentPosition)) return
         stall.reset()
         if (!changeCodec()) {

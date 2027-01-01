@@ -110,10 +110,12 @@ internal class MediaSources(private val context: Context, private val state: Pla
         return minOf(128L shl 20, memory.totalMem / 32, heap / 3).toInt()
     }
 
-    private fun loadControl(): DefaultLoadControl {
-        val kept = if (state.kind == MediaKind.LIVE) 0 else RewindableSource.KEPT_MS
+    internal fun loadControl(): DefaultLoadControl {
+        val live = state.kind == MediaKind.LIVE
+        val kept = if (live) 0 else RewindableSource.KEPT_MS
+        val resume = if (live) LIVE_RESUME_MS else VIDEO_RESUME_MS
         return DefaultLoadControl.Builder()
-            .setBufferDurationsMs(300_000, 300_000, 1_000, 2_000)
+            .setBufferDurationsMs(300_000, 300_000, 1_000, resume)
             .setTargetBufferBytes(bufferBytes())
             .setPrioritizeTimeOverSizeThresholds(false)
             .setBackBuffer(kept, kept > 0)
@@ -131,6 +133,13 @@ internal class MediaSources(private val context: Context, private val state: Pla
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
             .build()
+
+        /**
+         * Buffered before playing on after a stall. On a link barely fast enough two seconds of
+         * video ran dry again at once. `watchDecoder` counts from this on.
+         */
+        const val VIDEO_RESUME_MS = 15_000
+        private const val LIVE_RESUME_MS = 2_000
 
         private const val VIDEO_CONNECTIONS = 8
         private const val AUDIO_CONNECTIONS = 2

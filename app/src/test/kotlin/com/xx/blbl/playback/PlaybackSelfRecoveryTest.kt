@@ -101,7 +101,7 @@ class PlaybackSelfRecoveryTest : PageTest() {
         val both = listOf(track(80, "hev1.1", "https://v/hevc"), track(80, "avc1", "https://v/avc"))
         start(playInfo(video = both))
         fake.state = Player.STATE_BUFFERING
-        fake.buffered = 10_000
+        fake.buffered = 15_000
         idle(11_000)
         assertEquals(VideoCodecEnum.AVC, state.playingVideoCodec)
         idle(11_000)

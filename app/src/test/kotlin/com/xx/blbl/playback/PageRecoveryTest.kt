@@ -243,10 +243,10 @@ class PageRecoveryTest : PageTest() {
     fun triesAnotherCodecWhenTheDecoderStopsAnswering() {
         startWithTwoCodecs()
         fake.state = Player.STATE_BUFFERING
-        fake.buffered = 9999
+        fake.buffered = 14_999
         idle(11_000)
         assertEquals("not enough loaded to blame the decoder", 1, prepared())
-        fake.buffered = 10_000
+        fake.buffered = 15_000
         idle(9900)
         assertEquals(1, prepared())
         idle(1000)
