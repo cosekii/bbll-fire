@@ -235,6 +235,8 @@
     <string name="any_length">全部时长</string>
     <string name="any_time">全部时间</string>
     <string name="publish_time">投稿时间</string>
+    <string name="any_zone">全部分区</string>
+    <string name="video_zone">视频分区</string>
     <string name="year_">%d年</string>
     <string name="no_videos_then">这段时间没有投稿</string>
     <string name="whole_year">全年</string>

@@ -163,7 +163,7 @@ class NetworkRulesTest {
         manager.setWbiInfo(keys("https://i/bfs/wbi/$key.png", "https://i/bfs/wbi/$key.png"))
         // Keeps the keys that Bilibili leaves out.
         manager.setWbiInfo(keys("", ""))
-        ask { manager.searchByTypeWbi(SearchType.Video, "!'()*a+b 你~", 1, "", 0, 7, it) }
+        ask { manager.searchByTypeWbi(SearchType.Video, "!'()*a+b 你~", 1, "", 0, 7, 0, it) }
         val url = requests.single().url
         assertEquals("a+b 你~", url.queryParameter("keyword"))
         val now = System.currentTimeMillis() / 1000
@@ -173,6 +173,27 @@ class NetworkRulesTest {
         }
         assertTrue(now - end in 0..20)
         assertEquals("a week", 604800L, end - begin)
+        val query = (url.queryParameterNames - "w_rid").sorted().joinToString("&") {
+            val value = URLEncoder.encode(url.queryParameter(it), "UTF-8")
+            it + "=" + value.replace("+", "%20").replace("%7E", "~")
+        }
+        val expected = MessageDigest.getInstance("MD5")
+            .digest((query + "ef225870f2afa3d3bb5119a3dce7c69d").toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        assertEquals(expected, url.queryParameter("w_rid"))
+    }
+
+    @Test
+    fun sendsChosenZoneTid() {
+        val key = "0123456789abcdef0123456789abcdef"
+        answer(ok)
+        manager.setWbiInfo(keys("https://i/bfs/wbi/$key.png", "https://i/bfs/wbi/$key.png"))
+        manager.setWbiInfo(keys("", ""))
+        ask { manager.searchByTypeWbi(SearchType.Video, "cats", 3, "totalrank", 0, 0, 211, it) }
+        val url = requests.single().url
+        assertEquals("211", url.queryParameter("tids"))
+        assertEquals("3", url.queryParameter("page"))
+        assertEquals("video", url.queryParameter("search_type"))
         val query = (url.queryParameterNames - "w_rid").sorted().joinToString("&") {
             val value = URLEncoder.encode(url.queryParameter(it), "UTF-8")
             it + "=" + value.replace("+", "%20").replace("%7E", "~")

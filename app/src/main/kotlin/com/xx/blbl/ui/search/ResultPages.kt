@@ -17,6 +17,7 @@ import com.xx.blbl.model.search.SearchType
 import com.xx.blbl.model.search.SearchVideoLength
 import com.xx.blbl.model.search.SearchVideoOrder
 import com.xx.blbl.model.search.SearchVideoTime
+import com.xx.blbl.model.search.SearchVideoZone
 import com.xx.blbl.network.ApiFailure
 import com.xx.blbl.network.NetResultCallback
 import com.xx.blbl.network.response.BaseResponse
@@ -93,6 +94,13 @@ internal class ResultPages(
             notifyItemChanged(0)
         }
 
+    /** And of the videos, in one section. */
+    var zone = SearchVideoZone.Any
+        set(value) {
+            field = value
+            notifyItemChanged(0)
+        }
+
     fun show(term: String, found: SearchAllResponseData) {
         this.term = term
         this.found = found
@@ -129,12 +137,13 @@ internal class ResultPages(
         val order = if (type == SearchType.Video) order else SearchVideoOrder.TotalRank
         val length = if (type == SearchType.Video) length else SearchVideoLength.Any
         val time = if (type == SearchType.Video) time else SearchVideoTime.Any
+        val zone = if (type == SearchType.Video) zone else SearchVideoZone.Any
         val first = found.result.orEmpty().takeUnless {
             type == SearchType.LiveRoom || type == SearchType.User ||
                 order != SearchVideoOrder.TotalRank || length != SearchVideoLength.Any ||
-                time != SearchVideoTime.Any
+                time != SearchVideoTime.Any || zone != SearchVideoZone.Any
         }?.firstOrNull { it.result_type == type.value }?.data
-        holder.show(type, term, order, length, time, first.orEmpty())
+        holder.show(type, term, order, length, time, zone, first.orEmpty())
     }
 }
 
@@ -189,11 +198,21 @@ internal class ResultPage(
         order: SearchVideoOrder,
         length: SearchVideoLength,
         time: SearchVideoTime,
+        zone: SearchVideoZone,
         first: List<SearchItemModel>
     ) {
         ask = { page, answer ->
             AppController.network()
-                .searchByTypeWbi(type, term, page, order.value, length.value, time.days, answer)
+                .searchByTypeWbi(
+                    type,
+                    term,
+                    page,
+                    order.value,
+                    length.value,
+                    time.days,
+                    zone.tid,
+                    answer
+                )
         }
         cards = type.cards()
         cards.setHasLoadMoreRow(false)

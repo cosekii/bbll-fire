@@ -460,6 +460,7 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         order: String,
         duration: Int,
         days: Int,
+        tids: Int,
         callback: Answer<SearchResponseWrapper>
     ) {
         val now = System.currentTimeMillis() / 1000
@@ -474,7 +475,7 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
                 "duration" to duration,
                 "pubtime_begin_s" to begin,
                 "pubtime_end_s" to end,
-                "tids" to 0,
+                "tids" to tids,
                 "page" to page,
                 "page_size" to 42,
                 "platform" to "pc",
