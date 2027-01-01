@@ -149,11 +149,12 @@ class ParallelRangeDataSource private constructor(
     /** Waits until [ready], asking a second mirror when the piece is slower than usual. */
     private fun await(piece: Piece, ready: () -> Boolean) {
         val startedAt = System.currentTimeMillis()
+        val hedgeAt = startedAt + Node.hedgeDelay()
         piece.lock.withLock {
             if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
             while (!ready()) {
                 piece.error?.let { throw it }
-                val hedgeIn = piece.hedgeAt - System.currentTimeMillis()
+                val hedgeIn = hedgeAt - System.currentTimeMillis()
                 try {
                     if (piece.hedged || urls.size < 2) {
                         piece.changed.await()
@@ -266,7 +267,6 @@ class ParallelRangeDataSource private constructor(
 
     private class Piece(val start: Long, size: Int) {
         val bytes = ByteArray(size)
-        val hedgeAt = System.currentTimeMillis() + Node.hedgeDelay()
         val lock = ReentrantLock()
         val changed = lock.newCondition()
 

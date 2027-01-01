@@ -38,6 +38,7 @@ class ParallelRangeDataSourceTest {
 
     private val requests = CopyOnWriteArrayList<Request>()
     private val bodyGate = CountDownLatch(1)
+    private val prefixSent = CountDownLatch(4)
 
     private inner class Mirror :
         BaseDataSource(true),
@@ -79,8 +80,10 @@ class ParallelRangeDataSourceTest {
             if (like("trickle") && sent >= 20_000) {
                 bodyGate.await(2, TimeUnit.SECONDS)
             }
+            val queued = like("hedgequeue") && spec.position >= PIECE
+            if (queued && sent >= 20_000) bodyGate.await(3, TimeUnit.SECONDS)
             if (left == 0) return C.RESULT_END_OF_INPUT
-            val cap = if (like("trickle")) 20_000 else 100_000
+            val cap = if (like("trickle") || queued) 20_000 else 100_000
             val count = minOf(length, left, cap)
             FILE.copyInto(
                 buffer,
@@ -90,6 +93,7 @@ class ParallelRangeDataSourceTest {
             )
             sent += count
             left -= count
+            if (queued && sent == 20_000) prefixSent.countDown()
             return count
         }
 
@@ -196,6 +200,45 @@ class ParallelRangeDataSourceTest {
         assertFile(read("slow1", "good7", length = 500_000), 0, 500_000)
         assertTrue(System.currentTimeMillis() - startedAt < 2500)
         assertEquals(listOf("slow1", "good7"), requests.map { it.host })
+    }
+
+    @Test
+    fun queuedPieceDoesNotHedgeImmediatelyWhenAwaited() {
+        val source = source("hedgequeue1", "hedgequeue2")
+        var worker: Thread? = null
+        try {
+            source.open(spec(0, null))
+            val buffer = ByteArray(PIECE)
+            var first = 0
+            while (first < PIECE) {
+                val count = source.read(buffer, first, PIECE - first)
+                if (count <= 0) break
+                first += count
+            }
+            assertEquals(PIECE, first)
+            // Finishing piece 0 enqueued pieces 1..4; each stalled after a 20 KB prefix.
+            assertTrue(prefixSent.await(2, TimeUnit.SECONDS))
+            assertEquals(4, requests.count { it.from >= PIECE })
+            // Past the largest hedge delay (900 ms), measured from enqueue.
+            Thread.sleep(1000)
+
+            var pieceOne = -1
+            worker = thread { pieceOne = source.read(buffer, 0, PIECE) }
+            val deadline = System.currentTimeMillis() + 120
+            while (System.currentTimeMillis() < deadline) {
+                val later = requests.count { it.from >= PIECE }
+                assertEquals("no hedge before hedge delay of waiting", 4, later)
+                Thread.sleep(10)
+            }
+            bodyGate.countDown()
+            worker?.join(5000)
+            assertEquals(PIECE, pieceOne)
+            assertArrayEquals(FILE.copyOfRange(PIECE, PIECE * 2), buffer)
+        } finally {
+            bodyGate.countDown()
+            source.close()
+            worker?.join(5000)
+        }
     }
 
     @Test
