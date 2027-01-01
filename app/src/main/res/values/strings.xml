@@ -208,6 +208,7 @@
     <string name="chapters">章节</string>
     <string name="subtitle">字幕</string>
     <string name="subtitle_text_size">字幕字号</string>
+    <string name="subtitle_edge">字幕描边加粗</string>
     <string name="sunday">周日</string>
     <string name="t9_keyboard">T9键盘</string>
     <string name="theme">主题</string>

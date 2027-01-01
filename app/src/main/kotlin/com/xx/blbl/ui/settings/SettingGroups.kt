@@ -12,6 +12,7 @@ import com.xx.blbl.model.video.quality.VideoQuality
 import com.xx.blbl.platform.Look
 import com.xx.blbl.platform.UiSupport
 import com.xx.blbl.playback.PlaybackCoordinator
+import com.xx.blbl.ui.playback.SubtitleStyle
 
 /** What a choice is called and what is saved for it. */
 private typealias Options<T> = List<Pair<String, T>>
@@ -193,6 +194,12 @@ internal fun SettingsFragment.playerSettings(): List<Setting> {
         ),
         choice(R.string.show_subtitle_default, "showSubtitle", 0, ONE_ZERO),
         choice(R.string.subtitle_text_size, "subtitleTextSize", 45, numbers(35..60)),
+        choice(
+            R.string.subtitle_edge,
+            SubtitleStyle.EDGE,
+            0,
+            listOf("关" to 0, "描边" to 1, "加粗" to 2)
+        ),
         switch(R.string.show_debug, "showDebug"),
         switch(R.string.show_video_detail, "showVideoDetail") {
             applicationState().showVideoDetails = it

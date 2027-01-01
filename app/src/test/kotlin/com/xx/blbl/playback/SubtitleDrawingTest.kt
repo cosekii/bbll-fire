@@ -18,6 +18,7 @@ import androidx.media3.common.text.Cue
 import androidx.media3.ui.SubtitleView
 import com.xx.blbl.R
 import com.xx.blbl.model.subtitle.SubtitleModel
+import com.xx.blbl.platform.Look
 import com.xx.blbl.ui.playback.SubtitleStyle
 import java.io.File
 import java.io.FileOutputStream
@@ -372,6 +373,44 @@ class SubtitleDrawingTest : PageTest() {
         }
         assertTrue("nothing changed between cue and no cue", minX <= maxX)
         return intArrayOf(minX, minY, maxX, maxY)
+    }
+
+    /** The 描边/加粗 options render a dark edge and wider strokes over a bright picture. */
+    @Test
+    fun edgeOptionsDrawOutlineAndBoldOnWhiteWhenSystemCaptionsOff() {
+        open(android.os.Bundle().apply { putSerializable("model", video()) }, false)
+        state.onPlayInfo(playInfo())
+        fake.ready()
+        idle(600)
+        Shadow.extract<ShadowCaptioningManager>(app.getSystemService(CaptioningManager::class.java))
+            .setEnabled(false)
+        val sub = showCc(dual = false, controls = false)
+
+        fun scan(a: Bitmap, b: Bitmap? = null, keep: (Int, Int) -> Boolean): Int {
+            val r = windowRect(sub, page.requireView())
+            return (r[1] until r[3]).sumOf { y ->
+                (r[0] until r[2]).count { x -> keep(a.getPixel(x, y), b?.getPixel(x, y) ?: 0) }
+            }
+        }
+
+        val before = renderPicture(solid(Color.WHITE))
+        val glyphs = scan(before) { c, _ -> c == sub.currentTextColor }
+        save("edge-default-white.png", before)
+
+        Look.prefs(activity).edit().putInt("subtitleEdge", 1).commit()
+        SubtitleStyle.apply(sub)
+        val outlined = renderPicture(solid(Color.WHITE))
+        val darker = scan(outlined, before) { c, old -> Color.red(c) < Color.red(old) }
+        assertTrue("outline darkens an edge, darker=$darker glyphs=$glyphs", darker > glyphs / 4)
+        save("edge-outline-white.png", outlined)
+
+        Look.prefs(activity).edit().putInt("subtitleEdge", 2).commit()
+        SubtitleStyle.apply(sub)
+        val bolded = renderPicture(solid(Color.WHITE))
+        val brighter = scan(before, bolded) { old, c -> Color.red(old) < Color.red(c) }
+        val message = "bold widens the glyphs, brighter=$brighter glyphs=$glyphs"
+        assertTrue(message, brighter > glyphs / 4)
+        save("edge-bold-white.png", bolded)
     }
 
     @Test

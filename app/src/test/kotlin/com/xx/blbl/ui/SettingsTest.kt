@@ -171,7 +171,7 @@ class SettingsTest : ListTest() {
     fun savesThePlayerSettings() {
         account.premiumMember = false
         open(player)
-        assertEquals(21, lines.size)
+        assertEquals(22, lines.size)
         saves("默认画质", "720P", "defaultResolution", 64)
         assertEquals(null, lastToast())
         saves("默认画质", "1080P", "defaultResolution", 80)
@@ -189,6 +189,9 @@ class SettingsTest : ListTest() {
         saves("默认启用字幕", "开", "showSubtitle", 1)
         saves("默认启用字幕", "关", "showSubtitle", 0)
         saves("字幕字号", "60", "subtitleTextSize", 60)
+        saves("字幕描边加粗", "描边", "subtitleEdge", 1)
+        saves("字幕描边加粗", "关", "subtitleEdge", 0)
+        saves("字幕描边加粗", "加粗", "subtitleEdge", 2)
         saves("显示视频调试信息", "开", "showDebug", true)
         saves("显示视频详情页", "开", "showVideoDetail", true)
         assertTrue(account.showVideoDetails)
@@ -212,7 +215,7 @@ class SettingsTest : ListTest() {
         assertEquals(
             listOf(
                 "Dolby Vision", "64Kbps", "1.25", "播列表中的下一个", "开", "开", "AV1", "关",
-                "60", "开", "开", "开", "开", "1", "开", "开", "30s", "开", "关", "关", "开"
+                "60", "加粗", "开", "开", "开", "开", "1", "开", "开", "30s", "开", "关", "关", "开"
             ),
             lines.map { it.second }
         )
