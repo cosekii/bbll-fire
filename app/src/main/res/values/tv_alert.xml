@@ -4,10 +4,10 @@
     <style name="TvAlert" parent="@style/ThemeOverlay.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog_background</item>
         <item name="android:backgroundDimAmount">0.5</item>
-        <item name="android:windowMinWidthMajor">46%</item>
-        <item name="android:windowMinWidthMinor">46%</item>
-        <item name="windowMinWidthMajor">46%</item>
-        <item name="windowMinWidthMinor">46%</item>
+        <item name="android:windowMinWidthMajor">@dimen/px1280</item>
+        <item name="android:windowMinWidthMinor">@dimen/px1280</item>
+        <item name="windowMinWidthMajor">@dimen/px1280</item>
+        <item name="windowMinWidthMinor">@dimen/px1280</item>
         <item name="android:windowTitleStyle">@style/TvAlertTitle</item>
         <item name="android:textColorPrimary">#FFFFFF</item>
         <item name="android:textColorSecondary">#D1D1D6</item>
