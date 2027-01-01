@@ -1,2 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="@color/red" /><corners android:radius="@dimen/px20" /></shape>
+<!-- Deeper red so white badge text reaches 4.5:1 (was #E74C3C at 3.82:1). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#CC3327" /><corners android:radius="@dimen/px20" /></shape>
