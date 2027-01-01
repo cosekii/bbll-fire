@@ -246,6 +246,8 @@ class SettingsFragment : BaseScreenFragment() {
 
 private class Line(parent: ViewGroup) : Card<Setting>(parent, R.layout.cell_setting) {
     override fun bind(item: Setting) {
+        itemView.isFocusable = item.open != null
+        itemView.isClickable = item.open != null
         itemView.findViewById<TextView>(R.id.text_title).text = item.title
         itemView.findViewById<TextView>(R.id.text_sub).text = item.value()
         itemView.findViewById<View>(R.id.icon_more).isInvisible = item.open == null || item.switch

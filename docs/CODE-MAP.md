@@ -100,7 +100,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`SubscriptionsFragment`（含取消订阅合集，测试在 `SeasonSubscribeTest`、`SeasonSubscribeSyncTest`）、`WatchLaterFragment`、`UserSpaceFragment`、`CollectionsFragment`（同文件内有合集页类，顶栏带订阅按钮）、`PostsFragment`、`UserSearchFragment`、`RelationshipListFragment`（关注、粉丝和关注分组），测试在 `LibraryTest`、`PeopleTest`、`FollowGroupsTest`、`CollectionLongPressTest` |
 | 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment`，测试在 `LoginTest` |
-| 设置 | `SettingsFragment`，各组设置在 `SettingGroups`，检查更新在 `UpdateCheck`，播放器自己读取的开关在 `ExtraSettings`，测试在 `SettingsTest` |
+| 设置 | `SettingsFragment`，左右跨列焦点在 `SettingsLayout`，各组设置在 `SettingGroups`，检查更新在 `UpdateCheck`，播放器自己读取的开关在 `ExtraSettings`，测试在 `SettingsTest`、`SettingsUiStandardTest` |
 | 评论、发弹幕、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`QuickReactionDialog`、`VideoReactions`，测试在 `CommentsTest`、`VideoActionsTest`、`QuickReactionKeysTest` |
 
 页面的共同部分：
