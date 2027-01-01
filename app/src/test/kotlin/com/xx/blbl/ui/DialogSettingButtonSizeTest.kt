@@ -81,6 +81,20 @@ class DialogSettingButtonSizeTest : ScreenTest() {
         dialog.dismiss()
     }
 
+    @Test
+    fun sayDefaultButtonUsesChineseConfirmLabel() {
+        val dialog = TvSettingsDialog(activity, "检查更新")
+        dialog.say("当前版本：0.3.34")
+        idle()
+        val close = checkNotNull(dialog.findViewById<TextView>(R.id.button_close))
+        assertEquals(
+            "say default button label must be Chinese confirm",
+            activity.getString(R.string.confirm),
+            close.text.toString()
+        )
+        dialog.dismiss()
+    }
+
     private fun inkBox(view: TextView, label: String, stateSet: IntArray): IntArray? {
         val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)

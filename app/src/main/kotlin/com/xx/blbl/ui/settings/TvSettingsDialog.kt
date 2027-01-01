@@ -41,12 +41,12 @@ internal class TvSettingsDialog(context: Context, title: String) :
         }
     }
 
-    /** Also replaces the text of a message on screen. [button] is "OK" unless given. */
+    /** Also replaces the text of a message on screen. [button] is "确认" unless given. */
     fun say(text: String, button: String? = null) {
         hint.isVisible = false
         list.isVisible = false
         message.text = text
-        close.text = button ?: context.getString(android.R.string.ok)
+        close.text = button ?: context.getString(R.string.confirm)
         show()
     }
 
