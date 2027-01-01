@@ -7,7 +7,10 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.FakeWeb
 import com.xx.blbl.R
+import com.xx.blbl.ui.settings.Release
 import com.xx.blbl.ui.settings.SettingsFragment
+import com.xx.blbl.ui.settings.Update
+import java.io.IOException
 import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.util.concurrent.CountDownLatch
@@ -15,8 +18,13 @@ import javax.net.ssl.SSLHandshakeException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.ArgumentMatchers.any
+import org.mockito.Mockito.doAnswer
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 import org.robolectric.Shadows.shadowOf
 
 /** Looks for a new version, downloads it and hands it to the system. */
@@ -63,6 +71,9 @@ class UpdateTest : ListTest() {
     }
 
     private val installer get() = app.packageManager.packageInstaller
+
+    private fun sessions() = synchronized(installer) { installer.mySessions }
+
     private val apk = ByteArray(200_000) { (it % 251).toByte() }
 
     /** Finds a new release on GitHub and presses "download and install". */
@@ -101,7 +112,7 @@ class UpdateTest : ListTest() {
         open()
         update(apk)
         says("请在系统弹窗里确认安装")
-        assertEquals(app.packageName, installer.mySessions.single().appPackageName)
+        assertEquals(app.packageName, sessions().single().appPackageName)
         assertTrue(FakeWeb.requests.all { it.closed && it.requestProperties["Cookie"] == null })
         answer(PackageInstaller.STATUS_PENDING_USER_ACTION) {
             putExtra(Intent.EXTRA_INTENT, Intent("confirm"))
@@ -165,7 +176,7 @@ class UpdateTest : ListTest() {
         update(apk) { certFailure() }
         says("不认 GitHub 现在的安全证书")
         assertTrue(words().none { "存储空间" in it })
-        assertEquals(0, installer.mySessions.size)
+        assertEquals(0, sessions().size)
     }
 
     @Test
@@ -179,7 +190,7 @@ class UpdateTest : ListTest() {
         for ((what, body) in downloads) {
             update(body)
             says("下载没有完成")
-            assertEquals(what, 0, installer.mySessions.size)
+            assertEquals(what, 0, sessions().size)
             checkNotNull(dialog()).dismiss()
         }
     }
@@ -189,13 +200,38 @@ class UpdateTest : ListTest() {
         open()
         val cancelled = CountDownLatch(1)
         update(apk) { cancelled.await() }
-        waitFor("the session") { installer.mySessions.size == 1 }
+        waitFor("the session") { sessions().size == 1 }
         assertTrue("取消" in words())
         checkNotNull(dialog()).dismiss()
         // The dialog tells of its end through the main thread.
         idle()
         cancelled.countDown()
-        waitFor("no session") { installer.mySessions.isEmpty() }
+        waitFor("no session") { sessions().isEmpty() }
         assertNull(dialog())
+    }
+
+    @Test
+    fun touchesSessionsUnderTheInstallerLock() {
+        val mock = mock(PackageInstaller::class.java)
+        `when`(mock.mySessions).thenAnswer {
+            assertTrue(Thread.holdsLock(mock))
+            emptyList<PackageInstaller.SessionInfo>()
+        }
+        `when`(mock.createSession(any())).thenAnswer {
+            assertTrue(Thread.holdsLock(mock))
+            1
+        }
+        `when`(mock.openSession(1)).thenAnswer {
+            assertTrue(Thread.holdsLock(mock))
+            throw IOException("stop")
+        }
+        doAnswer {
+            assertTrue(Thread.holdsLock(mock))
+            null
+        }.`when`(mock).abandonSession(1)
+        val release = Release("99.0", "https://example.invalid/a.apk", 1, "00")
+        val update = Update(app, release, mock) {}
+        val failure = assertThrows(IOException::class.java) { update.install {} }
+        assertEquals("stop", failure.message)
     }
 }

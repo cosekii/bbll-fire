@@ -29,9 +29,9 @@ internal class Release(val version: String, val url: String, val size: Long, val
 internal class Update(
     private val app: Context,
     private val release: Release,
+    private val installer: PackageInstaller = app.packageManager.packageInstaller,
     private val failed: (String) -> Unit
 ) {
-    private val installer = app.packageManager.packageInstaller
     private val action = "${app.packageName}.UPDATE"
 
     @Volatile
@@ -40,21 +40,25 @@ internal class Update(
     /** Blocks on the network. A failed or cancelled download leaves no session behind. */
     @Throws(IOException::class)
     fun install(progress: (Int) -> Unit) {
-        // Left over when the app was killed while the system asked for the permission.
-        installer.mySessions.forEach { installer.abandonSession(it.sessionId) }
-        val params = SessionParams(SessionParams.MODE_FULL_INSTALL)
-        params.setAppPackageName(app.packageName)
-        params.setSize(release.size)
-        val id = installer.createSession(params)
+        // Sessions are also read and abandoned from other threads; share one lock for every table access.
+        val id = synchronized(installer) {
+            // Left over when the app was killed while the system asked for the permission.
+            installer.mySessions.forEach { installer.abandonSession(it.sessionId) }
+            val params = SessionParams(SessionParams.MODE_FULL_INSTALL)
+            params.setAppPackageName(app.packageName)
+            params.setSize(release.size)
+            installer.createSession(params)
+        }
         var ready = false
         try {
-            installer.openSession(id).use {
+            synchronized(installer) { installer.openSession(id) }.use {
                 download(it, progress)
-                it.commit(answers(id))
+                val answer = answers(id)
+                synchronized(installer) { it.commit(answer) }
             }
             ready = true
         } finally {
-            if (!ready) installer.abandonSession(id)
+            if (!ready) synchronized(installer) { installer.abandonSession(id) }
         }
     }
 
