@@ -84,6 +84,8 @@ class VideoHeader(parent: ViewGroup, video: VideoModel, play: (View) -> Unit, fo
         describeActions()
     }
 
+    fun dismissReactions() = reactions.dismiss()
+
     private fun describeActions() {
         describe(like, reactions.liked, R.string.liked_, R.string.like)
         describe(coin, reactions.coined, R.string.give_coin_, R.string.give_coin)

@@ -106,9 +106,23 @@ class VideoDetailFragment : BaseScreenFragment() {
         rows.showProgress()
     }
 
+    override fun screenHiddenChanged(hidden: Boolean) {
+        if (hidden) dismissReactions()
+    }
+
+    override fun screenStopped() {
+        dismissReactions()
+        super.screenStopped()
+    }
+
     override fun releaseScreenView() {
+        dismissReactions()
         list?.adapter = null
         list = null
         super.releaseScreenView()
+    }
+
+    private fun dismissReactions() {
+        (list?.findViewHolderForAdapterPosition(0) as? VideoHeader)?.dismissReactions()
     }
 }

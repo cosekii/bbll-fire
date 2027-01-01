@@ -31,6 +31,7 @@ import com.xx.blbl.playback.PlaybackCoordinator
 import com.xx.blbl.playback.RemoteSession
 import com.xx.blbl.ui.MainActivity
 import com.xx.blbl.ui.card.CardAdapter
+import com.xx.blbl.ui.dialog.VideoActionsDialog
 import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.view.exoplayer.MyPlayerView
 import com.xx.blbl.ui.view.interaction.InteractionVideoHandleView
@@ -219,6 +220,8 @@ class PlaybackFragment :
     fun loaded() = (player?.mediaItemCount ?: 0) > 0
 
     fun stopVideo() {
+        // The more panel holds the old video's buttons and reactions.
+        dialogs.filterIsInstance<VideoActionsDialog>().forEach { it.dismiss() }
         saveProgress()
         recovery.reset()
         player?.run {

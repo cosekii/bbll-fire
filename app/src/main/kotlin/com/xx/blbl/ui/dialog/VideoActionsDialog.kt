@@ -173,6 +173,7 @@ class VideoActionsDialog internal constructor(
         super.onStop()
         children.forEach { it.dismiss() }
         children.clear()
+        reactions.dismiss()
     }
 
     private fun <T : Dialog> child(dialog: T): T = dialog.also { children += it }

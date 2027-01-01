@@ -39,6 +39,8 @@ class VideoReactions(
     private var paying = false
     private var liking = false
     private var foldersLoading = false
+    private var folderAsk = 0
+    private var chooser: AlertDialog? = null
 
     private val network = AppController.network()
 
@@ -94,12 +96,20 @@ class VideoReactions(
     /** Asks how many. */
     fun chooseCoins() {
         var amount = 2
-        AlertDialog.Builder(context)
+        chooser = AlertDialog.Builder(context)
             .setTitle(R.string.give_coin)
             .setSingleChoiceItems(R.array.give_coin_number, 1) { _, index -> amount = index + 1 }
             .setPositiveButton(R.string.confirm) { _, _ -> giveCoins(amount) }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    /** Closes its choosers and ignores folder answers still on their way. */
+    fun dismiss() {
+        folderAsk++
+        foldersLoading = false
+        chooser?.dismiss()
+        chooser = null
     }
 
     private fun giveCoins(amount: Int) {
@@ -126,14 +136,17 @@ class VideoReactions(
     private fun withFolders(act: (List<FavoriteFolderModel>, Boolean) -> Unit) {
         if (foldersLoading || !signedIn()) return
         foldersLoading = true
+        val ask = ++folderAsk
         val add = !kept
         network.getFavoriteFolders(
             AppController.state().userId,
             video.aid,
             answer({ error ->
+                if (ask != folderAsk) return@answer
                 foldersLoading = false
                 sayFailure(error)
             }) { response: BaseResponse<FavoriteFoldersWrapper>? ->
+                if (ask != folderAsk) return@answer
                 foldersLoading = false
                 val refusal = ApiFailure.fromResponse(response)
                 val all = response?.data?.list.orEmpty()
@@ -146,7 +159,7 @@ class VideoReactions(
     private fun choose(folders: List<FavoriteFolderModel>, add: Boolean) {
         val names = folders.map { it.title }.toTypedArray()
         val chosen = BooleanArray(folders.size) { it == 0 || !add }
-        AlertDialog.Builder(context)
+        chooser = AlertDialog.Builder(context)
             .setTitle(if (add) R.string.collection else R.string.remove_from_collection)
             .setMultiChoiceItems(names, chosen) { _, index, checked -> chosen[index] = checked }
             .setPositiveButton(R.string.confirm) { _, _ ->
