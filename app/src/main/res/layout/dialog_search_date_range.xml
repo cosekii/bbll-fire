@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:orientation="vertical" android:paddingStart="@dimen/px24"
+  android:paddingEnd="@dimen/px24" android:paddingTop="@dimen/px8"
+  android:paddingBottom="@dimen/px8">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="@dimen/px140" android:layout_height="wrap_content"
+          android:text="@string/start_date" android:textSize="@dimen/px30"
+          android:textColor="@color/tv_on_dark" />
+        <TextView android:id="@+id/start_year" style="@style/DateCell"
+          android:nextFocusLeft="@id/start_year" android:nextFocusRight="@id/start_month"
+          android:nextFocusUp="@id/start_year" android:nextFocusDown="@id/end_year" />
+        <TextView android:id="@+id/start_month" style="@style/DateCell"
+          android:nextFocusLeft="@id/start_year" android:nextFocusRight="@id/start_day"
+          android:nextFocusUp="@id/start_month" android:nextFocusDown="@id/end_month" />
+        <TextView android:id="@+id/start_day" style="@style/DateCell"
+          android:nextFocusLeft="@id/start_month" android:nextFocusRight="@id/start_day"
+          android:nextFocusUp="@id/start_day" android:nextFocusDown="@id/end_day" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:orientation="horizontal" android:gravity="center_vertical"
+      android:layout_marginTop="@dimen/px16">
+        <TextView android:layout_width="@dimen/px140" android:layout_height="wrap_content"
+          android:text="@string/end_date" android:textSize="@dimen/px30"
+          android:textColor="@color/tv_on_dark" />
+        <TextView android:id="@+id/end_year" style="@style/DateCell"
+          android:nextFocusLeft="@id/end_year" android:nextFocusRight="@id/end_month"
+          android:nextFocusUp="@id/start_year" android:nextFocusDown="@id/end_year" />
+        <TextView android:id="@+id/end_month" style="@style/DateCell"
+          android:nextFocusLeft="@id/end_year" android:nextFocusRight="@id/end_day"
+          android:nextFocusUp="@id/start_month" android:nextFocusDown="@id/end_month" />
+        <TextView android:id="@+id/end_day" style="@style/DateCell"
+          android:nextFocusLeft="@id/end_month" android:nextFocusRight="@id/end_day"
+          android:nextFocusUp="@id/start_day" android:nextFocusDown="@id/end_day" />
+    </LinearLayout>
+</LinearLayout>

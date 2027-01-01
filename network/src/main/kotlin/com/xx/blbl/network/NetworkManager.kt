@@ -466,21 +466,18 @@ class NetworkManager(environment: NetworkEnvironment) : AccountRequests(environm
         val now = System.currentTimeMillis() / 1000
         // Bilibili ignores a beginning without an end.
         val (begin, end) = if (days == 0) 0L to 0L else now - days * 86400L to now
-        api.searchByTypeWbi(
-            signed(
-                "search_type" to type.value,
-                "keyword" to keyword,
-                "order" to order,
-                "web_location" to "1430654",
-                "duration" to duration,
-                "pubtime_begin_s" to begin,
-                "pubtime_end_s" to end,
-                "tids" to tids,
-                "page" to page,
-                "page_size" to 42,
-                "platform" to "pc",
-                "highlight" to 0
-            )
-        ).answer(callback)
+        searchVideoBetween(type, keyword, page, order, duration, begin, end, tids, callback)
     }
+
+    fun searchByTypeWbi(
+        type: SearchType,
+        keyword: String,
+        page: Int,
+        order: String,
+        duration: Int,
+        begin: Long,
+        end: Long,
+        tids: Int,
+        callback: Answer<SearchResponseWrapper>
+    ) = searchVideoBetween(type, keyword, page, order, duration, begin, end, tids, callback)
 }

@@ -237,10 +237,16 @@
     <string name="publish_time">投稿时间</string>
     <string name="any_zone">全部分区</string>
     <string name="video_zone">视频分区</string>
+    <string name="custom_date">自选日期…</string>
+    <string name="custom_date_title">自选日期</string>
+    <string name="start_date">开始日期</string>
+    <string name="end_date">结束日期</string>
+    <string name="date_range_invalid">开始日期不能晚于结束日期</string>
     <string name="year_">%d年</string>
     <string name="no_videos_then">这段时间没有投稿</string>
     <string name="whole_year">全年</string>
     <string name="month_">%d月</string>
+    <string name="day_">%d日</string>
     <string name="video_quality">画质</string>
     <string name="view_">%s次观看</string>
     <string name="watch">观看</string>

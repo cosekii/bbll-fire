@@ -136,10 +136,35 @@ abstract class SearchScreen :
 
     private fun chooseTime() {
         val times = SearchVideoTime.entries
-        val names = times.map { it.showName }
-        pick(R.string.publish_time, names, pages.time.ordinal, R.id.text_time) {
-            pages.time = times[it]
-        }
+        val names = times.map { it.showName } + getString(R.string.custom_date)
+        val checked = if (pages.range != null) times.size else pages.time.ordinal
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.publish_time)
+            .setSingleChoiceItems(names.toTypedArray(), checked) { dialog, position ->
+                if (position == times.size) {
+                    dialog.dismiss()
+                    chooseCustomTime()
+                } else {
+                    pages.range = null
+                    pages.time = times[position]
+                    part<TextView>(R.id.text_time).text = names[position]
+                    dialog.dismiss()
+                }
+            }
+            .show()
+    }
+
+    private fun chooseCustomTime() {
+        val label = part<TextView>(R.id.text_time)
+        val button = part<View>(R.id.button_time)
+        showSearchDateDialog(
+            requireContext(),
+            pages.range,
+            { range ->
+                pages.range = range
+                label.text = SearchDates.label(range)
+            }
+        ) { button.requestFocusFromTouch() }
     }
 
     private fun chooseZone() {

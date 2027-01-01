@@ -94,6 +94,13 @@ internal class ResultPages(
             notifyItemChanged(0)
         }
 
+    /** Chosen start and end seconds of a custom publish range, overriding time.days. */
+    var range: Pair<Long, Long>? = null
+        set(value) {
+            field = value
+            notifyItemChanged(0)
+        }
+
     /** And of the videos, in one section. */
     var zone = SearchVideoZone.Any
         set(value) {
@@ -137,13 +144,14 @@ internal class ResultPages(
         val order = if (type == SearchType.Video) order else SearchVideoOrder.TotalRank
         val length = if (type == SearchType.Video) length else SearchVideoLength.Any
         val time = if (type == SearchType.Video) time else SearchVideoTime.Any
+        val range = if (type == SearchType.Video) range else null
         val zone = if (type == SearchType.Video) zone else SearchVideoZone.Any
         val first = found.result.orEmpty().takeUnless {
             type == SearchType.LiveRoom || type == SearchType.User ||
                 order != SearchVideoOrder.TotalRank || length != SearchVideoLength.Any ||
-                time != SearchVideoTime.Any || zone != SearchVideoZone.Any
+                time != SearchVideoTime.Any || range != null || zone != SearchVideoZone.Any
         }?.firstOrNull { it.result_type == type.value }?.data
-        holder.show(type, term, order, length, time, zone, first.orEmpty())
+        holder.show(type, term, order, length, time, range, zone, first.orEmpty())
     }
 }
 
@@ -198,12 +206,14 @@ internal class ResultPage(
         order: SearchVideoOrder,
         length: SearchVideoLength,
         time: SearchVideoTime,
+        range: Pair<Long, Long>?,
         zone: SearchVideoZone,
         first: List<SearchItemModel>
     ) {
         ask = { page, answer ->
-            AppController.network()
-                .searchByTypeWbi(
+            val api = AppController.network()
+            if (range == null) {
+                api.searchByTypeWbi(
                     type,
                     term,
                     page,
@@ -213,6 +223,19 @@ internal class ResultPage(
                     zone.tid,
                     answer
                 )
+            } else {
+                api.searchByTypeWbi(
+                    type,
+                    term,
+                    page,
+                    order.value,
+                    length.value,
+                    range.first,
+                    range.second,
+                    zone.tid,
+                    answer
+                )
+            }
         }
         cards = type.cards()
         cards.setHasLoadMoreRow(false)
