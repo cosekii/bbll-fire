@@ -5,7 +5,9 @@
  <string name="tv_play_from_start">从头播放</string>
  <string name="tv_resumed_position">已从上次观看位置继续播放</string>
  <!-- Overlays, see Look. -->
- <style name="LookSystemFont" parent=""><item name="android:fontFamily">sans-serif</item><item name="fontFamily">sans-serif</item></style>
+ <!-- Reference a string resource, not a bare string: on API 21-25 applyStyle leaves cookie -1 for
+      bare strings and TypedArray.getString reads the layout XML string pool with a table index. -->
+ <style name="LookSystemFont" parent=""><item name="android:fontFamily">@string/system_font_family</item><item name="fontFamily">@string/system_font_family</item></style>
  <style name="LookAccentPink" parent=""><item name="colorAccent">#FF7BA5</item><item name="android:colorAccent">#FF7BA5</item></style>
  <style name="LookAccentBlue" parent=""><item name="colorAccent">#64B5FF</item><item name="android:colorAccent">#64B5FF</item></style>
  <style name="LookAccentPurple" parent=""><item name="colorAccent">#BFA3FF</item><item name="android:colorAccent">#BFA3FF</item></style>

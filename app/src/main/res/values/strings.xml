@@ -279,4 +279,5 @@
     <string name="super_chat_price">¥%1$d</string>
     <string name="sleep_timer">定时关闭</string>
     <string name="sleep_timer_warning">定时关闭：1 分钟后停止播放</string>
+    <string name="system_font_family" translatable="false">sans-serif</string>
 </resources>
