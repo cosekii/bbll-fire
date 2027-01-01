@@ -61,6 +61,12 @@ class VideoDetailAdapter(
         else -> RelatedLane(parent)
     }
 
+    /** A scrolled-off header can be dropped without onViewRecycled; drop its reactions on detach. */
+    override fun onViewDetachedFromWindow(holder: Card<*>) {
+        if (holder is VideoHeader) holder.dismissReactions()
+        super.onViewDetachedFromWindow(holder)
+    }
+
     private fun play(context: android.content.Context) = if (after == null) {
         ScreenNavigator.openVideo(context, video, false)
     } else {
