@@ -81,7 +81,7 @@ class PlaybackFragment :
     private var started = false
 
     private var resumeWhenShown = false
-    private val pausedDialogs = mutableSetOf<Dialog>()
+    private val dialogs = mutableSetOf<Dialog>()
     private var pausedByHome = false
     internal var ended = false
 
@@ -237,21 +237,27 @@ class PlaybackFragment :
     internal fun pauseFor(dialog: Dialog) {
         val resume = player?.playWhenReady == true
         player?.pause()
-        pausedDialogs += dialog
-        dialog.setOnDismissListener {
-            pausedDialogs -= dialog
+        own(dialog) {
             val player = player
-            if (player == null || !resume) return@setOnDismissListener
+            if (player == null || !resume) return@own
             if (isHidden) resumeWhenShown = true else player.play()
+        }
+    }
+
+    /** Shows [dialog] over this page, closing it when the page goes away. */
+    internal fun own(dialog: Dialog, onDismiss: () -> Unit = {}) {
+        dialogs += dialog
+        dialog.setOnDismissListener {
+            dialogs -= dialog
+            onDismiss()
         }
         dialog.show()
     }
 
-    /** Closes dialogs opened with [pauseFor] on sleep timer expiry, after the page has left. */
-    internal fun dismissPausedDialogs() {
-        val open = pausedDialogs.toList()
-        pausedDialogs.clear()
-        open.forEach { if (it.isShowing) it.dismiss() }
+    private fun dismissDialogs() {
+        val open = dialogs.toList()
+        dialogs.clear()
+        open.forEach { it.dismiss() }
     }
 
     /** Presses back until the page is gone. */
@@ -452,6 +458,7 @@ class PlaybackFragment :
         playbackHandler.removeCallbacksAndMessages(null)
         chat.close()
         loader.release()
+        dismissDialogs()
         playerView?.destroy()
         playerView = null
         relatedAdapter = null

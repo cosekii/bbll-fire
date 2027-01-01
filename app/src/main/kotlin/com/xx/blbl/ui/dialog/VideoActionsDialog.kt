@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.dialog
 
+import android.app.Dialog
 import android.content.Context
 import android.view.KeyEvent
 import android.view.View
@@ -63,6 +64,7 @@ class VideoActionsDialog internal constructor(
     /** What could not be sent, to try again. */
     private var draft = ""
     private var sending = false
+    private val children = mutableListOf<Dialog>()
 
     init {
         onClick(part(R.id.button_like), reactions::like)
@@ -99,13 +101,15 @@ class VideoActionsDialog internal constructor(
         }
     }
 
-    private fun write() = context.askForText(
-        context.getString(R.string.send_danmaku),
-        draft,
-        "$style" to ::chooseStyle
-    ) {
-        if (it.isNotEmpty()) send(it)
-    }
+    private fun write() = child(
+        context.askForText(
+            context.getString(R.string.send_danmaku),
+            draft,
+            "$style" to ::chooseStyle
+        ) {
+            if (it.isNotEmpty()) send(it)
+        }
+    )
 
     private fun chooseStyle(text: String) {
         draft = text
@@ -123,14 +127,16 @@ class VideoActionsDialog internal constructor(
         options: List<Pair<String, Int>>,
         now: Int,
         done: (Int) -> Unit
-    ) = AlertDialog.Builder(context)
-        .setTitle(title)
-        .setSingleChoiceItems(options.map { it.first }.toTypedArray(), now) { dialog, index ->
-            dialog.dismiss()
-            done(index)
-        }
-        .setOnCancelListener { write() }
-        .show()
+    ) = child(
+        AlertDialog.Builder(context)
+            .setTitle(title)
+            .setSingleChoiceItems(options.map { it.first }.toTypedArray(), now) { dialog, index ->
+                dialog.dismiss()
+                done(index)
+            }
+            .setOnCancelListener { write() }
+            .show()
+    )
 
     private fun send(text: String) {
         if (sending) return
@@ -162,6 +168,14 @@ class VideoActionsDialog internal constructor(
             }
         )
     }
+
+    override fun onStop() {
+        super.onStop()
+        children.forEach { it.dismiss() }
+        children.clear()
+    }
+
+    private fun <T : Dialog> child(dialog: T): T = dialog.also { children += it }
 
     private fun askForMore(button: View): Boolean {
         if (button === coin) reactions.chooseCoins() else reactions.chooseFolders()

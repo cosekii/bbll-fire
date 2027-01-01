@@ -1,5 +1,6 @@
 package com.xx.blbl.ui.dialog
 
+import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
@@ -65,6 +66,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
     /** What could not be sent, to try again. */
     private var draft = ""
     private var sending = false
+    private val children = mutableListOf<Dialog>()
     private val liking = mutableSetOf<Long>()
 
     /** Only the answer to the latest request counts. */
@@ -226,7 +228,7 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
             header.requestFocus()
             restart()
         } else if (pictures.isNotEmpty()) {
-            PictureViewer(context, pictures).show()
+            child(PictureViewer(context, pictures)).show()
         }
     }
 
@@ -281,6 +283,14 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
         return true
     }
 
+    override fun onStop() {
+        super.onStop()
+        children.forEach { it.dismiss() }
+        children.clear()
+    }
+
+    private fun <T : Dialog> child(dialog: T): T = dialog.also { children += it }
+
     private fun write() {
         if (!AppController.state().signedIn) {
             return UiSupport.toast(context, context.getString(R.string.need_sign_in))
@@ -288,9 +298,11 @@ class CommentsPanel(context: Context, private val id: Long, private val type: In
         // The answer goes to the comment that is open now.
         val root = root
         val title = if (root == null) R.string.write_comment else R.string.write_reply
-        context.askForText(context.getString(title), draft) {
-            if (it.isNotEmpty()) send(it, root)
-        }
+        child(
+            context.askForText(context.getString(title), draft) {
+                if (it.isNotEmpty()) send(it, root)
+            }
+        )
     }
 
     private fun send(text: String, to: Comment?) {

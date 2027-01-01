@@ -41,7 +41,7 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
 
             COMMENTS -> video?.let { comments(it.aid) }
 
-            INFORMATION -> video?.let { VideoInfoDialog(page.requireContext(), it).show() }
+            INFORMATION -> video?.let { page.own(VideoInfoDialog(page.requireContext(), it)) }
         }
     }
 
@@ -79,14 +79,11 @@ internal class PlayerButtons(private val page: PlaybackFragment) : OnVideoSettin
         val bar = view?.appController
         val fromBar = origin != null && bar != null &&
             generateSequence(origin) { it.parent as? View }.contains(bar)
-        CommentsPanel(page.requireContext(), aid).apply {
-            setOnDismissListener {
-                if (view == null) return@setOnDismissListener
-                if (fromBar) view.showController()
-                if (origin?.isShown == true && origin.requestFocus()) return@setOnDismissListener
-                if (fromBar) view.appController.restoreActionFocus() else view.requestFocus()
-            }
-            show()
+        page.own(CommentsPanel(page.requireContext(), aid)) {
+            if (view == null) return@own
+            if (fromBar) view.showController()
+            if (origin?.isShown == true && origin.requestFocus()) return@own
+            if (fromBar) view.appController.restoreActionFocus() else view.requestFocus()
         }
     }
 

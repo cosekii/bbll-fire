@@ -20,7 +20,7 @@ fun Context.askForText(
     text: String,
     other: Pair<String, (String) -> Unit>? = null,
     done: (String) -> Unit
-) {
+): AlertDialog {
     val field = EditText(this)
     latest = WeakReference(field)
     field.hint = "扫过码的手机也能在这里打字"
@@ -46,4 +46,5 @@ fun Context.askForText(
             if (it) prompt.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         }
     }
+    return prompt
 }

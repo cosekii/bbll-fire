@@ -115,8 +115,6 @@ internal class SleepTimer(
         page.playerView?.keepScreenOn = false
         page.saveProgress()
         page.leave()
-        page.dismissPausedDialogs()
-        page.player?.pause()
     }
 
     companion object {
