@@ -45,7 +45,7 @@ abstract class BaseScreenFragment :
 
     protected val mainHandler = Handler(Looper.getMainLooper())
 
-    @Volatile private var cacheLoaded = false
+    @Volatile private var cacheEpoch = -1
     private var viewGeneration = 0
 
     abstract fun layoutResource(): Int
@@ -75,19 +75,26 @@ abstract class BaseScreenFragment :
 
     fun cacheData(value: Serializable) {
         val key = cacheKey() ?: return
-        runIo { applicationState().cache.write(key, value) }
+        val epoch = applicationState().accountEpoch
+        runIo {
+            applicationState().cache.write(key, value) {
+                epoch == applicationState().accountEpoch
+            }
+        }
     }
 
     fun loadCachedData() {
-        if (cacheLoaded) return
+        val epoch = applicationState().accountEpoch
+        if (cacheEpoch == epoch) return
         val key = cacheKey() ?: return
         val generation = viewGeneration
         runIo {
             val cached = applicationState().cache.read(key)
-            cacheLoaded = true
+            if (epoch == applicationState().accountEpoch) cacheEpoch = epoch
             if (cached != null) {
                 runOnMain {
-                    if (generation == viewGeneration && isAdded && screenView != null) {
+                    val current = epoch == applicationState().accountEpoch
+                    if (generation == viewGeneration && current && isAdded && screenView != null) {
                         renderCachedData(cached)
                         cachedDataRendered()
                     }

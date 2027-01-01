@@ -62,6 +62,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
 
     private var hiddenPages = 0
     private var requestGeneration = 0
+    private var listEpoch = applicationState().accountEpoch
     private var refreshPending = false
     private var firstPageMissing = false
     private var answered = false
@@ -198,13 +199,29 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
 
     override fun reloadContent() = refresh()
 
+    /** Drops the rows, paging state and requests of an account that is no longer in use. */
+    private fun accountChanged(): Boolean {
+        val epoch = applicationState().accountEpoch
+        if (epoch == listEpoch) return false
+        listEpoch = epoch
+        requestGeneration++
+        loadingPage = false
+        answered = false
+        firstPageMissing = false
+        pageNumber = 1
+        pendingFollows.clear()
+        listAdapter?.replaceItems(emptyList())
+        return true
+    }
+
     override fun screenResumed() {
         super.screenResumed()
-        if (refreshPending) refresh()
+        if (accountChanged() || refreshPending) refresh()
         if (!isHidden) applyFollows(returning = false)
     }
 
     override fun screenHiddenChanged(hidden: Boolean) {
+        if (!hidden && accountChanged()) refresh()
         if (!hidden && applyFollows(returning = true)) return
         if (!hidden) listAdapter?.restoreFocus()
     }
@@ -393,6 +410,7 @@ abstract class PagedListFragment<MODEL> : BaseScreenFragment() {
     }
 
     fun refresh() {
+        accountChanged()
         val onHome = this is RecommendedVideosFragment || this is PopularVideosFragment ||
             this is SeriesLanesFragment
         // The home pages beside the one on screen wait until they are opened.

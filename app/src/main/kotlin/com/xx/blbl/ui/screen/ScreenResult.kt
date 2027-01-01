@@ -16,9 +16,13 @@ object ScreenResult {
         failure: Action<Throwable?>
     ): NetResultCallback<T> {
         val asking = page.screenView
+        val epoch = page.applicationState().accountEpoch
 
         fun ifShown(action: () -> Unit) = page.runOnMain {
-            if (page.isAdded && asking != null && page.screenView === asking) action()
+            val sameAccount = epoch == page.applicationState().accountEpoch
+            if (page.isAdded && sameAccount && asking != null && page.screenView === asking) {
+                action()
+            }
         }
 
         fun fail(error: Throwable?) {

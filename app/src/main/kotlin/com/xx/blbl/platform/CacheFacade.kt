@@ -30,7 +30,8 @@ class CacheFacade(private val directory: File) {
     }
 
     @Synchronized
-    fun write(key: String, value: Serializable?) {
+    fun write(key: String, value: Serializable?, keep: () -> Boolean = { true }) {
+        if (!keep()) return
         val next = File(directory, "${key.hashCode()}.new")
         try {
             directory.mkdirs()
@@ -42,6 +43,7 @@ class CacheFacade(private val directory: File) {
     }
 
     /** Forgets the lists that belong to one account. */
+    @Synchronized
     fun clearAccount() = ACCOUNT_LISTS.forEach { file(it).delete() }
 
     @Synchronized

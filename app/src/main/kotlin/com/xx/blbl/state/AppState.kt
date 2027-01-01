@@ -21,7 +21,15 @@ class AppState {
 
     var vipLabel: String? = preferences.getString("user_vip", "")
 
+    /** Bumped before cached lists are cleared, so late answers and writes of an old account drop. */
+    @Volatile var accountEpoch = 0
+        private set
+
     var userId = preferences.getLong("user_mid", 0)
+        set(value) {
+            if (field != value) accountEpoch++
+            field = value
+        }
 
     var userLevel = preferences.getInt("user_level", 0)
 
@@ -52,6 +60,7 @@ class AppState {
     }
 
     fun clearAccount() {
+        accountEpoch++
         // Also called on each start without an account, whose cached pages are worth keeping.
         if (userId != 0L) cache.clearAccount()
         avatar = ""
