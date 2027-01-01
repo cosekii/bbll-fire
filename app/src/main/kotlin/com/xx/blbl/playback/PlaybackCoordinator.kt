@@ -455,8 +455,9 @@ class PlaybackCoordinator(page: PlaybackFragment) {
     }
 
     private fun finish() {
-        val page = page
-        if (!exitAfterPlay || page == null) return
+        val page = page ?: return
+        val stateSaved = page.mainActivity?.supportFragmentManager?.isStateSaved == true
+        if (!exitAfterPlay || stateSaved) return
         page.exiting = true
         @Suppress("DEPRECATION")
         page.mainActivity?.goBack()

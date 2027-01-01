@@ -265,6 +265,8 @@ class PlaybackFragment :
     internal fun leave() {
         exiting = true
         mainActivity?.goBack()
+        // Saved state or a page on top can stop goBack() from closing this page.
+        if (isOpen) exiting = false
     }
 
     override fun handleBack(): Boolean {
