@@ -131,7 +131,13 @@ class SeriesRow(parent: ViewGroup, wide: Boolean) :
         more.isVisible = type != null
         // A heading that opens nothing is not a stop for the remote.
         title.isFocusable = type != null
-        cards.replaceItems(item.items.orEmpty())
+        val next = item.items.orEmpty()
+        // Same cards: redraw them in place, because replacing them all would lose the focus.
+        if (cards.items == next) {
+            cards.notifyItemRangeChanged(0, next.size)
+        } else {
+            cards.replaceItems(next)
+        }
     }
 
     fun focusedSeries() = list.focusedChild?.let(list::getChildAdapterPosition)
