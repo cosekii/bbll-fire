@@ -4,14 +4,20 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 private const val MINUTE = 60
 private const val HOUR = 60 * MINUTE
 private const val DAY = 24 * HOUR
 private val CLOCK = Regex("\\d{1,6}(:\\d{1,2}){1,2}")
+private val DAY_NAMES = listOf("今天", "昨天", "前天")
 
 /** Writes counts, dates and durations the way Bilibili does. */
 object DisplayFormat {
+    private val lock = Any()
+    private val calendar = Calendar.getInstance()
+    private val formats = HashMap<String, SimpleDateFormat>()
+
     /** 123456 as 12.3万. */
     fun count(count: Long): String = when {
         count < 0 -> "—" // unknown
@@ -44,24 +50,43 @@ object DisplayFormat {
     }
 
     private fun date(millis: Long, nowMillis: Long, thisYear: String): String {
-        val same = calendar(millis)[Calendar.YEAR] == calendar(nowMillis)[Calendar.YEAR]
-        return format(if (same) thisYear else "yyyy-MM-dd", millis)
+        val pattern = synchronized(lock) {
+            calendar.timeZone = TimeZone.getDefault()
+            calendar.timeInMillis = millis
+            val year = calendar[Calendar.YEAR]
+            calendar.timeInMillis = nowMillis
+            if (year == calendar[Calendar.YEAR]) thisYear else "yyyy-MM-dd"
+        }
+        return format(pattern, millis)
     }
 
-    private fun calendar(millis: Long) = Calendar.getInstance().apply { timeInMillis = millis }
-
-    private fun format(pattern: String, millis: Long) =
-        SimpleDateFormat(pattern, Locale.CHINA).format(Date(millis))
+    private fun format(pattern: String, millis: Long): String = synchronized(lock) {
+        val format = formats[pattern] ?: SimpleDateFormat(pattern, Locale.CHINA).also {
+            formats[pattern] = it
+        }
+        format.timeZone = TimeZone.getDefault()
+        format.format(Date(millis))
+    }
 
     /** "昨天 18:09": counted in calendar days, not in blocks of 24 hours. */
     fun watchedAt(seconds: Long, nowMillis: Long): String {
         val watched = seconds * 1000
-        val day = calendar(nowMillis)
-        day.set(day[Calendar.YEAR], day[Calendar.MONTH], day[Calendar.DAY_OF_MONTH], 0, 0, 0)
-        day[Calendar.MILLISECOND] = 0
-        for (name in listOf("今天", "昨天", "前天")) {
-            if (watched >= day.timeInMillis) return name + format(" HH:mm", watched)
-            day.add(Calendar.DAY_OF_MONTH, -1)
+        synchronized(lock) {
+            calendar.timeZone = TimeZone.getDefault()
+            calendar.timeInMillis = nowMillis
+            calendar.set(
+                calendar[Calendar.YEAR],
+                calendar[Calendar.MONTH],
+                calendar[Calendar.DAY_OF_MONTH],
+                0,
+                0,
+                0
+            )
+            calendar[Calendar.MILLISECOND] = 0
+            for (name in DAY_NAMES) {
+                if (watched >= calendar.timeInMillis) return name + format(" HH:mm", watched)
+                calendar.add(Calendar.DAY_OF_MONTH, -1)
+            }
         }
         return date(watched, nowMillis, "MM-dd HH:mm")
     }
@@ -75,8 +100,17 @@ object DisplayFormat {
     /** 3609 seconds as 01:00:09. */
     fun time(seconds: Long): String {
         if (seconds <= 0) return "00:00"
-        val parts = listOf(seconds / HOUR, seconds % HOUR / MINUTE, seconds % MINUTE)
-        return parts.drop(if (seconds < HOUR) 1 else 0)
-            .joinToString(":") { it.toString().padStart(2, '0') }
+        val hours = seconds / HOUR
+        val minutes = seconds % HOUR / MINUTE
+        val secs = seconds % MINUTE
+        val out = StringBuilder(8)
+        if (hours > 0) {
+            if (hours < 10) out.append('0')
+            out.append(hours).append(':')
+        }
+        if (minutes < 10) out.append('0')
+        out.append(minutes).append(':')
+        if (secs < 10) out.append('0')
+        return out.append(secs).toString()
     }
 }
