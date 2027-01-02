@@ -372,7 +372,8 @@ class MyPlayerView(context: Context, attributes: AttributeSet) : FrameLayout(con
         visibilityListener = listener
     }
 
-    private fun updateController() = if (appController.isVisible) showController() else Unit
+    private fun updateController() =
+        if (appController.isVisible && !hiding) showController() else Unit
 
     private fun describe() {
         val text = if (isControllerFullyVisible) exo_controls_hide else exo_controls_show

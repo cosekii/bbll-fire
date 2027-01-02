@@ -12,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.Mockito.doAnswer
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
@@ -61,6 +62,39 @@ class EpisodePickerReturnTest : PageTest() {
         assertTrue("episode button shown again", button.isShown)
         assertTrue("focus back on episode button", button.isFocused)
         assertTrue("playing again", fake.playWhenReady)
+    }
+
+    @Test
+    fun barStaysHiddenWhenPauseCallbackFiresWhilePickerOpens() {
+        startReal()
+        // ExoPlayer reports onIsPlayingChanged(false) synchronously inside pause().
+        doAnswer {
+            fake.playWhenReady = false
+            fake.each { onIsPlayingChanged(false) }
+            null
+        }.`when`(fake.player).pause()
+
+        playerView.showController()
+        val button = episodeButton()
+        assertTrue(button.requestFocus())
+        idle(500)
+        assertTrue(playerView.appController.isShown)
+        assertTrue(button.performClick())
+
+        assertFalse("paused for the picker", fake.playWhenReady)
+        val picker = latestPicker()
+        assertTrue(picker.isShowing)
+        idle(500)
+        assertFalse("bar still hidden after pause callback", playerView.appController.isShown)
+        idle(5000)
+        assertFalse("bar stays hidden behind the picker", playerView.appController.isShown)
+
+        picker.onBackPressed()
+        idle(500)
+        assertFalse(picker.isShowing)
+        assertTrue("bar back on close when opened from it", playerView.appController.isShown)
+        assertTrue(button.isFocused)
+        assertTrue("resumes after close", fake.playWhenReady)
     }
 
     @Test
