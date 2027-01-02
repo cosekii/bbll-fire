@@ -36,8 +36,12 @@ internal class EpisodeListAdapter(
             }
             button.setOnFocusChangeListener { _, focused ->
                 // Deselect first: a TextView stops its marquee only while it is in marquee mode.
-                title.isSelected = focused
+                // Marquee only starts on a single-line layout; rest wraps to two lines.
+                title.isSelected = false
+                title.isSingleLine = focused
+                if (!focused) title.maxLines = 2
                 title.ellipsize = if (focused) TruncateAt.MARQUEE else TruncateAt.END
+                title.isSelected = focused
             }
         }
     }

@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.core.view.children
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.test.platform.app.InstrumentationRegistry
 import com.xx.blbl.R
 import com.xx.blbl.model.series.UgcEpisodeModel
 import com.xx.blbl.model.series.UgcSeriesModel
@@ -21,6 +22,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 
 /** Centering, whole rows, scrollbar and the fixed number column of the episode picker. */
@@ -354,6 +356,96 @@ class EpisodePickerTest : PageTest() {
             listOf("(限免)燕家堡之战2重制版", "clip rest", "(会员)2", "(会员)正片"),
             texts(R.id.text_title)
         )
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun groupLabelsMeetTheU1BodyTextSize() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        start()
+        val entries: List<UgcEpisodeModel> = json(
+            (0 until 8).joinToString(",", "[", "]") {
+                """{"aid":${100 + it},"cid":${200 + it},"title":"第${it + 1}集 标题"}"""
+            }
+        )
+        val picker = EpisodePicker(
+            page,
+            linkedMapOf("正片（国语配音版）" to entries, "番外花絮与制作特辑" to entries)
+        )
+        page.pauseFor(picker)
+        picker.fill()
+        layoutDialog(picker)
+        val column = checkNotNull(picker.findViewById<ViewGroup>(R.id.episode_groups))
+        assertTrue(column.isShown)
+        assertTrue(column.childCount >= 2)
+        for (i in 0 until column.childCount) {
+            val label = column.getChildAt(i) as TextView
+            assertTrue("U1 group $i body ${label.textSize}px < 29px", label.textSize >= 29f)
+        }
+        picker.dismiss()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun twoColumnLongTitlesWrapTwoLinesAtRestWithoutMovingOrClippingRows() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        start()
+        playingPosition = 0
+        state.video?.cid = 100L
+        val longTitle = "高官大有人在「规矩还是狗」会议中的心路历程".repeat(3)
+        state.parts = json(
+            (0 until 12).joinToString(",", "[", "]") {
+                """{"cid":${100 + it},"part":"【人民的名义】 第${it + 1}集 $longTitle"}"""
+            }
+        )
+        buttons.onButtonClick(0)
+        layoutDialog(dialog)
+        val list = rows()
+        assertEquals(2, (list.layoutManager as GridLayoutManager).spanCount)
+        assertTrue(checkNotNull(list.findViewHolderForAdapterPosition(0)).itemView.requestFocus())
+        idle(100)
+        layoutDialog(dialog)
+
+        fun checkRows() {
+            val visible = visibleRows(list)
+            assertTrue(visible.isNotEmpty())
+            val focus = checkNotNull(list.focusedChild)
+            for (row in visible) {
+                assertEquals("fixed row pitch", Look.px(94), row.height)
+                val title = row.findViewById<TextView>(R.id.text_title)
+                if (row === focus) {
+                    assertEquals(TruncateAt.MARQUEE, title.ellipsize)
+                    assertTrue(title.isSelected)
+                    assertEquals("marquee needs a single-line layout", 1, title.lineCount)
+                } else {
+                    assertEquals("unfocused title wraps two lines", 2, title.lineCount)
+                    assertEquals(0, title.layout.getEllipsisCount(0))
+                    assertTrue(title.layout.getEllipsisCount(1) > 0)
+                    assertTrue(
+                        "two lines fit: layout=${title.layout.height} row=${row.height}",
+                        title.layout.height <= row.height - row.paddingTop - row.paddingBottom
+                    )
+                }
+            }
+            assertEquals(
+                1,
+                visible.map { it.findViewById<TextView>(R.id.text_title).left }.distinct().size
+            )
+        }
+
+        checkRows()
+        val topsBefore = visibleRows(list).associate { list.getChildAdapterPosition(it) to it.top }
+        val from = checkNotNull(list.focusedChild)
+        val to = checkNotNull(from.focusSearch(View.FOCUS_DOWN))
+        to.requestFocus()
+        idle(100)
+        layoutDialog(dialog)
+        checkRows()
+        for (row in visibleRows(list)) {
+            val pos = list.getChildAdapterPosition(row)
+            if (pos in topsBefore) assertEquals("row $pos moved", topsBefore[pos], row.top)
+        }
+        dialog.dismiss()
     }
 
     @Test
