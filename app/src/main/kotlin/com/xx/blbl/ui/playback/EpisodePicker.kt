@@ -28,8 +28,17 @@ internal class EpisodePicker(
     private val list: RecyclerView
     private val column: LinearLayout
     private val topTitle: TextView
+    private val origin: View?
+    private val fromBar: Boolean
+    private var picked = false
 
     init {
+        val view = page.playerView
+        origin = view?.rootView?.findFocus()
+        val bar = view?.appController
+        fromBar = origin != null && bar != null &&
+            generateSequence(origin) { it.parent as? View }.contains(bar)
+        view?.hideController()
         Look.apply(context)
         RecyclerFocus.catchUpIn(this)
         requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -70,7 +79,21 @@ internal class EpisodePicker(
 
     override fun onStop() {
         if (page.episodePicker === this) page.episodePicker = null
+        // After the window goes away focus belongs to the page again.
+        page.playerView?.post { restoreFocus() }
         super.onStop()
+    }
+
+    private fun restoreFocus() {
+        val view = page.playerView ?: return
+        if (!page.isOpen) return
+        if (picked) {
+            view.requestFocus()
+            return
+        }
+        if (fromBar) view.showController()
+        if (origin?.requestFocus() == true) return
+        if (fromBar) view.appController.restoreActionFocus() else view.requestFocus()
     }
 
     /** Fills the list; the dialog has to be on the screen to take the focus. */
@@ -127,6 +150,7 @@ internal class EpisodePicker(
         val current = state.currentEpisodeIndex(entries)
         list.adapter = EpisodeListAdapter(entries, current) { chosen ->
             // Closing the dialog would go on with the old episode until the new one arrives.
+            picked = true
             page.forget(this)
             state.playEpisode(chosen)
             dismiss()
