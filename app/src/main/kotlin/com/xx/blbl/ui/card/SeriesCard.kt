@@ -78,16 +78,25 @@ internal fun TextView.showText(text: String?) {
     this.text = text
 }
 
+private val badgeTints = HashMap<Pair<String, Int>, ColorStateList?>()
+
 /** Shows [text] in the colour of [badge]. */
 internal fun TextView.showBadge(text: String?, badge: BadgeInfoModel?) {
     showText(text.takeIf { badge != null })
-    val color = try {
-        badge?.bg_color_night?.ifEmpty { null }?.toColorInt()
-            ?.let { readableBadgeColor(it, currentTextColor) }
-    } catch (_: IllegalArgumentException) {
+    val key = badge?.bg_color_night?.ifEmpty { null }?.let { it to currentTextColor }
+    val tint = if (key == null) {
         null
+    } else {
+        if (!badgeTints.containsKey(key)) {
+            badgeTints[key] = try {
+                ColorStateList.valueOf(readableBadgeColor(key.first.toColorInt(), key.second))
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+        badgeTints[key]
     }
-    backgroundTintList = color?.let(ColorStateList::valueOf)
+    if (backgroundTintList !== tint) backgroundTintList = tint
 }
 
 /** Darkens [background] toward black until [text] on it reaches 4.5:1, keeping its hue. */
