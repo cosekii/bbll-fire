@@ -139,13 +139,30 @@ class KeyboardView(context: Context, attributes: AttributeSet?) :
     }
 
     private fun expand(key: TextView, choices: View, index: Int) {
-        val close: () -> Unit = {
-            collapse = null
+        collapse?.invoke()
+        val observer = viewTreeObserver
+        var watcher: ViewTreeObserver.OnGlobalFocusChangeListener? = null
+        val dismiss = {
             choices.isVisible = false
             key.text = T9_LABELS[index]
             key.isFocusable = true
+            collapse = null
+            val current = watcher
+            if (current != null && observer.isAlive) {
+                observer.removeOnGlobalFocusChangeListener(current)
+            }
+            watcher = null
+        }
+        val close: () -> Unit = {
+            dismiss()
             key.requestFocus()
         }
+        // 方向键没有对应选项时焦点会直接落到别的键上，离开选项层就收起，别留下挡住按键的残影。
+        val focusWatcher = ViewTreeObserver.OnGlobalFocusChangeListener { _, now ->
+            if (choices.isVisible && (now == null || !choices.hasFocus())) dismiss()
+        }
+        watcher = focusWatcher
+        observer.addOnGlobalFocusChangeListener(focusWatcher)
         collapse = close
         // The key stays as the plate behind the choices.
         key.text = ""
