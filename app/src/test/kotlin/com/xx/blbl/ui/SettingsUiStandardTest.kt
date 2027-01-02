@@ -1,10 +1,16 @@
 package com.xx.blbl.ui
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Rect
 import android.view.ContextThemeWrapper
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils.calculateContrast
@@ -12,6 +18,9 @@ import androidx.core.graphics.ColorUtils.compositeColors
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.R
 import com.xx.blbl.ui.settings.SettingsFragment
+import com.xx.blbl.ui.view.AmbientBackground
+import kotlin.math.round
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -19,6 +28,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito.`when`
+import org.robolectric.Robolectric
 import org.robolectric.annotation.GraphicsMode
 
 /** Settings screen against STANDARD U1 (body >= 29px), U6 (dpad) and U9 (contrast >= 4.5). */
@@ -237,6 +247,149 @@ class SettingsUiStandardTest : ScreenTest() {
         }
         assertTrue(errors.joinToString("\n"), errors.isEmpty())
     }
+
+    /** Classic shows background_image and Dark shows the blurred cover behind the glass panels. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun bodyTextStaysAbove45OverClassicPictureAndBrightCovers() {
+        val tooPale = sortedMapOf<String, Double>()
+        recreateWithTheme(3)
+        val (classicRoot, classicList) = page()
+        assertNotNull("classic page picture is shown", backdrop().background)
+        checkCommonRows("classic", classicRoot, classicList, tooPale)
+        checkAboutAndTitle("classic", classicRoot, tooPale)
+
+        recreateWithTheme(1)
+        val (darkRoot, darkList) = page()
+        val levels = listOf("标准" to 0.34f, "高" to 0.5f, "低" to 0.2f)
+        val covers = listOf(
+            "white" to Color.WHITE,
+            "pink" to Color.rgb(255, 221, 238),
+            "yellow" to Color.rgb(255, 255, 0)
+        )
+        for ((levelName, level) in levels) {
+            for ((coverName, color) in covers) {
+                if (level < 0.5f && coverName != "white") continue
+                val pixels = IntArray(160 * 90) { color }
+                backdrop().setImageBitmap(AmbientBackground.enlarge(pixels, 160, 90, level))
+                val tag = "dark/$levelName/$coverName"
+                checkCommonRows(tag, darkRoot, darkList, tooPale)
+                checkAboutAndTitle(tag, darkRoot, tooPale)
+            }
+        }
+        assertTrue(tooPale.entries.joinToString("; "), tooPale.isEmpty())
+    }
+
+    @After
+    fun resetTheme() {
+        preferences.edit().remove("theme").commit()
+    }
+
+    private fun backdrop(): ImageView = activity.findViewById(R.id.mainBackgroundImage)
+
+    private fun recreateWithTheme(theme: Int) {
+        controller.pause().stop().destroy()
+        preferences.edit().putInt("theme", theme).commit()
+        controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        idle()
+    }
+
+    private fun checkCommonRows(
+        label: String,
+        root: View,
+        list: RecyclerView,
+        tooPale: MutableMap<String, Double>
+    ) {
+        root.choose(common)
+        root.findViewById<View>(common).requestFocus()
+        idle()
+        val count = list.adapter?.itemCount ?: 0
+        var lastOffset = Int.MIN_VALUE
+        for (position in 0 until count) {
+            list.row(position)
+            val offset = list.computeVerticalScrollOffset()
+            if (offset == lastOffset) continue
+            lastOffset = offset
+            val texts = mutableListOf<TextView>()
+            for (i in 0 until list.childCount) {
+                val child = list.getChildAt(i) ?: continue
+                child.findViewById<TextView>(R.id.text_title)?.let(texts::add)
+                child.findViewById<TextView>(R.id.text_sub)?.let(texts::add)
+            }
+            val bg = renderWithout(texts)
+            for (i in 0 until list.childCount) {
+                val child = list.getChildAt(i) ?: continue
+                val pos = list.getChildAdapterPosition(child)
+                if (pos == RecyclerView.NO_POSITION) continue
+                val topOnScreen = IntArray(2).also(child::getLocationOnScreen)[1]
+                val listTop = IntArray(2).also(list::getLocationOnScreen)[1]
+                if (topOnScreen < listTop + list.paddingTop - 2 ||
+                    topOnScreen + child.height > listTop + list.height - list.paddingBottom + 2
+                ) {
+                    continue
+                }
+                for ((what, id) in listOf("title" to R.id.text_title, "value" to R.id.text_sub)) {
+                    val view = child.findViewById<TextView>(id)
+                    val ratio = rounded(minContrastOn(view, bg))
+                    val key = "$label $what pos$pos"
+                    if (ratio < 4.5) tooPale[key] = minOf(tooPale[key] ?: 99.0, ratio)
+                }
+            }
+            bg.recycle()
+        }
+    }
+
+    private fun checkAboutAndTitle(label: String, root: View, tooPale: MutableMap<String, Double>) {
+        root.choose(about)
+        val texts = listOf(
+            root.findViewById<TextView>(R.id.text_desc),
+            root.findViewById<TextView>(R.id.text_app_name),
+            activity.findViewById<TextView>(R.id.text_main_title)
+        )
+        val bg = renderWithout(texts)
+        for (text in texts) {
+            val ratio = rounded(minContrastOn(text, bg))
+            val name = activity.resources.getResourceEntryName(text.id)
+            if (ratio < 4.5) tooPale["$label $name"] = ratio
+        }
+        bg.recycle()
+    }
+
+    private fun renderWithout(texts: List<TextView>): Bitmap {
+        val alphas = texts.map { it.alpha }
+        texts.forEach { it.alpha = 0f }
+        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        activity.window.decorView.draw(Canvas(bitmap))
+        texts.zip(alphas).forEach { (text, alpha) -> text.alpha = alpha }
+        return bitmap
+    }
+
+    private fun minContrastOn(text: TextView, backdrop: Bitmap): Double {
+        val decor = activity.window.decorView as ViewGroup
+        val rect = Rect(0, 0, text.width, text.height)
+        decor.offsetDescendantRectToMyCoords(text, rect)
+        val layout = text.layout ?: return 99.0
+        var min = 99.0
+        for (line in 0 until layout.lineCount) {
+            val left = (rect.left + text.paddingLeft + layout.getLineLeft(line)).toInt()
+                .coerceIn(0, 1919)
+            val right = (rect.left + text.paddingLeft + layout.getLineRight(line)).toInt()
+                .coerceIn(left, 1920)
+            val top = (rect.top + text.paddingTop + layout.getLineTop(line))
+                .coerceIn(0, 1080)
+            val bottom = (rect.top + text.paddingTop + layout.getLineBottom(line))
+                .coerceIn(top, 1080)
+            for (x in left until right step 2) {
+                for (y in top until bottom step 2) {
+                    val contrast = calculateContrast(text.currentTextColor, backdrop.getPixel(x, y))
+                    if (contrast < min) min = contrast
+                }
+            }
+        }
+        return min
+    }
+
+    private fun rounded(ratio: Double) = round(ratio * 100) / 100
 
     private fun Context.color(attribute: Int): Int {
         val values = obtainStyledAttributes(intArrayOf(attribute))
