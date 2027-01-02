@@ -205,14 +205,16 @@ class HeaderFocusTest : ListTest() {
         val description = header.findViewById<android.widget.TextView>(R.id.text_description)
         val play: View = header.findViewById(R.id.button_continue_watch)
         val follow: View = header.findViewById(R.id.button_follow_series)
-        assertTrue(description.isFocusable)
-        play.requestFocus()
         assertSame(description, play.go(KeyEvent.KEYCODE_DPAD_UP))
-        assertTrue(description.go(KeyEvent.KEYCODE_DPAD_DOWN) in listOf(play, follow))
+        assertSame(play, description.go(KeyEvent.KEYCODE_DPAD_DOWN))
         description.requestFocus()
         assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_UP))
         assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_LEFT))
         assertSame(description, description.go(KeyEvent.KEYCODE_DPAD_RIGHT))
+        description.performClick()
+        assertSame(play, description.go(KeyEvent.KEYCODE_DPAD_DOWN))
+        play.visibility = View.GONE
+        assertSame(follow, description.go(KeyEvent.KEYCODE_DPAD_DOWN))
     }
 
     private fun longEvaluate() = (1..8).joinToString("\\n") { "第${it}行剧情简介，检查上下往返" }

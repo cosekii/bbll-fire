@@ -106,7 +106,7 @@ private class SeriesListLayout(context: Context) :
         val description = item.findViewById<TextView>(R.id.text_description)
         if (focused.id == R.id.text_description) {
             return when (direction) {
-                View.FOCUS_DOWN -> buttons.minByOrNull { distanceTo(it, focused) } ?: focused
+                View.FOCUS_DOWN -> buttons.firstOrNull() ?: focused
                 View.FOCUS_UP, View.FOCUS_LEFT, View.FOCUS_RIGHT -> focused
                 else -> super.onInterceptFocusSearch(focused, direction)
             }
