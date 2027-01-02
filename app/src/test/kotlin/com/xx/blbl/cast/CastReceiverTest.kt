@@ -7,14 +7,15 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.KeyEvent
 import com.xx.blbl.playback.AppTest
-import java.net.DatagramPacket
 import java.net.InetAddress
 import java.net.InetSocketAddress
-import java.net.MulticastSocket
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
-import java.net.SocketTimeoutException
+import java.net.StandardProtocolFamily
+import java.net.StandardSocketOptions
+import java.nio.ByteBuffer
+import java.nio.channels.DatagramChannel
 import java.util.concurrent.CompletableFuture
 import org.json.JSONObject
 import org.junit.After
@@ -22,7 +23,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
@@ -393,36 +393,44 @@ class CastReceiverTest : AppTest() {
         assertEquals("火幕 · 客厅", CastReceiver.deviceName(app))
     }
 
-    /** The first network the receiver joins, or null on a computer without one. */
-    private fun network(): NetworkInterface? = NetworkInterface.getNetworkInterfaces().toList()
-        .firstOrNull { link ->
+    /** The first physical network the receiver joins. */
+    private fun network(): NetworkInterface = NetworkInterface.getNetworkInterfaces().toList()
+        .first { link ->
             link.isUp && !link.isLoopback && !link.isPointToPoint && link.supportsMulticast() &&
                 link.inetAddresses.toList().any { it.isSiteLocalAddress }
         }
 
-    private fun MulticastSocket.receiveText(): String? = try {
-        DatagramPacket(ByteArray(4096), 4096).also(::receive)
-            .let { String(it.data, 0, it.length) }
-    } catch (nothing: SocketTimeoutException) {
-        null
+    private fun DatagramChannel.receiveText(): String? {
+        val end = System.nanoTime() + 300_000_000
+        val buffer = ByteBuffer.allocate(4096)
+        while (System.nanoTime() < end) {
+            if (receive(buffer) != null) {
+                buffer.flip()
+                return String(buffer.array(), 0, buffer.limit())
+            }
+            Thread.sleep(5)
+        }
+        return null
     }
 
     @Test
     fun phonesFindIt() {
         val link = network()
-        assumeTrue(link != null)
         preferences.edit().putBoolean(CastReceiver.ENABLED, true).commit()
         val found = checkNotNull(CastReceiver.start(app, player))
         val uuid = "uuid:" + preferences.getString("castUuid", "")
-        val answers = MulticastSocket().use { phone ->
-            phone.networkInterface = link
-            phone.timeToLive = 0
-            phone.soTimeout = 300
+        // An IPv4 channel with IP_MULTICAST_IF sends out [link] directly instead of letting a
+        // dual-stack MulticastSocket fall back to system multicast routes (Tailscale 224.0.0/4).
+        val answers = DatagramChannel.open(StandardProtocolFamily.INET).use { phone ->
+            phone.bind(InetSocketAddress(0))
+            phone.configureBlocking(false)
+            phone.setOption(StandardSocketOptions.IP_MULTICAST_IF, link)
+            phone.setOption(StandardSocketOptions.IP_MULTICAST_TTL, 1)
 
             fun search(target: String): List<String> {
                 val text = "M-SEARCH * HTTP/1.1\r\nST: $target\r\n\r\n".toByteArray()
                 val group = InetSocketAddress("239.255.255.250", 1900)
-                phone.send(DatagramPacket(text, text.size, group))
+                phone.send(ByteBuffer.wrap(text), group)
                 return generateSequence { phone.receiveText() }.filter { uuid in it }.toList()
             }
             val end = System.nanoTime() + 5_000_000_000
