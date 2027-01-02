@@ -3,6 +3,7 @@ package com.xx.blbl.ui.catalog
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.core.graphics.drawable.toDrawable
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.AppController
@@ -43,6 +44,15 @@ class VideoDetailFragment : BaseScreenFragment() {
         }
         MediaHosts.connect()
         load()
+    }
+
+    /** Scrim under the transparent classic list; opaque tvBase covers it in dark and light themes. */
+    override fun onViewCreated(view: View, state: Bundle?) {
+        super.onViewCreated(view, state)
+        val colors = view.context.obtainStyledAttributes(intArrayOf(R.attr.tvSettingsScrim))
+        val scrim = colors.getColor(0, 0)
+        colors.recycle()
+        view.background = scrim.toDrawable()
     }
 
     override fun reloadContent() {

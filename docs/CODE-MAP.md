@@ -95,8 +95,8 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 动态 | `DynamicFragment`，图文动态（含转发）的卡片和全文是 `PostCard`、`PostDialog`，测试在 `DynamicTest`、`PostsTest` |
 | 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveCategoriesFragment`、`LiveAreaFragment`，测试在 `LivePagesTest`、`LiveUiStandardTest` |
 | 分区、排行榜 | `CategoryFragment`、`Categories`（有哪些分区、什么顺序）、`RankingFragment`（视频，以及每周必看、入站必刷）、`SeriesRankingFragment`（电影、电视剧、纪录片） |
-| 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment`，视频详情的测试在 `VideoDetailTest`，番剧详情与 UP 主页头部界面检查在 `DetailUiStandardTest` |
-| 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog`（主页三块焦点 `SearchHomeLayout`、结果页 UP 回标签 `SearchResultsLayout`、分页焦点 `ResultPages`，自选日期 `SearchDateDialog`），测试在 `SearchTest`、`ClassicSearchTest`、`SearchResultFocusTest`、`SearchHomeFocusTest`、`SearchCardLayoutTest`、`SearchDateFilterTest`、`SearchDateFocusClipTest` |
+| 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment`（根视图铺 `tvSettingsScrim`，经典主题透明列表下有压暗底），视频详情的测试在 `VideoDetailTest`，番剧详情与 UP 主页头部界面检查在 `DetailUiStandardTest`，视频详情界面走查在 `VideoDetailUiStandardTest` |
+| 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog`（主页三块焦点 `SearchHomeLayout`、结果页 UP 回标签 `SearchResultsLayout`、分页焦点 `ResultPages`，自选日期 `SearchDateDialog`；结果容器 `view_search_result` 铺 `?tvSettingsScrim` 保证亮氛围/经典壁纸下文字对比度），测试在 `SearchTest`、`ClassicSearchTest`、`SearchResultFocusTest`、`SearchHomeFocusTest`、`SearchCardLayoutTest`、`SearchDateFilterTest`、`SearchDateFocusClipTest`、`SearchResultsUiStandardTest` |
 | 我的、历史、收藏、稍后再看、UP 主空间 | `MyLibraryFragment`、`HistoryFragment`、`FavoriteFoldersFragment`、`SubscriptionsFragment`（含取消订阅合集，测试在 `SeasonSubscribeTest`、`SeasonSubscribeSyncTest`）、`WatchLaterFragment`、`UserSpaceFragment`、`CollectionsFragment`（同文件内有合集页类，顶栏带订阅按钮，深色和经典主题下铺 `tvSettingsScrim` 保证文字对比度）、`PostsFragment`、`UserSearchFragment`、`RelationshipListFragment`（关注、粉丝和关注分组），测试在 `LibraryTest`、`PeopleTest`、`FollowGroupsTest`、`CollectionLongPressTest`、`CollectionUiStandardTest` |
 | 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment`，测试在 `LoginTest` |
