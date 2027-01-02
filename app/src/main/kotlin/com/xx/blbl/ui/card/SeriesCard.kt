@@ -1,11 +1,13 @@
 package com.xx.blbl.ui.card
 
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.toColorInt
 import androidx.core.view.isVisible
 import com.xx.blbl.R
@@ -81,8 +83,22 @@ internal fun TextView.showBadge(text: String?, badge: BadgeInfoModel?) {
     showText(text.takeIf { badge != null })
     val color = try {
         badge?.bg_color_night?.ifEmpty { null }?.toColorInt()
+            ?.let { readableBadgeColor(it, currentTextColor) }
     } catch (_: IllegalArgumentException) {
         null
     }
     backgroundTintList = color?.let(ColorStateList::valueOf)
+}
+
+/** Darkens [background] toward black until [text] on it reaches 4.5:1, keeping its hue. */
+private fun readableBadgeColor(background: Int, text: Int): Int {
+    var color = background
+    while (ColorUtils.calculateContrast(text, color) < 4.5) {
+        color = Color.rgb(
+            (Color.red(color) * 0.9).toInt(),
+            (Color.green(color) * 0.9).toInt(),
+            (Color.blue(color) * 0.9).toInt()
+        )
+    }
+    return color
 }

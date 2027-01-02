@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape
   xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/pink" />
+    <!-- Deeper brand pink so white badge text reaches 4.5:1 (was #E9618D at 3.20:1). -->
+    <solid android:color="#CC2F68" />
     <corners android:radius="@dimen/px8" />
 </shape>
