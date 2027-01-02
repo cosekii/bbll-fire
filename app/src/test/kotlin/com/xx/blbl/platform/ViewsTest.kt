@@ -2,6 +2,7 @@ package com.xx.blbl.platform
 
 import android.app.Dialog
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Outline
 import android.graphics.Rect
 import android.os.Looper
@@ -18,16 +19,30 @@ import androidx.appcompat.view.ContextThemeWrapper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.Priority
 import com.bumptech.glide.RequestBuilder
 import com.bumptech.glide.RequestManager
+import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.Options
+import com.bumptech.glide.load.data.DataFetcher
 import com.bumptech.glide.load.model.GlideUrl
+import com.bumptech.glide.load.model.ModelLoader
+import com.bumptech.glide.load.model.ModelLoaderFactory
+import com.bumptech.glide.load.model.MultiModelLoaderFactory
+import com.bumptech.glide.request.Request
 import com.xx.blbl.AppController
 import com.xx.blbl.R
 import com.xx.blbl.playback.AppTest
 import com.xx.blbl.ui.MainActivity
 import com.xx.blbl.ui.card.Card
 import com.xx.blbl.ui.view.CoverView
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -156,6 +171,92 @@ class ViewsTest : AppTest() {
         assertEquals("https://p/a@240w_240h_1c_1s.webp", avatar)
         val small = loaded { ImageLoader.loadAvatar("//p/a", view, true) }.address()
         assertEquals("https://p/a@96w_96h_1c_1s.webp", small)
+    }
+
+    @Test
+    fun rebindingTheSamePictureDoesNotLoadItAgain() {
+        val fetches = AtomicInteger()
+        val started = CountDownLatch(1)
+        val gate = CountDownLatch(1)
+        val png = ByteArrayOutputStream().also {
+            Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+                .compress(Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
+        val factory = object : ModelLoaderFactory<GlideUrl, InputStream> {
+            override fun build(factories: MultiModelLoaderFactory) =
+                object : ModelLoader<GlideUrl, InputStream> {
+                    override fun handles(model: GlideUrl) = true
+
+                    override fun buildLoadData(
+                        model: GlideUrl,
+                        width: Int,
+                        height: Int,
+                        options: Options
+                    ) = ModelLoader.LoadData(
+                        model,
+                        object : DataFetcher<InputStream> {
+                            override fun loadData(
+                                priority: Priority,
+                                callback: DataFetcher.DataCallback<in InputStream>
+                            ) {
+                                fetches.incrementAndGet()
+                                started.countDown()
+                                gate.await(5, TimeUnit.SECONDS)
+                                callback.onDataReady(ByteArrayInputStream(png))
+                            }
+
+                            override fun cleanup() = Unit
+
+                            override fun cancel() = Unit
+
+                            override fun getDataClass() = InputStream::class.java
+
+                            override fun getDataSource() = DataSource.LOCAL
+                        }
+                    )
+                }
+
+            override fun teardown() = Unit
+        }
+        Glide.get(app).registry.replace(GlideUrl::class.java, InputStream::class.java, factory)
+        try {
+            val view = ImageView(activity).apply { layout(0, 0, 200, 100) }
+
+            fun currentRequest() = view.getTag(R.id.glide_custom_view_target_tag) as? Request
+
+            fun waitComplete() {
+                val end = System.nanoTime() + 5_000_000_000
+                while (currentRequest()?.isComplete != true && System.nanoTime() < end) {
+                    Thread.sleep(10)
+                    idle()
+                }
+                assertTrue("picture did not finish loading", currentRequest()?.isComplete == true)
+            }
+            ImageLoader.loadThumbnail("//p/a", view)
+            assertTrue(started.await(5, TimeUnit.SECONDS))
+            val first = currentRequest()
+            repeat(3) { ImageLoader.loadThumbnail("//p/a", view) }
+            assertEquals(1, fetches.get())
+            gate.countDown()
+            waitComplete()
+            assertSame(first, currentRequest())
+            ImageLoader.loadThumbnail("//p/a", view)
+            idle()
+            assertEquals(1, fetches.get())
+            assertSame(first, currentRequest())
+
+            ImageLoader.loadThumbnail("//p/b", view)
+            waitComplete()
+            assertEquals(2, fetches.get())
+
+            AppController.state().imageQuality = 0
+            ImageLoader.loadThumbnail("//p/b", view)
+            waitComplete()
+            assertEquals(3, fetches.get())
+        } finally {
+            gate.countDown()
+            Glide.tearDown()
+        }
     }
 
     @Test
