@@ -100,6 +100,7 @@ class CastReceiver private constructor(private val context: Context, private val
     private val control = CastControl(context, player)
     private val clients = ThreadPoolExecutor(0, 8, 30, TimeUnit.SECONDS, SynchronousQueue())
     private val server = ServerSocket()
+    private val acceptThread = Thread(::accept, "cast-http")
     private val discovery: CastDiscovery?
 
     init {
@@ -110,7 +111,7 @@ class CastReceiver private constructor(private val context: Context, private val
         } catch (taken: BindException) {
             server.bind(InetSocketAddress(0))
         }
-        Thread(::accept, "cast-http").start()
+        acceptThread.start()
         val enabled = preferences.getBoolean(ENABLED, true)
         discovery =
             if (enabled) CastDiscovery(context, "uuid:$uuid", server.localPort) else null

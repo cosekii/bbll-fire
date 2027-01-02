@@ -359,14 +359,16 @@ class CastReceiverTest : AppTest() {
         second.address()?.let { address ->
             assertTrue(Regex("http://[0-9.]+:${port(second)}").matches(address))
         }
-        val port = port(second)
+        // Linux frees the port only when the thread that waits for phones wakes up. Check that
+        // thread instead of connecting to the port, which another program may also listen on.
+        val server = second.javaClass.getDeclaredField("server")
+            .apply { isAccessible = true }.get(second) as ServerSocket
+        val thread = second.javaClass.getDeclaredField("acceptThread")
+            .apply { isAccessible = true }.get(second) as Thread
         second.close()
-        // Linux frees the port only when the thread that waits for phones wakes up.
-        val end = System.nanoTime() + 5_000_000_000
-        while (runCatching { Socket("127.0.0.1", port).close() }.isSuccess) {
-            check(System.nanoTime() < end) { "still open" }
-            Thread.sleep(10)
-        }
+        thread.join(5_000)
+        assertTrue(server.isClosed)
+        assertFalse("still open", thread.isAlive)
     }
 
     @Test
