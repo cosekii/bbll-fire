@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
@@ -32,6 +33,7 @@ import com.xx.blbl.ui.screen.ScreenEvents
 const val USER_FOLLOW_CHANGED = "userFollowChanged"
 private const val FOLLOWED = 2
 private const val FRIENDS = 6
+private const val PLAIN_THEME = 3
 
 /** Who a user is, and the button that follows them. */
 class UserHeader(
@@ -62,6 +64,9 @@ class UserHeader(
             rightMargin = -Look.px(60)
         }
         title.text = name
+        // ClassicsTheme draws its own picture behind the page and has no opaque scrim colour.
+        itemView.findViewById<View>(R.id.image_top).isInvisible =
+            Look.prefs(context).getInt("theme", 1) == PLAIN_THEME
         if (!avatar.isNullOrEmpty()) ImageLoader.loadAvatar(avatar, picture)
         follow.setOnClickListener { change(!follows) }
         collections.setOnClickListener { ScreenNavigator.openCollections(context, user) }
