@@ -8,6 +8,7 @@
     <attr name="tvGlassStrong" format="color" />
     <attr name="tvBase" format="color|reference" />
     <attr name="tvSettingsScrim" format="color|reference" />
+    <attr name="tvBarPillBase" format="color|reference" />
     <attr name="activityAction" format="string" />
     <attr name="activityName" format="string" />
     <attr name="alwaysExpand" format="boolean" />

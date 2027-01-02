@@ -1,11 +1,16 @@
 package com.xx.blbl.ui
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
@@ -18,6 +23,7 @@ import com.xx.blbl.platform.Look
 import com.xx.blbl.ui.home.HomeFragment
 import com.xx.blbl.ui.home.PopularVideosFragment
 import com.xx.blbl.ui.view.AmbientBackground
+import kotlin.math.abs
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -287,5 +293,104 @@ class HomeUiStandardTest : UiStandardTestBase() {
             }
             assertTrue("$tag navigation errors:\n" + errors.joinToString("\n"), errors.isEmpty())
         }
+    }
+
+    private fun pillPixels(pill: View): Pair<Int, Int> {
+        val background = pill.background
+        background.state = pill.drawableState
+        val oldBounds = Rect(background.bounds)
+        val w = pill.width.coerceAtLeast(200)
+        val h = pill.height.coerceAtLeast(68)
+        background.setBounds(0, 0, w, h)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.MAGENTA)
+        background.draw(canvas)
+        background.bounds = oldBounds
+        val fill = bitmap.getPixel(w / 2, h / 2)
+        val stroke = bitmap.getPixel(w / 2, 0)
+        bitmap.recycle()
+        return fill to stroke
+    }
+
+    private fun themeColor(attr: Int): Int {
+        val values = activity.obtainStyledAttributes(intArrayOf(attr))
+        return values.getColor(0, 0).also { values.recycle() }
+    }
+
+    @Test
+    fun classicPillHasClassicTintAndKeepsContrastWhileOtherThemesStayUnchanged() {
+        val errors = mutableListOf<String>()
+        val themes = listOf(
+            "dark" to 1,
+            "light" to 2,
+            "classics" to 3,
+            "pink" to 4,
+            "blue" to 5,
+            "purple" to 6,
+            "red" to 7,
+            "black" to 8
+        )
+        for ((name, theme) in themes) {
+            val page = openHome(theme, withResume = false)
+            val decor = activity.window.decorView
+            val pill = activity.tabBar.findViewById<View>(R.id.bar_items)
+            layoutScreen()
+            val (fill, stroke) = pillPixels(pill)
+            val base = ContextCompat.getColor(activity, R.color.tv_base)
+            val expectedFill =
+                ColorUtils.compositeColors(themeColor(R.attr.subBackgroundColor), base)
+            if (theme != 3) {
+                if (fill != expectedFill || stroke == fill) {
+                    errors.add(
+                        "$name pill changed: fill=#%08X stroke=#%08X expected fill #%08X".format(
+                            fill,
+                            stroke,
+                            expectedFill
+                        )
+                    )
+                }
+            } else {
+                val hsv = FloatArray(3)
+                Color.RGBToHSV(Color.red(fill), Color.green(fill), Color.blue(fill), hsv)
+                val accent = themeColor(R.attr.colorAccent)
+                val accentHsv = FloatArray(3)
+                Color.RGBToHSV(
+                    Color.red(accent),
+                    Color.green(accent),
+                    Color.blue(accent),
+                    accentHsv
+                )
+                val hueDelta = abs(hsv[0] - accentHsv[0]).let { minOf(it, 360f - it) }
+                if (hueDelta > 15f || hsv[1] < 0.35f || Color.alpha(fill) != 255) {
+                    errors.add(
+                        (
+                            "classics pill fill #%08X has no Classic pink tint: hue=%.1f " +
+                                "(accent %.1f, delta=%.1f) saturation=%.2f"
+                            ).format(fill, hsv[0], accentHsv[0], hueDelta, hsv[1])
+                    )
+                }
+                for (selected in listOf(1, 3)) {
+                    activity.tabBar.select(selected)
+                    page.parkFocus()
+                    idle(200)
+                    layoutScreen()
+                    checkContrast("classics/$selected unfocused", decor, topBarTexts(), errors)
+                    assertTrue("$name bar takes focus", activity.tabBar.focusSelected())
+                    idle(200)
+                    layoutScreen()
+                    checkContrast("classics/$selected bar focused", decor, topBarTexts(), errors)
+                }
+                page.parkFocus()
+                activity.findViewById<ImageView>(R.id.mainBackgroundImage)
+                    .setBackgroundColor(Color.WHITE)
+                idle(200)
+                layoutScreen()
+                checkContrast("classics/white wallpaper", decor, topBarTexts(), errors)
+            }
+            activity.back()
+            idle(1000)
+        }
+        assertTrue(errors.joinToString("\n"), errors.isEmpty())
     }
 }

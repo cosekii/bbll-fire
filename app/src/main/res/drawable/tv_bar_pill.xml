@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same corners as tv_glass, with an opaque tv_base backing so bright covers never reach tab text. -->
+<!-- Same corners as tv_glass; opaque ?tvBarPillBase backing keeps covers off text and lets Classic tint it. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape>
             <corners android:radius="@dimen/px34" />
-            <solid android:color="@color/tv_base" />
+            <solid android:color="?tvBarPillBase" />
         </shape>
     </item>
     <item>

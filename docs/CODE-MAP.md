@@ -86,7 +86,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 
 | 页面 | 类 |
 |---|---|
-| 主界面、返回键、顶部标签 | `MainActivity`、`TabBarView`（顶栏铺 `tvSettingsScrim`，标签胶囊底 `tv_bar_pill` 保证文字对比度），测试在 `MainActivityTest`、`HomeUiStandardTest`（含顶栏与首页焦点、对比度） |
+| 主界面、返回键、顶部标签 | `MainActivity`、`TabBarView`（顶栏铺 `tvSettingsScrim`，标签胶囊底 `tv_bar_pill`，经典主题用 `tvBarPillBase` 粉调底色、其余主题为 `tv_base` 保证文字对比度），测试在 `MainActivityTest`、`HomeUiStandardTest`（含顶栏与首页焦点、对比度、经典胶囊色调） |
 | 启动时检查登录、打开账号 | `AccountRefresh`，测试在 `MainServicesTest` |
 | 切换和添加账号 | `AccountChoice`，测试在 `AccountChoiceTest` |
 | 投屏接收的开关、唤醒电视 | `CastHost`，测试在 `MainServicesTest` |

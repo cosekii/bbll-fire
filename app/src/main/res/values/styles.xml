@@ -13,6 +13,7 @@
     <style name="ClassicsTheme" parent="@style/Theme.Blbl">
         <item name="backgroundColor">@color/transparent</item>
         <item name="tvSettingsScrim">#99000000</item>
+        <item name="tvBarPillBase">#401829</item>
         <item name="buttonBackgroundColor">@color/buttonBackgroundClassic</item>
         <item name="colorAccent">@color/tab_highlightClassic</item>
         <item name="colorControlHighlight">@color/highlightClassic</item>
@@ -99,6 +100,7 @@
         <item name="tvGlassStrong">#38FFFFFF</item>
         <item name="tvBase">?backgroundColor</item>
         <item name="tvSettingsScrim">?backgroundColor</item>
+        <item name="tvBarPillBase">@color/tv_base</item>
         <item name="recyclerViewStyle">@style/TvList</item>
         <item name="android:textColorPrimary">@color/textColor</item>
         <item name="android:textColorSecondary">@color/subTextColor</item>
@@ -142,6 +144,7 @@
         <item name="tvGlassStrong">#29000000</item>
         <item name="tvBase">?backgroundColor</item>
         <item name="tvSettingsScrim">?backgroundColor</item>
+        <item name="tvBarPillBase">@color/tv_base</item>
         <item name="recyclerViewStyle">@style/TvList</item>
         <item name="android:textColorPrimary">@color/textColorLight</item>
         <item name="android:textColorSecondary">@color/subTextColorLight</item>
