@@ -16,6 +16,7 @@ import com.xx.blbl.ui.MainActivity
 import com.xx.blbl.ui.navigation.ScreenNavigator
 import com.xx.blbl.ui.screen.PagedListFragment
 import com.xx.blbl.ui.screen.TabScreenFragment
+import com.xx.blbl.ui.screen.applySettingsScrim
 
 private val PAGES =
     listOf(R.string.recommend, R.string.hot, R.string.animation, R.string.film_and_television)
@@ -44,6 +45,9 @@ class HomeFragment :
     private fun showInBar(page: Int) = hostActivity()?.tabBar?.setHomePage(page)
 
     override fun layoutResource() = R.layout.fragment_home
+
+    /** A scrim under the transparent list keeps card and offer text off bright covers and wallpaper. */
+    override fun screenViewCreated(view: View) = view.applySettingsScrim()
 
     override fun bindScreen(view: View) {
         offer = view.findViewById<View>(R.id.tv_resume).also {

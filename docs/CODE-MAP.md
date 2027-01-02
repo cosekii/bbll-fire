@@ -86,12 +86,12 @@ git ls-files '*/PlaybackCoordinator.kt'
 
 | 页面 | 类 |
 |---|---|
-| 主界面、返回键、顶部标签 | `MainActivity`、`TabBarView`，测试在 `MainActivityTest` |
+| 主界面、返回键、顶部标签 | `MainActivity`、`TabBarView`（顶栏铺 `tvSettingsScrim`，标签胶囊底 `tv_bar_pill` 保证文字对比度），测试在 `MainActivityTest`、`HomeUiStandardTest`（含顶栏与首页焦点、对比度） |
 | 启动时检查登录、打开账号 | `AccountRefresh`，测试在 `MainServicesTest` |
 | 切换和添加账号 | `AccountChoice`，测试在 `AccountChoiceTest` |
 | 投屏接收的开关、唤醒电视 | `CastHost`，测试在 `MainServicesTest` |
 | 页面跳转 | `ScreenNavigator`，测试在 `NavigationTest` |
-| 首页：推荐、热门、番剧影视 | `HomeFragment`、`RecommendedVideosFragment`、`PopularVideosFragment`、`SeriesLanesFragment` |
+| 首页：推荐、热门、番剧影视 | `HomeFragment`（根视图铺 `tvSettingsScrim` 压暗底保证亮氛围/经典壁纸下卡片和继续观看文字对比度）、`RecommendedVideosFragment`、`PopularVideosFragment`、`SeriesLanesFragment`，界面标准走查在 `HomeUiStandardTest` |
 | 动态 | `DynamicFragment`，图文动态（含转发）的卡片和全文是 `PostCard`、`PostDialog`，测试在 `DynamicTest`、`PostsTest` |
 | 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveCategoriesFragment`（根视图铺 `tvSettingsScrim` 压暗底保证分区名对比度）、`LiveAreaFragment`，测试在 `LivePagesTest`、`LiveUiStandardTest`、`LiveCategoriesUiStandardTest` |
 | 分区、排行榜 | `CategoryFragment`、`Categories`（有哪些分区、什么顺序）、`RankingFragment`（视频，以及每周必看、入站必刷）、`SeriesRankingFragment`（电影、电视剧、纪录片） |
