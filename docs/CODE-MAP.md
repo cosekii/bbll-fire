@@ -62,7 +62,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 功能 | 类 | 测试 |
 |---|---|---|
 | 播放视图，连接控件、设置和弹幕 | `MyPlayerView`、`HoldOk`、`PlayerDanmaku` | `PlayerKeysTest`、`PlayerViewTest`、`QuickReactionKeysTest`、`QuickReactionGuardTest` |
-| 控制栏和按键 | `MyPlayerControlView`、`PlayerFocusNavigator` | `PlayerControlsTest`、`PlayerKeysTest`、`SubtitleButtonOrderTest`、`DanmakuButtonDefaultTest`、`PlayerSettingsIconTest`、`PlayerControlIconSizeTest`、`DmSwitchIconTest` |
+| 控制栏和按键 | `MyPlayerControlView`、`PlayerFocusNavigator` | `PlayerControlsTest`、`PlayerKeysTest`、`SubtitleButtonOrderTest`、`DanmakuButtonDefaultTest`、`PlayerSettingsIconTest`、`PlayerControlIconSizeTest`、`DmSwitchIconTest`、`LiveQualitySummaryTest` |
 | 播放中的设置面板 | `MyPlayerSettingView`、`PlayerUiLogic` | `SettingsPanelTest`、`LiveSettingsKeyTest`、`PlayerUiLogicTest` |
 | 左右键快进、进度条、预览图 | `SeekOverlay`、`RoundTimeBar`、`SeekPreviewView` | `SeekPreviewViewTest`、`SeekPreviewTest`、`SubtitleSeekTest` |
 | 弹幕热度曲线 | `HeatBarView` | `HeatBarTest` |
@@ -93,7 +93,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 页面跳转 | `ScreenNavigator`，测试在 `NavigationTest` |
 | 首页：推荐、热门、番剧影视 | `HomeFragment`、`RecommendedVideosFragment`、`PopularVideosFragment`、`SeriesLanesFragment` |
 | 动态 | `DynamicFragment`，图文动态（含转发）的卡片和全文是 `PostCard`、`PostDialog`，测试在 `DynamicTest`、`PostsTest` |
-| 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveCategoriesFragment`、`LiveAreaFragment`，测试在 `LivePagesTest` |
+| 直播 | `LiveFragment`、`LiveRecommendationsFragment`、`LiveCategoriesFragment`、`LiveAreaFragment`，测试在 `LivePagesTest`、`LiveUiStandardTest` |
 | 分区、排行榜 | `CategoryFragment`、`Categories`（有哪些分区、什么顺序）、`RankingFragment`（视频，以及每周必看、入站必刷）、`SeriesRankingFragment`（电影、电视剧、纪录片） |
 | 番剧索引、番剧详情、视频详情 | `SeriesBrowserFragment`、`SeriesDetailFragment`、`VideoDetailFragment`，视频详情的测试在 `VideoDetailTest` |
 | 搜索、手机输入 | `SearchFragment`、`ClassicSearchFragment`、`PhonePageDialog`（主页三块焦点 `SearchHomeLayout`、结果页 UP 回标签 `SearchResultsLayout`、分页焦点 `ResultPages`），测试在 `SearchTest`、`ClassicSearchTest`、`SearchResultFocusTest`、`SearchHomeFocusTest`、`SearchCardLayoutTest` |

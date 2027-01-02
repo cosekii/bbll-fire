@@ -176,6 +176,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) : FrameLayout(con
             )
         }
         appController.bind(R.id.button_live_settings) { showHideSettingView(true) }
+        settingView.onLiveQualityLabel = { appController.qualityLabel = it }
     }
 
     private fun connectSettings() {
@@ -446,9 +447,7 @@ class MyPlayerView(context: Context, attributes: AttributeSet) : FrameLayout(con
         settingView.videoCodecs = codecs
     }
 
-    fun setPlaySpeed(speed: Float) {
-        settingView.currentSpeed = speed
-    }
+    fun setPlaySpeed(speed: Float) = settingView.run { currentSpeed = speed }
 
     fun setTitle(title: String?) {
         appController.findViewById<TextView>(R.id.text_title).text = title

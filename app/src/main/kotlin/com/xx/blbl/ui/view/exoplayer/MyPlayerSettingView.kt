@@ -92,6 +92,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
     lateinit var onPlayerSettingInnerChange: OnPlayerSettingInnerChange
     internal var onClose: () -> Unit = {}
     internal var onSleepTimer: (() -> Unit)? = null
+    internal var onLiveQualityLabel: (String) -> Unit = {}
     internal var isShowing = false
         private set
 
@@ -231,6 +232,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         liveQualities = qualities
         liveQuality = qualities?.lastOrNull { it.qn == playing }
         liveQualityRow.showValue = liveQuality?.desc.orEmpty()
+        onLiveQualityLabel(liveQuality?.desc.orEmpty())
     }
 
     private fun mainPage() = if (live == null) {
