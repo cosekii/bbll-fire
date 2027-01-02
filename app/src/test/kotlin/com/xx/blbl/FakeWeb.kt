@@ -6,6 +6,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLConnection
 import java.net.URLStreamHandler
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Answers every https address of a test. Java accepts such a factory once per process. */
 object FakeWeb {
@@ -17,7 +18,7 @@ object FakeWeb {
     )
 
     class Request(url: URL, private val page: Page) : HttpURLConnection(url) {
-        var closed = false
+        @Volatile var closed = false
 
         init {
             responseCode = HTTP_OK
@@ -38,8 +39,8 @@ object FakeWeb {
         override fun getContentEncoding() = page.headers["Content-Encoding"]
     }
 
-    private var pages = emptyMap<String, Page>()
-    val requests = mutableListOf<Request>()
+    @Volatile private var pages = emptyMap<String, Page>()
+    val requests = CopyOnWriteArrayList<Request>()
 
     private val handler = object : URLStreamHandler() {
         override fun openConnection(url: URL): URLConnection {
