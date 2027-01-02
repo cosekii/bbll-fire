@@ -34,6 +34,8 @@ class MyPlayerControlView(context: Context, attributes: AttributeSet) :
     private val timeBar: RoundTimeBar = findViewById(R.id.exo_progress)
     private val caption: TextView = findViewById(R.id.tv_player_action_text)
     private val navigator = PlayerFocusNavigator(this)
+    private val defaultFocusable = isFocusable
+    private val defaultFocusability = descendantFocusability
     private var live = false
     private var pendingKey = 0
     private val focusAgain = Runnable {
@@ -79,6 +81,21 @@ class MyPlayerControlView(context: Context, attributes: AttributeSet) :
         )
         for ((button, action) in actions) bind(button) { videoSettings?.onButtonClick(action) }
         rearmTimeoutAfterShow()
+    }
+
+    /** The bar stays VISIBLE through Media3's hide animation; it must not take focus meanwhile. */
+    override fun hide() {
+        val hadFocus = hasFocus()
+        isFocusable = false
+        descendantFocusability = FOCUS_BLOCK_DESCENDANTS
+        super.hide()
+        if (hadFocus) (parent as? View)?.requestFocus()
+    }
+
+    override fun show() {
+        isFocusable = defaultFocusable
+        descendantFocusability = defaultFocusability
+        super.show()
     }
 
     @Suppress("DEPRECATION") // Its replacement is in PlayerView, whose own controls are off.
