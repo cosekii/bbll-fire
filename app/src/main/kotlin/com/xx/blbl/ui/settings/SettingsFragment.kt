@@ -1,13 +1,11 @@
 package com.xx.blbl.ui.settings
 
 import android.os.Build
-import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.edit
 import androidx.core.content.pm.PackageInfoCompat
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.os.bundleOf
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -32,6 +30,7 @@ import com.xx.blbl.ui.screen.BLOCKED
 import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.ScreenEvents
 import com.xx.blbl.ui.screen.ScreenResult
+import com.xx.blbl.ui.screen.applySettingsScrim
 import java.util.Locale
 import kotlin.reflect.KMutableProperty0
 
@@ -67,12 +66,8 @@ class SettingsFragment : BaseScreenFragment() {
     override fun hasToolbar() = true
 
     /** A scrim under the glass keeps white text off the classic picture and bright covers. */
-    override fun onViewCreated(view: View, state: Bundle?) {
-        super.onViewCreated(view, state)
-        val colors = view.context.obtainStyledAttributes(intArrayOf(R.attr.tvSettingsScrim))
-        val scrim = colors.getColor(0, 0)
-        colors.recycle()
-        view.background = scrim.toDrawable()
+    override fun screenViewCreated(view: View) {
+        view.applySettingsScrim()
     }
 
     override fun bindScreen(view: View) {

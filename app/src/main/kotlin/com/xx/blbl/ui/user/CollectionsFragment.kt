@@ -2,12 +2,10 @@
 
 package com.xx.blbl.ui.user
 
-import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
 import com.xx.blbl.AppController
 import com.xx.blbl.R
@@ -30,6 +28,7 @@ import com.xx.blbl.ui.card.VideosAdapter
 import com.xx.blbl.ui.navigation.ScreenNavigator
 import com.xx.blbl.ui.screen.PagedListFragment
 import com.xx.blbl.ui.screen.ScreenEvents
+import com.xx.blbl.ui.screen.applySettingsScrim
 
 private const val COLLECTIONS = 20
 private const val VIDEOS = 30
@@ -130,12 +129,8 @@ class CollectionFragment : PagedListFragment<VideoModel>() {
     override fun createAdapter() = VideosAdapter()
 
     /** Scrim under the list keeps title, UP owner and subscribe button off bright ambient covers. */
-    override fun onViewCreated(view: View, state: Bundle?) {
-        super.onViewCreated(view, state)
-        val colors = view.context.obtainStyledAttributes(intArrayOf(R.attr.tvSettingsScrim))
-        val scrim = colors.getColor(0, 0)
-        colors.recycle()
-        view.background = scrim.toDrawable()
+    override fun screenViewCreated(view: View) {
+        view.applySettingsScrim()
     }
 
     override fun bindScreen(view: View) {

@@ -3,7 +3,6 @@ package com.xx.blbl.ui.catalog
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.core.graphics.drawable.toDrawable
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.xx.blbl.AppController
@@ -18,6 +17,7 @@ import com.xx.blbl.platform.fillIds
 import com.xx.blbl.playback.MediaHosts
 import com.xx.blbl.ui.screen.BaseScreenFragment
 import com.xx.blbl.ui.screen.ScreenResult
+import com.xx.blbl.ui.screen.applySettingsScrim
 
 /** A video: what it is, its parts, the collection it is in and videos like it. */
 class VideoDetailFragment : BaseScreenFragment() {
@@ -47,12 +47,8 @@ class VideoDetailFragment : BaseScreenFragment() {
     }
 
     /** Scrim under the transparent classic list; opaque tvBase covers it in dark and light themes. */
-    override fun onViewCreated(view: View, state: Bundle?) {
-        super.onViewCreated(view, state)
-        val colors = view.context.obtainStyledAttributes(intArrayOf(R.attr.tvSettingsScrim))
-        val scrim = colors.getColor(0, 0)
-        colors.recycle()
-        view.background = scrim.toDrawable()
+    override fun screenViewCreated(view: View) {
+        view.applySettingsScrim()
     }
 
     override fun reloadContent() {

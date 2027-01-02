@@ -10,6 +10,7 @@ import android.view.ViewTreeObserver
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
@@ -323,4 +324,11 @@ abstract class BaseScreenFragment :
         ScreenEvents.unregister(this)
         super.onDestroy()
     }
+}
+
+internal fun View.applySettingsScrim() {
+    val colors = context.obtainStyledAttributes(intArrayOf(R.attr.tvSettingsScrim))
+    val scrim = colors.getColor(0, 0)
+    colors.recycle()
+    background = scrim.toDrawable()
 }
