@@ -101,7 +101,7 @@ git ls-files '*/PlaybackCoordinator.kt'
 | 首页的“继续观看” | `ContinueWatching` |
 | 登录 | `QrLoginFragment`、`BrowserLoginFragment`，测试在 `LoginTest` |
 | 设置 | `SettingsFragment`（经典和深色主题在列表玻璃下铺 `tvSettingsScrim` 压暗底保证正文对比度），左右跨列焦点在 `SettingsLayout`，各组设置在 `SettingGroups`，检查更新在 `UpdateCheck`，播放器自己读取的开关在 `ExtraSettings`，测试在 `SettingsTest`、`SettingsUiStandardTest` |
-| 评论、发弹幕、点赞、投币、收藏 | `CommentsPanel`、`VideoActionsDialog`、`QuickReactionDialog`、`VideoReactions`，测试在 `CommentsTest`、`CommentsPanelUiStandardTest`、`VideoActionsTest`、`QuickReactionKeysTest` |
+| 评论、回复列表、配图查看、发弹幕、点赞、投币、收藏 | `CommentsPanel`、`CommentRow`、`PictureViewer`、`VideoActionsDialog`、`QuickReactionDialog`、`VideoReactions`，测试在 `CommentsTest`、`CommentsPanelUiStandardTest`、`ReplyListUiStandardTest`、`PictureViewerUiStandardTest`、`VideoActionsTest`、`QuickReactionKeysTest` |
 
 页面的共同部分：
 
