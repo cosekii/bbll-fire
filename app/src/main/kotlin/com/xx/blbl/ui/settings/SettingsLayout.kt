@@ -34,12 +34,13 @@ class SettingsLayout(context: Context, attributes: AttributeSet?) :
     }
 
     private fun firstRow(list: RecyclerView): View? {
-        for (index in 0 until list.childCount) {
-            val item = list.getChildAt(index)
-            val target = item.findViewById<View>(R.id.click_view) ?: item
-            if (target.isFocusable) return target
+        val rows = (0 until list.childCount).map(list::getChildAt)
+        // A row peeking in at the top is not where the eye is; prefer one shown whole.
+        val whole = rows.filter {
+            it.top >= list.paddingTop && it.bottom <= list.height - list.paddingBottom
         }
-        return null
+        return (whole + rows).map { it.findViewById<View>(R.id.click_view) ?: it }
+            .firstOrNull { it.isFocusable }
     }
 
     private fun inside(view: View, ancestor: View): Boolean {

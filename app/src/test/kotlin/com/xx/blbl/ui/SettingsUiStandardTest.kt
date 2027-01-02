@@ -19,8 +19,10 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito.`when`
+import org.robolectric.annotation.GraphicsMode
 
 /** Settings screen against STANDARD U1 (body >= 29px), U6 (dpad) and U9 (contrast >= 4.5). */
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SettingsUiStandardTest : ScreenTest() {
     private val common = R.id.button_setting_common
     private val play = R.id.button_setting_play
@@ -165,6 +167,19 @@ class SettingsUiStandardTest : ScreenTest() {
             "about body clipped: bottom=$lastLineBottom limit=$limit",
             lastLineBottom <= limit
         )
+        assertTrue("about body squeezed", layout.height <= body.height)
+    }
+
+    @Test
+    fun rightSkipsARowThatIsOnlyPartlyOnScreen() {
+        val (root, list) = page()
+        root.choose(common)
+        list.scrollBy(0, list.row(0).height - 10)
+        idle()
+        val button = root.findViewById<View>(common)
+        assertTrue(button.requestFocus())
+        val target = requireNotNull(button.focusSearch(View.FOCUS_RIGHT))
+        assertTrue("partly hidden row: top=${target.top}", target.top >= list.paddingTop)
     }
 
     @Test
