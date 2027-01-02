@@ -29,6 +29,7 @@
     <string name="clear">清空</string>
     <string name="clear_cache">清除缓存</string>
     <string name="close">关闭</string>
+    <string name="back">返回</string>
     <string name="coin_">%s次投币</string>
     <string name="coin_number_">硬币数：%.1f</string>
     <string name="collection">收藏</string>

@@ -61,6 +61,18 @@ class SettingsPanelTest : PlayerViewTest() {
     }
 
     @Test
+    fun closeAndBackIconButtonHasAnAccessibilityNameForItsState() {
+        open()
+        val button = settings.findViewById<View>(R.id.view_button)
+        assertEquals(text(R.string.close), button.contentDescription?.toString())
+        choose(7)
+        assertEquals("返回", button.contentDescription?.toString())
+        settings.onBack()
+        idle(400)
+        assertEquals(text(R.string.close), button.contentDescription?.toString())
+    }
+
+    @Test
     fun showingAnOpenPanelAgainKeepsItsSubpage() {
         play()
         open()

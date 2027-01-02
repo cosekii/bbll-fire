@@ -262,6 +262,7 @@ class MyPlayerSettingView(context: Context, attributes: AttributeSet) :
         page = next
         val closing = parents.isEmpty() || next.closeOnBack
         backIcon.setImageResource(if (closing) R.drawable.icon_close else R.drawable.icon_back)
+        back.contentDescription = context.getString(if (closing) R.string.close else R.string.back)
         adapter.rows = next.rows
         if (isShowing) focusSettingRow(list, next.focus)
     }

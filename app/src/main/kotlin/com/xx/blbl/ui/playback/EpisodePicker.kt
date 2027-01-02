@@ -1,6 +1,7 @@
 package com.xx.blbl.ui.playback
 
 import android.content.Context
+import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.view.Window
@@ -43,6 +44,18 @@ internal class EpisodePicker(
         // A few parts fit one below the other, with the whole width for their titles.
         val oneColumn = groups.size > 1 || groups.values.first().size <= 5
         list.layoutManager = EpisodeRows(page.requireContext(), if (oneColumn) 1 else 2)
+        if (!oneColumn) {
+            list.addItemDecoration(object : RecyclerView.ItemDecoration() {
+                override fun getItemOffsets(
+                    outRect: Rect,
+                    view: View,
+                    parent: RecyclerView,
+                    state: RecyclerView.State
+                ) {
+                    if (parent.getChildAdapterPosition(view) % 2 == 0) outRect.right = Look.px(8)
+                }
+            })
+        }
         // The height must not change with the group under the focus.
         if (groups.size > 1) frame.minimumHeight = Look.px(615)
         (column.parent as View).isVisible = groups.size > 1

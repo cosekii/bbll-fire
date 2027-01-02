@@ -185,6 +185,18 @@ class EpisodePickerTest : PageTest() {
     }
 
     @Test
+    fun twoColumnCardsLeaveAnEightPixelGapBetweenColumns() {
+        openParts(30, 1)
+        val list = rows()
+        assertEquals(2, (list.layoutManager as GridLayoutManager).spanCount)
+        layoutDialog(dialog)
+        val left = checkNotNull(list.findViewHolderForAdapterPosition(0)).itemView
+        val right = checkNotNull(list.findViewHolderForAdapterPosition(1)).itemView
+        assertEquals(left.top, right.top)
+        assertEquals(Look.px(8), right.left - left.right)
+    }
+
+    @Test
     fun measureWithTemporaryHeightsKeepsRowPositions() {
         openParts(30, 15)
         val list = rows()
