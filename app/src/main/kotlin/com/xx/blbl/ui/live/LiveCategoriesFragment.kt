@@ -2,11 +2,13 @@
 
 package com.xx.blbl.ui.live
 
+import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.MarginLayoutParams
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
@@ -25,6 +27,15 @@ import com.xx.blbl.ui.view.WrapContentGirdLayoutManager
 /** The areas of one group. */
 class LiveCategoriesFragment : BaseScreenFragment() {
     override fun layoutResource() = R.layout.fragment_base_list
+
+    /** Scrim under the grid keeps area names off bright ambient covers and the wallpaper. */
+    override fun onViewCreated(view: View, state: Bundle?) {
+        super.onViewCreated(view, state)
+        val colors = view.context.obtainStyledAttributes(intArrayOf(R.attr.tvSettingsScrim))
+        val scrim = colors.getColor(0, 0)
+        colors.recycle()
+        view.background = scrim.toDrawable()
+    }
 
     override fun bindScreen(view: View) {
         val group = arguments?.getSerializable("category") as? LiveAreaCategoryParent

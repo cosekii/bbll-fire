@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lighter than typed text, also on the focused field. -->
+<!-- Readable on the unfocused search button fill and on its focused fill in every theme. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true" android:color="#8E8E93" />
-    <item android:state_activated="true" android:color="#8E8E93" />
-    <item android:color="?android:textColorSecondary" />
+    <item android:state_focused="true" android:color="?tvHintOnFocus" />
+    <item android:state_activated="true" android:color="?tvHintOnFocus" />
+    <item android:color="?android:textColorPrimary" />
 </selector>

@@ -1,11 +1,13 @@
 package com.xx.blbl.ui.search
 
+import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.getSystemService
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.GridLayoutManager
@@ -25,6 +27,15 @@ class ClassicSearchFragment : SearchScreen() {
     override val fieldId = R.id.edit_search
 
     override fun layoutResource() = R.layout.fragment_search
+
+    /** Scrim under the whole page keeps text off the classic wallpaper and bright ambient covers. */
+    override fun onViewCreated(view: View, state: Bundle?) {
+        super.onViewCreated(view, state)
+        val colors = view.context.obtainStyledAttributes(intArrayOf(R.attr.tvSettingsScrim))
+        val scrim = colors.getColor(0, 0)
+        colors.recycle()
+        view.background = scrim.toDrawable()
+    }
 
     override fun bindScreen(view: View) {
         hotWords.layoutManager = GridLayoutManager(view.context, 2)

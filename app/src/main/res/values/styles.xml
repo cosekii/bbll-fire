@@ -94,6 +94,7 @@
         <item name="alertDialogTheme">@style/TvAlert</item>
         <item name="tvFocus">#FFFFFF</item>
         <item name="tvOnFocus">#000000</item>
+        <item name="tvHintOnFocus">#5A5A5E</item>
         <item name="tvGlass">#21FFFFFF</item>
         <item name="tvGlassStrong">#38FFFFFF</item>
         <item name="tvBase">?backgroundColor</item>
@@ -136,6 +137,7 @@
         <item name="alertDialogTheme">@style/TvAlert</item>
         <item name="tvFocus">#1C1C1E</item>
         <item name="tvOnFocus">#FFFFFF</item>
+        <item name="tvHintOnFocus">#8E8E93</item>
         <item name="tvGlass">#14000000</item>
         <item name="tvGlassStrong">#29000000</item>
         <item name="tvBase">?backgroundColor</item>
