@@ -27,12 +27,12 @@
           android:textColor="@color/tv_on_dark" />
         <TextView android:id="@+id/end_year" style="@style/DateCell"
           android:nextFocusLeft="@id/end_year" android:nextFocusRight="@id/end_month"
-          android:nextFocusUp="@id/start_year" android:nextFocusDown="@id/end_year" />
+          android:nextFocusUp="@id/start_year" android:nextFocusDown="@android:id/button1" />
         <TextView android:id="@+id/end_month" style="@style/DateCell"
           android:nextFocusLeft="@id/end_year" android:nextFocusRight="@id/end_day"
-          android:nextFocusUp="@id/start_month" android:nextFocusDown="@id/end_month" />
+          android:nextFocusUp="@id/start_month" android:nextFocusDown="@android:id/button1" />
         <TextView android:id="@+id/end_day" style="@style/DateCell"
           android:nextFocusLeft="@id/end_month" android:nextFocusRight="@id/end_day"
-          android:nextFocusUp="@id/start_day" android:nextFocusDown="@id/end_day" />
+          android:nextFocusUp="@id/start_day" android:nextFocusDown="@android:id/button1" />
     </LinearLayout>
 </LinearLayout>
